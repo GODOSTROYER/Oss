@@ -1,0 +1,10 @@
+# Upstream clones and build outputs never belong in this workspace repo
+oss-engineering/repositories/*/
+target/
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.perf.data
+perf.data*
+/tmp/

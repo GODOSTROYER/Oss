@@ -1,0 +1,30 @@
+# oss-engineering
+
+Private working area for open-source performance-engineering research and contributions.
+Nothing in this directory is intended for any upstream repository.
+
+| Path | Contents |
+|---|---|
+| `STATUS.md` | Current objective, selected issue, verified findings, blockers, exact resume instructions |
+| `DECISIONS.md` | Dated engineering and process decisions with their reasons |
+| `research/` | Repository inventory, ranked opportunities, community analysis, contribution policies, competing work |
+| `research/raw/` | Unedited per-agent research reports (evidence trail; may contain errors the orchestrator later corrected) |
+| `gsoc/` | GSoC 2027 facts, organization history, preparation roadmap, project ideas |
+| `repositories/` | Pinned upstream commits and how to re-create the clones (clones themselves live outside this repo) |
+| `investigations/` | Root-cause reports and reproduction scripts per contribution |
+| `benchmarks/` | Benchmark scripts, environment description, raw results for baseline and candidate |
+| `implementation/` | Patches (`git format-patch` output) against pinned upstream commits |
+| `reviews/` | Independent adversarial review reports and their resolution |
+| `pull-requests/` | Draft PR descriptions and commit messages (not submitted unless stated) |
+| `learning/` | Technical briefings and maintainer Q&A preparation |
+| `portfolio/` | Evidence-based contribution record and profile drafts |
+| `roadmap/` | Sustained-engagement and committer-path plan |
+
+## Ground rules used here
+
+- Every claim is labelled **verified** (fetched or measured in a session, with source), **inferred**, or **unverified**.
+- Benchmarks keep their raw data and exact commands; nothing is reported that was not actually run.
+- Status vocabulary for contributions: research only → awaiting maintainer direction → ready for implementation →
+  implemented locally → awaiting verification → ready for my review → ready for submission → submitted → under review → merged.
+- No public action (comment, issue, PR, push to a fork or upstream) happens without explicit approval from the repository owner of this workspace.
+- AI assistance is disclosed wherever a project requires it; it is never concealed.

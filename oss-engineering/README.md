@@ -24,7 +24,8 @@ Nothing in this directory is intended for any upstream repository.
 
 - Every claim is labelled **verified** (fetched or measured in a session, with source), **inferred**, or **unverified**.
 - Benchmarks keep their raw data and exact commands; nothing is reported that was not actually run.
-- Status vocabulary for contributions: research only → awaiting maintainer direction → ready for implementation →
-  implemented locally → awaiting verification → ready for my review → ready for submission → submitted → under review → merged.
+- Status vocabulary for contributions, used everywhere in this workspace (definitions in `portfolio/contribution-log.md`):
+  Research only → Reproduced → Root cause identified → Prototype ready → Tests passing → Benchmarks complete →
+  Ready for owner review → Awaiting owner approval → Submitted → In review → Changes requested → Merged (or Closed).
 - No public action (comment, issue, PR, push to a fork or upstream) happens without explicit approval from the repository owner of this workspace.
 - AI assistance is disclosed wherever a project requires it; it is never concealed.

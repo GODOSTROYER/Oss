@@ -56,6 +56,7 @@ I used Google's official GSoC archive data (full lists for 2024-2026, not sample
 - Listed data projects that actually had passed projects: Beam (2/4/3), OpenDAL (3, in 2024 only), Iceberg (1 in 2026) and Airflow (1 in 2026, not performance work).
 - Spark had one idea in 2026, now blocked by a -1 vote.
 - Arrow, Flink, Calcite, Druid and Pinot had no ticket labelled for GSoC and no passed project.
+- **Added 2026-12-25 (verified on the Arrow dev list):** asked about GSoC, Arrow PMC member Antoine Pitrou replied on 2026-02-24: "We haven't participated in previous years and I don't think any of the Arrow subprojects or implementations is planning to participate this year, sorry." (https://lists.apache.org/thread/722m8w7x8c8zxrxvd2o3mym840yc3v9z; an earlier reply on 2026-02-06 said the same, https://lists.apache.org/thread/dskxtly8ltcqbvymsxnjs2y9rsvnt322). An Arrow project under the ASF umbrella therefore needs an Arrow committer who agrees to mentor; nobody has been asked for 2027. See `preparation-roadmap.md`.
 - Best precedent: "Improving Iceberg Read Performance" (2026, mentor Russell Spitzer). It was the contributor's own idea, built through earlier PRs, a proof of concept and a dev-list vote.
 
 3. DATAFUSION was its own org in 2025 only (2 passed). It did not apply in 2026 because nobody volunteered to run it. A 2027 thread is open (#28223), with no volunteer administrator in the comments I read. Its two ideas belong to another contributor, so do not take them over.

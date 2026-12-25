@@ -1,0 +1,28 @@
+diff --git a/kernel/src/log_replay/mod.rs b/kernel/src/log_replay/mod.rs
+index 2aa52cd..8dbbec5 100644
+--- a/kernel/src/log_replay/mod.rs
++++ b/kernel/src/log_replay/mod.rs
+@@ -28,8 +28,8 @@ use crate::{EngineData, KernelResult};
+ /// of adds and removes during log replay.
+ #[derive(Debug, Hash, Eq, PartialEq, Clone)]
+ pub struct FileActionKey {
+-    path: String,
+-    dv_unique_id: Option<String>,
++    path: Box<str>,
++    dv_unique_id: Option<Box<str>>,
+ }
+ 
+ impl FileActionKey {
+@@ -38,8 +38,10 @@ impl FileActionKey {
+     ///
+     /// [`DeletionVectorDescriptor::unique_id_for`]: crate::actions::deletion_vector::DeletionVectorDescriptor::unique_id_for
+     pub fn new(path: impl Into<String>, dv_unique_id: Option<String>) -> Self {
+-        let path = path.into();
+-        Self { path, dv_unique_id }
++        Self {
++            path: path.into().into_boxed_str(),
++            dv_unique_id: dv_unique_id.map(String::into_boxed_str),
++        }
+     }
+ 
+     /// The data file path, as stored on the action.

@@ -1,0 +1,22 @@
+== ALP+2
+    58.47%  micro-base  micro-base         [.] _RINvNtCskGuhbq0KGE5_12vortex_array7patches8take_mapymEB4_
+    10.17%  micro-base  micro-base         [.] _RNvXNtNtNtCskGuhbq0KGE5_12vortex_array6arrays4dict5blockINtB2_6GathermxENtNtB8_5block11BlockSource4fillB8_
+     5.59%  micro-base  micro-base         [.] _RINvNtCskGuhbq0KGE5_12vortex_array7patches8take_mapytEB4_
+     3.86%  micro-base  micro-base         [.] _RINvNtNtNtNtCskGuhbq0KGE5_12vortex_array6arrays11fixed_width4take4avx29take_avx2Ahj8_mEBa_
+     3.30%  micro-base  libc.so.6          [.] __memmove_avx512_unaligned_erms
+     2.29%  micro-base  micro-base         [.] _RINvNvXs2_NtNtCsb9cWLIq7WsT_13fearless_simd9generated6avx512NtB8_6Avx512NtNtBa_10simd_trait4Simd9vectorize16vectorize_avx5
+     2.07%  micro-base  micro-base         [.] _RNvMs3_NtCskWtXOetqNL9_9hashbrown3mapINtB5_7HashMapyjE6insertCskGuhbq0KGE5_12vortex_array.llvm.10035846532943476948
+     1.57%  micro-base  micro-base         [.] _RINvNvXs2_NtNtCsb9cWLIq7WsT_13fearless_simd9generated6avx512NtB8_6Avx512NtNtBa_10simd_trait4Simd9vectorize16vectorize_avx5
+     1.40%  micro-base  micro-base         [.] _RNvXNtNtCsimkEhYBUH24_10vortex_alp3alp5blockINtB2_6DecodedENtNtCskGuhbq0KGE5_12vortex_array5block7BlockOp7processB6_
+     1.29%  micro-base  micro-base         [.] _RNvMNtNtCskGuhbq0KGE5_12vortex_array5block8validityNtB2_13BlockValidity3set
+== FoR
+    24.82%  micro-base  micro-base         [.] _RNvXNtNtNtCskGuhbq0KGE5_12vortex_array6arrays4dict5blockINtB2_6GathermxENtNtB8_5block11BlockSource4fillB8_
+    14.14%  micro-base  micro-base         [.] _RNvNtNtNtCsfM61w5alaSU_9fastlanes10bitpacking16unpack_width_u643w183run
+    12.41%  micro-base  micro-base         [.] _RINvNtNtNtNtCskGuhbq0KGE5_12vortex_array6arrays11fixed_width4take4avx29take_avx2Ahj8_mEBa_
+    10.53%  micro-base  micro-base         [.] _RNvXs3_NtCseNN62ay4g6k_16vortex_fastlanes5blockINtB5_12AddReferencexENtNtCskGuhbq0KGE5_12vortex_array5block7BlockOp7proces
+     7.79%  micro-base  micro-base         [.] _RNvNtNtNtCsfM61w5alaSU_9fastlanes4ffor20unfor_pack_width_u643w183run
+     3.32%  micro-base  micro-base         [.] _RNvNtNtNtCsfM61w5alaSU_9fastlanes10bitpacking16unpack_width_u643w173run
+     2.60%  micro-base  micro-base         [.] _RINvNtNtNtCskGuhbq0KGE5_12vortex_array6arrays4dict5block14gather_checkedtxQNtNtB8_5block8BlockOutEB8_
+     2.02%  micro-base  micro-base         [.] _RNvMNtNtCskGuhbq0KGE5_12vortex_array5block7programNtB2_12BlockProgram10run_blocks
+     1.44%  micro-base  micro-base         [.] _RNvNtNtNtCsfM61w5alaSU_9fastlanes10bitpacking16unpack_width_u643w163run
+     1.44%  micro-base  micro-base         [.] _RNvNtNtNtCsfM61w5alaSU_9fastlanes4ffor20unfor_pack_width_u643w173run

@@ -1,0 +1,3 @@
+v3.2.1 1000 chunks; ctx switches (vol,invol): write 3 32  read 2 15
+main(3.5.0) 1000 chunks; ctx switches (vol,invol): write 2027 1224  read 2036 1145
+optA2 1000 chunks; ctx switches (vol,invol): write 6 30  read 3 17

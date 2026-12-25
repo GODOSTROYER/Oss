@@ -1,0 +1,50 @@
+== compress real-valued f64, 3000 distinct
+root: vortex.alprd(f64, len=65536) nbytes=464.10 kB (100.00%)
+  left_parts: fastlanes.bitpacked.v2(u16, len=65536) nbytes=24.58 kB (5.30%)
+  right_parts: fastlanes.bitpacked.v2(u64, len=65536) nbytes=434.18 kB (93.55%)
+  patch_indices: vortex.primitive(u16, len=1305) nbytes=2.61 kB (0.56%)
+  patch_values: vortex.primitive(u16, len=1305) nbytes=2.61 kB (0.56%)
+  patch_chunk_offsets: vortex.primitive(u16, len=64) nbytes=128 B (0.03%)
+== compress 2-decimal f64, 3000 distinct, 2% real-valued
+root: vortex.alp(f64, len=65536) nbytes=118.76 kB (100.00%)
+  encoded: vortex.dict(i64, len=65536) nbytes=105.98 kB (89.24%)
+    codes: fastlanes.bitpacked.v2(u16, len=65536) nbytes=98.30 kB (92.75%) [nulls=0, min=0u16, max=2937u16]
+    values: fastlanes.bitpacked.v2(i64, len=2938) nbytes=7.68 kB (7.25%) [nulls=0, min=1236i64, max=899859i64]
+  patch_indices: vortex.primitive(u16, len=1265) nbytes=2.53 kB (2.13%)
+  patch_values: vortex.primitive(f64, len=1265) nbytes=10.12 kB (8.52%)
+  patch_chunk_offsets: vortex.primitive(u16, len=64) nbytes=128 B (0.11%)
+== compress i64 10^15 + rand(10^9), 3000 distinct
+root: vortex.dict(i64, len=65536) nbytes=109.82 kB (100.00%)
+  codes: fastlanes.bitpacked.v2(u16, len=65536) nbytes=98.30 kB (89.51%) [nulls=0, min=0u16, max=2999u16]
+  values: fastlanes.for.v2(i64, len=3000) nbytes=11.52 kB (10.49%)
+    encoded: fastlanes.bitpacked.v2(i64, len=3000) nbytes=11.52 kB (100.00%) [nulls=0, min=0i64, max=999673220
+== written real_f64 3000 distinct, file bytes 3760728
+root: vortex.struct({a=f64?}, len=65536) nbytes=938.93 kB (100.00%)
+  a: vortex.slice(f64?, len=65536) nbytes=938.93 kB (100.00%) [all_valid]
+    child: vortex.alprd(f64?, len=131072) nbytes=938.93 kB (100.00%) [all_valid]
+      left_parts: fastlanes.bitpacked.v2(u16?, len=131072) nbytes=49.15 kB (5.23%) [all_valid]
+      right_parts: fastlanes.bitpacked.v2(u64, len=131072) nbytes=868.35 kB (92.48%)
+      patch_indices: vortex.primitive(u32, len=3528) nbytes=14.11 kB (1.50%)
+      patch_values: vortex.primitive(u16, len=3528) nbytes=7.06 kB (0.75%)
+      patch_chunk_offsets: vortex.primitive(u16, len=128) nbytes=256 B (0.03%)
+== written real_f64 9000 distinct, file bytes 3745500
+root: vortex.struct({a=f64?}, len=65536) nbytes=935.12 kB (100.00%)
+  a: vortex.slice(f64?, len=65536) nbytes=935.12 kB (100.00%) [all_valid]
+    child: vortex.alprd(f64?, len=131072) nbytes=935.12 kB (100.00%) [all_valid]
+      left_parts: fastlanes.bitpacked.v2(u16?, len=131072) nbytes=49.15 kB (5.26%) [all_valid]
+      right_parts: fastlanes.bitpacked.v2(u64, len=131072) nbytes=868.35 kB (92.86%)
+      patch_indices: vortex.primitive(u32, len=2893) nbytes=11.57 kB (1.24%)
+      patch_values: vortex.primitive(u16, len=2893) nbytes=5.79 kB (0.62%)
+      patch_chunk_offsets: vortex.primitive(u16, len=128) nbytes=256 B (0.03%)
+== written i64 3000 distinct, file bytes 836868
+root: vortex.struct({a=i64?}, len=65536) nbytes=109.82 kB (100.00%)
+  a: vortex.dict(i64?, len=65536) nbytes=109.82 kB (100.00%) [all_valid]
+    codes: fastlanes.bitpacked.v2(u16?, len=65536) nbytes=98.30 kB (89.51%) [all_valid]
+    values: fastlanes.for.v2(i64?, len=3000) nbytes=11.52 kB (10.49%) [all_valid]
+      encoded: fastlanes.bitpacked.v2(i64?, len=3000) nbytes=11.52 kB (100.00%) [nulls=0, min=0i64, max=999471
+== written i64 9000 distinct, file bytes 1060204
+root: vortex.struct({a=i64?}, len=65536) nbytes=149.25 kB (100.00%)
+  a: vortex.dict(i64?, len=65536) nbytes=149.25 kB (100.00%) [all_valid]
+    codes: fastlanes.bitpacked.v2(u16?, len=65536) nbytes=114.69 kB (76.84%) [all_valid]
+    values: fastlanes.for.v2(i64?, len=9000) nbytes=34.56 kB (23.16%) [all_valid]
+      encoded: fastlanes.bitpacked.v2(i64?, len=9000) nbytes=34.56 kB (100.00%) [nulls=0, min=0i64, max=999832

@@ -1,0 +1,221 @@
+### numpy (backend output on main)
+int 1d           | ndarray<int64>(3,)=[1, 2, 3]
+int 2d           | ndarray<int64>(2, 2)=[1, 2, 3]
+float            | ndarray<float64>(2,)=[1.5, 2.5]
+bool             | ndarray<bool>(2,)=[True, False]
+tuple            | ndarray<int64>(2,)=[1, 2]
+list of tuples   | ndarray<int64>(2, 2)=[1, 2, 3]
+nan/inf          | ndarray<float64>(2,)=[nan, inf]
+float rounding   | ndarray<float64>(2,)=[0.1, 1e+300]
+len1             | ndarray<int64>(1,)=[5]
+int>int32        | ndarray<int64>(2,)=[2147483648, 2147483649]
+int32+int64 mix  | ndarray<int64>(2,)=[1, 1099511627776]
+int64+int32 mix  | ndarray<int64>(2,)=[1099511627776, 1]
+uint64 uniform   | ndarray<uint64>(2,)=[9223372036854775808, 9223372036854775809]
+int64+uint64     | obj(2,)[ndarray<int64>()=[1], ndarray<uint64>()=[9223372036854775808]]
+uint64+int64     | obj(2,)[ndarray<uint64>()=[9223372036854775808], ndarray<int64>()=[1]]
+>uint64          | obj(2,)[18446744073709551616, 18446744073709551616]
+>uint64 mix      | obj(2,)[ndarray<int64>()=[1], obj()[18446744073709551616]]
+2d int64+uint64  | obj(2,)[ndarray<int64>(2,)=[1, 2], obj(2,)[ndarray<int64>()=[3], ndarray<uint64>()=[9223372036854775808]]]
+int+float        | obj(2,)[ndarray<int64>()=[1], ndarray<float64>()=[2.5]]
+bool+int         | obj(2,)[ndarray<bool>()=[True], ndarray<int64>()=[1]]
+ragged           | obj(2,)[ndarray<int64>(2,)=[1, 2], ndarray<int64>(1,)=[3]]
+ragged inner     | obj(2,)[ndarray<int64>(1, 2)=[1, 2], ndarray<int64>(1, 3)=[3, 4, 5]]
+empty            | obj(0,)[]
+nested empty     | obj(1, 0)[]
+nested empties   | obj(2, 0)[]
+None             | obj(2,)[ndarray<int64>()=[1], None]
+None row         | obj(2,)[ndarray<int64>(2,)=[1, 2], None]
+all None         | obj(2,)[None, None]
+str              | obj(2,)['a', 'bcd']
+bytes            | obj(2,)[b'a', b'bcd']
+list of dict     | obj(2,)[{'a': array([1, 2])}, {'a': array([3, 4])}]
+np scalars       | ndarray<int64>(2,)=[1, 2]
+np arrays        | ndarray<int64>(2, 2)=[0, 1, 0]
+depth mix        | obj(2,)[ndarray<int64>()=[1], ndarray<int64>(2,)=[2, 3]]
+--- kwargs
+{'dtype': <class 'numpy.float32'>} int 2d         | ndarray<float32>(2, 2)=[1.0, 2.0, 3.0]
+{'dtype': <class 'numpy.float32'>} float          | ndarray<float32>(2,)=[1.5, 2.5]
+{'dtype': <class 'numpy.float32'>} bool           | ndarray<float32>(2,)=[1.0, 0.0]
+{'dtype': <class 'numpy.float32'>} int8 ovf       | ndarray<float32>(2,)=[1.0, 300.0]
+{'dtype': <class 'numpy.float32'>} int32+int64 mix | ndarray<float32>(2,)=[1.0, 1099511627776.0]
+{'dtype': <class 'numpy.float32'>} int64+uint64   | ndarray<float32>(2,)=[1.0, 9.223372036854776e+18]
+{'dtype': <class 'numpy.float32'>} 2**24+1        | ndarray<float32>(2,)=[16777216.0, 1.0]
+{'dtype': <class 'numpy.int8'>} int 2d         | ndarray<int8>(2, 2)=[1, 2, 3]
+{'dtype': <class 'numpy.int8'>} float          | ndarray<int8>(2,)=[1, 2]
+{'dtype': <class 'numpy.int8'>} bool           | ndarray<int8>(2,)=[1, 0]
+{'dtype': <class 'numpy.int8'>} int8 ovf       | OverflowError: Python integer 300 out of bounds for int8
+{'dtype': <class 'numpy.int8'>} int32+int64 mix | OverflowError: Python integer 1099511627776 out of bounds for int8
+{'dtype': <class 'numpy.int8'>} int64+uint64   | OverflowError: Python int too large to convert to C long
+{'dtype': <class 'numpy.int8'>} 2**24+1        | OverflowError: Python integer 16777217 out of bounds for int8
+{'dtype': <class 'object'>} int 2d         | obj(2, 2)[1, 2, 3]
+{'dtype': <class 'object'>} float          | obj(2,)[1.5, 2.5]
+{'dtype': <class 'object'>} bool           | obj(2,)[True, False]
+{'dtype': <class 'object'>} int8 ovf       | obj(2,)[1, 300]
+{'dtype': <class 'object'>} int32+int64 mix | obj(2,)[1, 1099511627776]
+{'dtype': <class 'object'>} int64+uint64   | obj(2,)[1, 9223372036854775808]
+{'dtype': <class 'object'>} 2**24+1        | obj(2,)[16777217, 1]
+{'dtype': <class 'str'>} int 2d         | obj(2,)[ndarray<str32>(2,)=['1', '2'], obj(2,)[ndarray<str32>()=['3'], ndarray<str64>()=['40']]]
+{'dtype': <class 'str'>} float          | ndarray<str96>(2,)=['1.5', '2.5']
+{'dtype': <class 'str'>} bool           | obj(2,)[ndarray<str128>()=['True'], ndarray<str160>()=['False']]
+{'dtype': <class 'str'>} int8 ovf       | obj(2,)[ndarray<str32>()=['1'], ndarray<str96>()=['300']]
+{'dtype': <class 'str'>} int32+int64 mix | obj(2,)[ndarray<str32>()=['1'], ndarray<str416>()=['1099511627776']]
+{'dtype': <class 'str'>} int64+uint64   | obj(2,)[ndarray<str32>()=['1'], ndarray<str608>()=['9223372036854775808']]
+{'dtype': <class 'str'>} 2**24+1        | obj(2,)[ndarray<str256>()=['16777217'], ndarray<str32>()=['1']]
+{'order': 'F'} int 2d         | ndarray<int64>(2, 2)=[1, 2, 3]
+{'order': 'F'} float          | ndarray<float64>(2,)=[1.5, 2.5]
+{'order': 'F'} bool           | ndarray<bool>(2,)=[True, False]
+{'order': 'F'} int8 ovf       | ndarray<int64>(2,)=[1, 300]
+{'order': 'F'} int32+int64 mix | ndarray<int64>(2,)=[1, 1099511627776]
+{'order': 'F'} int64+uint64   | obj(2,)[ndarray<int64>()=[1], ndarray<uint64>()=[9223372036854775808]]
+{'order': 'F'} 2**24+1        | ndarray<int64>(2,)=[16777217, 1]
+### jax (backend output on main)
+int 1d           | ArrayImpl<int32>(3,) weak=True=[1, 2, 3]
+int 2d           | ArrayImpl<int32>(2, 2) weak=True=[1, 2, 3]
+float            | ArrayImpl<float32>(2,) weak=True=[1.5, 2.5]
+bool             | ArrayImpl<bool>(2,) weak=False=[True, False]
+tuple            | ArrayImpl<int32>(2,) weak=True=[1, 2]
+list of tuples   | ArrayImpl<int32>(2, 2) weak=True=[1, 2, 3]
+nan/inf          | ArrayImpl<float32>(2,) weak=True=[nan, inf]
+float rounding   | ArrayImpl<float32>(2,) weak=True=[0.10000000149011612, inf]
+len1             | ArrayImpl<int32>(1,) weak=True=[5]
+int>int32        | OverflowError: Python int 2147483648 too large to convert to int32
+int32+int64 mix  | OverflowError: Python int 1099511627776 too large to convert to int32
+int64+int32 mix  | OverflowError: Python int 1099511627776 too large to convert to int32
+uint64 uniform   | OverflowError: Python int 9223372036854775808 too large to convert to int32
+int64+uint64     | OverflowError: Python int 9223372036854775808 too large to convert to int32
+uint64+int64     | OverflowError: Python int 9223372036854775808 too large to convert to int32
+>uint64          | OverflowError: Python int 18446744073709551616 too large to convert to int32
+>uint64 mix      | OverflowError: Python int 18446744073709551616 too large to convert to int32
+2d int64+uint64  | OverflowError: Python int 9223372036854775808 too large to convert to int32
+int+float        | list[ArrayImpl<int32>() weak=True=[1], ArrayImpl<float32>() weak=True=[2.5]]
+bool+int         | list[ArrayImpl<bool>() weak=False=[True], ArrayImpl<int32>() weak=True=[1]]
+ragged           | list[ArrayImpl<int32>(2,) weak=True=[1, 2], ArrayImpl<int32>(1,) weak=True=[3]]
+ragged inner     | list[ArrayImpl<int32>(1, 2) weak=True=[1, 2], ArrayImpl<int32>(1, 3) weak=True=[3, 4, 5]]
+empty            | list[]
+nested empty     | list[list[]]
+nested empties   | list[list[], list[]]
+None             | list[ArrayImpl<int32>() weak=True=[1], None]
+None row         | list[ArrayImpl<int32>(2,) weak=True=[1, 2], None]
+all None         | list[None, None]
+str              | list['a', 'bcd']
+bytes            | list[b'a', b'bcd']
+list of dict     | list[{'a': Array([1, 2], dtype=int32, weak_type=True)}, {'a': Array([3, 4], dtype=int32, weak_type=True)}]
+np scalars       | ArrayImpl<int32>(2,) weak=False=[1, 2]
+np arrays        | ArrayImpl<int32>(2, 2) weak=False=[0, 1, 0]
+depth mix        | list[ArrayImpl<int32>() weak=True=[1], ArrayImpl<int32>(2,) weak=True=[2, 3]]
+--- kwargs
+{'dtype': <class 'jax.numpy.float32'>} int 2d         | ArrayImpl<float32>(2, 2) weak=False=[1.0, 2.0, 3.0]
+{'dtype': <class 'jax.numpy.float32'>} float          | ArrayImpl<float32>(2,) weak=False=[1.5, 2.5]
+{'dtype': <class 'jax.numpy.float32'>} bool           | ArrayImpl<float32>(2,) weak=False=[1.0, 0.0]
+{'dtype': <class 'jax.numpy.float32'>} int8 ovf       | ArrayImpl<float32>(2,) weak=False=[1.0, 300.0]
+{'dtype': <class 'jax.numpy.float32'>} int32+int64 mix | ArrayImpl<float32>(2,) weak=False=[1.0, 1099511627776.0]
+{'dtype': <class 'jax.numpy.float32'>} int64+uint64   | ArrayImpl<float32>(2,) weak=False=[1.0, 9.223372036854776e+18]
+{'dtype': <class 'jax.numpy.float32'>} 2**24+1        | ArrayImpl<float32>(2,) weak=False=[16777216.0, 1.0]
+{'dtype': <class 'jax.numpy.int8'>} int 2d         | ArrayImpl<int8>(2, 2) weak=False=[1, 2, 3]
+{'dtype': <class 'jax.numpy.int8'>} float          | ArrayImpl<int8>(2,) weak=False=[1, 2]
+{'dtype': <class 'jax.numpy.int8'>} bool           | ArrayImpl<int8>(2,) weak=False=[1, 0]
+{'dtype': <class 'jax.numpy.int8'>} int8 ovf       | OverflowError: Python integer 300 out of bounds for int8
+{'dtype': <class 'jax.numpy.int8'>} int32+int64 mix | OverflowError: Python integer 1099511627776 out of bounds for int8
+{'dtype': <class 'jax.numpy.int8'>} int64+uint64   | OverflowError: Python int too large to convert to C long
+{'dtype': <class 'jax.numpy.int8'>} 2**24+1        | OverflowError: Python integer 16777217 out of bounds for int8
+### jax64 (backend output on main)
+int 1d           | ArrayImpl<int64>(3,) weak=True=[1, 2, 3]
+int 2d           | ArrayImpl<int64>(2, 2) weak=True=[1, 2, 3]
+float            | ArrayImpl<float64>(2,) weak=True=[1.5, 2.5]
+bool             | ArrayImpl<bool>(2,) weak=False=[True, False]
+tuple            | ArrayImpl<int64>(2,) weak=True=[1, 2]
+list of tuples   | ArrayImpl<int64>(2, 2) weak=True=[1, 2, 3]
+nan/inf          | ArrayImpl<float64>(2,) weak=True=[nan, inf]
+float rounding   | ArrayImpl<float64>(2,) weak=True=[0.1, 1e+300]
+len1             | ArrayImpl<int64>(1,) weak=True=[5]
+int>int32        | ArrayImpl<int64>(2,) weak=True=[2147483648, 2147483649]
+int32+int64 mix  | ArrayImpl<int64>(2,) weak=True=[1, 1099511627776]
+int64+int32 mix  | ArrayImpl<int64>(2,) weak=True=[1099511627776, 1]
+uint64 uniform   | OverflowError: Python int 9223372036854775808 too large to convert to int64
+int64+uint64     | OverflowError: Python int 9223372036854775808 too large to convert to int64
+uint64+int64     | OverflowError: Python int 9223372036854775808 too large to convert to int64
+>uint64          | OverflowError: Python int 18446744073709551616 too large to convert to int64
+>uint64 mix      | OverflowError: Python int 18446744073709551616 too large to convert to int64
+2d int64+uint64  | OverflowError: Python int 9223372036854775808 too large to convert to int64
+int+float        | list[ArrayImpl<int64>() weak=True=[1], ArrayImpl<float64>() weak=True=[2.5]]
+bool+int         | list[ArrayImpl<bool>() weak=False=[True], ArrayImpl<int64>() weak=True=[1]]
+ragged           | list[ArrayImpl<int64>(2,) weak=True=[1, 2], ArrayImpl<int64>(1,) weak=True=[3]]
+ragged inner     | list[ArrayImpl<int64>(1, 2) weak=True=[1, 2], ArrayImpl<int64>(1, 3) weak=True=[3, 4, 5]]
+empty            | list[]
+nested empty     | list[list[]]
+nested empties   | list[list[], list[]]
+None             | list[ArrayImpl<int64>() weak=True=[1], None]
+None row         | list[ArrayImpl<int64>(2,) weak=True=[1, 2], None]
+all None         | list[None, None]
+str              | list['a', 'bcd']
+bytes            | list[b'a', b'bcd']
+list of dict     | list[{'a': Array([1, 2], dtype=int64, weak_type=True)}, {'a': Array([3, 4], dtype=int64, weak_type=True)}]
+np scalars       | ArrayImpl<int64>(2,) weak=False=[1, 2]
+np arrays        | ArrayImpl<int64>(2, 2) weak=False=[0, 1, 0]
+depth mix        | list[ArrayImpl<int64>() weak=True=[1], ArrayImpl<int64>(2,) weak=True=[2, 3]]
+--- kwargs
+{'dtype': <class 'jax.numpy.float32'>} int 2d         | ArrayImpl<float32>(2, 2) weak=False=[1.0, 2.0, 3.0]
+{'dtype': <class 'jax.numpy.float32'>} float          | ArrayImpl<float32>(2,) weak=False=[1.5, 2.5]
+{'dtype': <class 'jax.numpy.float32'>} bool           | ArrayImpl<float32>(2,) weak=False=[1.0, 0.0]
+{'dtype': <class 'jax.numpy.float32'>} int8 ovf       | ArrayImpl<float32>(2,) weak=False=[1.0, 300.0]
+{'dtype': <class 'jax.numpy.float32'>} int32+int64 mix | ArrayImpl<float32>(2,) weak=False=[1.0, 1099511627776.0]
+{'dtype': <class 'jax.numpy.float32'>} int64+uint64   | ArrayImpl<float32>(2,) weak=False=[1.0, 9.223372036854776e+18]
+{'dtype': <class 'jax.numpy.float32'>} 2**24+1        | ArrayImpl<float32>(2,) weak=False=[16777216.0, 1.0]
+{'dtype': <class 'jax.numpy.int8'>} int 2d         | ArrayImpl<int8>(2, 2) weak=False=[1, 2, 3]
+{'dtype': <class 'jax.numpy.int8'>} float          | ArrayImpl<int8>(2,) weak=False=[1, 2]
+{'dtype': <class 'jax.numpy.int8'>} bool           | ArrayImpl<int8>(2,) weak=False=[1, 0]
+{'dtype': <class 'jax.numpy.int8'>} int8 ovf       | OverflowError: Python integer 300 out of bounds for int8
+{'dtype': <class 'jax.numpy.int8'>} int32+int64 mix | OverflowError: Python integer 1099511627776 out of bounds for int8
+{'dtype': <class 'jax.numpy.int8'>} int64+uint64   | OverflowError: Python int too large to convert to C long
+{'dtype': <class 'jax.numpy.int8'>} 2**24+1        | OverflowError: Python integer 16777217 out of bounds for int8
+### tf (backend output on main)
+int 1d           | EagerTensor<int32>(3,)=[1, 2, 3]
+int 2d           | EagerTensor<int32>(2, 2)=[1, 2, 3]
+float            | EagerTensor<float32>(2,)=[1.5, 2.5]
+bool             | EagerTensor<bool>(2,)=[True, False]
+tuple            | EagerTensor<int32>(2,)=[1, 2]
+list of tuples   | EagerTensor<int32>(2, 2)=[1, 2, 3]
+nan/inf          | EagerTensor<float32>(2,)=[nan, inf]
+float rounding   | ValueError: Can't convert Python sequence with a value out of range for a double-p
+len1             | EagerTensor<int32>(1,)=[5]
+int>int32        | EagerTensor<int64>(2,)=[2147483648, 2147483649]
+int32+int64 mix  | list[EagerTensor<int32>()=[1], EagerTensor<int64>()=[1099511627776]]
+int64+int32 mix  | list[EagerTensor<int64>()=[1099511627776], EagerTensor<int32>()=[1]]
+uint64 uniform   | ValueError: Can't convert Python sequence with out-of-range integer to Tensor.
+int64+uint64     | ValueError: Can't convert Python sequence with out-of-range integer to Tensor.
+uint64+int64     | ValueError: Can't convert Python sequence with out-of-range integer to Tensor.
+>uint64          | ValueError: Can't convert Python sequence with out-of-range integer to Tensor.
+>uint64 mix      | ValueError: Can't convert Python sequence with out-of-range integer to Tensor.
+2d int64+uint64  | ValueError: Can't convert Python sequence with out-of-range integer to Tensor.
+int+float        | list[EagerTensor<int32>()=[1], EagerTensor<float32>()=[2.5]]
+bool+int         | list[EagerTensor<bool>()=[True], EagerTensor<int32>()=[1]]
+ragged           | RaggedTensor<int32>(2, None)=[<tf.RaggedTensor [[1, 2], [3]]>]
+ragged inner     | list[EagerTensor<int32>(1, 2)=[1, 2], EagerTensor<int32>(1, 3)=[3, 4, 5]]
+empty            | list[]
+nested empty     | list[list[]]
+nested empties   | list[list[], list[]]
+None             | list[EagerTensor<int32>()=[1], None]
+None row         | list[EagerTensor<int32>(2,)=[1, 2], None]
+all None         | list[None, None]
+str              | EagerTensor<string>(2,)=[b'a', b'bcd']
+bytes            | EagerTensor<string>(2,)=[b'a', b'bcd']
+list of dict     | list[{'a': <tf.Tensor: shape=(2,), dtype=int32, numpy=array([1, 2, {'a': <tf.Tensor: shape=(2,), dtype=int32, numpy=array([3, 4]
+np scalars       | EagerTensor<int64>(2,)=[1, 2]
+np arrays        | EagerTensor<int64>(2, 2)=[0, 1, 0]
+depth mix        | list[EagerTensor<int32>()=[1], EagerTensor<int32>(2,)=[2, 3]]
+--- kwargs
+{'dtype': tf.float32} int 2d         | EagerTensor<float32>(2, 2)=[1.0, 2.0, 3.0]
+{'dtype': tf.float32} float          | EagerTensor<float32>(2,)=[1.5, 2.5]
+{'dtype': tf.float32} bool           | EagerTensor<float32>(2,)=[1.0, 0.0]
+{'dtype': tf.float32} int8 ovf       | EagerTensor<float32>(2,)=[1.0, 300.0]
+{'dtype': tf.float32} int32+int64 mix | EagerTensor<float32>(2,)=[1.0, 1099511627776.0]
+{'dtype': tf.float32} int64+uint64   | EagerTensor<float32>(2,)=[1.0, 9.223372036854776e+18]
+{'dtype': tf.float32} 2**24+1        | EagerTensor<float32>(2,)=[16777216.0, 1.0]
+{'dtype': tf.int8} int 2d         | EagerTensor<int8>(2, 2)=[1, 2, 3]
+{'dtype': tf.int8} float          | TypeError: Cannot convert 1.5 to EagerTensor of dtype int8
+{'dtype': tf.int8} bool           | TypeError: Cannot convert True to EagerTensor of dtype int8
+{'dtype': tf.int8} int8 ovf       | EagerTensor<int8>(2,)=[1, 44]
+{'dtype': tf.int8} int32+int64 mix | EagerTensor<int8>(2,)=[1, 0]
+{'dtype': tf.int8} int64+uint64   | ValueError: Can't convert Python sequence with out-of-range integer to Tensor.
+{'dtype': tf.int8} 2**24+1        | EagerTensor<int8>(2,)=[1, 1]

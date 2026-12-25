@@ -1,0 +1,11 @@
+go: downloading github.com/onsi/ginkgo/v2 v2.36.0
+go: downloading github.com/onsi/gomega v1.44.0
+go: downloading github.com/google/cel-go v0.30.0
+go: downloading k8s.io/apiserver v0.36.8
+go: downloading google.golang.org/genproto/googleapis/api v0.0.0-20260128011058-8636f8732409
+go: downloading golang.org/x/tools v0.53.0
+go: downloading golang.org/x/exp v0.0.0-20251219203646-944ab1f22d93
+go: downloading google.golang.org/genproto/googleapis/rpc v0.0.0-20260128011058-8636f8732409
+go: downloading golang.org/x/mod v0.43.0
+ok  	sigs.k8s.io/karpenter/pkg/controllers/node/termination	127.067s
+ok  	sigs.k8s.io/karpenter/pkg/controllers/nodeclaim/lifecycle	125.672s

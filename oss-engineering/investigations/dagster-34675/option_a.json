@@ -1,0 +1,84 @@
+{
+ "dagster": "/tmp/claude-0/s/710034618274/scratchpad/work/dagster/dagster/__init__.py",
+ "python": "3.13.18 (main, Nov 20 2026, 18:21:35) [Clang 23.1.3 ]",
+ "rows": [
+  {
+   "kind": "cron",
+   "spec": "0 6 * * *",
+   "median_ms": 0.0205,
+   "min_ms": 0.0178
+  },
+  {
+   "kind": "cron",
+   "spec": "0 9 * * 1",
+   "median_ms": 0.0182,
+   "min_ms": 0.0166
+  },
+  {
+   "kind": "cron",
+   "spec": "0 9 * * 1-5",
+   "median_ms": 0.0201,
+   "min_ms": 0.0171
+  },
+  {
+   "kind": "cron",
+   "spec": "0 0 1 * *",
+   "median_ms": 0.0184,
+   "min_ms": 0.0165
+  },
+  {
+   "kind": "cron",
+   "spec": "0 * * * *",
+   "median_ms": 0.0177,
+   "min_ms": 0.0164
+  },
+  {
+   "kind": "cron",
+   "spec": "*/15 * * * *",
+   "median_ms": 0.0187,
+   "min_ms": 0.0172
+  },
+  {
+   "kind": "cron",
+   "spec": "0 6,12 * * *",
+   "median_ms": 0.0183,
+   "min_ms": 0.0171
+  },
+  {
+   "kind": "cron",
+   "spec": "0 */6 * * *",
+   "median_ms": 0.0182,
+   "min_ms": 0.0165
+  },
+  {
+   "kind": "cron",
+   "spec": "*/15 7-18 * * 1-5",
+   "median_ms": 0.0179,
+   "min_ms": 0.0167
+  },
+  {
+   "kind": "cron",
+   "spec": "0 9 1,15 * *",
+   "median_ms": 0.0175,
+   "min_ms": 0.0156
+  },
+  {
+   "kind": "cron",
+   "spec": "0 9 15 * 1",
+   "median_ms": 0.0183,
+   "min_ms": 0.0168
+  },
+  {
+   "kind": "cron",
+   "spec": "0 0 28-31 * *",
+   "median_ms": 0.0191,
+   "min_ms": 0.0169
+  },
+  {
+   "kind": "time_window",
+   "spec": "24h",
+   "median_ms": 0.0135,
+   "min_ms": 0.0118
+  }
+ ]
+}

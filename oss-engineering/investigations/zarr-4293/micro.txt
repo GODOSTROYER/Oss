@@ -1,0 +1,10 @@
+order=C chunk=     4096 B  encode_sync med/min       2.3/      1.9 us  decode_sync     3.8/    3.1 us  empty to_thread    25.8/   19.5 us
+order=C chunk=    65536 B  encode_sync med/min       3.6/      3.3 us  decode_sync     3.7/    3.0 us  empty to_thread    24.6/   19.8 us
+order=C chunk=  1048576 B  encode_sync med/min      56.3/     53.7 us  decode_sync     3.8/    3.2 us  empty to_thread    24.8/   19.7 us
+order=C chunk= 16777216 B  encode_sync med/min    1386.6/   1315.1 us  decode_sync     3.8/    3.2 us  empty to_thread    25.9/   23.0 us
+order=C chunk= 67108864 B  encode_sync med/min   42729.4/  30627.1 us  decode_sync     3.8/    3.3 us  empty to_thread    26.1/   21.3 us
+order=F chunk=     4096 B  encode_sync med/min       3.0/      2.7 us  decode_sync     3.9/    3.4 us  empty to_thread    34.8/   21.6 us
+order=F chunk=    65536 B  encode_sync med/min      21.0/     19.5 us  decode_sync     4.8/    4.4 us  empty to_thread    35.2/   26.5 us
+order=F chunk=  1048576 B  encode_sync med/min     534.1/    423.7 us  decode_sync     4.8/    4.2 us  empty to_thread    36.2/   26.7 us
+order=F chunk= 16777216 B  encode_sync med/min   94570.6/  63619.7 us  decode_sync     4.8/    4.5 us  empty to_thread    41.6/   32.7 us
+order=F chunk= 67108864 B  encode_sync med/min  489721.2/ 355097.5 us  decode_sync     3.6/    3.0 us  empty to_thread    26.6/   20.3 us

@@ -1,0 +1,113 @@
+diff --git a/kernel/src/incremental_scan/mod.rs b/kernel/src/incremental_scan/mod.rs
+index 04d08b4..a4fc7e8 100644
+--- a/kernel/src/incremental_scan/mod.rs
++++ b/kernel/src/incremental_scan/mod.rs
+@@ -201,7 +201,7 @@ impl IncrementalScanBuilder {
+             target_version,
+             actions,
+             add_skipping,
+-            seen_file_keys: HashSet::new(),
++            pruned_adds: HashSet::new(),
+             live_adds: HashSet::new(),
+             removes: HashSet::new(),
+             errored: false,
+@@ -288,7 +288,7 @@ pub struct IncrementalScanStream {
+     target_version: Version,
+     actions: FileDataReadResultIterator,
+     add_skipping: AddSkipping,
+-    seen_file_keys: HashSet<FileActionKey>,
++    pruned_adds: HashSet<FileActionKey>,
+     live_adds: HashSet<FileActionKey>,
+     removes: HashSet<FileActionKey>,
+     errored: bool,
+@@ -312,7 +312,7 @@ impl Iterator for IncrementalScanStream {
+                 Ok(batch) => match process_batch(
+                     batch,
+                     &self.add_skipping,
+-                    &mut self.seen_file_keys,
++                    &mut self.pruned_adds,
+                     &mut self.live_adds,
+                     &mut self.removes,
+                     self.dv_normalization_root.clone(),
+@@ -626,7 +626,7 @@ impl std::fmt::Debug for IncrementalListingAgainstBase {
+ fn process_batch(
+     batch: Box<dyn EngineData>,
+     add_skipping: &AddSkipping,
+-    seen_file_keys: &mut HashSet<FileActionKey>,
++    pruned_adds: &mut HashSet<FileActionKey>,
+     live_adds: &mut HashSet<FileActionKey>,
+     removes: &mut HashSet<FileActionKey>,
+     dv_normalization_root: Option<Url>,
+@@ -645,7 +645,7 @@ fn process_batch(
+     };
+ 
+     let deduplicator = FileActionDeduplicator::new(
+-        seen_file_keys,
++        pruned_adds,
+         true, // commit batches always update the seen set
+         ADD_PATH_INDEX,
+         ADD_SIZE_INDEX,
+@@ -684,7 +684,7 @@ const NUM_GETTERS: usize = 9; // 5 add + 4 remove columns
+ // We share `FileActionDeduplicator` with the scan path but not `AddRemoveDedupVisitor`:
+ // that visitor is wired to scan-only state (`StateInfo`, `ScanMetrics`, per-row transform
+ // expressions, partition value parsing, base row id) and only outputs Adds. Removes are
+-// folded into `seen_file_keys` as a side effect and never surfaced to the caller. The
++// folded into `pruned_adds` as a side effect and never surfaced to the caller. The
+ // incremental scan needs both live Adds and Removes exposed (keyed by
+ // `(path, dv_unique_id)`), and it deliberately skips the scan-only per-row work, so a
+ // slimmer visitor is the right shape here.
+@@ -742,23 +742,25 @@ impl RowVisitor for IncrementalDedupVisitor<'_, '_> {
+                 continue;
+             };
+ 
+-            // Both Adds AND Removes update the seen set. A duplicate Add for a file
+-            // removed earlier in the range (later chronologically, since we read newest
+-            // first) must not leak through.
+-            if self.deduplicator.check_and_record_seen(key.clone()) {
++            // Both Adds AND Removes count as seen. A duplicate Add for a file removed earlier in
++            // the range (later chronologically, since we read newest first) must not leak through.
++            // The three sets are disjoint and together hold every key seen so far, so each key is
++            // stored exactly once.
++            if self.live_adds.contains(&key)
++                || self.removes.contains(&key)
++                || self.deduplicator.is_seen(&key)
++            {
+                 continue;
+             }
+ 
+-            if is_add {
+-                // Record `seen` above regardless of the predicate so an older duplicate of a
+-                // pruned file stays suppressed (newest-wins). Only inclusion in the output
+-                // and `live_adds` is gated by the stats mask.
+-                if self.keep_add[i] {
+-                    self.adds_sel[i] = true;
+-                    self.live_adds.insert(key);
+-                }
+-            } else {
++            if !is_add {
+                 self.removes.insert(key);
++            } else if self.keep_add[i] {
++                self.adds_sel[i] = true;
++                self.live_adds.insert(key);
++            } else {
++                // Remember the pruned Add so an older duplicate stays suppressed (newest-wins).
++                self.deduplicator.check_and_record_seen(key);
+             }
+         }
+ 
+diff --git a/kernel/src/log_replay/mod.rs b/kernel/src/log_replay/mod.rs
+index 2aa52cd..7006af2 100644
+--- a/kernel/src/log_replay/mod.rs
++++ b/kernel/src/log_replay/mod.rs
+@@ -155,6 +155,11 @@ impl<'seen> FileActionDeduplicator<'seen> {
+         }
+     }
+ 
++    /// Returns whether `key` was already recorded, without recording it.
++    pub(crate) fn is_seen(&self, key: &FileActionKey) -> bool {
++        self.seen_file_keys.contains(key)
++    }
++
+     /// Extracts a file action key and determines if it's an add operation.
+     /// This method examines the data at the given index using the provided getters
+     /// to identify whether a file action exists and what type it is.

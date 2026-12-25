@@ -1,0 +1,17 @@
+median over processes of per-process median; min over everything; ms
+case     store      chunk   nch variant     w_med    w_min    w_cpu    r_med    r_min    r_cpu  n
+v3zstd   memory      4000   500 fused       152.4     84.0     68.1    124.6     78.1     58.9  5
+v3zstd   memory      4000   500 inline      188.8    125.9    112.4    125.5     88.1     74.2  5
+v3zstd   memory      4000   500 main        266.5    178.6    161.9    164.0    125.5    111.5  5
+v3zstd   memory     16000   500 fused       133.8     88.6     77.0    111.5     82.8     58.3  5
+v3zstd   memory     16000   500 inline      225.3    127.6    139.7    139.0     97.5     90.7  5
+v3zstd   memory     16000   500 main        327.1    233.5    183.6    230.4    149.3    123.3  5
+v3zstd   memory     64000   250 fused       111.8     59.2     51.8     67.0     37.1     34.9  5
+v3zstd   memory     64000   250 inline      148.9     92.7     82.4     98.5     57.7     51.3  5
+v3zstd   memory     64000   250 main        181.5    105.2    110.8    116.6     88.0     71.0  5
+v3zstd   memory    256000   125 fused        65.3     42.6     41.5     51.4     27.5     23.6  5
+v3zstd   memory    256000   125 inline       93.7     55.0     52.5     67.9     31.3     34.7  5
+v3zstd   memory    256000   125 main        120.4     72.5     68.4     80.3     43.7     43.5  5
+v3zstd   memory   1024000    62 fused        72.1     50.2     40.9     91.4     47.5     44.7  5
+v3zstd   memory   1024000    62 inline       84.0     48.1     44.8     86.8     41.3     50.8  5
+v3zstd   memory   1024000    62 main        107.8     81.5     62.5    112.7     83.2     62.9  5

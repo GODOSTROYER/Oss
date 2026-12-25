@@ -1,0 +1,78 @@
+# order: main, proto(eager), proto(adaptive), main again (null control)
+== main x
+arrow_array_reader/StringArray/dictionary encoded, mandatory, no NULLs
+                        time:   [860.44 µs 924.76 µs 991.48 µs]
+arrow_array_reader/StringArray/dictionary encoded, optional, no NULLs
+                        time:   [981.45 µs 1.0543 ms 1.1162 ms]
+arrow_array_reader/StringArray/dictionary encoded, optional, half NULLs
+                        time:   [1.5917 ms 1.6954 ms 1.7929 ms]
+arrow_array_reader/BinaryArray/dictionary encoded, mandatory, no NULLs
+                        time:   [800.62 µs 863.44 µs 945.20 µs]
+arrow_array_reader/BinaryArray/dictionary encoded, optional, no NULLs
+                        time:   [1.2276 ms 1.2538 ms 1.2771 ms]
+arrow_array_reader/BinaryArray/dictionary encoded, optional, half NULLs
+                        time:   [1.5989 ms 1.6687 ms 1.7327 ms]
+arrow_array_reader/BinaryArray/dictionary encoded, mandatory, no NULLs, large values
+                        time:   [120.53 ms 124.00 ms 127.65 ms]
+== proto eager
+arrow_array_reader/StringArray/dictionary encoded, mandatory, no NULLs
+                        time:   [932.58 µs 977.62 µs 1.0251 ms]
+arrow_array_reader/StringArray/dictionary encoded, optional, no NULLs
+                        time:   [1.1804 ms 1.2402 ms 1.3005 ms]
+arrow_array_reader/StringArray/dictionary encoded, optional, half NULLs
+                        time:   [1.7571 ms 1.8255 ms 1.8826 ms]
+arrow_array_reader/BinaryArray/dictionary encoded, mandatory, no NULLs
+                        time:   [1.0002 ms 1.0766 ms 1.1513 ms]
+arrow_array_reader/BinaryArray/dictionary encoded, optional, no NULLs
+                        time:   [997.70 µs 1.0509 ms 1.0988 ms]
+arrow_array_reader/BinaryArray/dictionary encoded, optional, half NULLs
+                        time:   [1.5436 ms 1.6331 ms 1.7097 ms]
+arrow_array_reader/BinaryArray/dictionary encoded, mandatory, no NULLs, large values
+                        time:   [121.14 ms 125.09 ms 128.81 ms]
+== proto adaptive
+arrow_array_reader/StringArray/dictionary encoded, mandatory, no NULLs
+                        time:   [872.19 µs 943.51 µs 1.0143 ms]
+arrow_array_reader/StringArray/dictionary encoded, optional, no NULLs
+                        time:   [1.2285 ms 1.2583 ms 1.2868 ms]
+arrow_array_reader/StringArray/dictionary encoded, optional, half NULLs
+                        time:   [1.2794 ms 1.3283 ms 1.3905 ms]
+arrow_array_reader/BinaryArray/dictionary encoded, mandatory, no NULLs
+                        time:   [829.25 µs 855.62 µs 882.24 µs]
+arrow_array_reader/BinaryArray/dictionary encoded, optional, no NULLs
+                        time:   [905.41 µs 982.22 µs 1.0510 ms]
+arrow_array_reader/BinaryArray/dictionary encoded, optional, half NULLs
+                        time:   [1.7571 ms 1.7777 ms 1.7972 ms]
+arrow_array_reader/BinaryArray/dictionary encoded, mandatory, no NULLs, large values
+                        time:   [60.009 ms 60.827 ms 61.689 ms]
+== main x
+arrow_array_reader/StringArray/dictionary encoded, mandatory, no NULLs
+                        time:   [878.27 µs 911.57 µs 952.53 µs]
+arrow_array_reader/StringArray/dictionary encoded, optional, no NULLs
+                        time:   [944.43 µs 974.88 µs 1.0120 ms]
+arrow_array_reader/StringArray/dictionary encoded, optional, half NULLs
+                        time:   [1.4159 ms 1.4945 ms 1.5844 ms]
+arrow_array_reader/BinaryArray/dictionary encoded, mandatory, no NULLs
+                        time:   [754.72 µs 765.69 µs 778.12 µs]
+arrow_array_reader/BinaryArray/dictionary encoded, optional, no NULLs
+                        time:   [760.21 µs 802.03 µs 858.35 µs]
+arrow_array_reader/BinaryArray/dictionary encoded, optional, half NULLs
+                        time:   [1.1004 ms 1.1731 ms 1.2513 ms]
+arrow_array_reader/BinaryArray/dictionary encoded, mandatory, no NULLs, large values
+                        time:   [72.963 ms 77.346 ms 81.437 ms]
+
+## interleaved, large values only: lower CI bound / estimate / upper
+r1 main x  time: [95.906 ms 100.54 ms 105.85 ms]
+r1 proto eager  time: [94.486 ms 99.639 ms 104.58 ms]
+r1 proto adaptive  time: [42.929 ms 46.908 ms 50.634 ms]
+r2 main x  time: [63.696 ms 68.160 ms 72.661 ms]
+r2 proto eager  time: [72.830 ms 76.793 ms 81.187 ms]
+r2 proto adaptive  time: [50.696 ms 53.049 ms 55.726 ms]
+r3 main x  time: [122.21 ms 130.64 ms 139.20 ms]
+r3 proto eager  time: [101.42 ms 106.00 ms 110.35 ms]
+r3 proto adaptive  time: [48.521 ms 51.498 ms 54.460 ms]
+r4 main x  time: [92.935 ms 95.900 ms 98.909 ms]
+r4 proto eager  time: [93.877 ms 100.56 ms 106.66 ms]
+r4 proto adaptive  time: [55.219 ms 57.087 ms 58.997 ms]
+r5 main x  time: [110.81 ms 116.31 ms 121.94 ms]
+r5 proto eager  time: [108.00 ms 112.07 ms 116.30 ms]
+r5 proto adaptive  time: [50.280 ms 51.888 ms 53.758 ms]

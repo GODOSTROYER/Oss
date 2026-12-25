@@ -1,0 +1,2 @@
+ok  	sigs.k8s.io/karpenter/pkg/controllers/node/termination	129.420s
+ok  	sigs.k8s.io/karpenter/pkg/controllers/nodeclaim/lifecycle	98.694s

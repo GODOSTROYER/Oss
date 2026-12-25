@@ -1,0 +1,9 @@
+results agree between variants: True
+nulls | query | per variant: best-min ms / best-median ms (entries scanned in filter)
+0.01   PLUS raw 100%        base  21.61/ 22.54 (1000000) | p4  12.36/ 13.11 (1000000)
+0.01   PLUS raw 50%         base  22.81/ 23.47 (1000000) | p4  15.11/ 15.90 (1000000)
+0.01   PLUS raw 1%          base  10.57/ 10.81 (1000000) | p4   9.76/ 10.12 (1000000)
+0.01   BITAND 100%          base  41.74/ 42.66 (1000000) | p4  28.56/ 31.96 (1000000)
+0.01   SUBSTR dict 100%     base  57.68/ 65.09 (1000000) | p4  50.99/ 52.04 (1000000)
+0.01   idx 50% + PLUS 100%  base  40.31/ 42.07 (1999925) | p4  39.34/ 39.78 (1999925)
+0.01   PLUS 100% + scan 50% base  40.19/ 41.92 (1999925) | p4  36.39/ 38.27 (1999925)

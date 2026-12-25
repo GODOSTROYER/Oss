@@ -1,0 +1,257 @@
+== base round 1
+0.0001 |alone 1%             |[10188]     |entries=999910   |median    7.150 ms|min    6.747 ms|alloc    473880
+0.0001 |alone 50%            |[499892]    |entries=999910   |median   18.699 ms|min   18.066 ms|alloc   1148336
+0.0001 |alone 99%            |[989839]    |entries=999910   |median   20.358 ms|min   19.587 ms|alloc   1150592
+0.0001 |alone raw 50%        |[498934]    |entries=999889   |median   23.675 ms|min   22.972 ms|alloc   1207792
+0.0001 |limit 10             |rows=10     |entries=999910   |median    8.718 ms|min    8.168 ms|alloc   1113888
+0.0001 |idx 1/10000 + scan   |[53]        |entries=999910   |median   15.622 ms|min   15.318 ms|alloc   1150352
+0.0001 |idx 1% + scan        |[5078]      |entries=999910   |median   16.833 ms|min   16.279 ms|alloc   1416096
+0.0001 |idx 1% + raw scan    |[5105]      |entries=999889   |median   21.761 ms|min   20.947 ms|alloc   1484152
+0.0001 |scan1%+scan50%       |[5102]      |entries=1999809  |median   20.642 ms|min   19.804 ms|alloc   1520288
+0.0001 |scan50%+scan50%      |[250231]    |entries=1999809  |median   30.466 ms|min   29.194 ms|alloc   2297320
+0.0001 |scan90%+scan90%      |[809848]    |entries=1999809  |median   22.607 ms|min   19.261 ms|alloc   2299960
+0.0001 |scan50% raw+dict     |[249280]    |entries=1999799  |median   27.801 ms|min   24.060 ms|alloc   2358200
+0.0001 |scan50% OR scan50%   |[749856]    |entries=1999809  |median   30.811 ms|min   23.770 ms|alloc   2297608
+0.1    |alone 1%             |[9153]      |entries=900293   |median    9.885 ms|min    8.196 ms|alloc    349760
+0.1    |alone 50%            |[450237]    |entries=900293   |median   21.019 ms|min   18.938 ms|alloc   1021504
+0.1    |alone 99%            |[891259]    |entries=900293   |median   23.358 ms|min   13.357 ms|alloc   1023616
+0.1    |alone raw 50%        |[449038]    |entries=900272   |median   16.328 ms|min   15.251 ms|alloc   1084176
+0.1    |limit 10             |rows=10     |entries=900293   |median    7.109 ms|min    6.804 ms|alloc    986168
+0.1    |idx 1/10000 + scan   |[45]        |entries=900293   |median   12.356 ms|min   11.344 ms|alloc   1028064
+0.1    |idx 1% + scan        |[4559]      |entries=900293   |median   13.257 ms|min   12.047 ms|alloc   1289720
+0.1    |idx 1% + raw scan    |[4586]      |entries=900272   |median   18.964 ms|min   18.634 ms|alloc   1352440
+0.1    |scan1%+scan50%       |[4115]      |entries=1800161  |median   23.766 ms|min   22.814 ms|alloc   1265080
+0.1    |scan50%+scan50%      |[202579]    |entries=1800161  |median   31.550 ms|min   22.388 ms|alloc   2046712
+0.1    |scan90%+scan90%      |[656346]    |entries=1800161  |median   33.301 ms|min   21.045 ms|alloc   2050368
+0.1    |scan50% raw+dict     |[202096]    |entries=1800565  |median   28.495 ms|min   23.934 ms|alloc   2109720
+0.1    |scan50% OR scan50%   |[697573]    |entries=1800161  |median   26.347 ms|min   23.829 ms|alloc   2051688
+0.5    |alone 1%             |[5069]      |entries=500615   |median    6.416 ms|min    3.874 ms|alloc    312704
+0.5    |alone 50%            |[250470]    |entries=500615   |median   13.595 ms|min   12.353 ms|alloc   1011080
+0.5    |alone 99%            |[495661]    |entries=500615   |median   14.862 ms|min   10.117 ms|alloc   1012232
+0.5    |alone raw 50%        |[249449]    |entries=500326   |median   11.534 ms|min    9.704 ms|alloc   1073752
+0.5    |limit 10             |rows=10     |entries=500615   |median    4.507 ms|min    3.858 ms|alloc    722152
+0.5    |idx 1/10000 + scan   |[23]        |entries=500615   |median    7.988 ms|min    6.604 ms|alloc   1017504
+0.5    |idx 1% + scan        |[2499]      |entries=500615   |median    7.791 ms|min    7.194 ms|alloc   1285624
+0.5    |idx 1% + raw scan    |[2576]      |entries=500326   |median    9.709 ms|min    9.238 ms|alloc   1348344
+0.5    |scan1%+scan50%       |[1270]      |entries=1000562  |median   10.093 ms|min    9.584 ms|alloc   1212608
+0.5    |scan50%+scan50%      |[62715]     |entries=1000562  |median   13.699 ms|min   13.027 ms|alloc   2024368
+0.5    |scan90%+scan90%      |[203030]    |entries=1000562  |median   15.346 ms|min   11.041 ms|alloc   2030384
+0.5    |scan50% raw+dict     |[62424]     |entries=1000941  |median   20.117 ms|min   15.332 ms|alloc   2086936
+0.5    |scan50% OR scan50%   |[437691]    |entries=1000562  |median   20.024 ms|min   18.927 ms|alloc   2033360
+== p2 round 1
+0.0001 |alone 1%             |[10188]     |entries=1000000  |median   19.199 ms|min   17.448 ms|alloc    128264
+0.0001 |alone 50%            |[499892]    |entries=1000000  |median   27.829 ms|min   27.171 ms|alloc    132152
+0.0001 |alone 99%            |[989839]    |entries=1000000  |median   27.124 ms|min   25.680 ms|alloc    136072
+0.0001 |alone raw 50%        |[498934]    |entries=1000000  |median   34.499 ms|min   32.164 ms|alloc    192072
+0.0001 |limit 10             |rows=10     |entries=256      |median    0.763 ms|min    0.616 ms|alloc    128520
+0.0001 |idx 1/10000 + scan   |[53]        |entries=101      |median    1.008 ms|min    0.885 ms|alloc    137896
+0.0001 |idx 1% + scan        |[5078]      |entries=10106    |median    3.794 ms|min    3.221 ms|alloc    552640
+0.0001 |idx 1% + raw scan    |[5105]      |entries=10106    |median    5.912 ms|min    5.648 ms|alloc    494808
+0.0001 |scan1%+scan50%       |[5102]      |entries=1015124  |median   33.480 ms|min   32.413 ms|alloc    138408
+0.0001 |scan50%+scan50%      |[250231]    |entries=1499954  |median   69.160 ms|min   68.264 ms|alloc    135064
+0.0001 |scan90%+scan90%      |[809848]    |entries=1899878  |median   75.564 ms|min   73.923 ms|alloc    136384
+0.0001 |scan50% raw+dict     |[249280]    |entries=1499134  |median   69.468 ms|min   63.038 ms|alloc    197760
+0.0001 |scan50% OR scan50%   |[749856]    |entries=2000000  |median   62.042 ms|min   55.214 ms|alloc    136040
+0.1    |alone 1%             |[9153]      |entries=1000000  |median   21.528 ms|min   19.802 ms|alloc    128128
+0.1    |alone 50%            |[450237]    |entries=1000000  |median   27.988 ms|min   26.181 ms|alloc    129256
+0.1    |alone 99%            |[891259]    |entries=1000000  |median   26.031 ms|min   24.539 ms|alloc    130312
+0.1    |alone raw 50%        |[449038]    |entries=1000000  |median   30.721 ms|min   27.742 ms|alloc    191952
+0.1    |limit 10             |rows=10     |entries=256      |median    0.636 ms|min    0.460 ms|alloc    128520
+0.1    |idx 1/10000 + scan   |[45]        |entries=101      |median    0.918 ms|min    0.693 ms|alloc    137896
+0.1    |idx 1% + scan        |[4559]      |entries=10106    |median    2.722 ms|min    2.298 ms|alloc    418008
+0.1    |idx 1% + raw scan    |[4586]      |entries=10106    |median    5.496 ms|min    4.600 ms|alloc    476624
+0.1    |scan1%+scan50%       |[4115]      |entries=1014021  |median   33.247 ms|min   31.018 ms|alloc    134328
+0.1    |scan50%+scan50%      |[202579]    |entries=1450422  |median   53.977 ms|min   48.357 ms|alloc    134712
+0.1    |scan90%+scan90%      |[656346]    |entries=1810506  |median   51.331 ms|min   49.139 ms|alloc    135792
+0.1    |scan50% raw+dict     |[202096]    |entries=1449122  |median   65.529 ms|min   64.354 ms|alloc    197432
+0.1    |scan50% OR scan50%   |[697573]    |entries=2000000  |median   67.121 ms|min   63.959 ms|alloc    135688
+0.5    |alone 1%             |[5069]      |entries=1000000  |median   22.673 ms|min   21.824 ms|alloc    127896
+0.5    |alone 50%            |[250470]    |entries=1000000  |median   27.396 ms|min   24.774 ms|alloc    128544
+0.5    |alone 99%            |[495661]    |entries=1000000  |median   27.061 ms|min   26.549 ms|alloc    129120
+0.5    |alone raw 50%        |[249449]    |entries=1000000  |median   30.566 ms|min   29.542 ms|alloc    191240
+0.5    |limit 10             |rows=10     |entries=256      |median    0.535 ms|min    0.341 ms|alloc    128320
+0.5    |idx 1/10000 + scan   |[23]        |entries=101      |median    0.848 ms|min    0.733 ms|alloc    137272
+0.5    |idx 1% + scan        |[2499]      |entries=10106    |median    2.473 ms|min    2.181 ms|alloc    408032
+0.5    |idx 1% + raw scan    |[2576]      |entries=10106    |median    5.500 ms|min    5.117 ms|alloc    470368
+0.5    |scan1%+scan50%       |[1270]      |entries=1008726  |median   35.310 ms|min   33.389 ms|alloc    134200
+0.5    |scan50%+scan50%      |[62715]     |entries=1250251  |median   47.181 ms|min   44.735 ms|alloc    134376
+0.5    |scan90%+scan90%      |[203030]    |entries=1450509  |median   51.287 ms|min   47.762 ms|alloc    134712
+0.5    |scan50% raw+dict     |[62424]     |entries=1250219  |median   48.697 ms|min   47.117 ms|alloc    197096
+0.5    |scan50% OR scan50%   |[437691]    |entries=2000000  |median   56.214 ms|min   52.977 ms|alloc    135064
+== p2b round 1
+0.0001 |alone 1%             |[10188]     |entries=1000000  |median    4.748 ms|min    4.371 ms|alloc    130000
+0.0001 |alone 50%            |[499892]    |entries=1000000  |median   14.108 ms|min   13.781 ms|alloc    133888
+0.0001 |alone 99%            |[989839]    |entries=1000000  |median   12.735 ms|min    7.860 ms|alloc    137808
+0.0001 |alone raw 50%        |[498934]    |entries=1000000  |median   17.117 ms|min   15.995 ms|alloc    193808
+0.0001 |limit 10             |rows=10     |entries=256      |median    0.807 ms|min    0.733 ms|alloc    128696
+0.0001 |idx 1/10000 + scan   |[53]        |entries=101      |median    1.322 ms|min    1.038 ms|alloc    139632
+0.0001 |idx 1% + scan        |[5078]      |entries=10106    |median    3.706 ms|min    3.276 ms|alloc    554376
+0.0001 |idx 1% + raw scan    |[5105]      |entries=10106    |median    5.330 ms|min    4.293 ms|alloc    491208
+0.0001 |scan1%+scan50%       |[5102]      |entries=1015124  |median   11.504 ms|min   10.978 ms|alloc    141808
+0.0001 |scan50%+scan50%      |[250231]    |entries=1499954  |median   34.171 ms|min   33.370 ms|alloc    138536
+0.0001 |scan90%+scan90%      |[809848]    |entries=1899878  |median   34.541 ms|min   33.484 ms|alloc    139856
+0.0001 |scan50% raw+dict     |[249280]    |entries=1499134  |median   35.047 ms|min   32.389 ms|alloc    201232
+0.0001 |scan50% OR scan50%   |[749856]    |entries=2000000  |median   35.547 ms|min   28.711 ms|alloc    139512
+0.1    |alone 1%             |[9153]      |entries=1000000  |median   11.310 ms|min    8.864 ms|alloc    131008
+0.1    |alone 50%            |[450237]    |entries=1000000  |median   17.499 ms|min   16.471 ms|alloc    132136
+0.1    |alone 99%            |[891259]    |entries=1000000  |median   18.573 ms|min   16.466 ms|alloc    133192
+0.1    |alone raw 50%        |[449038]    |entries=1000000  |median   20.611 ms|min   20.236 ms|alloc    194832
+0.1    |limit 10             |rows=10     |entries=256      |median    0.409 ms|min    0.258 ms|alloc    128768
+0.1    |idx 1/10000 + scan   |[45]        |entries=101      |median    0.713 ms|min    0.564 ms|alloc    141992
+0.1    |idx 1% + scan        |[4559]      |entries=10106    |median    2.336 ms|min    2.090 ms|alloc    421912
+0.1    |idx 1% + raw scan    |[4586]      |entries=10106    |median    5.064 ms|min    4.389 ms|alloc    480528
+0.1    |scan1%+scan50%       |[4115]      |entries=1014021  |median   12.701 ms|min    9.979 ms|alloc    140088
+0.1    |scan50%+scan50%      |[202579]    |entries=1450422  |median   35.665 ms|min   31.728 ms|alloc    140600
+0.1    |scan90%+scan90%      |[656346]    |entries=1810506  |median   36.437 ms|min   32.770 ms|alloc    141552
+0.1    |scan50% raw+dict     |[202096]    |entries=1449122  |median   36.046 ms|min   34.321 ms|alloc    203192
+0.1    |scan50% OR scan50%   |[697573]    |entries=2000000  |median   42.856 ms|min   41.075 ms|alloc    141448
+0.5    |alone 1%             |[5069]      |entries=1000000  |median   21.679 ms|min   20.774 ms|alloc    130784
+0.5    |alone 50%            |[250470]    |entries=1000000  |median   24.792 ms|min   24.297 ms|alloc    131432
+0.5    |alone 99%            |[495661]    |entries=1000000  |median   23.919 ms|min   22.859 ms|alloc    132008
+0.5    |alone raw 50%        |[249449]    |entries=1000000  |median   26.446 ms|min   25.727 ms|alloc    194128
+0.5    |limit 10             |rows=10     |entries=256      |median    0.469 ms|min    0.311 ms|alloc    128568
+0.5    |idx 1/10000 + scan   |[23]        |entries=101      |median    0.734 ms|min    0.547 ms|alloc    141376
+0.5    |idx 1% + scan        |[2499]      |entries=10106    |median    1.703 ms|min    1.290 ms|alloc    411944
+0.5    |idx 1% + raw scan    |[2576]      |entries=10106    |median    3.697 ms|min    3.549 ms|alloc    474280
+0.5    |scan1%+scan50%       |[1270]      |entries=1008726  |median   16.949 ms|min   15.538 ms|alloc    139976
+0.5    |scan50%+scan50%      |[62715]     |entries=1250251  |median   33.216 ms|min   30.350 ms|alloc    140152
+0.5    |scan90%+scan90%      |[203030]    |entries=1450509  |median   35.068 ms|min   32.276 ms|alloc    140488
+0.5    |scan50% raw+dict     |[62424]     |entries=1250219  |median   38.291 ms|min   31.482 ms|alloc    202872
+0.5    |scan50% OR scan50%   |[437691]    |entries=2000000  |median   44.293 ms|min   40.022 ms|alloc    140840
+== base round 2
+0.0001 |alone 1%             |[10188]     |entries=999910   |median    6.362 ms|min    5.931 ms|alloc    473752
+0.0001 |alone 50%            |[499892]    |entries=999910   |median   18.016 ms|min   16.824 ms|alloc   1146672
+0.0001 |alone 99%            |[989839]    |entries=999910   |median   18.629 ms|min   17.790 ms|alloc   1150592
+0.0001 |alone raw 50%        |[498934]    |entries=999889   |median   22.614 ms|min   21.142 ms|alloc   1207792
+0.0001 |limit 10             |rows=10     |entries=999910   |median    7.996 ms|min    7.563 ms|alloc   1113888
+0.0001 |idx 1/10000 + scan   |[53]        |entries=999910   |median   14.938 ms|min   14.348 ms|alloc   1150352
+0.0001 |idx 1% + scan        |[5078]      |entries=999910   |median   15.752 ms|min   14.518 ms|alloc   1416096
+0.0001 |idx 1% + raw scan    |[5105]      |entries=999889   |median   21.259 ms|min   19.427 ms|alloc   1478816
+0.0001 |scan1%+scan50%       |[5102]      |entries=1999809  |median   19.136 ms|min   18.377 ms|alloc   1520360
+0.0001 |scan50%+scan50%      |[250231]    |entries=1999809  |median   30.863 ms|min   28.702 ms|alloc   2297320
+0.0001 |scan90%+scan90%      |[809848]    |entries=1999809  |median   32.612 ms|min   30.974 ms|alloc   2299960
+0.0001 |scan50% raw+dict     |[249280]    |entries=1999799  |median   37.228 ms|min   35.215 ms|alloc   2359992
+0.0001 |scan50% OR scan50%   |[749856]    |entries=1999809  |median   33.227 ms|min   32.359 ms|alloc   2300296
+0.1    |alone 1%             |[9153]      |entries=900293   |median    9.823 ms|min    9.293 ms|alloc    349840
+0.1    |alone 50%            |[450237]    |entries=900293   |median   20.115 ms|min   19.022 ms|alloc   1021584
+0.1    |alone 99%            |[891259]    |entries=900293   |median   19.997 ms|min   12.594 ms|alloc   1023696
+0.1    |alone raw 50%        |[449038]    |entries=900272   |median   15.274 ms|min   14.767 ms|alloc   1084256
+0.1    |limit 10             |rows=10     |entries=900293   |median   10.477 ms|min    7.130 ms|alloc    986248
+0.1    |idx 1/10000 + scan   |[45]        |entries=900293   |median   12.933 ms|min   11.648 ms|alloc   1028144
+0.1    |idx 1% + scan        |[4559]      |entries=900293   |median   13.541 ms|min   12.526 ms|alloc   1291352
+0.1    |idx 1% + raw scan    |[4586]      |entries=900272   |median   19.246 ms|min   13.991 ms|alloc   1360472
+0.1    |scan1%+scan50%       |[4115]      |entries=1800161  |median   24.799 ms|min   24.036 ms|alloc   1267160
+0.1    |scan50%+scan50%      |[202579]    |entries=1800161  |median   33.074 ms|min   22.984 ms|alloc   2048792
+0.1    |scan90%+scan90%      |[656346]    |entries=1800161  |median   22.644 ms|min   20.499 ms|alloc   2050400
+0.1    |scan50% raw+dict     |[202096]    |entries=1800565  |median   28.339 ms|min   24.811 ms|alloc   2109752
+0.1    |scan50% OR scan50%   |[697573]    |entries=1800161  |median   24.223 ms|min   23.578 ms|alloc   2051216
+0.5    |alone 1%             |[5069]      |entries=500615   |median    5.323 ms|min    5.106 ms|alloc    312736
+0.5    |alone 50%            |[250470]    |entries=500615   |median   11.223 ms|min   10.772 ms|alloc   1011112
+0.5    |alone 99%            |[495661]    |entries=500615   |median   11.783 ms|min   11.251 ms|alloc   1012264
+0.5    |alone raw 50%        |[249449]    |entries=500326   |median   13.913 ms|min   13.648 ms|alloc   1073784
+0.5    |limit 10             |rows=10     |entries=500615   |median    6.281 ms|min    5.936 ms|alloc    722184
+0.5    |idx 1/10000 + scan   |[23]        |entries=500615   |median    9.835 ms|min    9.663 ms|alloc   1017536
+0.5    |idx 1% + scan        |[2499]      |entries=500615   |median   10.980 ms|min   10.276 ms|alloc   1287256
+0.5    |idx 1% + raw scan    |[2576]      |entries=500326   |median   13.503 ms|min   12.949 ms|alloc   1349976
+0.5    |scan1%+scan50%       |[1270]      |entries=1000562  |median   15.067 ms|min   14.554 ms|alloc   1212640
+0.5    |scan50%+scan50%      |[62715]     |entries=1000562  |median   20.037 ms|min   19.594 ms|alloc   2024400
+0.5    |scan90%+scan90%      |[203030]    |entries=1000562  |median   19.261 ms|min   18.815 ms|alloc   2030416
+0.5    |scan50% raw+dict     |[62424]     |entries=1000941  |median   23.026 ms|min   22.054 ms|alloc   2086968
+0.5    |scan50% OR scan50%   |[437691]    |entries=1000562  |median   21.600 ms|min   21.151 ms|alloc   2033392
+== p2 round 2
+0.0001 |alone 1%             |[10188]     |entries=1000000  |median   16.323 ms|min   15.617 ms|alloc    128264
+0.0001 |alone 50%            |[499892]    |entries=1000000  |median   24.292 ms|min   23.932 ms|alloc    132152
+0.0001 |alone 99%            |[989839]    |entries=1000000  |median   22.921 ms|min   21.998 ms|alloc    136072
+0.0001 |alone raw 50%        |[498934]    |entries=1000000  |median   29.182 ms|min   18.930 ms|alloc    192072
+0.0001 |limit 10             |rows=10     |entries=256      |median    0.606 ms|min    0.345 ms|alloc    128520
+0.0001 |idx 1/10000 + scan   |[53]        |entries=101      |median    0.896 ms|min    0.665 ms|alloc    137896
+0.0001 |idx 1% + scan        |[5078]      |entries=10106    |median    3.589 ms|min    2.332 ms|alloc    552640
+0.0001 |idx 1% + raw scan    |[5105]      |entries=10106    |median    5.156 ms|min    4.299 ms|alloc    494808
+0.0001 |scan1%+scan50%       |[5102]      |entries=1015124  |median   29.835 ms|min   26.502 ms|alloc    134432
+0.0001 |scan50%+scan50%      |[250231]    |entries=1499954  |median   59.817 ms|min   54.189 ms|alloc    135160
+0.0001 |scan90%+scan90%      |[809848]    |entries=1899878  |median   71.383 ms|min   51.596 ms|alloc    136384
+0.0001 |scan50% raw+dict     |[249280]    |entries=1499134  |median   64.045 ms|min   62.868 ms|alloc    197760
+0.0001 |scan50% OR scan50%   |[749856]    |entries=2000000  |median   58.651 ms|min   57.140 ms|alloc    136040
+0.1    |alone 1%             |[9153]      |entries=1000000  |median   18.323 ms|min   16.366 ms|alloc    128128
+0.1    |alone 50%            |[450237]    |entries=1000000  |median   30.847 ms|min   27.214 ms|alloc    129256
+0.1    |alone 99%            |[891259]    |entries=1000000  |median   29.861 ms|min   21.821 ms|alloc    130312
+0.1    |alone raw 50%        |[449038]    |entries=1000000  |median   33.731 ms|min   27.728 ms|alloc    191952
+0.1    |limit 10             |rows=10     |entries=256      |median    0.487 ms|min    0.411 ms|alloc    128520
+0.1    |idx 1/10000 + scan   |[45]        |entries=101      |median    0.750 ms|min    0.677 ms|alloc    137896
+0.1    |idx 1% + scan        |[4559]      |entries=10106    |median    2.370 ms|min    1.871 ms|alloc    418008
+0.1    |idx 1% + raw scan    |[4586]      |entries=10106    |median    4.893 ms|min    4.380 ms|alloc    480704
+0.1    |scan1%+scan50%       |[4115]      |entries=1014021  |median   24.433 ms|min   19.626 ms|alloc    134328
+0.1    |scan50%+scan50%      |[202579]    |entries=1450422  |median   56.147 ms|min   42.156 ms|alloc    134712
+0.1    |scan90%+scan90%      |[656346]    |entries=1810506  |median   59.402 ms|min   47.880 ms|alloc    135792
+0.1    |scan50% raw+dict     |[202096]    |entries=1449122  |median   62.102 ms|min   61.059 ms|alloc    197432
+0.1    |scan50% OR scan50%   |[697573]    |entries=2000000  |median   74.231 ms|min   73.476 ms|alloc    136192
+0.5    |alone 1%             |[5069]      |entries=1000000  |median   29.477 ms|min   28.029 ms|alloc    127896
+0.5    |alone 50%            |[250470]    |entries=1000000  |median   32.579 ms|min   32.003 ms|alloc    128544
+0.5    |alone 99%            |[495661]    |entries=1000000  |median   32.275 ms|min   31.638 ms|alloc    129120
+0.5    |alone raw 50%        |[249449]    |entries=1000000  |median   38.174 ms|min   36.518 ms|alloc    191240
+0.5    |limit 10             |rows=10     |entries=256      |median    0.578 ms|min    0.391 ms|alloc    128320
+0.5    |idx 1/10000 + scan   |[23]        |entries=101      |median    0.909 ms|min    0.682 ms|alloc    137272
+0.5    |idx 1% + scan        |[2499]      |entries=10106    |median    1.884 ms|min    1.653 ms|alloc    408032
+0.5    |idx 1% + raw scan    |[2576]      |entries=10106    |median    5.644 ms|min    5.046 ms|alloc    470368
+0.5    |scan1%+scan50%       |[1270]      |entries=1008726  |median   32.674 ms|min   31.802 ms|alloc    134200
+0.5    |scan50%+scan50%      |[62715]     |entries=1250251  |median   49.460 ms|min   48.547 ms|alloc    134376
+0.5    |scan90%+scan90%      |[203030]    |entries=1450509  |median   53.584 ms|min   52.256 ms|alloc    134712
+0.5    |scan50% raw+dict     |[62424]     |entries=1250219  |median   51.745 ms|min   49.508 ms|alloc    197096
+0.5    |scan50% OR scan50%   |[437691]    |entries=2000000  |median   63.838 ms|min   54.109 ms|alloc    135064
+== p2b round 2
+0.0001 |alone 1%             |[10188]     |entries=1000000  |median    4.527 ms|min    4.269 ms|alloc    130000
+0.0001 |alone 50%            |[499892]    |entries=1000000  |median   13.440 ms|min   13.124 ms|alloc    133888
+0.0001 |alone 99%            |[989839]    |entries=1000000  |median   11.440 ms|min   10.737 ms|alloc    137808
+0.0001 |alone raw 50%        |[498934]    |entries=1000000  |median   18.265 ms|min   16.451 ms|alloc    193808
+0.0001 |limit 10             |rows=10     |entries=256      |median    0.935 ms|min    0.664 ms|alloc    128696
+0.0001 |idx 1/10000 + scan   |[53]        |entries=101      |median    1.443 ms|min    1.083 ms|alloc    139632
+0.0001 |idx 1% + scan        |[5078]      |entries=10106    |median    3.785 ms|min    3.322 ms|alloc    554376
+0.0001 |idx 1% + raw scan    |[5105]      |entries=10106    |median    5.850 ms|min    5.353 ms|alloc    491312
+0.0001 |scan1%+scan50%       |[5102]      |entries=1015124  |median   12.552 ms|min    8.312 ms|alloc    138000
+0.0001 |scan50%+scan50%      |[250231]    |entries=1499954  |median   32.944 ms|min   30.281 ms|alloc    138536
+0.0001 |scan90%+scan90%      |[809848]    |entries=1899878  |median   27.731 ms|min   25.558 ms|alloc    139856
+0.0001 |scan50% raw+dict     |[249280]    |entries=1499134  |median   32.628 ms|min   30.865 ms|alloc    201232
+0.0001 |scan50% OR scan50%   |[749856]    |entries=2000000  |median   27.851 ms|min   25.399 ms|alloc    139512
+0.1    |alone 1%             |[9153]      |entries=1000000  |median   12.721 ms|min   12.398 ms|alloc    130960
+0.1    |alone 50%            |[450237]    |entries=1000000  |median   20.121 ms|min   19.538 ms|alloc    132088
+0.1    |alone 99%            |[891259]    |entries=1000000  |median   19.832 ms|min   18.450 ms|alloc    133144
+0.1    |alone raw 50%        |[449038]    |entries=1000000  |median   23.591 ms|min   21.898 ms|alloc    194784
+0.1    |limit 10             |rows=10     |entries=256      |median    0.514 ms|min    0.285 ms|alloc    128720
+0.1    |idx 1/10000 + scan   |[45]        |entries=101      |median    1.161 ms|min    0.749 ms|alloc    141944
+0.1    |idx 1% + scan        |[4559]      |entries=10106    |median    3.227 ms|min    2.899 ms|alloc    419464
+0.1    |idx 1% + raw scan    |[4586]      |entries=10106    |median    6.063 ms|min    5.454 ms|alloc    482160
+0.1    |scan1%+scan50%       |[4115]      |entries=1014021  |median   16.279 ms|min   15.478 ms|alloc    140120
+0.1    |scan50%+scan50%      |[202579]    |entries=1450422  |median   43.394 ms|min   41.373 ms|alloc    140504
+0.1    |scan90%+scan90%      |[656346]    |entries=1810506  |median   43.478 ms|min   39.874 ms|alloc    141584
+0.1    |scan50% raw+dict     |[202096]    |entries=1449122  |median   42.309 ms|min   38.572 ms|alloc    203224
+0.1    |scan50% OR scan50%   |[697573]    |entries=2000000  |median   52.985 ms|min   48.281 ms|alloc    141480
+0.5    |alone 1%             |[5069]      |entries=1000000  |median   17.957 ms|min   16.437 ms|alloc    130816
+0.5    |alone 50%            |[250470]    |entries=1000000  |median   26.154 ms|min   25.700 ms|alloc    131464
+0.5    |alone 99%            |[495661]    |entries=1000000  |median   26.112 ms|min   25.103 ms|alloc    132040
+0.5    |alone raw 50%        |[249449]    |entries=1000000  |median   30.272 ms|min   29.605 ms|alloc    194160
+0.5    |limit 10             |rows=10     |entries=256      |median    0.477 ms|min    0.320 ms|alloc    128600
+0.5    |idx 1/10000 + scan   |[23]        |entries=101      |median    0.721 ms|min    0.528 ms|alloc    141408
+0.5    |idx 1% + scan        |[2499]      |entries=10106    |median    2.315 ms|min    1.813 ms|alloc    413576
+0.5    |idx 1% + raw scan    |[2576]      |entries=10106    |median    5.758 ms|min    5.455 ms|alloc    475912
+0.5    |scan1%+scan50%       |[1270]      |entries=1008726  |median   24.053 ms|min   22.575 ms|alloc    140008
+0.5    |scan50%+scan50%      |[62715]     |entries=1250251  |median   41.907 ms|min   39.958 ms|alloc    140184
+0.5    |scan90%+scan90%      |[203030]    |entries=1450509  |median   45.531 ms|min   42.746 ms|alloc    140520
+0.5    |scan50% raw+dict     |[62424]     |entries=1250219  |median   43.497 ms|min   41.861 ms|alloc    202904
+0.5    |scan50% OR scan50%   |[437691]    |entries=2000000  |median   57.054 ms|min   50.836 ms|alloc    140872
+== base, null handling off
+0.0001 |alone 1%             |[10278]     |entries=1000000  |median    5.388 ms|min    4.790 ms|alloc    126400
+0.0001 |alone 50%            |[499982]    |entries=1000000  |median    9.590 ms|min    9.170 ms|alloc    131808
+0.0001 |alone 99%            |[989929]    |entries=1000000  |median    7.404 ms|min    6.814 ms|alloc    134064
+0.0001 |idx 1% + scan        |[5079]      |entries=10106    |median    4.933 ms|min    4.030 ms|alloc    557104
+0.0001 |scan1%+scan50%       |[5144]      |entries=1015259  |median    5.389 ms|min    5.004 ms|alloc    132456
+0.0001 |scan50%+scan50%      |[250317]    |entries=1500061  |median   28.533 ms|min   23.880 ms|alloc    134488
+0.0001 |scan90%+scan90%      |[810015]    |entries=1899974  |median   27.888 ms|min   22.011 ms|alloc    134376
+0.0001 |scan50% OR scan50%   |[749961]    |entries=2000000  |median   33.577 ms|min   29.779 ms|alloc    134008
+0.0001 |alone 1%             |[10278]     |entries=1000000  |median    4.565 ms|min    4.175 ms|alloc    126400
+0.0001 |alone 50%            |[499982]    |entries=1000000  |median   12.493 ms|min   11.344 ms|alloc    130144
+0.0001 |alone 99%            |[989929]    |entries=1000000  |median   11.994 ms|min   11.261 ms|alloc    134064
+0.0001 |idx 1% + scan        |[5079]      |entries=10106    |median    5.443 ms|min    4.388 ms|alloc    557104
+0.0001 |scan1%+scan50%       |[5144]      |entries=1015259  |median    5.033 ms|min    4.644 ms|alloc    132456
+0.0001 |scan50%+scan50%      |[250317]    |entries=1500061  |median   27.909 ms|min   25.984 ms|alloc    134488
+0.0001 |scan90%+scan90%      |[810015]    |entries=1899974  |median   34.809 ms|min   33.762 ms|alloc    134376
+0.0001 |scan50% OR scan50%   |[749961]    |entries=2000000  |median   33.942 ms|min   32.564 ms|alloc    134008

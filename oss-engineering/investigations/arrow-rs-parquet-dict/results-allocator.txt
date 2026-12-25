@@ -1,0 +1,7 @@
+## glibc told to keep freed memory (MALLOC_MMAP_MAX_=0 MALLOC_TRIM_THRESHOLD_=4e9): isolates page-fault cost
+main     p256k_none.parquet                 binary     all        out=1024     cpu_min=  85543.2us cpu_med=  91587.6us wall_min= 171738.8us alloc=   805067465 peak=   536889193 minflt=0
+lazy     p256k_none.parquet                 binary     all        out=1024     cpu_min=  45424.8us cpu_med=  48812.4us wall_min= 132540.0us alloc=   536627993 peak=   268449713 minflt=0
+lazy+res p256k_none.parquet                 binary     all        out=1024     cpu_min=  48194.7us cpu_med=  51136.0us wall_min= 135528.8us alloc=   268458778 peak=   268453809 minflt=0
+main     p256k_snappy.parquet               binary     all        out=1024     cpu_min= 197685.0us cpu_med= 214613.3us wall_min= 397237.7us alloc=  1073509089 peak=   536891265 minflt=0
+lazy     p256k_snappy.parquet               binary     all        out=1024     cpu_min= 118574.1us cpu_med= 132780.1us wall_min= 306211.5us alloc=   805069617 peak=   536891337 minflt=0
+lazy+res p256k_snappy.parquet               binary     all        out=1024     cpu_min= 129201.3us cpu_med= 133751.2us wall_min= 347848.2us alloc=   536900402 peak=   536895433 minflt=0

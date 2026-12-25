@@ -1,0 +1,10 @@
+[package]
+name = "cost"
+version = "0.0.0"
+edition = "2021"
+[dependencies]
+tokenizers = { path = "@SRC@" }
+libc = "0.2"
+[profile.release]
+debug = 1
+[workspace]

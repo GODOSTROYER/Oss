@@ -1,0 +1,5 @@
+{"key_checks_per_line": 6.0, "regex_subs_per_key_check": 4, "sensitive_fields": 22, "output_line": "{\"timestamp\":\"2026-12-24T00:00:00Z\",\"level\":\"info\",\"event\":\"processed record 123 of 456 in batch\",\"logger\":\"airflow.task.operators.my_dag.MyOperator\",\"filename\":\"my_dag.py\",\"lineno\":42}"}
+{"variant": "upstream", "us_per_line_min": 36.24, "us_per_line_median": 38.29, "same_output": true}
+{"variant": "cached_frozenset_key", "us_per_line_min": 20.94, "us_per_line_median": 21.57, "same_output": true}
+{"variant": "cached_cheap_key", "us_per_line_min": 16.53, "us_per_line_median": 16.89, "same_output": true}
+{"variant": "no_key_check", "us_per_line_min": 15.34, "us_per_line_median": 16.67, "same_output": true}

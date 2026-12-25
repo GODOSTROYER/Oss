@@ -1,0 +1,108 @@
+diff --git a/src/datasets/formatting/formatting.py b/src/datasets/formatting/formatting.py
+index 495fc4a..7b2aada 100644
+--- a/src/datasets/formatting/formatting.py
++++ b/src/datasets/formatting/formatting.py
+@@ -441,6 +441,26 @@ class Formatter(Generic[RowFormat, ColumnFormat, BatchFormat]):
+ 
+ 
+ class TensorFormatter(Formatter[RowFormat, ColumnFormat, BatchFormat]):
++    @classmethod
++    def _get_uniform_primitive_spec(cls, data_struct):
++        if not data_struct:
++            return None
++        first = data_struct[0]
++        first_type = type(first)
++        if first_type in (int, float, bool):
++            if all(type(x) is first_type for x in data_struct):
++                return ((len(data_struct),), first_type)
++            return None
++        if first_type in (list, tuple):
++            first_spec = cls._get_uniform_primitive_spec(first)
++            if first_spec is None:
++                return None
++            for item in data_struct[1:]:
++                if type(item) is not first_type or cls._get_uniform_primitive_spec(item) != first_spec:
++                    return None
++            return ((len(data_struct),) + first_spec[0], first_spec[1])
++        return None
++
+     def recursive_tensorize(self, data_struct: dict):
+         raise NotImplementedError
+ 
+diff --git a/src/datasets/formatting/jax_formatter.py b/src/datasets/formatting/jax_formatter.py
+index 8d0cad4..eb2d394 100644
+--- a/src/datasets/formatting/jax_formatter.py
++++ b/src/datasets/formatting/jax_formatter.py
+@@ -147,6 +147,8 @@ class JaxFormatter(TensorFormatter[Mapping, "jax.Array", Mapping]):
+             if data_struct.dtype == object:  # jax arrays cannot be instantied from an array of objects
+                 return self._consolidate([self.recursive_tensorize(substruct) for substruct in data_struct])
+         elif isinstance(data_struct, (list, tuple)):
++            if self._get_uniform_primitive_spec(data_struct) is not None:
++                return self._tensorize(data_struct)
+             return self._consolidate([self.recursive_tensorize(substruct) for substruct in data_struct])
+         return self._tensorize(data_struct)
+ 
+diff --git a/src/datasets/formatting/np_formatter.py b/src/datasets/formatting/np_formatter.py
+index 36c82de..84eb400 100644
+--- a/src/datasets/formatting/np_formatter.py
++++ b/src/datasets/formatting/np_formatter.py
+@@ -96,6 +96,12 @@ class NumpyFormatter(TensorFormatter[Mapping, np.ndarray, Mapping]):
+             if data_struct.dtype == object:
+                 return self._consolidate([self.recursive_tensorize(substruct) for substruct in data_struct])
+         if isinstance(data_struct, (list, tuple)):
++            spec = self._get_uniform_primitive_spec(data_struct)
++            if spec is not None:
++                array = self._tensorize(data_struct)
++                # keep the per-element path when NumPy had to promote (e.g. [1, 2**63] -> float64)
++                if array.dtype.kind in "biuf" if "dtype" in self.np_array_kwargs else array.dtype == np.dtype(spec[1]):
++                    return array
+             return self._consolidate([self.recursive_tensorize(substruct) for substruct in data_struct])
+         return self._tensorize(data_struct)
+ 
+diff --git a/src/datasets/formatting/tf_formatter.py b/src/datasets/formatting/tf_formatter.py
+index 028b998..958bae4 100644
+--- a/src/datasets/formatting/tf_formatter.py
++++ b/src/datasets/formatting/tf_formatter.py
+@@ -102,6 +102,11 @@ class TFFormatter(TensorFormatter[Mapping, "tf.Tensor", Mapping]):
+             if data_struct.dtype == object:  # tf tensors cannot be instantied from an array of objects
+                 return self._consolidate([self.recursive_tensorize(substruct) for substruct in data_struct])
+         elif isinstance(data_struct, (list, tuple)):
++            if self._get_uniform_primitive_spec(data_struct) is not None:
++                tensor = self._tensorize(data_struct)
++                # TF infers int64 as soon as one int needs it: keep the per-element path in that case
++                if "dtype" in self.tf_tensor_kwargs or tensor.dtype != tf.int64:
++                    return tensor
+             return self._consolidate([self.recursive_tensorize(substruct) for substruct in data_struct])
+         return self._tensorize(data_struct)
+ 
+diff --git a/src/datasets/formatting/torch_formatter.py b/src/datasets/formatting/torch_formatter.py
+index 31fe702..d90049c 100644
+--- a/src/datasets/formatting/torch_formatter.py
++++ b/src/datasets/formatting/torch_formatter.py
+@@ -92,26 +92,6 @@ class TorchFormatter(TensorFormatter[Mapping, "torch.Tensor", Mapping]):
+ 
+         return torch.tensor(value, **{**default_dtype, **self.torch_tensor_kwargs})
+ 
+-    @classmethod
+-    def _get_uniform_primitive_spec(cls, data_struct):
+-        if not data_struct:
+-            return None
+-        first = data_struct[0]
+-        first_type = type(first)
+-        if first_type in (int, float, bool):
+-            if all(type(x) is first_type for x in data_struct):
+-                return ((len(data_struct),), first_type)
+-            return None
+-        if first_type in (list, tuple):
+-            first_spec = cls._get_uniform_primitive_spec(first)
+-            if first_spec is None:
+-                return None
+-            for item in data_struct[1:]:
+-                if type(item) is not first_type or cls._get_uniform_primitive_spec(item) != first_spec:
+-                    return None
+-            return ((len(data_struct),) + first_spec[0], first_spec[1])
+-        return None
+-
+     def _recursive_tensorize(self, data_struct):
+         import torch
+ 

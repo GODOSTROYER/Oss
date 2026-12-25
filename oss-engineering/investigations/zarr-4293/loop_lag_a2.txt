@@ -1,0 +1,8 @@
+optA2-guarded
+  v2 C    1.0 MiB  write: max loop gap med     2.6 min     1.5 ms (op     2.0)   read: gap med    2.8 min    1.6 ms (op    1.1)
+  v2 C   16.0 MiB  write: max loop gap med     9.9 min     3.4 ms (op    14.8)   read: gap med    4.9 min    3.0 ms (op    3.9)
+  v2 C   64.0 MiB  write: max loop gap med    43.7 min    37.4 ms (op    91.8)   read: gap med   34.7 min   32.2 ms (op   37.6)
+  v2 F    1.0 MiB  write: max loop gap med     2.1 min     1.5 ms (op     3.3)   read: gap med    1.7 min    1.4 ms (op    1.1)
+  v2 F   16.0 MiB  write: max loop gap med     8.4 min     6.9 ms (op   116.0)   read: gap med    8.4 min    3.0 ms (op    9.3)
+  v2 F   64.0 MiB  write: max loop gap med    44.1 min    37.2 ms (op   461.5)   read: gap med   36.7 min   30.1 ms (op   41.0)
+  v3 C   64.0 MiB  write: max loop gap med    48.2 min    31.2 ms (op    49.1)   read: gap med   41.3 min   34.6 ms (op   46.4)

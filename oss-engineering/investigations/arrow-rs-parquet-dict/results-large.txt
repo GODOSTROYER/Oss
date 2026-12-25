@@ -1,0 +1,52 @@
+pyarrow 27.0.0 pool=mimalloc  p256k_none.parquet     cpu_min=   128796us cpu_med=   131290us wall_min=   212398us max_memory=536895808 minflt=0
+pyarrow 27.0.0 pool=system    p256k_none.parquet     cpu_min=   288087us cpu_med=   306036us wall_min=   488626us max_memory=536895808 minflt=48225
+batch=1024
+main           p256k_none.parquet                 binary     all        out=1024     cpu_min= 227745.2us cpu_med= 229932.4us wall_min= 395900.2us alloc=   805067465 peak=   536889193 minflt=33565
+eager   res=1  p256k_none.parquet                 binary     all        out=1024     cpu_min= 224456.9us cpu_med= 236558.0us wall_min= 322772.3us alloc=   536902435 peak=   536897461 minflt=33545
+lazy    res=0  p256k_none.parquet                 binary     all        out=1024     cpu_min= 110842.3us cpu_med= 119020.7us wall_min= 195429.8us alloc=   536627994 peak=   268449713 minflt=16799
+lazy    res=1  p256k_none.parquet                 binary     all        out=1024     cpu_min= 114440.0us cpu_med= 123463.0us wall_min= 187229.0us alloc=   268458778 peak=   268453809 minflt=16772
+batch=64
+main           p256k_none.parquet                 binary     all        out=1024     cpu_min= 154413.1us cpu_med= 157340.5us wall_min= 257349.5us alloc=   801140345 peak=   285227113 minflt=16772
+eager   res=1  p256k_none.parquet                 binary     all        out=1024     cpu_min= 150904.2us cpu_med= 156049.4us wall_min= 246001.4us alloc=   536907475 peak=   285231541 minflt=16772
+lazy    res=0  p256k_none.parquet                 binary     all        out=1024     cpu_min=  33050.8us cpu_med=  34468.6us wall_min=  42438.5us alloc=   532700874 peak=    16787633 minflt=0
+lazy    res=1  p256k_none.parquet                 binary     all        out=1024     cpu_min=  34834.0us cpu_med=  36961.0us wall_min=  52818.2us alloc=   268463818 peak=    16787889 minflt=0
+main/view      p256k_none.parquet                 binaryview all        out=1024     cpu_min=     16.6us cpu_med=     20.0us wall_min=     17.0us alloc=       56017 peak=       38929 minflt=0
+pyarrow 27.0.0 pool=mimalloc  p256k_snappy.parquet   cpu_min=   169038us cpu_med=   182493us wall_min=   289488us max_memory=805335360 minflt=0
+pyarrow 27.0.0 pool=system    p256k_snappy.parquet   cpu_min=   408362us cpu_med=   432698us wall_min=   690133us max_memory=805335360 minflt=65001
+batch=1024
+main           p256k_snappy.parquet               binary     all        out=1024     cpu_min= 322898.3us cpu_med= 354929.6us wall_min= 532600.5us alloc=  1073509089 peak=   536891265 minflt=50344
+eager   res=1  p256k_snappy.parquet               binary     all        out=1024     cpu_min= 318457.9us cpu_med= 349307.4us wall_min= 492682.8us alloc=   805344083 peak=   805339109 minflt=50323
+lazy    res=0  p256k_snappy.parquet               binary     all        out=1024     cpu_min= 249090.5us cpu_med= 253406.4us wall_min= 393950.0us alloc=   805069618 peak=   536891337 minflt=33569
+lazy    res=1  p256k_snappy.parquet               binary     all        out=1024     cpu_min= 246034.7us cpu_med= 255960.7us wall_min= 378428.8us alloc=   536900402 peak=   536895433 minflt=33548
+batch=64
+main           p256k_snappy.parquet               binary     all        out=1024     cpu_min= 283941.6us cpu_med= 291995.6us wall_min= 401007.9us alloc=  1069581969 peak=   536886937 minflt=33548
+eager   res=1  p256k_snappy.parquet               binary     all        out=1024     cpu_min= 285619.1us cpu_med= 298370.7us wall_min= 392759.0us alloc=   805349123 peak=   553673189 minflt=33548
+lazy    res=0  p256k_snappy.parquet               binary     all        out=1024     cpu_min= 160182.0us cpu_med= 178298.6us wall_min= 194411.9us alloc=   801142498 peak=   285229257 minflt=16776
+lazy    res=1  p256k_snappy.parquet               binary     all        out=1024     cpu_min= 159709.8us cpu_med= 164595.5us wall_min= 232902.0us alloc=   536905442 peak=   285229513 minflt=16776
+main/view      p256k_snappy.parquet               binaryview all        out=1024     cpu_min= 129252.0us cpu_med= 131495.1us wall_min= 191637.5us alloc=   268497641 peak=   268480553 minflt=16776
+pyarrow 27.0.0 pool=mimalloc  p64k_none.parquet      cpu_min=    33539us cpu_med=    36627us wall_min=    50921us max_memory=134242624 minflt=0
+pyarrow 27.0.0 pool=system    p64k_none.parquet      cpu_min=    72083us cpu_med=    76334us wall_min=   119998us max_memory=134242624 minflt=10489
+batch=1024
+main           p64k_none.parquet                  binary     all        out=1024     cpu_min=  54045.6us cpu_med=  55742.7us wall_min=  79432.4us alloc=   201284297 peak=   134236009 minflt=8410
+eager   res=1  p64k_none.parquet                  binary     all        out=1024     cpu_min=  54876.0us cpu_med=  56905.4us wall_min=  91627.0us alloc=   134249251 peak=   134244277 minflt=8393
+lazy    res=0  p64k_none.parquet                  binary     all        out=1024     cpu_min=  27886.1us cpu_med=  29591.0us wall_min=  40559.9us alloc=   134171418 peak=    67123121 minflt=4217
+lazy    res=1  p64k_none.parquet                  binary     all        out=1024     cpu_min=  26368.9us cpu_med=  26881.7us wall_min=  26635.7us alloc=    67132186 peak=    67127217 minflt=4196
+batch=64
+main           p64k_none.parquet                  binary     all        out=1024     cpu_min=  34924.9us cpu_med=  36006.2us wall_min=  36126.4us alloc=   200306297 peak=    71317609 minflt=4196
+eager   res=1  p64k_none.parquet                  binary     all        out=1024     cpu_min=  34463.1us cpu_med=  35396.7us wall_min=  34658.9us alloc=   134254291 peak=    71322037 minflt=4196
+lazy    res=0  p64k_none.parquet                  binary     all        out=1024     cpu_min=   8351.9us cpu_med=   8617.0us wall_min=  11359.4us alloc=   133193418 peak=     4204721 minflt=0
+lazy    res=1  p64k_none.parquet                  binary     all        out=1024     cpu_min=   8417.2us cpu_med=   8544.1us wall_min=   8551.1us alloc=    67137226 peak=     4204977 minflt=0
+main/view      p64k_none.parquet                  binaryview all        out=1024     cpu_min=     13.3us cpu_med=     13.5us wall_min=     13.7us alloc=       56017 peak=       38929 minflt=0
+pyarrow 27.0.0 pool=mimalloc  p4k_none.parquet       cpu_min=     2089us cpu_med=     2483us wall_min=     2092us max_memory=8413504 minflt=0
+pyarrow 27.0.0 pool=system    p4k_none.parquet       cpu_min=     3523us cpu_med=     6092us wall_min=     9770us max_memory=8413504 minflt=808
+batch=1024
+main           p4k_none.parquet                   binary     all        out=1024     cpu_min=    790.5us cpu_med=   1181.7us wall_min=    791.9us alloc=    12602057 peak=     8406889 minflt=0
+eager   res=1  p4k_none.parquet                   binary     all        out=1024     cpu_min=    756.0us cpu_med=    919.5us wall_min=    757.9us alloc=     8420131 peak=     8415157 minflt=0
+lazy    res=0  p4k_none.parquet                   binary     all        out=1024     cpu_min=    392.2us cpu_med=    681.8us wall_min=    394.2us alloc=     8403738 peak=     4208561 minflt=0
+lazy    res=1  p4k_none.parquet                   binary     all        out=1024     cpu_min=    386.6us cpu_med=    519.9us wall_min=    387.9us alloc=     4217626 peak=     4212657 minflt=0
+batch=64
+main           p4k_none.parquet                   binary     all        out=1024     cpu_min=    579.9us cpu_med=    645.2us wall_min=    581.1us alloc=    12545657 peak=     4470889 minflt=0
+eager   res=1  p4k_none.parquet                   binary     all        out=1024     cpu_min=    566.2us cpu_med=    635.8us wall_min=    567.7us alloc=     8425171 peak=     4475317 minflt=0
+lazy    res=0  p4k_none.parquet                   binary     all        out=1024     cpu_min=    247.4us cpu_med=    309.0us wall_min=    249.0us alloc=     8347338 peak=      272561 minflt=0
+lazy    res=1  p4k_none.parquet                   binary     all        out=1024     cpu_min=    244.4us cpu_med=    258.1us wall_min=    245.1us alloc=     4222666 peak=      272817 minflt=0
+main/view      p4k_none.parquet                   binaryview all        out=1024     cpu_min=     11.8us cpu_med=     12.8us wall_min=     12.2us alloc=       56017 peak=       38929 minflt=0

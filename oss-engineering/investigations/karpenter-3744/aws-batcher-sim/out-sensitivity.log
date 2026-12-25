@@ -1,0 +1,11 @@
+=== RUN   TestSensitivity
+DI total/min (batched/min) at 100 nodes/min, T=60s, by seed; then bursts of 10 and 50 nodes
+fixed 5s (main)           469.7 (269.7)  466.5 (266.5)  475.8 (275.8)  467.9 (267.9)  436.8 (236.8)
+count backoff 5->30s      447.7 (247.7)  446.1 (246.1)  448.0 (248.0)  434.4 (234.4)  394.1 (194.1)
+elapsed/4 in [5,30]s      438.3 (238.3)  437.7 (237.7)  436.8 (236.8)  433.7 (233.7)  406.3 (206.3)
+aligned 5s tick           304.0 (104.0)  303.6 (103.6)  306.2 (106.2)  299.4 ( 99.4)  275.0 ( 75.0)
+aligned+elapsed/4         304.3 (104.3)  303.5 (103.5)  306.4 (106.4)  299.6 ( 99.6)  274.7 ( 74.7)
+fixed 5s, 1s/5s window     23.8 ( 23.4)   21.3 ( 21.3)   22.8 ( 22.5)   24.1 ( 24.0)   24.8 ( 24.7)
+--- PASS: TestSensitivity (10.23s)
+PASS
+ok  	karpenter3744/awsbatchersim	10.370s

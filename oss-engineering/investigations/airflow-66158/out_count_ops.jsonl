@@ -1,0 +1,54 @@
+{"case": "one line 1 KiB", "variant": "upstream", "recv": 2, "find_calls": 3, "bytes_scanned": 1024, "bytes_copied_by_slicing": 2048, "scan_per_payload_byte": 1.0}
+{"case": "one line 1 KiB", "variant": "A_cursor", "recv": 2, "find_calls": 3, "bytes_scanned": 1024, "bytes_copied_by_slicing": 2048, "scan_per_payload_byte": 1.0}
+{"case": "one line 1 KiB", "variant": "64KiB_only", "recv": 2, "find_calls": 3, "bytes_scanned": 1024, "bytes_copied_by_slicing": 2048, "scan_per_payload_byte": 1.0}
+{"case": "one line 1 KiB", "variant": "A_cursor_64KiB", "recv": 2, "find_calls": 3, "bytes_scanned": 1024, "bytes_copied_by_slicing": 2048, "scan_per_payload_byte": 1.0}
+{"case": "one line 1 KiB", "variant": "B_offsets_4KiB", "recv": 2, "find_calls": 3, "bytes_scanned": 1024, "bytes_copied_by_slicing": 2048, "scan_per_payload_byte": 1.0}
+{"case": "one line 1 KiB", "variant": "B_offsets_64KiB", "recv": 2, "find_calls": 3, "bytes_scanned": 1024, "bytes_copied_by_slicing": 2048, "scan_per_payload_byte": 1.0}
+{"case": "one line 4 KiB", "variant": "upstream", "recv": 2, "find_calls": 3, "bytes_scanned": 4096, "bytes_copied_by_slicing": 8192, "scan_per_payload_byte": 1.0}
+{"case": "one line 4 KiB", "variant": "A_cursor", "recv": 2, "find_calls": 3, "bytes_scanned": 4096, "bytes_copied_by_slicing": 8192, "scan_per_payload_byte": 1.0}
+{"case": "one line 4 KiB", "variant": "64KiB_only", "recv": 2, "find_calls": 3, "bytes_scanned": 4096, "bytes_copied_by_slicing": 8192, "scan_per_payload_byte": 1.0}
+{"case": "one line 4 KiB", "variant": "A_cursor_64KiB", "recv": 2, "find_calls": 3, "bytes_scanned": 4096, "bytes_copied_by_slicing": 8192, "scan_per_payload_byte": 1.0}
+{"case": "one line 4 KiB", "variant": "B_offsets_4KiB", "recv": 2, "find_calls": 3, "bytes_scanned": 4096, "bytes_copied_by_slicing": 8192, "scan_per_payload_byte": 1.0}
+{"case": "one line 4 KiB", "variant": "B_offsets_64KiB", "recv": 2, "find_calls": 3, "bytes_scanned": 4096, "bytes_copied_by_slicing": 8192, "scan_per_payload_byte": 1.0}
+{"case": "one line 16 KiB", "variant": "upstream", "recv": 5, "find_calls": 6, "bytes_scanned": 40960, "bytes_copied_by_slicing": 32768, "scan_per_payload_byte": 2.5}
+{"case": "one line 16 KiB", "variant": "A_cursor", "recv": 5, "find_calls": 6, "bytes_scanned": 16384, "bytes_copied_by_slicing": 32768, "scan_per_payload_byte": 1.0}
+{"case": "one line 16 KiB", "variant": "64KiB_only", "recv": 2, "find_calls": 3, "bytes_scanned": 16384, "bytes_copied_by_slicing": 32768, "scan_per_payload_byte": 1.0}
+{"case": "one line 16 KiB", "variant": "A_cursor_64KiB", "recv": 2, "find_calls": 3, "bytes_scanned": 16384, "bytes_copied_by_slicing": 32768, "scan_per_payload_byte": 1.0}
+{"case": "one line 16 KiB", "variant": "B_offsets_4KiB", "recv": 5, "find_calls": 6, "bytes_scanned": 16384, "bytes_copied_by_slicing": 32768, "scan_per_payload_byte": 1.0}
+{"case": "one line 16 KiB", "variant": "B_offsets_64KiB", "recv": 2, "find_calls": 3, "bytes_scanned": 16384, "bytes_copied_by_slicing": 32768, "scan_per_payload_byte": 1.0}
+{"case": "one line 64 KiB", "variant": "upstream", "recv": 17, "find_calls": 18, "bytes_scanned": 557056, "bytes_copied_by_slicing": 131072, "scan_per_payload_byte": 8.5}
+{"case": "one line 64 KiB", "variant": "A_cursor", "recv": 17, "find_calls": 18, "bytes_scanned": 65536, "bytes_copied_by_slicing": 131072, "scan_per_payload_byte": 1.0}
+{"case": "one line 64 KiB", "variant": "64KiB_only", "recv": 2, "find_calls": 3, "bytes_scanned": 65536, "bytes_copied_by_slicing": 131072, "scan_per_payload_byte": 1.0}
+{"case": "one line 64 KiB", "variant": "A_cursor_64KiB", "recv": 2, "find_calls": 3, "bytes_scanned": 65536, "bytes_copied_by_slicing": 131072, "scan_per_payload_byte": 1.0}
+{"case": "one line 64 KiB", "variant": "B_offsets_4KiB", "recv": 17, "find_calls": 18, "bytes_scanned": 65536, "bytes_copied_by_slicing": 131072, "scan_per_payload_byte": 1.0}
+{"case": "one line 64 KiB", "variant": "B_offsets_64KiB", "recv": 2, "find_calls": 3, "bytes_scanned": 65536, "bytes_copied_by_slicing": 131072, "scan_per_payload_byte": 1.0}
+{"case": "one line 256 KiB", "variant": "upstream", "recv": 65, "find_calls": 66, "bytes_scanned": 8519680, "bytes_copied_by_slicing": 524288, "scan_per_payload_byte": 32.5}
+{"case": "one line 256 KiB", "variant": "A_cursor", "recv": 65, "find_calls": 66, "bytes_scanned": 262144, "bytes_copied_by_slicing": 524288, "scan_per_payload_byte": 1.0}
+{"case": "one line 256 KiB", "variant": "64KiB_only", "recv": 5, "find_calls": 6, "bytes_scanned": 655360, "bytes_copied_by_slicing": 524288, "scan_per_payload_byte": 2.5}
+{"case": "one line 256 KiB", "variant": "A_cursor_64KiB", "recv": 5, "find_calls": 6, "bytes_scanned": 262144, "bytes_copied_by_slicing": 524288, "scan_per_payload_byte": 1.0}
+{"case": "one line 256 KiB", "variant": "B_offsets_4KiB", "recv": 65, "find_calls": 66, "bytes_scanned": 262144, "bytes_copied_by_slicing": 524288, "scan_per_payload_byte": 1.0}
+{"case": "one line 256 KiB", "variant": "B_offsets_64KiB", "recv": 5, "find_calls": 6, "bytes_scanned": 262144, "bytes_copied_by_slicing": 524288, "scan_per_payload_byte": 1.0}
+{"case": "one line 1024 KiB", "variant": "upstream", "recv": 257, "find_calls": 258, "bytes_scanned": 134742016, "bytes_copied_by_slicing": 2097152, "scan_per_payload_byte": 128.5}
+{"case": "one line 1024 KiB", "variant": "A_cursor", "recv": 257, "find_calls": 258, "bytes_scanned": 1048576, "bytes_copied_by_slicing": 2097152, "scan_per_payload_byte": 1.0}
+{"case": "one line 1024 KiB", "variant": "64KiB_only", "recv": 17, "find_calls": 18, "bytes_scanned": 8912896, "bytes_copied_by_slicing": 2097152, "scan_per_payload_byte": 8.5}
+{"case": "one line 1024 KiB", "variant": "A_cursor_64KiB", "recv": 17, "find_calls": 18, "bytes_scanned": 1048576, "bytes_copied_by_slicing": 2097152, "scan_per_payload_byte": 1.0}
+{"case": "one line 1024 KiB", "variant": "B_offsets_4KiB", "recv": 257, "find_calls": 258, "bytes_scanned": 1048576, "bytes_copied_by_slicing": 2097152, "scan_per_payload_byte": 1.0}
+{"case": "one line 1024 KiB", "variant": "B_offsets_64KiB", "recv": 17, "find_calls": 18, "bytes_scanned": 1048576, "bytes_copied_by_slicing": 2097152, "scan_per_payload_byte": 1.0}
+{"case": "one line 4096 KiB", "variant": "upstream", "recv": 1025, "find_calls": 1026, "bytes_scanned": 2149580800, "bytes_copied_by_slicing": 8388608, "scan_per_payload_byte": 512.5}
+{"case": "one line 4096 KiB", "variant": "A_cursor", "recv": 1025, "find_calls": 1026, "bytes_scanned": 4194304, "bytes_copied_by_slicing": 8388608, "scan_per_payload_byte": 1.0}
+{"case": "one line 4096 KiB", "variant": "64KiB_only", "recv": 65, "find_calls": 66, "bytes_scanned": 136314880, "bytes_copied_by_slicing": 8388608, "scan_per_payload_byte": 32.5}
+{"case": "one line 4096 KiB", "variant": "A_cursor_64KiB", "recv": 65, "find_calls": 66, "bytes_scanned": 4194304, "bytes_copied_by_slicing": 8388608, "scan_per_payload_byte": 1.0}
+{"case": "one line 4096 KiB", "variant": "B_offsets_4KiB", "recv": 1025, "find_calls": 1026, "bytes_scanned": 4194304, "bytes_copied_by_slicing": 8388608, "scan_per_payload_byte": 1.0}
+{"case": "one line 4096 KiB", "variant": "B_offsets_64KiB", "recv": 65, "find_calls": 66, "bytes_scanned": 4194304, "bytes_copied_by_slicing": 8388608, "scan_per_payload_byte": 1.0}
+{"case": "one line 16384 KiB", "variant": "upstream", "recv": 4097, "find_calls": 4098, "bytes_scanned": 34368126976, "bytes_copied_by_slicing": 33554432, "scan_per_payload_byte": 2048.5}
+{"case": "one line 16384 KiB", "variant": "A_cursor", "recv": 4097, "find_calls": 4098, "bytes_scanned": 16777216, "bytes_copied_by_slicing": 33554432, "scan_per_payload_byte": 1.0}
+{"case": "one line 16384 KiB", "variant": "64KiB_only", "recv": 257, "find_calls": 258, "bytes_scanned": 2155872256, "bytes_copied_by_slicing": 33554432, "scan_per_payload_byte": 128.5}
+{"case": "one line 16384 KiB", "variant": "A_cursor_64KiB", "recv": 257, "find_calls": 258, "bytes_scanned": 16777216, "bytes_copied_by_slicing": 33554432, "scan_per_payload_byte": 1.0}
+{"case": "one line 16384 KiB", "variant": "B_offsets_4KiB", "recv": 4097, "find_calls": 4098, "bytes_scanned": 16777216, "bytes_copied_by_slicing": 33554432, "scan_per_payload_byte": 1.0}
+{"case": "one line 16384 KiB", "variant": "B_offsets_64KiB", "recv": 257, "find_calls": 258, "bytes_scanned": 16777216, "bytes_copied_by_slicing": 33554432, "scan_per_payload_byte": 1.0}
+{"case": "100k lines x 200 B", "variant": "upstream", "recv": 4884, "find_calls": 104884, "bytes_scanned": 20468888, "bytes_copied_by_slicing": 244396160, "scan_per_payload_byte": 1.02}
+{"case": "100k lines x 200 B", "variant": "A_cursor", "recv": 4884, "find_calls": 104884, "bytes_scanned": 20000000, "bytes_copied_by_slicing": 244396160, "scan_per_payload_byte": 1.0}
+{"case": "100k lines x 200 B", "variant": "64KiB_only", "recv": 307, "find_calls": 100307, "bytes_scanned": 20029240, "bytes_copied_by_slicing": 3314804096, "scan_per_payload_byte": 1.0}
+{"case": "100k lines x 200 B", "variant": "A_cursor_64KiB", "recv": 307, "find_calls": 100307, "bytes_scanned": 20000000, "bytes_copied_by_slicing": 3314804096, "scan_per_payload_byte": 1.0}
+{"case": "100k lines x 200 B", "variant": "B_offsets_4KiB", "recv": 4884, "find_calls": 104884, "bytes_scanned": 20000000, "bytes_copied_by_slicing": 40468888, "scan_per_payload_byte": 1.0}
+{"case": "100k lines x 200 B", "variant": "B_offsets_64KiB", "recv": 307, "find_calls": 100307, "bytes_scanned": 20000000, "bytes_copied_by_slicing": 40029240, "scan_per_payload_byte": 1.0}

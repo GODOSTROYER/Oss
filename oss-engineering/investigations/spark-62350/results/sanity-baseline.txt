@@ -1,0 +1,13 @@
+R SELECT nullif(nullif(nullif(nullif(nullif(nullif(nullif(nullif(nullif(nullif(nullif(nullif => [1]
+R SELECT nullif(nullif(100, 100), 101), nullif(nullif(5, 6), 5), (1 BETWEEN 0 AND 2) BETWEEN => [null,null,true]
+R SELECT CASE WHEN c = 'a5' THEN 'A' WHEN c = 'b5' THEN 'B' WHEN c = 'd5' THEN 'D' ELSE c EN => [z]
+R SELECT if(c = 105, null, c) AS c FROM (SELECT * FROM (SELECT if(c = 104, null, c) AS c FRO => [1],[1],[1],[1],[1]
+R SELECT CASE WHEN id > 100 THEN nullif(nullif(nullif(nullif(nullif(nullif(nullif(nullif(nul => [null],[null]
+R SELECT CASE WHEN id >= 0 THEN nullif(nullif(nullif(nullif(nullif(nullif(nullif(nullif(null => ERR [DIVIDE_BY_ZERO
+R SELECT nullif(nullif(nullif(nullif(nullif(nullif(nullif(nullif(nullif(nullif(nullif(nullif => ERR [DIVIDE_BY_ZERO
+R SELECT nullif(1, 1 div 0) => ERR [DIVIDE_BY_ZERO
+R SELECT 1 BETWEEN 5 AND 1 div 0 => [false]
+R SELECT count(*) FROM range(5) WHERE nullif(nullif(1, 2), 3) = 1 => [5]
+R SELECT c, count(*) FROM (SELECT if(c = 2, null, c) c FROM (SELECT 1 + 1 AS c FROM range(4) => [null,4]
+R SELECT l.id, r.c FROM range(3) l LEFT JOIN (SELECT id, nullif(nullif(7, 8), 9) c FROM rang => [0,7],[1,null],[2,null]
+R SELECT x BETWEEN x AND x FROM (SELECT length(aes_encrypt('a', '0000111122223333')) x) => [true]

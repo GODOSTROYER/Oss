@@ -1,0 +1,16 @@
+RewriteWithExpressionSuite:
+CollapseProjectSuite:
+FoldablePropagationSuite:
+ConstantFoldingSuite:
+OptimizerSuite:
+PushFoldableIntoBranchesSuite:
+SimplifyConditionalSuite:
+ColumnPruningSuite:
+FilterPushdownSuite:
+AggregateOptimizeSuite:
+ConvertToLocalRelationSuite:
+ConditionalExpressionSuite:
+NullExpressionsSuite:
+Suites: completed 13, aborted 0
+Tests: succeeded 379, failed 0, canceled 0, ignored 1, pending 0
+All tests passed.

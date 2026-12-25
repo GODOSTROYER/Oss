@@ -1,0 +1,18 @@
+[package]
+name = "dict-harness"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Template: ../build.sh substitutes the absolute path of the arrow-rs tree under test
+[dependencies]
+parquet = { path = "@UPSTREAM@/parquet", default-features = false, features = ["arrow", "snap", "zstd", "simdutf8"] }
+arrow-array = { path = "@UPSTREAM@/arrow-array" }
+arrow-schema = { path = "@UPSTREAM@/arrow-schema" }
+bytes = "1"
+libc = "0.2"
+
+[profile.release]
+debug = 1
+
+[workspace]

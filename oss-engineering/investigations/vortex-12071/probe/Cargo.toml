@@ -1,0 +1,21 @@
+[package]
+name = "probe-12071"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+# run.sh rewrites /vortex-data__vortex/ to the patched worktree to build the second variant.
+vortex-array = { path = "/home/user/upstream/vortex-data__vortex/vortex-array" }
+vortex-buffer = { path = "/home/user/upstream/vortex-data__vortex/vortex-buffer" }
+vortex-session = { path = "/home/user/upstream/vortex-data__vortex/vortex-session" }
+vortex-fastlanes = { path = "/home/user/upstream/vortex-data__vortex/encodings/fastlanes" }
+vortex-alp = { path = "/home/user/upstream/vortex-data__vortex/encodings/alp" }
+vortex-zigzag = { path = "/home/user/upstream/vortex-data__vortex/encodings/zigzag" }
+mimalloc = "*"
+
+[profile.release]
+codegen-units = 16
+lto = false

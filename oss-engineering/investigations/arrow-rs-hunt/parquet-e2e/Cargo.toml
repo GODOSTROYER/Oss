@@ -1,0 +1,16 @@
+[package]
+name = "parquet-e2e"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+arrow-array  = { path = "/home/user/upstream/apache__arrow-rs-hunt/arrow-array" }
+arrow-schema = { path = "/home/user/upstream/apache__arrow-rs-hunt/arrow-schema" }
+arrow-ord    = { path = "/home/user/upstream/apache__arrow-rs-hunt/arrow-ord" }
+arrow-string = { path = "/home/user/upstream/apache__arrow-rs-hunt/arrow-string" }
+arrow-cast   = { path = "/home/user/upstream/apache__arrow-rs-hunt/arrow-cast" }
+bytes = "1"
+parquet      = { path = "/home/user/upstream/apache__arrow-rs-hunt/parquet", default-features = false, features = ["arrow"] }

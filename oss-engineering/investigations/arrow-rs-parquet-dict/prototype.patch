@@ -1,0 +1,223 @@
+diff --git a/parquet/src/arrow/array_reader/byte_array.rs b/parquet/src/arrow/array_reader/byte_array.rs
+index 17c125e..c15f55e 100644
+--- a/parquet/src/arrow/array_reader/byte_array.rs
++++ b/parquet/src/arrow/array_reader/byte_array.rs
+@@ -173,7 +173,7 @@ impl<I: OffsetSizeTrait> ArrayReader for ByteArrayReader<I> {
+ 
+ /// A [`ColumnValueDecoder`] for variable length byte arrays
+ struct ByteArrayColumnValueDecoder<I: OffsetSizeTrait> {
+-    dict: Option<OffsetBuffer<I>>,
++    dict: Option<ByteArrayDict<I>>,
+     decoder: Option<ByteArrayDecoder>,
+     validate_utf8: bool,
+ }
+@@ -211,15 +211,7 @@ impl<I: OffsetSizeTrait> ColumnValueDecoder for ByteArrayColumnValueDecoder<I> {
+             ));
+         }
+ 
+-        let mut buffer = OffsetBuffer::with_capacity(0);
+-        let mut decoder = ByteArrayDecoderPlain::new(
+-            buf,
+-            num_values as usize,
+-            Some(num_values as usize),
+-            self.validate_utf8,
+-        );
+-        decoder.read(&mut buffer, usize::MAX)?;
+-        self.dict = Some(buffer);
++        self.dict = Some(ByteArrayDict::new(buf, num_values as usize, self.validate_utf8)?);
+         Ok(())
+     }
+ 
+@@ -246,7 +238,7 @@ impl<I: OffsetSizeTrait> ColumnValueDecoder for ByteArrayColumnValueDecoder<I> {
+             .as_mut()
+             .ok_or_else(|| general_err!("no decoder set"))?;
+ 
+-        decoder.read(out, num_values, self.dict.as_ref())
++        decoder.read(out, num_values, self.dict.as_mut())
+     }
+ 
+     fn skip_values(&mut self, num_values: usize) -> Result<usize> {
+@@ -307,7 +299,7 @@ impl ByteArrayDecoder {
+         &mut self,
+         out: &mut OffsetBuffer<I>,
+         len: usize,
+-        dict: Option<&OffsetBuffer<I>>,
++        dict: Option<&mut ByteArrayDict<I>>,
+     ) -> Result<usize> {
+         match self {
+             ByteArrayDecoder::Plain(d) => d.read(out, len),
+@@ -326,7 +318,7 @@ impl ByteArrayDecoder {
+     pub fn skip<I: OffsetSizeTrait>(
+         &mut self,
+         len: usize,
+-        dict: Option<&OffsetBuffer<I>>,
++        dict: Option<&ByteArrayDict<I>>,
+     ) -> Result<usize> {
+         match self {
+             ByteArrayDecoder::Plain(d) => d.skip(len),
+@@ -590,6 +582,139 @@ impl ByteArrayDecoderDelta {
+     }
+ }
+ 
++/// EXPERIMENT ONLY. Dictionary that keeps the PLAIN page and decodes it on demand.
++///
++/// `PDICT` selects the variant so one binary can compare them:
++/// * `eager`    - decode everything in `set_dict` (what `main` does)
++/// * `nocopy`   - validate every value in `set_dict`, but gather from the page
++/// * `lazy`     - validate gathered output only, forever
++/// * `adaptive` - as `lazy`, until the gathered bytes exceed the page size, then `eager`
++/// * `hybrid`   - as `lazy`, until the gathered bytes exceed a quarter of the page size, then
++///   `nocopy` if values average 64 bytes or more, else `eager`
++///
++/// `PRESERVE=1` reserves `values` from the average dictionary value length.
++pub struct ByteArrayDict<I: OffsetSizeTrait> {
++    page: Bytes,
++    /// Start of each value in `page`, plus one sentinel. Value `i` is
++    /// `starts[i]..starts[i + 1] - 4`, the 4 bytes being the next length prefix.
++    starts: Vec<u32>,
++    decoded: Option<OffsetBuffer<I>>,
++    validate_utf8: bool,
++    adaptive: bool,
++    hybrid: bool,
++    reserve: bool,
++    gathered: usize,
++}
++
++impl<I: OffsetSizeTrait> ByteArrayDict<I> {
++    #[inline(never)]
++    fn new(page: Bytes, num_values: usize, validate_utf8: bool) -> Result<Self> {
++        let mode = std::env::var("PDICT").unwrap_or("adaptive".into());
++        let mut s = Self {
++            page,
++            starts: vec![],
++            decoded: None,
++            validate_utf8,
++            adaptive: mode == "adaptive" && validate_utf8,
++            hybrid: mode == "hybrid" && validate_utf8,
++            reserve: std::env::var("PRESERVE").is_ok_and(|x| x == "1"),
++            gathered: 0,
++        };
++        if mode == "eager" {
++            s.starts = vec![4; num_values.min(s.page.len() / 4) + 1];
++            s.decode()?;
++            return Ok(s);
++        }
++        let buf = s.page.as_ref();
++        s.starts.reserve(num_values.min(buf.len() / 4) + 1);
++        let mut offset = 0;
++        while offset < buf.len() && s.starts.len() < num_values {
++            let eof = || ParquetError::EOF("eof decoding byte array".into());
++            let len = buf.get(offset..offset + 4).ok_or_else(eof)?;
++            let len = u32::from_le_bytes(len.try_into().unwrap()) as usize;
++            s.starts.push((offset + 4) as u32);
++            offset = (offset + 4)
++                .checked_add(len)
++                .filter(|&end| end <= buf.len())
++                .ok_or_else(eof)?;
++        }
++        s.starts.push((offset + 4) as u32);
++        if mode == "nocopy" && validate_utf8 {
++            s.validate_in_place()?;
++        }
++        Ok(s)
++    }
++
++    #[inline(never)]
++    fn validate_in_place(&mut self) -> Result<()> {
++        for w in self.starts.windows(2) {
++            crate::util::utf8::check_valid_utf8(&self.page[w[0] as usize..w[1] as usize - 4])?;
++        }
++        self.validate_utf8 = false;
++        Ok(())
++    }
++
++    fn is_empty(&self) -> bool {
++        self.starts.len() <= 1
++    }
++
++    #[inline(never)]
++    fn decode(&mut self) -> Result<()> {
++        let n = self.starts.len() - 1;
++        let mut buffer = OffsetBuffer::with_capacity(0);
++        ByteArrayDecoderPlain::new(self.page.clone(), n, Some(n), self.validate_utf8)
++            .read(&mut buffer, usize::MAX)?;
++        self.decoded = Some(buffer);
++        Ok(())
++    }
++
++    #[inline]
++    fn extend(&mut self, output: &mut OffsetBuffer<I>, keys: &[i32]) -> Result<()> {
++        if self.reserve {
++            let hint = self.page.len() / (self.starts.len() - 1) * keys.len();
++            let _ = output.values.try_reserve(hint);
++        }
++        if let Some(dict) = &self.decoded {
++            return output.extend_from_dictionary(keys, &dict.offsets, &dict.values);
++        }
++        self.extend_from_page(output, keys)
++    }
++
++    #[inline(never)]
++    fn extend_from_page(&mut self, output: &mut OffsetBuffer<I>, keys: &[i32]) -> Result<()> {
++        let initial = output.values.len();
++        output.offsets.reserve(keys.len());
++        let page = self.page.as_ref();
++        for key in keys {
++            let index = *key as u32 as usize;
++            if index + 1 >= self.starts.len() {
++                return Err(general_err!(
++                    "dictionary key beyond bounds of dictionary: 0..{}",
++                    self.starts.len() - 1
++                ));
++            }
++            let value = &page[self.starts[index] as usize..self.starts[index + 1] as usize - 4];
++            output.try_push(value, self.validate_utf8)?;
++        }
++        if self.validate_utf8 {
++            output.check_valid_utf8(initial)?;
++            self.gathered += output.values.len() - initial;
++            if self.adaptive && self.gathered > self.page.len() {
++                self.decode()?;
++            }
++            if self.hybrid && self.gathered > self.page.len() / 4 {
++                if self.page.len() / self.starts.len() >= 64 {
++                    self.validate_in_place()?;
++                } else {
++                    self.decode()?;
++                    self.page = Bytes::new();
++                }
++            }
++        }
++        Ok(())
++    }
++}
++
+ /// Decoder from [`Encoding::RLE_DICTIONARY`] to [`OffsetBuffer`]
+ pub struct ByteArrayDecoderDictionary {
+     decoder: DictIndexDecoder,
+@@ -605,7 +730,7 @@ impl ByteArrayDecoderDictionary {
+     fn read<I: OffsetSizeTrait>(
+         &mut self,
+         output: &mut OffsetBuffer<I>,
+-        dict: &OffsetBuffer<I>,
++        dict: &mut ByteArrayDict<I>,
+         len: usize,
+     ) -> Result<usize> {
+         // All data must be NULL
+@@ -616,14 +741,12 @@ impl ByteArrayDecoderDictionary {
+         // Pre-reserve offsets capacity to avoid per-chunk reallocation
+         output.offsets.reserve(len);
+ 
+-        self.decoder.read(len, |keys| {
+-            output.extend_from_dictionary(keys, dict.offsets.as_slice(), dict.values.as_slice())
+-        })
++        self.decoder.read(len, |keys| dict.extend(output, keys))
+     }
+ 
+     fn skip<I: OffsetSizeTrait>(
+         &mut self,
+-        dict: &OffsetBuffer<I>,
++        dict: &ByteArrayDict<I>,
+         to_skip: usize,
+     ) -> Result<usize> {
+         // All data must be NULL

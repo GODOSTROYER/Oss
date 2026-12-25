@@ -1,0 +1,24 @@
+[package]
+name = "b64-harness"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[features]
+mimalloc = ["dep:mimalloc"]
+jemalloc = ["dep:tikv-jemallocator"]
+
+[dependencies]
+arrow-array = { path = "/home/user/upstream/apache__arrow-rs-b64/arrow-array" }
+arrow-buffer = { path = "/home/user/upstream/apache__arrow-rs-b64/arrow-buffer" }
+arrow-schema = { path = "/home/user/upstream/apache__arrow-rs-b64/arrow-schema" }
+arrow-cast = { path = "/home/user/upstream/apache__arrow-rs-b64/arrow-cast" }
+arrow-select = { path = "/home/user/upstream/apache__arrow-rs-b64/arrow-select" }
+base64 = "0.23"
+mimalloc = { version = "0.1", optional = true, default-features = false }
+tikv-jemallocator = { version = "0.6", optional = true }
+
+[profile.release]
+debug = 1

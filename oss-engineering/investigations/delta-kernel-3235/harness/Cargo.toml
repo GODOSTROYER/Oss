@@ -1,0 +1,16 @@
+[package]
+name = "inc-scan-mem"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+# Paths assume the clone named in the dossier. Edit if yours is elsewhere.
+delta_kernel = { path = "/home/user/upstream/delta-io__delta-kernel-rs/kernel", features = ["default-engine-base", "arrow-60"] }
+delta_kernel_default_engine = { path = "/home/user/upstream/delta-io__delta-kernel-rs/default-engine", features = ["rustls"] }
+url = "2"
+
+[profile.release]
+debug = 1

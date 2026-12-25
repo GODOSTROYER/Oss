@@ -1,0 +1,85 @@
+spark 5.0.0-SNAPSHOT revision 63be6f82dd27ee48dd87b48c69d127020d68ab84
+
+== per-rule node growth, nullif/literal, depth 8 (rule#iteration: before -> after)
+  Rewrite With expression                        RewriteWithExpression#0                66 ->       65
+  Rewrite With expression                        RewriteWithExpression#1                65 ->       64
+  Rewrite With expression                        RewriteWithExpression#2                64 ->       63
+  Rewrite With expression                        RewriteWithExpression#3                63 ->       62
+  Rewrite With expression                        RewriteWithExpression#4                62 ->       61
+  Rewrite With expression                        RewriteWithExpression#5                61 ->       60
+  Rewrite With expression                        RewriteWithExpression#6                60 ->       59
+  Rewrite With expression                        RewriteWithExpression#7                59 ->       56
+  Operator Optimization before Inferring Filters CollapseProject#0                      56 ->     1277
+  Operator Optimization before Inferring Filters ConstantFolding#0                    1277 ->        2
+
+== per-rule node growth, between/literal, depth 8 (rule#iteration: before -> after)
+  Finish Analysis                                Optimizer$FinishAnalysis#0             82 ->       74
+  Rewrite With expression                        RewriteWithExpression#0                74 ->       73
+  Rewrite With expression                        RewriteWithExpression#1                73 ->       72
+  Rewrite With expression                        RewriteWithExpression#2                72 ->       71
+  Rewrite With expression                        RewriteWithExpression#3                71 ->       70
+  Rewrite With expression                        RewriteWithExpression#4                70 ->       69
+  Rewrite With expression                        RewriteWithExpression#5                69 ->       68
+  Rewrite With expression                        RewriteWithExpression#6                68 ->       67
+  Rewrite With expression                        RewriteWithExpression#7                67 ->       64
+  Operator Optimization before Inferring Filters CollapseProject#0                      64 ->     1532
+  Operator Optimization before Inferring Filters ConstantFolding#0                    1532 ->        2
+
+== per-rule node growth, nullif/literal in CASE branch, depth 8 (rule#iteration: before -> after)
+  Rewrite With expression                        RewriteWithExpression#0                72 ->     1283
+  Operator Optimization before Inferring Filters ConstantFolding#0                    1283 ->        7
+
+== per-rule node growth, nullif/column, depth 8 (rule#iteration: before -> after)
+  Rewrite With expression                        RewriteWithExpression#7                75 ->       72
+  Operator Optimization before Inferring Filters ColumnPruning#0                        72 ->       65
+  Operator Optimization before Inferring Filters ConstantFolding#0                      65 ->       57
+
+== per-rule node growth, stacked IF subqueries, const, depth 8 (rule#iteration: before -> after)
+  Operator Optimization before Inferring Filters CollapseProject#0                      66 ->     1532
+  Operator Optimization before Inferring Filters NullPropagation#0                    1532 ->     1277
+  Operator Optimization before Inferring Filters ConstantFolding#0                    1277 ->        2
+
+== per-rule node growth, stacked IF + LIMIT, const, depth 8 (rule#iteration: before -> after)
+  Union                                          RemoveNoopOperators#0                 107 ->       99
+  Operator Optimization before Inferring Filters EliminateLimits#0                      99 ->       85
+  Operator Optimization before Inferring Filters NullPropagation#0                      85 ->       77
+  Operator Optimization before Inferring Filters ConstantFolding#0                      77 ->       72
+  Operator Optimization before Inferring Filters ColumnPruning#1                        72 ->       70
+  Operator Optimization before Inferring Filters ConstantFolding#1                      70 ->       65
+  Operator Optimization before Inferring Filters ColumnPruning#2                        65 ->       63
+  Operator Optimization before Inferring Filters ConstantFolding#2                      63 ->       58
+  Operator Optimization before Inferring Filters ColumnPruning#3                        58 ->       56
+  Operator Optimization before Inferring Filters ConstantFolding#3                      56 ->       51
+  Operator Optimization before Inferring Filters ColumnPruning#4                        51 ->       49
+  Operator Optimization before Inferring Filters ConstantFolding#4                      49 ->       44
+  Operator Optimization before Inferring Filters ColumnPruning#5                        44 ->       42
+  Operator Optimization before Inferring Filters ConstantFolding#5                      42 ->       37
+  Operator Optimization before Inferring Filters ColumnPruning#6                        37 ->       35
+  Operator Optimization before Inferring Filters ConstantFolding#6                      35 ->       30
+  Operator Optimization before Inferring Filters ColumnPruning#7                        30 ->       28
+  Operator Optimization before Inferring Filters ConstantFolding#7                      28 ->       23
+  Operator Optimization before Inferring Filters ColumnPruning#8                        23 ->       21
+  Eliminate Sorts                                EliminateSorts#0                       21 ->        5
+
+== per-rule node growth, stacked CASE(4 refs), const, depth 8 (rule#iteration: before -> after)
+  Operator Optimization before Inferring Filters CollapseProject#0                     122 ->   283987
+  Operator Optimization before Inferring Filters ConstantFolding#0                  283987 ->        2
+
+== peak expression nodes over the whole optimizer run, by depth
+shape                                    4         6         8        10        12
+nullif/literal                          77       317      1277      5117     20477
+between/literal                         92       380      1532      6140     24572
+nullif/literal in CASE branch           83       323      1283      5123     20483
+nullif/column                           39        57        75        93       111
+stacked IF subqueries, const            92       380      1532      6140     24572
+stacked IF + LIMIT, const               55        81       107       133       159
+stacked CASE(4 refs), const           1107     17747    283987         -         -
+
+== optimizer wall ms, min of 3 (shared machine: indicative only)
+nullif/literal                    d8=17  d12=25  d16=161  d18=547  d20=1996
+between/literal                   d8=19  d12=31  d16=228  d18=869  d20=3281
+nullif/literal in CASE branch     d8=27  d12=52  d16=365  d18=1284  d20=4766
+nullif/column                     d8=23  d12=18  d16=46  d18=48  d20=61
+stacked IF subqueries, const      d8=4  d12=70  d16=560  d18=2725  d20=10743
+stacked IF + LIMIT, const         d8=56  d12=74  d16=100  d18=71  d20=97
+stacked CASE(4 refs), const       d4=15  d6=13  d8=143  d9=569  d10=3687

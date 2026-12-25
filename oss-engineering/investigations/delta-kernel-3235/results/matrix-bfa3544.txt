@@ -1,0 +1,1050 @@
+append10k summary base: size_of::<FileActionKey>() = 48
+append10k summary base: stream exhausted, still held live=    3.411 MB  peak=    9.751 MB  allocs=    26988  alloc_bytes=    44.856 MB  t=46 ms
+append10k summary base: after into_summary           live=    1.717 MB  peak=    9.751 MB  allocs=    26988  alloc_bytes=    44.856 MB  t=47 ms
+append10k summary base: live_adds=10000 removes=0
+append10k summary base: size_of::<FileActionKey>() = 48
+append10k summary base: stream exhausted, still held live=    3.409 MB  peak=    8.124 MB  allocs=    26989  alloc_bytes=    44.856 MB  t=46 ms
+append10k summary base: after into_summary           live=    1.716 MB  peak=    8.124 MB  allocs=    26989  alloc_bytes=    44.856 MB  t=46 ms
+append10k summary base: live_adds=10000 removes=0
+append10k summary base: size_of::<FileActionKey>() = 48
+append10k summary base: stream exhausted, still held live=    3.410 MB  peak=   11.641 MB  allocs=    26997  alloc_bytes=    44.858 MB  t=67 ms
+append10k summary base: after into_summary           live=    1.717 MB  peak=   11.641 MB  allocs=    26997  alloc_bytes=    44.858 MB  t=68 ms
+append10k summary base: live_adds=10000 removes=0
+append10k summary a1: size_of::<FileActionKey>() = 48
+append10k summary a1: stream exhausted, still held live=    1.717 MB  peak=   15.661 MB  allocs=    16978  alloc_bytes=    42.361 MB  t=60 ms
+append10k summary a1: after into_summary           live=    1.717 MB  peak=   15.661 MB  allocs=    16978  alloc_bytes=    42.361 MB  t=60 ms
+append10k summary a1: live_adds=10000 removes=0
+append10k summary a1: size_of::<FileActionKey>() = 48
+append10k summary a1: stream exhausted, still held live=    1.718 MB  peak=   12.666 MB  allocs=    16979  alloc_bytes=    42.361 MB  t=41 ms
+append10k summary a1: after into_summary           live=    1.718 MB  peak=   12.666 MB  allocs=    16979  alloc_bytes=    42.361 MB  t=41 ms
+append10k summary a1: live_adds=10000 removes=0
+append10k summary a1: size_of::<FileActionKey>() = 48
+append10k summary a1: stream exhausted, still held live=    1.717 MB  peak=   11.167 MB  allocs=    16978  alloc_bytes=    42.361 MB  t=33 ms
+append10k summary a1: after into_summary           live=    1.717 MB  peak=   11.167 MB  allocs=    16978  alloc_bytes=    42.361 MB  t=33 ms
+append10k summary a1: live_adds=10000 removes=0
+append10k summary a2: size_of::<FileActionKey>() = 48
+append10k summary a2: stream exhausted, still held live=    1.847 MB  peak=    9.719 MB  allocs=    16977  alloc_bytes=    42.622 MB  t=34 ms
+append10k summary a2: after into_summary           live=    1.716 MB  peak=    9.719 MB  allocs=    16978  alloc_bytes=    43.425 MB  t=35 ms
+append10k summary a2: live_adds=10000 removes=0
+append10k summary a2: size_of::<FileActionKey>() = 48
+append10k summary a2: stream exhausted, still held live=    1.848 MB  peak=   15.709 MB  allocs=    16977  alloc_bytes=    42.623 MB  t=40 ms
+append10k summary a2: after into_summary           live=    1.716 MB  peak=   15.709 MB  allocs=    16978  alloc_bytes=    43.426 MB  t=47 ms
+append10k summary a2: live_adds=10000 removes=0
+append10k summary a2: size_of::<FileActionKey>() = 48
+append10k summary a2: stream exhausted, still held live=    1.847 MB  peak=   11.613 MB  allocs=    16977  alloc_bytes=    42.623 MB  t=37 ms
+append10k summary a2: after into_summary           live=    1.716 MB  peak=   11.613 MB  allocs=    16978  alloc_bytes=    43.426 MB  t=39 ms
+append10k summary a2: live_adds=10000 removes=0
+append10k summary box: size_of::<FileActionKey>() = 32
+append10k summary box: stream exhausted, still held live=    2.888 MB  peak=   17.032 MB  allocs=    27018  alloc_bytes=    43.812 MB  t=47 ms
+append10k summary box: after into_summary           live=    1.457 MB  peak=   17.032 MB  allocs=    27018  alloc_bytes=    43.812 MB  t=48 ms
+append10k summary box: live_adds=10000 removes=0
+append10k summary box: size_of::<FileActionKey>() = 32
+append10k summary box: stream exhausted, still held live=    2.887 MB  peak=   13.515 MB  allocs=    26998  alloc_bytes=    43.809 MB  t=48 ms
+append10k summary box: after into_summary           live=    1.455 MB  peak=   13.515 MB  allocs=    26998  alloc_bytes=    43.809 MB  t=49 ms
+append10k summary box: live_adds=10000 removes=0
+append10k summary box: size_of::<FileActionKey>() = 32
+append10k summary box: stream exhausted, still held live=    2.886 MB  peak=   14.504 MB  allocs=    26990  alloc_bytes=    43.808 MB  t=41 ms
+append10k summary box: after into_summary           live=    1.454 MB  peak=   14.504 MB  allocs=    26990  alloc_bytes=    43.808 MB  t=42 ms
+append10k summary box: live_adds=10000 removes=0
+append10k summary a1box: size_of::<FileActionKey>() = 32
+append10k summary a1box: stream exhausted, still held live=    1.455 MB  peak=   15.562 MB  allocs=    16978  alloc_bytes=    41.837 MB  t=34 ms
+append10k summary a1box: after into_summary           live=    1.455 MB  peak=   15.562 MB  allocs=    16978  alloc_bytes=    41.837 MB  t=34 ms
+append10k summary a1box: live_adds=10000 removes=0
+append10k summary a1box: size_of::<FileActionKey>() = 32
+append10k summary a1box: stream exhausted, still held live=    1.455 MB  peak=    9.392 MB  allocs=    16976  alloc_bytes=    41.836 MB  t=35 ms
+append10k summary a1box: after into_summary           live=    1.455 MB  peak=    9.392 MB  allocs=    16976  alloc_bytes=    41.836 MB  t=35 ms
+append10k summary a1box: live_adds=10000 removes=0
+append10k summary a1box: size_of::<FileActionKey>() = 32
+append10k summary a1box: stream exhausted, still held live=    1.455 MB  peak=    9.571 MB  allocs=    16977  alloc_bytes=    41.836 MB  t=35 ms
+append10k summary a1box: after into_summary           live=    1.455 MB  peak=    9.571 MB  allocs=    16977  alloc_bytes=    41.836 MB  t=35 ms
+append10k summary a1box: live_adds=10000 removes=0
+append10k listing base: size_of::<FileActionKey>() = 48
+append10k listing base: after into_listing           live=    9.502 MB  peak=   14.134 MB  allocs=    26992  alloc_bytes=    44.858 MB  t=40 ms
+append10k listing base: batches=10 live_adds=10000 removes=0
+append10k listing base: size_of::<FileActionKey>() = 48
+append10k listing base: after into_listing           live=    9.503 MB  peak=   13.590 MB  allocs=    26991  alloc_bytes=    44.857 MB  t=49 ms
+append10k listing base: batches=10 live_adds=10000 removes=0
+append10k listing base: size_of::<FileActionKey>() = 48
+append10k listing base: after into_listing           live=    9.502 MB  peak=   13.590 MB  allocs=    26991  alloc_bytes=    44.857 MB  t=43 ms
+append10k listing base: batches=10 live_adds=10000 removes=0
+append10k listing a1: size_of::<FileActionKey>() = 48
+append10k listing a1: after into_listing           live=    9.502 MB  peak=   16.930 MB  allocs=    16982  alloc_bytes=    42.363 MB  t=64 ms
+append10k listing a1: batches=10 live_adds=10000 removes=0
+append10k listing a1: size_of::<FileActionKey>() = 48
+append10k listing a1: after into_listing           live=    9.503 MB  peak=   13.491 MB  allocs=    16980  alloc_bytes=    42.361 MB  t=36 ms
+append10k listing a1: batches=10 live_adds=10000 removes=0
+append10k listing a1: size_of::<FileActionKey>() = 48
+append10k listing a1: after into_listing           live=    9.502 MB  peak=   16.930 MB  allocs=    16982  alloc_bytes=    42.363 MB  t=35 ms
+append10k listing a1: batches=10 live_adds=10000 removes=0
+append10k listing a2: size_of::<FileActionKey>() = 48
+append10k listing a2: after into_listing           live=    9.502 MB  peak=   13.686 MB  allocs=    16979  alloc_bytes=    43.426 MB  t=38 ms
+append10k listing a2: batches=10 live_adds=10000 removes=0
+append10k listing a2: size_of::<FileActionKey>() = 48
+append10k listing a2: after into_listing           live=    9.502 MB  peak=   12.029 MB  allocs=    16980  alloc_bytes=    43.426 MB  t=49 ms
+append10k listing a2: batches=10 live_adds=10000 removes=0
+append10k listing a2: size_of::<FileActionKey>() = 48
+append10k listing a2: after into_listing           live=    9.503 MB  peak=   15.553 MB  allocs=    16980  alloc_bytes=    43.427 MB  t=41 ms
+append10k listing a2: batches=10 live_adds=10000 removes=0
+append10k listing box: size_of::<FileActionKey>() = 32
+append10k listing box: after into_listing           live=    9.242 MB  peak=   13.066 MB  allocs=    27008  alloc_bytes=    43.809 MB  t=50 ms
+append10k listing box: batches=10 live_adds=10000 removes=0
+append10k listing box: size_of::<FileActionKey>() = 32
+append10k listing box: after into_listing           live=    9.241 MB  peak=   13.066 MB  allocs=    26991  alloc_bytes=    43.808 MB  t=44 ms
+append10k listing box: batches=10 live_adds=10000 removes=0
+append10k listing box: size_of::<FileActionKey>() = 32
+append10k listing box: after into_listing           live=    9.240 MB  peak=   13.066 MB  allocs=    26990  alloc_bytes=    43.808 MB  t=46 ms
+append10k listing box: batches=10 live_adds=10000 removes=0
+append10k listing a1box: size_of::<FileActionKey>() = 32
+append10k listing a1box: after into_listing           live=    9.241 MB  peak=   12.268 MB  allocs=    16979  alloc_bytes=    41.838 MB  t=44 ms
+append10k listing a1box: batches=10 live_adds=10000 removes=0
+append10k listing a1box: size_of::<FileActionKey>() = 32
+append10k listing a1box: after into_listing           live=    9.241 MB  peak=   11.847 MB  allocs=    16981  alloc_bytes=    41.838 MB  t=34 ms
+append10k listing a1box: batches=10 live_adds=10000 removes=0
+append10k listing a1box: size_of::<FileActionKey>() = 32
+append10k listing a1box: after into_listing           live=    9.240 MB  peak=   12.268 MB  allocs=    16979  alloc_bytes=    41.837 MB  t=37 ms
+append10k listing a1box: batches=10 live_adds=10000 removes=0
+append10k scan base: size_of::<FileActionKey>() = 48
+append10k scan base: max live between batches = 14.916 MB
+append10k scan base: scan_metadata exhausted, held live=    0.041 MB  peak=   16.297 MB  allocs=   159768  alloc_bytes=    61.527 MB  t=76 ms
+append10k scan base: batches=10
+append10k scan base: size_of::<FileActionKey>() = 48
+append10k scan base: max live between batches = 7.056 MB
+append10k scan base: scan_metadata exhausted, held live=    0.043 MB  peak=    8.437 MB  allocs=   159793  alloc_bytes=    61.528 MB  t=109 ms
+append10k scan base: batches=10
+append10k scan base: size_of::<FileActionKey>() = 48
+append10k scan base: max live between batches = 12.209 MB
+append10k scan base: scan_metadata exhausted, held live=    0.042 MB  peak=   13.590 MB  allocs=   159765  alloc_bytes=    61.526 MB  t=70 ms
+append10k scan base: batches=10
+append10k scan a1: size_of::<FileActionKey>() = 48
+append10k scan a1: max live between batches = 14.916 MB
+append10k scan a1: scan_metadata exhausted, held live=    0.041 MB  peak=   16.297 MB  allocs=   159769  alloc_bytes=    61.527 MB  t=110 ms
+append10k scan a1: batches=10
+append10k scan a1: size_of::<FileActionKey>() = 48
+append10k scan a1: max live between batches = 10.423 MB
+append10k scan a1: scan_metadata exhausted, held live=    0.041 MB  peak=   11.804 MB  allocs=   159769  alloc_bytes=    61.527 MB  t=85 ms
+append10k scan a1: batches=10
+append10k scan a1: size_of::<FileActionKey>() = 48
+append10k scan a1: max live between batches = 13.706 MB
+append10k scan a1: scan_metadata exhausted, held live=    0.041 MB  peak=   15.087 MB  allocs=   159768  alloc_bytes=    61.527 MB  t=87 ms
+append10k scan a1: batches=10
+append10k scan a2: size_of::<FileActionKey>() = 48
+append10k scan a2: max live between batches = 16.327 MB
+append10k scan a2: scan_metadata exhausted, held live=    0.041 MB  peak=   17.709 MB  allocs=   159770  alloc_bytes=    61.528 MB  t=79 ms
+append10k scan a2: batches=10
+append10k scan a2: size_of::<FileActionKey>() = 48
+append10k scan a2: max live between batches = 4.145 MB
+append10k scan a2: scan_metadata exhausted, held live=    0.041 MB  peak=    5.526 MB  allocs=   159773  alloc_bytes=    61.526 MB  t=87 ms
+append10k scan a2: batches=10
+append10k scan a2: size_of::<FileActionKey>() = 48
+append10k scan a2: max live between batches = 7.154 MB
+append10k scan a2: scan_metadata exhausted, held live=    0.041 MB  peak=    8.535 MB  allocs=   159766  alloc_bytes=    61.526 MB  t=68 ms
+append10k scan a2: batches=10
+append10k scan box: size_of::<FileActionKey>() = 32
+append10k scan box: max live between batches = 13.354 MB
+append10k scan box: scan_metadata exhausted, held live=    0.041 MB  peak=   14.735 MB  allocs=   159770  alloc_bytes=    61.019 MB  t=86 ms
+append10k scan box: batches=10
+append10k scan box: size_of::<FileActionKey>() = 32
+append10k scan box: max live between batches = 10.116 MB
+append10k scan box: scan_metadata exhausted, held live=    0.041 MB  peak=   11.497 MB  allocs=   159766  alloc_bytes=    61.018 MB  t=72 ms
+append10k scan box: batches=10
+append10k scan box: size_of::<FileActionKey>() = 32
+append10k scan box: max live between batches = 6.705 MB
+append10k scan box: scan_metadata exhausted, held live=    0.041 MB  peak=    8.086 MB  allocs=   159772  alloc_bytes=    61.018 MB  t=72 ms
+append10k scan box: batches=10
+append10k scan a1box: size_of::<FileActionKey>() = 32
+append10k scan a1box: max live between batches = 10.580 MB
+append10k scan a1box: scan_metadata exhausted, held live=    0.041 MB  peak=   11.961 MB  allocs=   159767  alloc_bytes=    61.019 MB  t=81 ms
+append10k scan a1box: batches=10
+append10k scan a1box: size_of::<FileActionKey>() = 32
+append10k scan a1box: max live between batches = 3.885 MB
+append10k scan a1box: scan_metadata exhausted, held live=    0.043 MB  peak=    5.266 MB  allocs=   159794  alloc_bytes=    61.020 MB  t=68 ms
+append10k scan a1box: batches=10
+append10k scan a1box: size_of::<FileActionKey>() = 32
+append10k scan a1box: max live between batches = 7.584 MB
+append10k scan a1box: scan_metadata exhausted, held live=    0.041 MB  peak=    8.965 MB  allocs=   159771  alloc_bytes=    61.018 MB  t=77 ms
+append10k scan a1box: batches=10
+append100k summary base: size_of::<FileActionKey>() = 48
+append100k summary base: stream exhausted, still held live=   30.641 MB  peak=   41.373 MB  allocs=   262311  alloc_bytes=   441.591 MB  t=370 ms
+append100k summary base: after into_summary           live=   15.318 MB  peak=   41.373 MB  allocs=   262311  alloc_bytes=   441.591 MB  t=387 ms
+append100k summary base: live_adds=100000 removes=0
+append100k summary base: size_of::<FileActionKey>() = 48
+append100k summary base: stream exhausted, still held live=   30.628 MB  peak=  110.132 MB  allocs=   262055  alloc_bytes=   441.588 MB  t=307 ms
+append100k summary base: after into_summary           live=   15.306 MB  peak=  110.132 MB  allocs=   262055  alloc_bytes=   441.588 MB  t=315 ms
+append100k summary base: live_adds=100000 removes=0
+append100k summary base: size_of::<FileActionKey>() = 48
+append100k summary base: stream exhausted, still held live=   30.628 MB  peak=   33.816 MB  allocs=   262056  alloc_bytes=   441.567 MB  t=189 ms
+append100k summary base: after into_summary           live=   15.306 MB  peak=   33.816 MB  allocs=   262056  alloc_bytes=   441.567 MB  t=197 ms
+append100k summary base: live_adds=100000 removes=0
+append100k summary a1: size_of::<FileActionKey>() = 48
+append100k summary a1: stream exhausted, still held live=   15.306 MB  peak=  123.430 MB  allocs=   162052  alloc_bytes=   419.844 MB  t=155 ms
+append100k summary a1: after into_summary           live=   15.306 MB  peak=  123.430 MB  allocs=   162052  alloc_bytes=   419.844 MB  t=155 ms
+append100k summary a1: live_adds=100000 removes=0
+append100k summary a1: size_of::<FileActionKey>() = 48
+append100k summary a1: stream exhausted, still held live=   15.306 MB  peak=  151.884 MB  allocs=   162067  alloc_bytes=   419.846 MB  t=411 ms
+append100k summary a1: after into_summary           live=   15.306 MB  peak=  151.884 MB  allocs=   162067  alloc_bytes=   419.846 MB  t=411 ms
+append100k summary a1: live_adds=100000 removes=0
+append100k summary a1: size_of::<FileActionKey>() = 48
+append100k summary a1: stream exhausted, still held live=   15.306 MB  peak=  144.624 MB  allocs=   162060  alloc_bytes=   419.845 MB  t=366 ms
+append100k summary a1: after into_summary           live=   15.306 MB  peak=  144.624 MB  allocs=   162060  alloc_bytes=   419.845 MB  t=366 ms
+append100k summary a1: live_adds=100000 removes=0
+append100k summary a2: size_of::<FileActionKey>() = 48
+append100k summary a2: stream exhausted, still held live=   16.354 MB  peak=   54.812 MB  allocs=   162058  alloc_bytes=   421.931 MB  t=381 ms
+append100k summary a2: after into_summary           live=   15.306 MB  peak=   54.812 MB  allocs=   162059  alloc_bytes=   428.353 MB  t=449 ms
+append100k summary a2: live_adds=100000 removes=0
+append100k summary a2: size_of::<FileActionKey>() = 48
+append100k summary a2: stream exhausted, still held live=   16.355 MB  peak=   74.299 MB  allocs=   162055  alloc_bytes=   421.931 MB  t=326 ms
+append100k summary a2: after into_summary           live=   15.306 MB  peak=   74.299 MB  allocs=   162056  alloc_bytes=   428.353 MB  t=358 ms
+append100k summary a2: live_adds=100000 removes=0
+append100k summary a2: size_of::<FileActionKey>() = 48
+append100k summary a2: stream exhausted, still held live=   16.354 MB  peak=   93.750 MB  allocs=   162062  alloc_bytes=   421.931 MB  t=351 ms
+append100k summary a2: after into_summary           live=   15.306 MB  peak=   93.750 MB  allocs=   162063  alloc_bytes=   428.354 MB  t=411 ms
+append100k summary a2: live_adds=100000 removes=0
+append100k summary box: size_of::<FileActionKey>() = 32
+append100k summary box: stream exhausted, still held live=   26.440 MB  peak=   36.379 MB  allocs=   262210  alloc_bytes=   433.191 MB  t=512 ms
+append100k summary box: after into_summary           live=   13.214 MB  peak=   36.379 MB  allocs=   262210  alloc_bytes=   433.191 MB  t=527 ms
+append100k summary box: live_adds=100000 removes=0
+append100k summary box: size_of::<FileActionKey>() = 32
+append100k summary box: stream exhausted, still held live=   26.434 MB  peak=  132.514 MB  allocs=   262083  alloc_bytes=   433.202 MB  t=443 ms
+append100k summary box: after into_summary           live=   13.209 MB  peak=  132.514 MB  allocs=   262083  alloc_bytes=   433.202 MB  t=457 ms
+append100k summary box: live_adds=100000 removes=0
+append100k summary box: size_of::<FileActionKey>() = 32
+append100k summary box: stream exhausted, still held live=   26.436 MB  peak=   69.212 MB  allocs=   262072  alloc_bytes=   433.185 MB  t=414 ms
+append100k summary box: after into_summary           live=   13.209 MB  peak=   69.212 MB  allocs=   262072  alloc_bytes=   433.185 MB  t=426 ms
+append100k summary box: live_adds=100000 removes=0
+append100k summary a1box: size_of::<FileActionKey>() = 32
+append100k summary a1box: stream exhausted, still held live=   13.209 MB  peak=   81.434 MB  allocs=   162050  alloc_bytes=   415.639 MB  t=223 ms
+append100k summary a1box: after into_summary           live=   13.209 MB  peak=   81.434 MB  allocs=   162050  alloc_bytes=   415.639 MB  t=223 ms
+append100k summary a1box: live_adds=100000 removes=0
+append100k summary a1box: size_of::<FileActionKey>() = 32
+append100k summary a1box: stream exhausted, still held live=   13.209 MB  peak=   83.364 MB  allocs=   162066  alloc_bytes=   415.640 MB  t=293 ms
+append100k summary a1box: after into_summary           live=   13.209 MB  peak=   83.364 MB  allocs=   162066  alloc_bytes=   415.640 MB  t=293 ms
+append100k summary a1box: live_adds=100000 removes=0
+append100k summary a1box: size_of::<FileActionKey>() = 32
+append100k summary a1box: stream exhausted, still held live=   13.209 MB  peak=   44.178 MB  allocs=   162051  alloc_bytes=   415.633 MB  t=326 ms
+append100k summary a1box: after into_summary           live=   13.209 MB  peak=   44.178 MB  allocs=   162051  alloc_bytes=   415.633 MB  t=326 ms
+append100k summary a1box: live_adds=100000 removes=0
+append100k listing base: size_of::<FileActionKey>() = 48
+append100k listing base: after into_listing           live=   93.122 MB  peak=  144.581 MB  allocs=   262059  alloc_bytes=   441.598 MB  t=334 ms
+append100k listing base: batches=100 live_adds=100000 removes=0
+append100k listing base: size_of::<FileActionKey>() = 48
+append100k listing base: after into_listing           live=   93.122 MB  peak=  151.131 MB  allocs=   262068  alloc_bytes=   441.599 MB  t=285 ms
+append100k listing base: batches=100 live_adds=100000 removes=0
+append100k listing base: size_of::<FileActionKey>() = 48
+append100k listing base: after into_listing           live=   93.135 MB  peak=  110.865 MB  allocs=   262375  alloc_bytes=   441.600 MB  t=537 ms
+append100k listing base: batches=100 live_adds=100000 removes=0
+append100k listing a1: size_of::<FileActionKey>() = 48
+append100k listing a1: after into_listing           live=   93.123 MB  peak=  122.259 MB  allocs=   162062  alloc_bytes=   419.844 MB  t=353 ms
+append100k listing a1: batches=100 live_adds=100000 removes=0
+append100k listing a1: size_of::<FileActionKey>() = 48
+append100k listing a1: after into_listing           live=   93.122 MB  peak=  123.756 MB  allocs=   162070  alloc_bytes=   419.856 MB  t=364 ms
+append100k listing a1: batches=100 live_adds=100000 removes=0
+append100k listing a1: size_of::<FileActionKey>() = 48
+append100k listing a1: after into_listing           live=   93.123 MB  peak=   96.162 MB  allocs=   162071  alloc_bytes=   419.839 MB  t=435 ms
+append100k listing a1: batches=100 live_adds=100000 removes=0
+append100k listing a2: size_of::<FileActionKey>() = 48
+append100k listing a2: after into_listing           live=   93.123 MB  peak=  101.217 MB  allocs=   162073  alloc_bytes=   428.364 MB  t=385 ms
+append100k listing a2: batches=100 live_adds=100000 removes=0
+append100k listing a2: size_of::<FileActionKey>() = 48
+append100k listing a2: after into_listing           live=   93.129 MB  peak=  100.600 MB  allocs=   162218  alloc_bytes=   428.374 MB  t=485 ms
+append100k listing a2: batches=100 live_adds=100000 removes=0
+append100k listing a2: size_of::<FileActionKey>() = 48
+append100k listing a2: after into_listing           live=   93.122 MB  peak=  151.910 MB  allocs=   162077  alloc_bytes=   428.375 MB  t=387 ms
+append100k listing a2: batches=100 live_adds=100000 removes=0
+append100k listing box: size_of::<FileActionKey>() = 32
+append100k listing box: after into_listing           live=   91.028 MB  peak=  107.204 MB  allocs=   262134  alloc_bytes=   433.199 MB  t=454 ms
+append100k listing box: batches=100 live_adds=100000 removes=0
+append100k listing box: size_of::<FileActionKey>() = 32
+append100k listing box: after into_listing           live=   91.025 MB  peak=  107.203 MB  allocs=   262085  alloc_bytes=   433.201 MB  t=502 ms
+append100k listing box: batches=100 live_adds=100000 removes=0
+append100k listing box: size_of::<FileActionKey>() = 32
+append100k listing box: after into_listing           live=   91.025 MB  peak=  124.054 MB  allocs=   262073  alloc_bytes=   433.194 MB  t=371 ms
+append100k listing box: batches=100 live_adds=100000 removes=0
+append100k listing a1box: size_of::<FileActionKey>() = 32
+append100k listing a1box: after into_listing           live=   91.025 MB  peak=  110.927 MB  allocs=   162069  alloc_bytes=   415.661 MB  t=327 ms
+append100k listing a1box: batches=100 live_adds=100000 removes=0
+append100k listing a1box: size_of::<FileActionKey>() = 32
+append100k listing a1box: after into_listing           live=   91.025 MB  peak=  111.252 MB  allocs=   162073  alloc_bytes=   415.662 MB  t=443 ms
+append100k listing a1box: batches=100 live_adds=100000 removes=0
+append100k listing a1box: size_of::<FileActionKey>() = 32
+append100k listing a1box: after into_listing           live=   91.025 MB  peak=  115.182 MB  allocs=   162063  alloc_bytes=   415.650 MB  t=227 ms
+append100k listing a1box: batches=100 live_adds=100000 removes=0
+append100k scan base: size_of::<FileActionKey>() = 48
+append100k scan base: max live between batches = 17.796 MB
+append100k scan base: scan_metadata exhausted, held live=    0.053 MB  peak=   19.178 MB  allocs=  1579545  alloc_bytes=   597.794 MB  t=507 ms
+append100k scan base: batches=100
+append100k scan base: size_of::<FileActionKey>() = 48
+append100k scan base: max live between batches = 40.537 MB
+append100k scan base: scan_metadata exhausted, held live=    0.047 MB  peak=   42.254 MB  allocs=  1579401  alloc_bytes=   597.791 MB  t=593 ms
+append100k scan base: batches=100
+append100k scan base: size_of::<FileActionKey>() = 48
+append100k scan base: max live between batches = 28.228 MB
+append100k scan base: scan_metadata exhausted, held live=    0.048 MB  peak=   29.609 MB  allocs=  1579482  alloc_bytes=   597.793 MB  t=675 ms
+append100k scan base: batches=100
+append100k scan a1: size_of::<FileActionKey>() = 48
+append100k scan a1: max live between batches = 118.374 MB
+append100k scan a1: scan_metadata exhausted, held live=    0.041 MB  peak=  119.755 MB  allocs=  1579347  alloc_bytes=   597.806 MB  t=884 ms
+append100k scan a1: batches=100
+append100k scan a1: size_of::<FileActionKey>() = 48
+append100k scan a1: max live between batches = 124.188 MB
+append100k scan a1: scan_metadata exhausted, held live=    0.065 MB  peak=  125.569 MB  allocs=  1579758  alloc_bytes=   597.834 MB  t=714 ms
+append100k scan a1: batches=100
+append100k scan a1: size_of::<FileActionKey>() = 48
+append100k scan a1: max live between batches = 84.298 MB
+append100k scan a1: scan_metadata exhausted, held live=    0.041 MB  peak=   85.680 MB  allocs=  1579344  alloc_bytes=   597.795 MB  t=842 ms
+append100k scan a1: batches=100
+append100k scan a2: size_of::<FileActionKey>() = 48
+append100k scan a2: max live between batches = 17.793 MB
+append100k scan a2: scan_metadata exhausted, held live=    0.050 MB  peak=   19.174 MB  allocs=  1579472  alloc_bytes=   597.789 MB  t=442 ms
+append100k scan a2: batches=100
+append100k scan a2: size_of::<FileActionKey>() = 48
+append100k scan a2: max live between batches = 91.821 MB
+append100k scan a2: scan_metadata exhausted, held live=    0.041 MB  peak=   93.202 MB  allocs=  1579320  alloc_bytes=   597.793 MB  t=575 ms
+append100k scan a2: batches=100
+append100k scan a2: size_of::<FileActionKey>() = 48
+append100k scan a2: max live between batches = 43.387 MB
+append100k scan a2: scan_metadata exhausted, held live=    0.053 MB  peak=   46.754 MB  allocs=  1579539  alloc_bytes=   597.801 MB  t=483 ms
+append100k scan a2: batches=100
+append100k scan box: size_of::<FileActionKey>() = 32
+append100k scan box: max live between batches = 98.350 MB
+append100k scan box: scan_metadata exhausted, held live=    0.041 MB  peak=   99.731 MB  allocs=  1579318  alloc_bytes=   593.615 MB  t=703 ms
+append100k scan box: batches=100
+append100k scan box: size_of::<FileActionKey>() = 32
+append100k scan box: max live between batches = 94.483 MB
+append100k scan box: scan_metadata exhausted, held live=    0.041 MB  peak=   95.864 MB  allocs=  1579353  alloc_bytes=   593.618 MB  t=851 ms
+append100k scan box: batches=100
+append100k scan box: size_of::<FileActionKey>() = 32
+append100k scan box: max live between batches = 80.863 MB
+append100k scan box: scan_metadata exhausted, held live=    0.041 MB  peak=   82.244 MB  allocs=  1579294  alloc_bytes=   593.612 MB  t=565 ms
+append100k scan box: batches=100
+append100k scan a1box: size_of::<FileActionKey>() = 32
+append100k scan a1box: max live between batches = 53.768 MB
+append100k scan a1box: scan_metadata exhausted, held live=    0.058 MB  peak=   55.149 MB  allocs=  1579712  alloc_bytes=   593.639 MB  t=807 ms
+append100k scan a1box: batches=100
+append100k scan a1box: size_of::<FileActionKey>() = 32
+append100k scan a1box: max live between batches = 20.403 MB
+append100k scan a1box: scan_metadata exhausted, held live=    0.049 MB  peak=   21.784 MB  allocs=  1579484  alloc_bytes=   593.617 MB  t=768 ms
+append100k scan a1box: batches=100
+append100k scan a1box: size_of::<FileActionKey>() = 32
+append100k scan a1box: max live between batches = 36.855 MB
+append100k scan a1box: scan_metadata exhausted, held live=    0.041 MB  peak=   38.236 MB  allocs=  1579284  alloc_bytes=   593.605 MB  t=496 ms
+append100k scan a1box: batches=100
+one50k summary base: size_of::<FileActionKey>() = 48
+one50k summary base: stream exhausted, still held live=   15.350 MB  peak=   18.527 MB  allocs=   122590  alloc_bytes=    66.548 MB  t=128 ms
+one50k summary base: after into_summary           live=    7.688 MB  peak=   18.527 MB  allocs=   122590  alloc_bytes=    66.548 MB  t=136 ms
+one50k summary base: live_adds=50000 removes=0
+one50k summary base: size_of::<FileActionKey>() = 48
+one50k summary base: stream exhausted, still held live=   15.350 MB  peak=   18.527 MB  allocs=   122587  alloc_bytes=    66.547 MB  t=116 ms
+one50k summary base: after into_summary           live=    7.688 MB  peak=   18.527 MB  allocs=   122587  alloc_bytes=    66.547 MB  t=120 ms
+one50k summary base: live_adds=50000 removes=0
+one50k summary base: size_of::<FileActionKey>() = 48
+one50k summary base: stream exhausted, still held live=   15.350 MB  peak=   18.526 MB  allocs=   122588  alloc_bytes=    66.547 MB  t=116 ms
+one50k summary base: after into_summary           live=    7.688 MB  peak=   18.526 MB  allocs=   122588  alloc_bytes=    66.547 MB  t=124 ms
+one50k summary base: live_adds=50000 removes=0
+one50k summary a1: size_of::<FileActionKey>() = 48
+one50k summary a1: stream exhausted, still held live=    7.689 MB  peak=   10.866 MB  allocs=    72579  alloc_bytes=    55.675 MB  t=87 ms
+one50k summary a1: after into_summary           live=    7.689 MB  peak=   10.866 MB  allocs=    72579  alloc_bytes=    55.675 MB  t=87 ms
+one50k summary a1: live_adds=50000 removes=0
+one50k summary a1: size_of::<FileActionKey>() = 48
+one50k summary a1: stream exhausted, still held live=    7.688 MB  peak=   10.866 MB  allocs=    72574  alloc_bytes=    55.675 MB  t=75 ms
+one50k summary a1: after into_summary           live=    7.688 MB  peak=   10.866 MB  allocs=    72574  alloc_bytes=    55.675 MB  t=75 ms
+one50k summary a1: live_adds=50000 removes=0
+one50k summary a1: size_of::<FileActionKey>() = 48
+one50k summary a1: stream exhausted, still held live=    7.688 MB  peak=   10.865 MB  allocs=    72576  alloc_bytes=    55.675 MB  t=117 ms
+one50k summary a1: after into_summary           live=    7.688 MB  peak=   10.865 MB  allocs=    72576  alloc_bytes=    55.675 MB  t=117 ms
+one50k summary a1: live_adds=50000 removes=0
+one50k summary a2: size_of::<FileActionKey>() = 48
+one50k summary a2: stream exhausted, still held live=    8.213 MB  peak=   11.390 MB  allocs=    72579  alloc_bytes=    56.724 MB  t=108 ms
+one50k summary a2: after into_summary           live=    7.688 MB  peak=   11.424 MB  allocs=    72580  alloc_bytes=    59.935 MB  t=126 ms
+one50k summary a2: live_adds=50000 removes=0
+one50k summary a2: size_of::<FileActionKey>() = 48
+one50k summary a2: stream exhausted, still held live=    8.213 MB  peak=   11.391 MB  allocs=    72575  alloc_bytes=    56.723 MB  t=97 ms
+one50k summary a2: after into_summary           live=    7.689 MB  peak=   11.425 MB  allocs=    72576  alloc_bytes=    59.935 MB  t=107 ms
+one50k summary a2: live_adds=50000 removes=0
+one50k summary a2: size_of::<FileActionKey>() = 48
+one50k summary a2: stream exhausted, still held live=    8.213 MB  peak=   11.391 MB  allocs=    72573  alloc_bytes=    56.723 MB  t=68 ms
+one50k summary a2: after into_summary           live=    7.689 MB  peak=   11.425 MB  allocs=    72574  alloc_bytes=    59.935 MB  t=78 ms
+one50k summary a2: live_adds=50000 removes=0
+one50k summary box: size_of::<FileActionKey>() = 32
+one50k summary box: stream exhausted, still held live=   13.252 MB  peak=   16.429 MB  allocs=   122589  alloc_bytes=    62.353 MB  t=100 ms
+one50k summary box: after into_summary           live=    6.640 MB  peak=   16.429 MB  allocs=   122589  alloc_bytes=    62.353 MB  t=104 ms
+one50k summary box: live_adds=50000 removes=0
+one50k summary box: size_of::<FileActionKey>() = 32
+one50k summary box: stream exhausted, still held live=   13.252 MB  peak=   16.429 MB  allocs=   122594  alloc_bytes=    62.354 MB  t=170 ms
+one50k summary box: after into_summary           live=    6.640 MB  peak=   16.429 MB  allocs=   122594  alloc_bytes=    62.354 MB  t=174 ms
+one50k summary box: live_adds=50000 removes=0
+one50k summary box: size_of::<FileActionKey>() = 32
+one50k summary box: stream exhausted, still held live=   13.252 MB  peak=   16.428 MB  allocs=   122590  alloc_bytes=    62.353 MB  t=132 ms
+one50k summary box: after into_summary           live=    6.638 MB  peak=   16.428 MB  allocs=   122590  alloc_bytes=    62.353 MB  t=135 ms
+one50k summary box: live_adds=50000 removes=0
+one50k summary a1box: size_of::<FileActionKey>() = 32
+one50k summary a1box: stream exhausted, still held live=    6.640 MB  peak=    9.817 MB  allocs=    72580  alloc_bytes=    53.578 MB  t=101 ms
+one50k summary a1box: after into_summary           live=    6.640 MB  peak=    9.817 MB  allocs=    72580  alloc_bytes=    53.578 MB  t=101 ms
+one50k summary a1box: live_adds=50000 removes=0
+one50k summary a1box: size_of::<FileActionKey>() = 32
+one50k summary a1box: stream exhausted, still held live=    6.640 MB  peak=    9.816 MB  allocs=    72575  alloc_bytes=    53.578 MB  t=95 ms
+one50k summary a1box: after into_summary           live=    6.640 MB  peak=    9.816 MB  allocs=    72575  alloc_bytes=    53.578 MB  t=95 ms
+one50k summary a1box: live_adds=50000 removes=0
+one50k summary a1box: size_of::<FileActionKey>() = 32
+one50k summary a1box: stream exhausted, still held live=    6.640 MB  peak=    9.817 MB  allocs=    72578  alloc_bytes=    53.578 MB  t=97 ms
+one50k summary a1box: after into_summary           live=    6.640 MB  peak=    9.817 MB  allocs=    72578  alloc_bytes=    53.578 MB  t=97 ms
+one50k summary a1box: live_adds=50000 removes=0
+one50k listing base: size_of::<FileActionKey>() = 48
+one50k listing base: after into_listing           live=   46.599 MB  peak=   56.654 MB  allocs=   122606  alloc_bytes=    66.554 MB  t=243 ms
+one50k listing base: batches=50 live_adds=50000 removes=0
+one50k listing base: size_of::<FileActionKey>() = 48
+one50k listing base: after into_listing           live=   46.599 MB  peak=   56.654 MB  allocs=   122596  alloc_bytes=    66.553 MB  t=181 ms
+one50k listing base: batches=50 live_adds=50000 removes=0
+one50k listing base: size_of::<FileActionKey>() = 48
+one50k listing base: after into_listing           live=   46.599 MB  peak=   56.654 MB  allocs=   122592  alloc_bytes=    66.552 MB  t=175 ms
+one50k listing base: batches=50 live_adds=50000 removes=0
+one50k listing a1: size_of::<FileActionKey>() = 48
+one50k listing a1: after into_listing           live=   46.599 MB  peak=   48.993 MB  allocs=    72583  alloc_bytes=    55.680 MB  t=127 ms
+one50k listing a1: batches=50 live_adds=50000 removes=0
+one50k listing a1: size_of::<FileActionKey>() = 48
+one50k listing a1: after into_listing           live=   46.599 MB  peak=   48.993 MB  allocs=    72591  alloc_bytes=    55.681 MB  t=185 ms
+one50k listing a1: batches=50 live_adds=50000 removes=0
+one50k listing a1: size_of::<FileActionKey>() = 48
+one50k listing a1: after into_listing           live=   46.599 MB  peak=   48.993 MB  allocs=    72585  alloc_bytes=    55.680 MB  t=140 ms
+one50k listing a1: batches=50 live_adds=50000 removes=0
+one50k listing a2: size_of::<FileActionKey>() = 48
+one50k listing a2: after into_listing           live=   46.599 MB  peak=   50.334 MB  allocs=    72585  alloc_bytes=    59.940 MB  t=120 ms
+one50k listing a2: batches=50 live_adds=50000 removes=0
+one50k listing a2: size_of::<FileActionKey>() = 48
+one50k listing a2: after into_listing           live=   46.599 MB  peak=   50.335 MB  allocs=    72592  alloc_bytes=    59.941 MB  t=219 ms
+one50k listing a2: batches=50 live_adds=50000 removes=0
+one50k listing a2: size_of::<FileActionKey>() = 48
+one50k listing a2: after into_listing           live=   46.599 MB  peak=   50.335 MB  allocs=    72592  alloc_bytes=    59.941 MB  t=246 ms
+one50k listing a2: batches=50 live_adds=50000 removes=0
+one50k listing box: size_of::<FileActionKey>() = 32
+one50k listing box: after into_listing           live=   45.550 MB  peak=   54.557 MB  allocs=   122601  alloc_bytes=    62.359 MB  t=189 ms
+one50k listing box: batches=50 live_adds=50000 removes=0
+one50k listing box: size_of::<FileActionKey>() = 32
+one50k listing box: after into_listing           live=   45.551 MB  peak=   54.556 MB  allocs=   122598  alloc_bytes=    62.359 MB  t=149 ms
+one50k listing box: batches=50 live_adds=50000 removes=0
+one50k listing box: size_of::<FileActionKey>() = 32
+one50k listing box: after into_listing           live=   45.550 MB  peak=   54.557 MB  allocs=   122597  alloc_bytes=    62.358 MB  t=154 ms
+one50k listing box: batches=50 live_adds=50000 removes=0
+one50k listing a1box: size_of::<FileActionKey>() = 32
+one50k listing a1box: after into_listing           live=   45.550 MB  peak=   47.945 MB  allocs=    72587  alloc_bytes=    53.583 MB  t=91 ms
+one50k listing a1box: batches=50 live_adds=50000 removes=0
+one50k listing a1box: size_of::<FileActionKey>() = 32
+one50k listing a1box: after into_listing           live=   45.552 MB  peak=   47.945 MB  allocs=    72585  alloc_bytes=    53.583 MB  t=132 ms
+one50k listing a1box: batches=50 live_adds=50000 removes=0
+one50k listing a1box: size_of::<FileActionKey>() = 32
+one50k listing a1box: after into_listing           live=   45.551 MB  peak=   47.945 MB  allocs=    72585  alloc_bytes=    53.583 MB  t=124 ms
+one50k listing a1box: batches=50 live_adds=50000 removes=0
+one50k scan base: size_of::<FileActionKey>() = 48
+one50k scan base: max live between batches = 10.111 MB
+one50k scan base: scan_metadata exhausted, held live=    0.041 MB  peak=   11.492 MB  allocs=   781792  alloc_bytes=   145.422 MB  t=259 ms
+one50k scan base: batches=50
+one50k scan base: size_of::<FileActionKey>() = 48
+one50k scan base: max live between batches = 11.611 MB
+one50k scan base: scan_metadata exhausted, held live=    0.041 MB  peak=   12.992 MB  allocs=   781784  alloc_bytes=   145.421 MB  t=221 ms
+one50k scan base: batches=50
+one50k scan base: size_of::<FileActionKey>() = 48
+one50k scan base: max live between batches = 10.112 MB
+one50k scan base: scan_metadata exhausted, held live=    0.041 MB  peak=   11.493 MB  allocs=   781783  alloc_bytes=   145.421 MB  t=195 ms
+one50k scan base: batches=50
+one50k scan a1: size_of::<FileActionKey>() = 48
+one50k scan a1: max live between batches = 11.610 MB
+one50k scan a1: scan_metadata exhausted, held live=    0.041 MB  peak=   12.991 MB  allocs=   781782  alloc_bytes=   145.421 MB  t=163 ms
+one50k scan a1: batches=50
+one50k scan a1: size_of::<FileActionKey>() = 48
+one50k scan a1: max live between batches = 10.111 MB
+one50k scan a1: scan_metadata exhausted, held live=    0.041 MB  peak=   11.492 MB  allocs=   781784  alloc_bytes=   145.421 MB  t=173 ms
+one50k scan a1: batches=50
+one50k scan a1: size_of::<FileActionKey>() = 48
+one50k scan a1: max live between batches = 11.610 MB
+one50k scan a1: scan_metadata exhausted, held live=    0.041 MB  peak=   12.992 MB  allocs=   781781  alloc_bytes=   145.421 MB  t=174 ms
+one50k scan a1: batches=50
+one50k scan a2: size_of::<FileActionKey>() = 48
+one50k scan a2: max live between batches = 11.610 MB
+one50k scan a2: scan_metadata exhausted, held live=    0.041 MB  peak=   12.991 MB  allocs=   781783  alloc_bytes=   145.421 MB  t=204 ms
+one50k scan a2: batches=50
+one50k scan a2: size_of::<FileActionKey>() = 48
+one50k scan a2: max live between batches = 10.111 MB
+one50k scan a2: scan_metadata exhausted, held live=    0.041 MB  peak=   11.492 MB  allocs=   781786  alloc_bytes=   145.421 MB  t=221 ms
+one50k scan a2: batches=50
+one50k scan a2: size_of::<FileActionKey>() = 48
+one50k scan a2: max live between batches = 10.111 MB
+one50k scan a2: scan_metadata exhausted, held live=    0.041 MB  peak=   11.492 MB  allocs=   781797  alloc_bytes=   145.422 MB  t=255 ms
+one50k scan a2: batches=50
+one50k scan box: size_of::<FileActionKey>() = 32
+one50k scan box: max live between batches = 10.562 MB
+one50k scan box: scan_metadata exhausted, held live=    0.041 MB  peak=   11.944 MB  allocs=   781794  alloc_bytes=   143.341 MB  t=220 ms
+one50k scan box: batches=50
+one50k scan box: size_of::<FileActionKey>() = 32
+one50k scan box: max live between batches = 10.562 MB
+one50k scan box: scan_metadata exhausted, held live=    0.041 MB  peak=   11.943 MB  allocs=   781818  alloc_bytes=   143.344 MB  t=298 ms
+one50k scan box: batches=50
+one50k scan box: size_of::<FileActionKey>() = 32
+one50k scan box: max live between batches = 9.064 MB
+one50k scan box: scan_metadata exhausted, held live=    0.041 MB  peak=   10.445 MB  allocs=   781784  alloc_bytes=   143.340 MB  t=236 ms
+one50k scan box: batches=50
+one50k scan a1box: size_of::<FileActionKey>() = 32
+one50k scan a1box: max live between batches = 10.562 MB
+one50k scan a1box: scan_metadata exhausted, held live=    0.041 MB  peak=   11.944 MB  allocs=   781784  alloc_bytes=   143.340 MB  t=236 ms
+one50k scan a1box: batches=50
+one50k scan a1box: size_of::<FileActionKey>() = 32
+one50k scan a1box: max live between batches = 9.065 MB
+one50k scan a1box: scan_metadata exhausted, held live=    0.041 MB  peak=   10.446 MB  allocs=   781823  alloc_bytes=   143.344 MB  t=315 ms
+one50k scan a1box: batches=50
+one50k scan a1box: size_of::<FileActionKey>() = 32
+one50k scan a1box: max live between batches = 10.562 MB
+one50k scan a1box: scan_metadata exhausted, held live=    0.041 MB  peak=   11.944 MB  allocs=   781783  alloc_bytes=   143.340 MB  t=166 ms
+one50k scan a1box: batches=50
+churn100k summary base: size_of::<FileActionKey>() = 48
+churn100k summary base: stream exhausted, still held live=   30.629 MB  peak=   33.568 MB  allocs=   263746  alloc_bytes=   416.843 MB  t=322 ms
+churn100k summary base: after into_summary           live=   15.306 MB  peak=   33.568 MB  allocs=   263746  alloc_bytes=   416.843 MB  t=334 ms
+churn100k summary base: live_adds=50000 removes=50000
+churn100k summary base: size_of::<FileActionKey>() = 48
+churn100k summary base: stream exhausted, still held live=   30.629 MB  peak=   84.195 MB  allocs=   263768  alloc_bytes=   416.855 MB  t=355 ms
+churn100k summary base: after into_summary           live=   15.306 MB  peak=   84.195 MB  allocs=   263768  alloc_bytes=   416.855 MB  t=363 ms
+churn100k summary base: live_adds=50000 removes=50000
+churn100k summary base: size_of::<FileActionKey>() = 48
+churn100k summary base: stream exhausted, still held live=   30.629 MB  peak=   72.066 MB  allocs=   263796  alloc_bytes=   416.858 MB  t=475 ms
+churn100k summary base: after into_summary           live=   15.307 MB  peak=   72.066 MB  allocs=   263796  alloc_bytes=   416.858 MB  t=499 ms
+churn100k summary base: live_adds=50000 removes=50000
+churn100k summary a1: size_of::<FileActionKey>() = 48
+churn100k summary a1: stream exhausted, still held live=   15.306 MB  peak=  112.933 MB  allocs=   163760  alloc_bytes=   395.122 MB  t=217 ms
+churn100k summary a1: after into_summary           live=   15.306 MB  peak=  112.933 MB  allocs=   163760  alloc_bytes=   395.122 MB  t=217 ms
+churn100k summary a1: live_adds=50000 removes=50000
+churn100k summary a1: size_of::<FileActionKey>() = 48
+churn100k summary a1: stream exhausted, still held live=   15.307 MB  peak=   70.660 MB  allocs=   163757  alloc_bytes=   395.111 MB  t=241 ms
+churn100k summary a1: after into_summary           live=   15.307 MB  peak=   70.660 MB  allocs=   163757  alloc_bytes=   395.111 MB  t=241 ms
+churn100k summary a1: live_adds=50000 removes=50000
+churn100k summary a1: size_of::<FileActionKey>() = 48
+churn100k summary a1: stream exhausted, still held live=   15.306 MB  peak=  115.815 MB  allocs=   163761  alloc_bytes=   395.122 MB  t=239 ms
+churn100k summary a1: after into_summary           live=   15.306 MB  peak=  115.815 MB  allocs=   163761  alloc_bytes=   395.122 MB  t=239 ms
+churn100k summary a1: live_adds=50000 removes=50000
+churn100k summary a2: size_of::<FileActionKey>() = 48
+churn100k summary a2: stream exhausted, still held live=   16.355 MB  peak=   89.579 MB  allocs=   163748  alloc_bytes=   397.208 MB  t=246 ms
+churn100k summary a2: after into_summary           live=   15.306 MB  peak=   89.579 MB  allocs=   163750  alloc_bytes=   403.631 MB  t=284 ms
+churn100k summary a2: live_adds=50000 removes=50000
+churn100k summary a2: size_of::<FileActionKey>() = 48
+churn100k summary a2: stream exhausted, still held live=   16.356 MB  peak=  125.504 MB  allocs=   163769  alloc_bytes=   397.221 MB  t=242 ms
+churn100k summary a2: after into_summary           live=   15.307 MB  peak=  125.504 MB  allocs=   163771  alloc_bytes=   403.643 MB  t=294 ms
+churn100k summary a2: live_adds=50000 removes=50000
+churn100k summary a2: size_of::<FileActionKey>() = 48
+churn100k summary a2: stream exhausted, still held live=   16.355 MB  peak=  110.527 MB  allocs=   163748  alloc_bytes=   397.219 MB  t=295 ms
+churn100k summary a2: after into_summary           live=   15.306 MB  peak=  110.527 MB  allocs=   163750  alloc_bytes=   403.642 MB  t=365 ms
+churn100k summary a2: live_adds=50000 removes=50000
+churn100k summary box: size_of::<FileActionKey>() = 32
+churn100k summary box: stream exhausted, still held live=   26.434 MB  peak=   55.867 MB  allocs=   263767  alloc_bytes=   408.467 MB  t=290 ms
+churn100k summary box: after into_summary           live=   13.209 MB  peak=   55.867 MB  allocs=   263767  alloc_bytes=   408.467 MB  t=301 ms
+churn100k summary box: live_adds=50000 removes=50000
+churn100k summary box: size_of::<FileActionKey>() = 32
+churn100k summary box: stream exhausted, still held live=   26.434 MB  peak=   77.145 MB  allocs=   263773  alloc_bytes=   408.467 MB  t=249 ms
+churn100k summary box: after into_summary           live=   13.209 MB  peak=   77.145 MB  allocs=   263773  alloc_bytes=   408.467 MB  t=256 ms
+churn100k summary box: live_adds=50000 removes=50000
+churn100k summary box: size_of::<FileActionKey>() = 32
+churn100k summary box: stream exhausted, still held live=   26.435 MB  peak=  112.492 MB  allocs=   263771  alloc_bytes=   408.478 MB  t=290 ms
+churn100k summary box: after into_summary           live=   13.209 MB  peak=  112.492 MB  allocs=   263771  alloc_bytes=   408.478 MB  t=303 ms
+churn100k summary box: live_adds=50000 removes=50000
+churn100k summary a1box: size_of::<FileActionKey>() = 32
+churn100k summary a1box: stream exhausted, still held live=   13.210 MB  peak=  150.074 MB  allocs=   163750  alloc_bytes=   390.927 MB  t=231 ms
+churn100k summary a1box: after into_summary           live=   13.210 MB  peak=  150.074 MB  allocs=   163750  alloc_bytes=   390.927 MB  t=231 ms
+churn100k summary a1box: live_adds=50000 removes=50000
+churn100k summary a1box: size_of::<FileActionKey>() = 32
+churn100k summary a1box: stream exhausted, still held live=   13.210 MB  peak=   98.636 MB  allocs=   163780  alloc_bytes=   390.919 MB  t=414 ms
+churn100k summary a1box: after into_summary           live=   13.210 MB  peak=   98.636 MB  allocs=   163780  alloc_bytes=   390.919 MB  t=414 ms
+churn100k summary a1box: live_adds=50000 removes=50000
+churn100k summary a1box: size_of::<FileActionKey>() = 32
+churn100k summary a1box: stream exhausted, still held live=   13.209 MB  peak=   49.888 MB  allocs=   163760  alloc_bytes=   390.911 MB  t=261 ms
+churn100k summary a1box: after into_summary           live=   13.209 MB  peak=   49.888 MB  allocs=   163760  alloc_bytes=   390.911 MB  t=261 ms
+churn100k summary a1box: live_adds=50000 removes=50000
+churn100k listing base: size_of::<FileActionKey>() = 48
+churn100k listing base: after into_listing           live=   68.401 MB  peak=  143.722 MB  allocs=   263799  alloc_bytes=   416.879 MB  t=511 ms
+churn100k listing base: batches=100 live_adds=50000 removes=50000
+churn100k listing base: size_of::<FileActionKey>() = 48
+churn100k listing base: after into_listing           live=   68.401 MB  peak=  104.993 MB  allocs=   263767  alloc_bytes=   416.865 MB  t=331 ms
+churn100k listing base: batches=100 live_adds=50000 removes=50000
+churn100k listing base: size_of::<FileActionKey>() = 48
+churn100k listing base: after into_listing           live=   68.401 MB  peak=  105.151 MB  allocs=   263778  alloc_bytes=   416.866 MB  t=324 ms
+churn100k listing base: batches=100 live_adds=50000 removes=50000
+churn100k listing a1: size_of::<FileActionKey>() = 48
+churn100k listing a1: after into_listing           live=   68.403 MB  peak=  111.633 MB  allocs=   163787  alloc_bytes=   395.121 MB  t=227 ms
+churn100k listing a1: batches=100 live_adds=50000 removes=50000
+churn100k listing a1: size_of::<FileActionKey>() = 48
+churn100k listing a1: after into_listing           live=   68.401 MB  peak=  151.613 MB  allocs=   163770  alloc_bytes=   395.132 MB  t=234 ms
+churn100k listing a1: batches=100 live_adds=50000 removes=50000
+churn100k listing a1: size_of::<FileActionKey>() = 48
+churn100k listing a1: after into_listing           live=   68.401 MB  peak=   98.084 MB  allocs=   163770  alloc_bytes=   395.116 MB  t=260 ms
+churn100k listing a1: batches=100 live_adds=50000 removes=50000
+churn100k listing a2: size_of::<FileActionKey>() = 48
+churn100k listing a2: after into_listing           live=   68.402 MB  peak=   82.044 MB  allocs=   163774  alloc_bytes=   403.642 MB  t=442 ms
+churn100k listing a2: batches=100 live_adds=50000 removes=50000
+churn100k listing a2: size_of::<FileActionKey>() = 48
+churn100k listing a2: after into_listing           live=   68.401 MB  peak=   75.872 MB  allocs=   163757  alloc_bytes=   403.641 MB  t=331 ms
+churn100k listing a2: batches=100 live_adds=50000 removes=50000
+churn100k listing a2: size_of::<FileActionKey>() = 48
+churn100k listing a2: after into_listing           live=   68.401 MB  peak=  136.405 MB  allocs=   163758  alloc_bytes=   403.652 MB  t=239 ms
+churn100k listing a2: batches=100 live_adds=50000 removes=50000
+churn100k listing box: size_of::<FileActionKey>() = 32
+churn100k listing box: after into_listing           live=   66.313 MB  peak=  119.790 MB  allocs=   263957  alloc_bytes=   408.490 MB  t=274 ms
+churn100k listing box: batches=100 live_adds=50000 removes=50000
+churn100k listing box: size_of::<FileActionKey>() = 32
+churn100k listing box: after into_listing           live=   66.304 MB  peak=   81.934 MB  allocs=   263785  alloc_bytes=   408.470 MB  t=412 ms
+churn100k listing box: batches=100 live_adds=50000 removes=50000
+churn100k listing box: size_of::<FileActionKey>() = 32
+churn100k listing box: after into_listing           live=   66.308 MB  peak=   97.102 MB  allocs=   263854  alloc_bytes=   408.483 MB  t=407 ms
+churn100k listing box: batches=100 live_adds=50000 removes=50000
+churn100k listing a1box: size_of::<FileActionKey>() = 32
+churn100k listing a1box: after into_listing           live=   66.304 MB  peak=   79.681 MB  allocs=   163766  alloc_bytes=   390.927 MB  t=280 ms
+churn100k listing a1box: batches=100 live_adds=50000 removes=50000
+churn100k listing a1box: size_of::<FileActionKey>() = 32
+churn100k listing a1box: after into_listing           live=   66.304 MB  peak=   93.095 MB  allocs=   163786  alloc_bytes=   390.929 MB  t=401 ms
+churn100k listing a1box: batches=100 live_adds=50000 removes=50000
+churn100k listing a1box: size_of::<FileActionKey>() = 32
+churn100k listing a1box: after into_listing           live=   66.304 MB  peak=   96.443 MB  allocs=   163778  alloc_bytes=   390.928 MB  t=286 ms
+churn100k listing a1box: batches=100 live_adds=50000 removes=50000
+churn100k scan base: size_of::<FileActionKey>() = 48
+churn100k scan base: max live between batches = 141.214 MB
+churn100k scan base: scan_metadata exhausted, held live=    0.041 MB  peak=  142.101 MB  allocs=   881054  alloc_bytes=   486.585 MB  t=528 ms
+churn100k scan base: batches=100
+churn100k scan base: size_of::<FileActionKey>() = 48
+churn100k scan base: max live between batches = 151.135 MB
+churn100k scan base: scan_metadata exhausted, held live=    0.041 MB  peak=  151.990 MB  allocs=   881005  alloc_bytes=   486.580 MB  t=402 ms
+churn100k scan base: batches=100
+churn100k scan base: size_of::<FileActionKey>() = 48
+churn100k scan base: max live between batches = 107.028 MB
+churn100k scan base: scan_metadata exhausted, held live=    0.041 MB  peak=  107.872 MB  allocs=   880987  alloc_bytes=   486.579 MB  t=357 ms
+churn100k scan base: batches=100
+churn100k scan a1: size_of::<FileActionKey>() = 48
+churn100k scan a1: max live between batches = 123.016 MB
+churn100k scan a1: scan_metadata exhausted, held live=    0.043 MB  peak=  123.860 MB  allocs=   881020  alloc_bytes=   486.581 MB  t=384 ms
+churn100k scan a1: batches=100
+churn100k scan a1: size_of::<FileActionKey>() = 48
+churn100k scan a1: max live between batches = 66.815 MB
+churn100k scan a1: scan_metadata exhausted, held live=    0.060 MB  peak=   67.659 MB  allocs=   881381  alloc_bytes=   486.594 MB  t=486 ms
+churn100k scan a1: batches=100
+churn100k scan a1: size_of::<FileActionKey>() = 48
+churn100k scan a1: max live between batches = 106.107 MB
+churn100k scan a1: scan_metadata exhausted, held live=    0.041 MB  peak=  106.951 MB  allocs=   881054  alloc_bytes=   486.585 MB  t=493 ms
+churn100k scan a1: batches=100
+churn100k scan a2: size_of::<FileActionKey>() = 48
+churn100k scan a2: max live between batches = 89.434 MB
+churn100k scan a2: scan_metadata exhausted, held live=    0.041 MB  peak=   90.278 MB  allocs=   880990  alloc_bytes=   486.568 MB  t=313 ms
+churn100k scan a2: batches=100
+churn100k scan a2: size_of::<FileActionKey>() = 48
+churn100k scan a2: max live between batches = 148.139 MB
+churn100k scan a2: scan_metadata exhausted, held live=    0.041 MB  peak=  148.994 MB  allocs=   881003  alloc_bytes=   486.580 MB  t=377 ms
+churn100k scan a2: batches=100
+churn100k scan a2: size_of::<FileActionKey>() = 48
+churn100k scan a2: max live between batches = 86.805 MB
+churn100k scan a2: scan_metadata exhausted, held live=    0.041 MB  peak=   87.849 MB  allocs=   881006  alloc_bytes=   486.569 MB  t=401 ms
+churn100k scan a2: batches=100
+churn100k scan box: size_of::<FileActionKey>() = 32
+churn100k scan box: max live between batches = 96.852 MB
+churn100k scan box: scan_metadata exhausted, held live=    0.041 MB  peak=   97.697 MB  allocs=   881002  alloc_bytes=   482.391 MB  t=353 ms
+churn100k scan box: batches=100
+churn100k scan box: size_of::<FileActionKey>() = 32
+churn100k scan box: max live between batches = 48.235 MB
+churn100k scan box: scan_metadata exhausted, held live=    0.053 MB  peak=   49.080 MB  allocs=   881233  alloc_bytes=   482.402 MB  t=501 ms
+churn100k scan box: batches=100
+churn100k scan box: size_of::<FileActionKey>() = 32
+churn100k scan box: max live between batches = 111.746 MB
+churn100k scan box: scan_metadata exhausted, held live=    0.041 MB  peak=  112.590 MB  allocs=   880991  alloc_bytes=   482.401 MB  t=278 ms
+churn100k scan box: batches=100
+churn100k scan a1box: size_of::<FileActionKey>() = 32
+churn100k scan a1box: max live between batches = 75.188 MB
+churn100k scan a1box: scan_metadata exhausted, held live=    0.042 MB  peak=   76.555 MB  allocs=   881003  alloc_bytes=   482.390 MB  t=286 ms
+churn100k scan a1box: batches=100
+churn100k scan a1box: size_of::<FileActionKey>() = 32
+churn100k scan a1box: max live between batches = 27.537 MB
+churn100k scan a1box: scan_metadata exhausted, held live=    0.041 MB  peak=   28.381 MB  allocs=   881050  alloc_bytes=   482.387 MB  t=593 ms
+churn100k scan a1box: batches=100
+churn100k scan a1box: size_of::<FileActionKey>() = 32
+churn100k scan a1box: max live between batches = 56.911 MB
+churn100k scan a1box: scan_metadata exhausted, held live=    0.051 MB  peak=   57.755 MB  allocs=   881178  alloc_bytes=   482.403 MB  t=428 ms
+churn100k scan a1box: batches=100
+readd100k summary base: size_of::<FileActionKey>() = 48
+readd100k summary base: stream exhausted, still held live=    7.646 MB  peak=   40.145 MB  allocs=   262057  alloc_bytes=   422.304 MB  t=223 ms
+readd100k summary base: after into_summary           live=    3.815 MB  peak=   40.145 MB  allocs=   262057  alloc_bytes=   422.304 MB  t=225 ms
+readd100k summary base: live_adds=25000 removes=0
+readd100k summary base: size_of::<FileActionKey>() = 48
+readd100k summary base: stream exhausted, still held live=    7.648 MB  peak=  114.628 MB  allocs=   262110  alloc_bytes=   422.325 MB  t=290 ms
+readd100k summary base: after into_summary           live=    3.817 MB  peak=  114.628 MB  allocs=   262110  alloc_bytes=   422.325 MB  t=292 ms
+readd100k summary base: live_adds=25000 removes=0
+readd100k summary base: size_of::<FileActionKey>() = 48
+readd100k summary base: stream exhausted, still held live=    7.646 MB  peak=   62.515 MB  allocs=   262067  alloc_bytes=   422.310 MB  t=317 ms
+readd100k summary base: after into_summary           live=    3.814 MB  peak=   62.515 MB  allocs=   262067  alloc_bytes=   422.310 MB  t=323 ms
+readd100k summary base: live_adds=25000 removes=0
+readd100k summary a1: size_of::<FileActionKey>() = 48
+readd100k summary a1: stream exhausted, still held live=    3.815 MB  peak=   49.095 MB  allocs=   162049  alloc_bytes=   410.193 MB  t=239 ms
+readd100k summary a1: after into_summary           live=    3.815 MB  peak=   49.095 MB  allocs=   162049  alloc_bytes=   410.193 MB  t=239 ms
+readd100k summary a1: live_adds=25000 removes=0
+readd100k summary a1: size_of::<FileActionKey>() = 48
+readd100k summary a1: stream exhausted, still held live=    3.814 MB  peak=   57.758 MB  allocs=   162067  alloc_bytes=   410.200 MB  t=275 ms
+readd100k summary a1: after into_summary           live=    3.814 MB  peak=   57.758 MB  allocs=   162067  alloc_bytes=   410.200 MB  t=276 ms
+readd100k summary a1: live_adds=25000 removes=0
+readd100k summary a1: size_of::<FileActionKey>() = 48
+readd100k summary a1: stream exhausted, still held live=    3.815 MB  peak=   51.996 MB  allocs=   162052  alloc_bytes=   410.193 MB  t=224 ms
+readd100k summary a1: after into_summary           live=    3.815 MB  peak=   51.996 MB  allocs=   162052  alloc_bytes=   410.193 MB  t=224 ms
+readd100k summary a1: live_adds=25000 removes=0
+readd100k summary a2: size_of::<FileActionKey>() = 48
+readd100k summary a2: stream exhausted, still held live=    4.079 MB  peak=   28.386 MB  allocs=   162135  alloc_bytes=   410.719 MB  t=472 ms
+readd100k summary a2: after into_summary           live=    3.817 MB  peak=   28.386 MB  allocs=   162136  alloc_bytes=   412.324 MB  t=487 ms
+readd100k summary a2: live_adds=25000 removes=0
+readd100k summary a2: size_of::<FileActionKey>() = 48
+readd100k summary a2: stream exhausted, still held live=    4.077 MB  peak=  129.629 MB  allocs=   162060  alloc_bytes=   410.735 MB  t=228 ms
+readd100k summary a2: after into_summary           live=    3.814 MB  peak=  129.629 MB  allocs=   162061  alloc_bytes=   412.341 MB  t=233 ms
+readd100k summary a2: live_adds=25000 removes=0
+readd100k summary a2: size_of::<FileActionKey>() = 48
+readd100k summary a2: stream exhausted, still held live=    4.076 MB  peak=   40.338 MB  allocs=   162057  alloc_bytes=   410.718 MB  t=296 ms
+readd100k summary a2: after into_summary           live=    3.814 MB  peak=   40.338 MB  allocs=   162058  alloc_bytes=   412.324 MB  t=305 ms
+readd100k summary a2: live_adds=25000 removes=0
+readd100k summary box: size_of::<FileActionKey>() = 32
+readd100k summary box: stream exhausted, still held live=    6.596 MB  peak=   74.102 MB  allocs=   262064  alloc_bytes=   420.213 MB  t=230 ms
+readd100k summary box: after into_summary           live=    3.290 MB  peak=   74.102 MB  allocs=   262064  alloc_bytes=   420.213 MB  t=232 ms
+readd100k summary box: live_adds=25000 removes=0
+readd100k summary box: size_of::<FileActionKey>() = 32
+readd100k summary box: stream exhausted, still held live=    6.627 MB  peak=    9.971 MB  allocs=   262671  alloc_bytes=   420.242 MB  t=219 ms
+readd100k summary box: after into_summary           live=    3.320 MB  peak=    9.971 MB  allocs=   262671  alloc_bytes=   420.242 MB  t=221 ms
+readd100k summary box: live_adds=25000 removes=0
+readd100k summary box: size_of::<FileActionKey>() = 32
+readd100k summary box: stream exhausted, still held live=    6.596 MB  peak=  101.462 MB  allocs=   262076  alloc_bytes=   420.214 MB  t=381 ms
+readd100k summary box: after into_summary           live=    3.290 MB  peak=  101.462 MB  allocs=   262076  alloc_bytes=   420.214 MB  t=383 ms
+readd100k summary box: live_adds=25000 removes=0
+readd100k summary a1box: size_of::<FileActionKey>() = 32
+readd100k summary a1box: stream exhausted, still held live=    3.291 MB  peak=   93.602 MB  allocs=   162064  alloc_bytes=   409.152 MB  t=375 ms
+readd100k summary a1box: after into_summary           live=    3.291 MB  peak=   93.602 MB  allocs=   162064  alloc_bytes=   409.152 MB  t=375 ms
+readd100k summary a1box: live_adds=25000 removes=0
+readd100k summary a1box: size_of::<FileActionKey>() = 32
+readd100k summary a1box: stream exhausted, still held live=    3.291 MB  peak=   84.496 MB  allocs=   162052  alloc_bytes=   409.150 MB  t=208 ms
+readd100k summary a1box: after into_summary           live=    3.291 MB  peak=   84.496 MB  allocs=   162052  alloc_bytes=   409.150 MB  t=208 ms
+readd100k summary a1box: live_adds=25000 removes=0
+readd100k summary a1box: size_of::<FileActionKey>() = 32
+readd100k summary a1box: stream exhausted, still held live=    3.290 MB  peak=  138.357 MB  allocs=   162057  alloc_bytes=   409.162 MB  t=221 ms
+readd100k summary a1box: after into_summary           live=    3.290 MB  peak=  138.357 MB  allocs=   162057  alloc_bytes=   409.162 MB  t=221 ms
+readd100k summary a1box: live_adds=25000 removes=0
+readd100k listing base: size_of::<FileActionKey>() = 48
+readd100k listing base: after into_listing           live=   23.274 MB  peak=  120.618 MB  allocs=   262122  alloc_bytes=   422.328 MB  t=252 ms
+readd100k listing base: batches=25 live_adds=25000 removes=0
+readd100k listing base: size_of::<FileActionKey>() = 48
+readd100k listing base: after into_listing           live=   23.272 MB  peak=  149.070 MB  allocs=   262073  alloc_bytes=   422.324 MB  t=262 ms
+readd100k listing base: batches=25 live_adds=25000 removes=0
+readd100k listing base: size_of::<FileActionKey>() = 48
+readd100k listing base: after into_listing           live=   23.273 MB  peak=  131.663 MB  allocs=   262083  alloc_bytes=   422.325 MB  t=401 ms
+readd100k listing base: batches=25 live_adds=25000 removes=0
+readd100k listing a1: size_of::<FileActionKey>() = 48
+readd100k listing a1: after into_listing           live=   23.273 MB  peak=   77.451 MB  allocs=   162068  alloc_bytes=   410.202 MB  t=355 ms
+readd100k listing a1: batches=25 live_adds=25000 removes=0
+readd100k listing a1: size_of::<FileActionKey>() = 48
+readd100k listing a1: after into_listing           live=   23.272 MB  peak=   63.910 MB  allocs=   162064  alloc_bytes=   410.197 MB  t=300 ms
+readd100k listing a1: batches=25 live_adds=25000 removes=0
+readd100k listing a1: size_of::<FileActionKey>() = 48
+readd100k listing a1: after into_listing           live=   23.273 MB  peak=   48.991 MB  allocs=   162059  alloc_bytes=   410.196 MB  t=254 ms
+readd100k listing a1: batches=25 live_adds=25000 removes=0
+readd100k listing a2: size_of::<FileActionKey>() = 48
+readd100k listing a2: after into_listing           live=   23.272 MB  peak=   97.209 MB  allocs=   162060  alloc_bytes=   412.332 MB  t=290 ms
+readd100k listing a2: batches=25 live_adds=25000 removes=0
+readd100k listing a2: size_of::<FileActionKey>() = 48
+readd100k listing a2: after into_listing           live=   23.272 MB  peak=  117.175 MB  allocs=   162062  alloc_bytes=   412.343 MB  t=273 ms
+readd100k listing a2: batches=25 live_adds=25000 removes=0
+readd100k listing a2: size_of::<FileActionKey>() = 48
+readd100k listing a2: after into_listing           live=   23.272 MB  peak=  118.690 MB  allocs=   162065  alloc_bytes=   412.343 MB  t=325 ms
+readd100k listing a2: batches=25 live_adds=25000 removes=0
+readd100k listing box: size_of::<FileActionKey>() = 32
+readd100k listing box: after into_listing           live=   22.747 MB  peak=  111.535 MB  allocs=   262071  alloc_bytes=   420.227 MB  t=268 ms
+readd100k listing box: batches=25 live_adds=25000 removes=0
+readd100k listing box: size_of::<FileActionKey>() = 32
+readd100k listing box: after into_listing           live=   22.748 MB  peak=  116.226 MB  allocs=   262069  alloc_bytes=   420.215 MB  t=308 ms
+readd100k listing box: batches=25 live_adds=25000 removes=0
+readd100k listing box: size_of::<FileActionKey>() = 32
+readd100k listing box: after into_listing           live=   22.748 MB  peak=   78.201 MB  allocs=   262078  alloc_bytes=   420.216 MB  t=282 ms
+readd100k listing box: batches=25 live_adds=25000 removes=0
+readd100k listing a1box: size_of::<FileActionKey>() = 32
+readd100k listing a1box: after into_listing           live=   22.759 MB  peak=   36.555 MB  allocs=   162265  alloc_bytes=   409.157 MB  t=365 ms
+readd100k listing a1box: batches=25 live_adds=25000 removes=0
+readd100k listing a1box: size_of::<FileActionKey>() = 32
+readd100k listing a1box: after into_listing           live=   22.748 MB  peak=   48.534 MB  allocs=   162067  alloc_bytes=   409.148 MB  t=307 ms
+readd100k listing a1box: batches=25 live_adds=25000 removes=0
+readd100k listing a1box: size_of::<FileActionKey>() = 32
+readd100k listing a1box: after into_listing           live=   22.748 MB  peak=   67.964 MB  allocs=   162058  alloc_bytes=   409.153 MB  t=285 ms
+readd100k listing a1box: batches=25 live_adds=25000 removes=0
+readd100k scan base: size_of::<FileActionKey>() = 48
+readd100k scan base: max live between batches = 37.875 MB
+readd100k scan base: scan_metadata exhausted, held live=    0.047 MB  peak=   39.256 MB  allocs=   528775  alloc_bytes=   457.186 MB  t=364 ms
+readd100k scan base: batches=25
+readd100k scan base: size_of::<FileActionKey>() = 48
+readd100k scan base: max live between batches = 139.153 MB
+readd100k scan base: scan_metadata exhausted, held live=    0.041 MB  peak=  140.534 MB  allocs=   528668  alloc_bytes=   457.195 MB  t=439 ms
+readd100k scan base: batches=25
+readd100k scan base: size_of::<FileActionKey>() = 48
+readd100k scan base: max live between batches = 130.156 MB
+readd100k scan base: scan_metadata exhausted, held live=    0.041 MB  peak=  131.537 MB  allocs=   528677  alloc_bytes=   457.196 MB  t=416 ms
+readd100k scan base: batches=25
+readd100k scan a1: size_of::<FileActionKey>() = 48
+readd100k scan a1: max live between batches = 31.564 MB
+readd100k scan a1: scan_metadata exhausted, held live=    0.041 MB  peak=   32.945 MB  allocs=   528650  alloc_bytes=   457.177 MB  t=334 ms
+readd100k scan a1: batches=25
+readd100k scan a1: size_of::<FileActionKey>() = 48
+readd100k scan a1: max live between batches = 152.632 MB
+readd100k scan a1: scan_metadata exhausted, held live=    0.041 MB  peak=  154.013 MB  allocs=   528674  alloc_bytes=   457.196 MB  t=523 ms
+readd100k scan a1: batches=25
+readd100k scan a1: size_of::<FileActionKey>() = 48
+readd100k scan a1: max live between batches = 73.239 MB
+readd100k scan a1: scan_metadata exhausted, held live=    0.041 MB  peak=   74.621 MB  allocs=   528654  alloc_bytes=   457.183 MB  t=407 ms
+readd100k scan a1: batches=25
+readd100k scan a2: size_of::<FileActionKey>() = 48
+readd100k scan a2: max live between batches = 6.465 MB
+readd100k scan a2: scan_metadata exhausted, held live=    0.056 MB  peak=    7.846 MB  allocs=   528976  alloc_bytes=   457.191 MB  t=458 ms
+readd100k scan a2: batches=25
+readd100k scan a2: size_of::<FileActionKey>() = 48
+readd100k scan a2: max live between batches = 24.389 MB
+readd100k scan a2: scan_metadata exhausted, held live=    0.041 MB  peak=   73.090 MB  allocs=   528644  alloc_bytes=   457.182 MB  t=395 ms
+readd100k scan a2: batches=25
+readd100k scan a2: size_of::<FileActionKey>() = 48
+readd100k scan a2: max live between batches = 73.817 MB
+readd100k scan a2: scan_metadata exhausted, held live=    0.043 MB  peak=   75.198 MB  allocs=   528693  alloc_bytes=   457.186 MB  t=401 ms
+readd100k scan a2: batches=25
+readd100k scan box: size_of::<FileActionKey>() = 32
+readd100k scan box: max live between batches = 5.934 MB
+readd100k scan box: scan_metadata exhausted, held live=    0.050 MB  peak=   12.599 MB  allocs=   528848  alloc_bytes=   456.150 MB  t=356 ms
+readd100k scan box: batches=25
+readd100k scan box: size_of::<FileActionKey>() = 32
+readd100k scan box: max live between batches = 64.235 MB
+readd100k scan box: scan_metadata exhausted, held live=    0.041 MB  peak=   93.549 MB  allocs=   528653  alloc_bytes=   456.150 MB  t=339 ms
+readd100k scan box: batches=25
+readd100k scan box: size_of::<FileActionKey>() = 32
+readd100k scan box: max live between batches = 107.671 MB
+readd100k scan box: scan_metadata exhausted, held live=    0.041 MB  peak=  109.052 MB  allocs=   528654  alloc_bytes=   456.162 MB  t=344 ms
+readd100k scan box: batches=25
+readd100k scan a1box: size_of::<FileActionKey>() = 32
+readd100k scan a1box: max live between batches = 118.308 MB
+readd100k scan a1box: scan_metadata exhausted, held live=    0.041 MB  peak=  119.690 MB  allocs=   528676  alloc_bytes=   456.164 MB  t=468 ms
+readd100k scan a1box: batches=25
+readd100k scan a1box: size_of::<FileActionKey>() = 32
+readd100k scan a1box: max live between batches = 23.795 MB
+readd100k scan a1box: scan_metadata exhausted, held live=    0.041 MB  peak=   25.176 MB  allocs=   528637  alloc_bytes=   456.141 MB  t=403 ms
+readd100k scan a1box: batches=25
+readd100k scan a1box: size_of::<FileActionKey>() = 32
+readd100k scan a1box: max live between batches = 5.950 MB
+readd100k scan a1box: scan_metadata exhausted, held live=    0.066 MB  peak=    7.332 MB  allocs=   529167  alloc_bytes=   456.173 MB  t=289 ms
+readd100k scan a1box: batches=25
+dv100k summary base: size_of::<FileActionKey>() = 48
+dv100k summary base: stream exhausted, still held live=   37.405 MB  peak=  150.823 MB  allocs=   664187  alloc_bytes=   428.640 MB  t=522 ms
+dv100k summary base: after into_summary           live=   19.507 MB  peak=  150.823 MB  allocs=   664187  alloc_bytes=   428.640 MB  t=549 ms
+dv100k summary base: live_adds=50000 removes=50000
+dv100k summary base: size_of::<FileActionKey>() = 48
+dv100k summary base: stream exhausted, still held live=   37.404 MB  peak=   79.819 MB  allocs=   664173  alloc_bytes=   428.628 MB  t=360 ms
+dv100k summary base: after into_summary           live=   19.507 MB  peak=   79.819 MB  allocs=   664173  alloc_bytes=   428.628 MB  t=376 ms
+dv100k summary base: live_adds=50000 removes=50000
+dv100k summary base: size_of::<FileActionKey>() = 48
+dv100k summary base: stream exhausted, still held live=   37.404 MB  peak=   88.842 MB  allocs=   664190  alloc_bytes=   428.629 MB  t=567 ms
+dv100k summary base: after into_summary           live=   19.507 MB  peak=   88.842 MB  allocs=   664190  alloc_bytes=   428.629 MB  t=599 ms
+dv100k summary base: live_adds=50000 removes=50000
+dv100k summary a1: size_of::<FileActionKey>() = 48
+dv100k summary a1: stream exhausted, still held live=   19.510 MB  peak=   41.636 MB  allocs=   464268  alloc_bytes=   404.307 MB  t=402 ms
+dv100k summary a1: after into_summary           live=   19.510 MB  peak=   41.636 MB  allocs=   464268  alloc_bytes=   404.307 MB  t=409 ms
+dv100k summary a1: live_adds=50000 removes=50000
+dv100k summary a1: size_of::<FileActionKey>() = 48
+dv100k summary a1: stream exhausted, still held live=   19.507 MB  peak=  107.089 MB  allocs=   464156  alloc_bytes=   404.319 MB  t=270 ms
+dv100k summary a1: after into_summary           live=   19.507 MB  peak=  107.089 MB  allocs=   464156  alloc_bytes=   404.319 MB  t=270 ms
+dv100k summary a1: live_adds=50000 removes=50000
+dv100k summary a1: size_of::<FileActionKey>() = 48
+dv100k summary a1: stream exhausted, still held live=   19.507 MB  peak=   71.747 MB  allocs=   464157  alloc_bytes=   404.308 MB  t=360 ms
+dv100k summary a1: after into_summary           live=   19.507 MB  peak=   71.747 MB  allocs=   464157  alloc_bytes=   404.308 MB  t=360 ms
+dv100k summary a1: live_adds=50000 removes=50000
+dv100k summary a2: size_of::<FileActionKey>() = 48
+dv100k summary a2: stream exhausted, still held live=   20.555 MB  peak=  119.064 MB  allocs=   464157  alloc_bytes=   406.417 MB  t=342 ms
+dv100k summary a2: after into_summary           live=   19.507 MB  peak=  119.064 MB  allocs=   464159  alloc_bytes=   412.840 MB  t=435 ms
+dv100k summary a2: live_adds=50000 removes=50000
+dv100k summary a2: size_of::<FileActionKey>() = 48
+dv100k summary a2: stream exhausted, still held live=   20.555 MB  peak=   57.106 MB  allocs=   464165  alloc_bytes=   406.401 MB  t=484 ms
+dv100k summary a2: after into_summary           live=   19.507 MB  peak=   57.106 MB  allocs=   464167  alloc_bytes=   412.824 MB  t=549 ms
+dv100k summary a2: live_adds=50000 removes=50000
+dv100k summary a2: size_of::<FileActionKey>() = 48
+dv100k summary a2: stream exhausted, still held live=   20.556 MB  peak=   95.066 MB  allocs=   464166  alloc_bytes=   406.407 MB  t=553 ms
+dv100k summary a2: after into_summary           live=   19.507 MB  peak=   95.066 MB  allocs=   464168  alloc_bytes=   412.829 MB  t=641 ms
+dv100k summary a2: live_adds=50000 removes=50000
+dv100k summary box: size_of::<FileActionKey>() = 32
+dv100k summary box: stream exhausted, still held live=   31.585 MB  peak=  151.793 MB  allocs=   764166  alloc_bytes=   422.825 MB  t=373 ms
+dv100k summary box: after into_summary           live=   15.784 MB  peak=  151.793 MB  allocs=   764166  alloc_bytes=   422.825 MB  t=383 ms
+dv100k summary box: live_adds=50000 removes=50000
+dv100k summary box: size_of::<FileActionKey>() = 32
+dv100k summary box: stream exhausted, still held live=   31.585 MB  peak=   57.799 MB  allocs=   764160  alloc_bytes=   422.813 MB  t=363 ms
+dv100k summary box: after into_summary           live=   15.784 MB  peak=   57.799 MB  allocs=   764160  alloc_bytes=   422.813 MB  t=374 ms
+dv100k summary box: live_adds=50000 removes=50000
+dv100k summary box: size_of::<FileActionKey>() = 32
+dv100k summary box: stream exhausted, still held live=   31.585 MB  peak=   95.417 MB  allocs=   764169  alloc_bytes=   422.814 MB  t=326 ms
+dv100k summary box: after into_summary           live=   15.784 MB  peak=   95.417 MB  allocs=   764169  alloc_bytes=   422.814 MB  t=337 ms
+dv100k summary box: live_adds=50000 removes=50000
+dv100k summary a1box: size_of::<FileActionKey>() = 32
+dv100k summary a1box: stream exhausted, still held live=   15.784 MB  peak=  114.176 MB  allocs=   564156  alloc_bytes=   402.699 MB  t=336 ms
+dv100k summary a1box: after into_summary           live=   15.784 MB  peak=  114.176 MB  allocs=   564156  alloc_bytes=   402.699 MB  t=336 ms
+dv100k summary a1box: live_adds=50000 removes=50000
+dv100k summary a1box: size_of::<FileActionKey>() = 32
+dv100k summary a1box: stream exhausted, still held live=   15.809 MB  peak=   32.202 MB  allocs=   564668  alloc_bytes=   402.716 MB  t=431 ms
+dv100k summary a1box: after into_summary           live=   15.809 MB  peak=   32.202 MB  allocs=   564668  alloc_bytes=   402.716 MB  t=431 ms
+dv100k summary a1box: live_adds=50000 removes=50000
+dv100k summary a1box: size_of::<FileActionKey>() = 32
+dv100k summary a1box: stream exhausted, still held live=   15.785 MB  peak=   79.170 MB  allocs=   564154  alloc_bytes=   402.688 MB  t=364 ms
+dv100k summary a1box: after into_summary           live=   15.785 MB  peak=   79.170 MB  allocs=   564154  alloc_bytes=   402.688 MB  t=364 ms
+dv100k summary a1box: live_adds=50000 removes=50000
+dv100k listing base: size_of::<FileActionKey>() = 48
+dv100k listing base: after into_listing           live=   74.701 MB  peak=   95.711 MB  allocs=   664184  alloc_bytes=   428.638 MB  t=580 ms
+dv100k listing base: batches=100 live_adds=50000 removes=50000
+dv100k listing base: size_of::<FileActionKey>() = 48
+dv100k listing base: after into_listing           live=   74.701 MB  peak=  106.475 MB  allocs=   664201  alloc_bytes=   428.634 MB  t=606 ms
+dv100k listing base: batches=100 live_adds=50000 removes=50000
+dv100k listing base: size_of::<FileActionKey>() = 48
+dv100k listing base: after into_listing           live=   74.702 MB  peak=  116.770 MB  allocs=   664203  alloc_bytes=   428.651 MB  t=572 ms
+dv100k listing base: batches=100 live_adds=50000 removes=50000
+dv100k listing a1: size_of::<FileActionKey>() = 48
+dv100k listing a1: after into_listing           live=   74.702 MB  peak=   77.108 MB  allocs=   464162  alloc_bytes=   404.312 MB  t=342 ms
+dv100k listing a1: batches=100 live_adds=50000 removes=50000
+dv100k listing a1: size_of::<FileActionKey>() = 48
+dv100k listing a1: after into_listing           live=   74.703 MB  peak=   96.465 MB  allocs=   464226  alloc_bytes=   404.321 MB  t=450 ms
+dv100k listing a1: batches=100 live_adds=50000 removes=50000
+dv100k listing a1: size_of::<FileActionKey>() = 48
+dv100k listing a1: after into_listing           live=   74.701 MB  peak=   93.715 MB  allocs=   464164  alloc_bytes=   404.318 MB  t=391 ms
+dv100k listing a1: batches=100 live_adds=50000 removes=50000
+dv100k listing a2: size_of::<FileActionKey>() = 48
+dv100k listing a2: after into_listing           live=   74.702 MB  peak=  117.771 MB  allocs=   464154  alloc_bytes=   412.838 MB  t=393 ms
+dv100k listing a2: batches=100 live_adds=50000 removes=50000
+dv100k listing a2: size_of::<FileActionKey>() = 48
+dv100k listing a2: after into_listing           live=   74.702 MB  peak=  120.439 MB  allocs=   464168  alloc_bytes=   412.838 MB  t=482 ms
+dv100k listing a2: batches=100 live_adds=50000 removes=50000
+dv100k listing a2: size_of::<FileActionKey>() = 48
+dv100k listing a2: after into_listing           live=   74.713 MB  peak=  108.393 MB  allocs=   464409  alloc_bytes=   412.855 MB  t=639 ms
+dv100k listing a2: batches=100 live_adds=50000 removes=50000
+dv100k listing box: size_of::<FileActionKey>() = 32
+dv100k listing box: after into_listing           live=   70.979 MB  peak=   89.189 MB  allocs=   764187  alloc_bytes=   422.825 MB  t=539 ms
+dv100k listing box: batches=100 live_adds=50000 removes=50000
+dv100k listing box: size_of::<FileActionKey>() = 32
+dv100k listing box: after into_listing           live=   70.979 MB  peak=   99.902 MB  allocs=   764172  alloc_bytes=   422.818 MB  t=426 ms
+dv100k listing box: batches=100 live_adds=50000 removes=50000
+dv100k listing box: size_of::<FileActionKey>() = 32
+dv100k listing box: after into_listing           live=   70.992 MB  peak=  114.312 MB  allocs=   764441  alloc_bytes=   422.841 MB  t=397 ms
+dv100k listing box: batches=100 live_adds=50000 removes=50000
+dv100k listing a1box: size_of::<FileActionKey>() = 32
+dv100k listing a1box: after into_listing           live=   70.979 MB  peak=  150.119 MB  allocs=   564171  alloc_bytes=   402.710 MB  t=282 ms
+dv100k listing a1box: batches=100 live_adds=50000 removes=50000
+dv100k listing a1box: size_of::<FileActionKey>() = 32
+dv100k listing a1box: after into_listing           live=   70.979 MB  peak=   87.738 MB  allocs=   564165  alloc_bytes=   402.699 MB  t=378 ms
+dv100k listing a1box: batches=100 live_adds=50000 removes=50000
+dv100k listing a1box: size_of::<FileActionKey>() = 32
+dv100k listing a1box: after into_listing           live=   70.979 MB  peak=  135.130 MB  allocs=   564186  alloc_bytes=   402.712 MB  t=509 ms
+dv100k listing a1box: batches=100 live_adds=50000 removes=50000
+dv100k scan base: size_of::<FileActionKey>() = 48
+dv100k scan base: max live between batches = 52.771 MB
+dv100k scan base: scan_metadata exhausted, held live=    0.041 MB  peak=   54.026 MB  allocs=  1181441  alloc_bytes=   495.770 MB  t=627 ms
+dv100k scan base: batches=100
+dv100k scan base: size_of::<FileActionKey>() = 48
+dv100k scan base: max live between batches = 152.674 MB
+dv100k scan base: scan_metadata exhausted, held live=    0.041 MB  peak=  153.546 MB  allocs=  1181406  alloc_bytes=   495.778 MB  t=649 ms
+dv100k scan base: batches=100
+dv100k scan base: size_of::<FileActionKey>() = 48
+dv100k scan base: max live between batches = 39.204 MB
+dv100k scan base: scan_metadata exhausted, held live=    0.041 MB  peak=   40.069 MB  allocs=  1181388  alloc_bytes=   495.759 MB  t=538 ms
+dv100k scan base: batches=100
+dv100k scan a1: size_of::<FileActionKey>() = 48
+dv100k scan a1: max live between batches = 73.524 MB
+dv100k scan a1: scan_metadata exhausted, held live=    0.041 MB  peak=   74.401 MB  allocs=  1181388  alloc_bytes=   495.765 MB  t=477 ms
+dv100k scan a1: batches=100
+dv100k scan a1: size_of::<FileActionKey>() = 48
+dv100k scan a1: max live between batches = 110.741 MB
+dv100k scan a1: scan_metadata exhausted, held live=    0.041 MB  peak=  111.612 MB  allocs=  1181454  alloc_bytes=   495.782 MB  t=719 ms
+dv100k scan a1: batches=100
+dv100k scan a1: size_of::<FileActionKey>() = 48
+dv100k scan a1: max live between batches = 75.480 MB
+dv100k scan a1: scan_metadata exhausted, held live=    0.041 MB  peak=   76.370 MB  allocs=  1181453  alloc_bytes=   495.771 MB  t=653 ms
+dv100k scan a1: batches=100
+dv100k scan a2: size_of::<FileActionKey>() = 48
+dv100k scan a2: max live between batches = 22.011 MB
+dv100k scan a2: scan_metadata exhausted, held live=    0.067 MB  peak=   22.876 MB  allocs=  1181959  alloc_bytes=   495.792 MB  t=807 ms
+dv100k scan a2: batches=100
+dv100k scan a2: size_of::<FileActionKey>() = 48
+dv100k scan a2: max live between batches = 50.827 MB
+dv100k scan a2: scan_metadata exhausted, held live=    0.041 MB  peak=   51.698 MB  allocs=  1181452  alloc_bytes=   495.765 MB  t=671 ms
+dv100k scan a2: batches=100
+dv100k scan a2: size_of::<FileActionKey>() = 48
+dv100k scan a2: max live between batches = 46.752 MB
+dv100k scan a2: scan_metadata exhausted, held live=    0.041 MB  peak=   47.618 MB  allocs=  1181389  alloc_bytes=   495.759 MB  t=528 ms
+dv100k scan a2: batches=100
+dv100k scan box: size_of::<FileActionKey>() = 32
+dv100k scan box: max live between batches = 102.001 MB
+dv100k scan box: scan_metadata exhausted, held live=    0.043 MB  peak=  102.866 MB  allocs=  1281446  alloc_bytes=   494.179 MB  t=582 ms
+dv100k scan box: batches=100
+dv100k scan box: size_of::<FileActionKey>() = 32
+dv100k scan box: max live between batches = 59.767 MB
+dv100k scan box: scan_metadata exhausted, held live=    0.041 MB  peak=   60.632 MB  allocs=  1281403  alloc_bytes=   494.163 MB  t=453 ms
+dv100k scan box: batches=100
+dv100k scan box: size_of::<FileActionKey>() = 32
+dv100k scan box: max live between batches = 78.542 MB
+dv100k scan box: scan_metadata exhausted, held live=    0.041 MB  peak=   80.692 MB  allocs=  1281422  alloc_bytes=   494.164 MB  t=618 ms
+dv100k scan box: batches=100
+dv100k scan a1box: size_of::<FileActionKey>() = 32
+dv100k scan a1box: max live between batches = 88.401 MB
+dv100k scan a1box: scan_metadata exhausted, held live=    0.041 MB  peak=   89.266 MB  allocs=  1281396  alloc_bytes=   494.162 MB  t=456 ms
+dv100k scan a1box: batches=100
+dv100k scan a1box: size_of::<FileActionKey>() = 32
+dv100k scan a1box: max live between batches = 68.428 MB
+dv100k scan a1box: scan_metadata exhausted, held live=    0.041 MB  peak=   69.294 MB  allocs=  1281394  alloc_bytes=   494.162 MB  t=546 ms
+dv100k scan a1box: batches=100
+dv100k scan a1box: size_of::<FileActionKey>() = 32
+dv100k scan a1box: max live between batches = 64.050 MB
+dv100k scan a1box: scan_metadata exhausted, held live=    0.042 MB  peak=   64.915 MB  allocs=  1281457  alloc_bytes=   494.168 MB  t=629 ms
+dv100k scan a1box: batches=100
+append1m summary base: size_of::<FileActionKey>() = 48
+append1m summary base: stream exhausted, still held live=  383.505 MB  peak=  426.406 MB  allocs=  2449576  alloc_bytes=  1735.766 MB  t=4242 ms
+append1m summary base: after into_summary           live=  191.745 MB  peak=  426.406 MB  allocs=  2449576  alloc_bytes=  1735.766 MB  t=4393 ms
+append1m summary base: live_adds=1000000 removes=0
+append1m summary base: size_of::<FileActionKey>() = 48
+append1m summary base: stream exhausted, still held live=  383.505 MB  peak=  423.404 MB  allocs=  2449583  alloc_bytes=  1735.758 MB  t=4019 ms
+append1m summary base: after into_summary           live=  191.744 MB  peak=  423.404 MB  allocs=  2449583  alloc_bytes=  1735.758 MB  t=4138 ms
+append1m summary base: live_adds=1000000 removes=0
+append1m summary base: size_of::<FileActionKey>() = 48
+append1m summary base: stream exhausted, still held live=  383.512 MB  peak=  423.414 MB  allocs=  2450092  alloc_bytes=  1735.804 MB  t=5308 ms
+append1m summary base: after into_summary           live=  191.751 MB  peak=  423.414 MB  allocs=  2450092  alloc_bytes=  1735.804 MB  t=5450 ms
+append1m summary base: live_adds=1000000 removes=0
+append1m summary a1: size_of::<FileActionKey>() = 48
+append1m summary a1: stream exhausted, still held live=  191.745 MB  peak=  250.979 MB  allocs=  1449833  alloc_bytes=  1441.283 MB  t=3425 ms
+append1m summary a1: after into_summary           live=  191.745 MB  peak=  250.979 MB  allocs=  1449833  alloc_bytes=  1441.283 MB  t=3426 ms
+append1m summary a1: live_adds=1000000 removes=0
+append1m summary a1: size_of::<FileActionKey>() = 48
+append1m summary a1: stream exhausted, still held live=  191.766 MB  peak=  239.009 MB  allocs=  1450295  alloc_bytes=  1441.293 MB  t=3557 ms
+append1m summary a1: after into_summary           live=  191.766 MB  peak=  239.009 MB  allocs=  1450295  alloc_bytes=  1441.293 MB  t=3557 ms
+append1m summary a1: live_adds=1000000 removes=0
+append1m summary a1: size_of::<FileActionKey>() = 48
+append1m summary a1: stream exhausted, still held live=  191.752 MB  peak=  247.982 MB  allocs=  1450016  alloc_bytes=  1441.277 MB  t=3651 ms
+append1m summary a1: after into_summary           live=  191.752 MB  peak=  247.982 MB  allocs=  1450016  alloc_bytes=  1441.277 MB  t=3651 ms
+append1m summary a1: live_adds=1000000 removes=0
+append1m summary a2: size_of::<FileActionKey>() = 48
+append1m summary a2: stream exhausted, still held live=  208.521 MB  peak=  276.145 MB  allocs=  1449821  alloc_bytes=  1474.836 MB  t=3558 ms
+append1m summary a2: after into_summary           live=  191.744 MB  peak=  311.282 MB  allocs=  1449822  alloc_bytes=  1577.597 MB  t=4044 ms
+append1m summary a2: live_adds=1000000 removes=0
+append1m summary a2: size_of::<FileActionKey>() = 48
+append1m summary a2: stream exhausted, still held live=  208.521 MB  peak=  276.145 MB  allocs=  1449862  alloc_bytes=  1474.840 MB  t=3418 ms
+append1m summary a2: after into_summary           live=  191.744 MB  peak=  311.282 MB  allocs=  1449863  alloc_bytes=  1577.601 MB  t=3840 ms
+append1m summary a2: live_adds=1000000 removes=0
+append1m summary a2: size_of::<FileActionKey>() = 48
+append1m summary a2: stream exhausted, still held live=  208.522 MB  peak=  276.140 MB  allocs=  1449917  alloc_bytes=  1474.835 MB  t=3762 ms
+append1m summary a2: after into_summary           live=  191.745 MB  peak=  311.283 MB  allocs=  1449918  alloc_bytes=  1577.595 MB  t=4207 ms
+append1m summary a2: live_adds=1000000 removes=0
+append1m summary box: size_of::<FileActionKey>() = 32
+append1m summary box: stream exhausted, still held live=  316.396 MB  peak=  351.501 MB  allocs=  2449594  alloc_bytes=  1601.542 MB  t=3683 ms
+append1m summary box: after into_summary           live=  158.190 MB  peak=  351.501 MB  allocs=  2449594  alloc_bytes=  1601.542 MB  t=3810 ms
+append1m summary box: live_adds=1000000 removes=0
+append1m summary box: size_of::<FileActionKey>() = 32
+append1m summary box: stream exhausted, still held live=  316.396 MB  peak=  348.515 MB  allocs=  2449698  alloc_bytes=  1601.572 MB  t=4142 ms
+append1m summary box: after into_summary           live=  158.190 MB  peak=  348.515 MB  allocs=  2449698  alloc_bytes=  1601.572 MB  t=4254 ms
+append1m summary box: live_adds=1000000 removes=0
+append1m summary box: size_of::<FileActionKey>() = 32
+append1m summary box: stream exhausted, still held live=  316.396 MB  peak=  339.521 MB  allocs=  2449422  alloc_bytes=  1601.529 MB  t=2724 ms
+append1m summary box: after into_summary           live=  158.190 MB  peak=  339.521 MB  allocs=  2449422  alloc_bytes=  1601.529 MB  t=2823 ms
+append1m summary box: live_adds=1000000 removes=0
+append1m summary a1box: size_of::<FileActionKey>() = 32
+append1m summary a1box: stream exhausted, still held live=  158.199 MB  peak=  199.153 MB  allocs=  1450001  alloc_bytes=  1374.173 MB  t=2020 ms
+append1m summary a1box: after into_summary           live=  158.199 MB  peak=  199.153 MB  allocs=  1450001  alloc_bytes=  1374.173 MB  t=2020 ms
+append1m summary a1box: live_adds=1000000 removes=0
+append1m summary a1box: size_of::<FileActionKey>() = 32
+append1m summary a1box: stream exhausted, still held live=  158.218 MB  peak=  188.683 MB  allocs=  1450459  alloc_bytes=  1374.198 MB  t=3402 ms
+append1m summary a1box: after into_summary           live=  158.217 MB  peak=  188.683 MB  allocs=  1450459  alloc_bytes=  1374.198 MB  t=3403 ms
+append1m summary a1box: live_adds=1000000 removes=0
+append1m summary a1box: size_of::<FileActionKey>() = 32
+append1m summary a1box: stream exhausted, still held live=  158.190 MB  peak=  188.658 MB  allocs=  1449952  alloc_bytes=  1374.169 MB  t=3319 ms
+append1m summary a1box: after into_summary           live=  158.190 MB  peak=  188.658 MB  allocs=  1449952  alloc_bytes=  1374.169 MB  t=3319 ms
+append1m summary a1box: live_adds=1000000 removes=0

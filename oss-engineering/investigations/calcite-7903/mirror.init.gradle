@@ -1,0 +1,5 @@
+// Resolve Maven Central through Google's public mirror (Central was returning HTTP 429 to this host)
+def M = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def swap = { repos -> repos.all { r -> if (r instanceof MavenArtifactRepository && r.url.toString().contains('repo.maven.apache.org')) { r.url = M } } }
+beforeSettings { s -> swap(s.pluginManagement.repositories) }
+allprojects { swap(buildscript.repositories); swap(repositories) }

@@ -1,0 +1,4 @@
+none,,N=200,refresh_cpu_s=[0.023, 0.031, 0.022],median=0.023,interval_calls_per_refresh=0
+time_window,,N=200,refresh_cpu_s=[0.032, 0.024, 0.025],median=0.025,interval_calls_per_refresh=0
+cron,0 6 * * *,N=200,refresh_cpu_s=[0.443, 0.441, 0.477],median=0.443,interval_calls_per_refresh=200
+cron,0 6,12 * * *,N=200,refresh_cpu_s=[7.615, 8.055, 8.033],median=8.033,interval_calls_per_refresh=200

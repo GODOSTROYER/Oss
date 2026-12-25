@@ -1,0 +1,23 @@
+=== RUN   TestCallCounts
+path          T            Delete     Get   Delete(404)  recon  removal lag
+registered    2s                3       0             2      9           3s
+registered    32s               9       0             2     15           3s
+registered    1m2s             15       0             2     21           3s
+registered    2m2s             27       0             2     33           3s
+registered    5m2s             63       0             2     69           3s
+registered    10m2s           123       0             2    129           3s
+reg+NotReady  2s                3       0             2      9           3s
+reg+NotReady  32s               9       0             2     15           3s
+reg+NotReady  1m2s             14       3             1     21           3s
+reg+NotReady  2m2s             26      15             1     33           3s
+reg+NotReady  5m2s             62      51             1     69           3s
+reg+NotReady  10m2s           122     111             1    129           3s
+unregistered  2s                2       0             1      2           3s
+unregistered  32s               8       0             1      8           3s
+unregistered  1m2s             14       0             1     14           3s
+unregistered  2m2s             26       0             1     26           3s
+unregistered  5m2s             62       0             1     62           3s
+unregistered  10m2s           122       0             1    122           3s
+--- PASS: TestCallCounts (1.74s)
+PASS
+ok  	karpenter3744/corecallcount	1.809s

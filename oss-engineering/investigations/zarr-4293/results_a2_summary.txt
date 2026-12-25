@@ -1,0 +1,14 @@
+median over processes of per-process median; min over everything; ms
+case     store      chunk   nch variant     w_med    w_min    w_cpu    r_med    r_min    r_cpu  n
+v2none   local       4000   500 3.2.1       278.7    135.2    148.1    144.2     64.8     76.2  9
+v2none   local       4000   500 main        318.6    121.7    160.4    180.5     85.5     93.8  9
+v2none   local       4000   500 optA2       268.4    143.2    149.9    140.9     79.0     81.6  9
+v2none   local      64000   250 3.2.1       180.9    118.4     93.4     86.8     46.1     48.9  9
+v2none   local      64000   250 main        232.0    146.4    115.4    139.7     88.2     70.5  9
+v2none   local      64000   250 optA2       156.1    109.3     71.1     87.2     61.2     43.1  9
+v2none   memory      4000   500 3.2.1       126.2     79.0     76.2     62.5     38.8     37.7  9
+v2none   memory      4000   500 main        163.2    128.2    102.6    103.1     47.2     68.2  9
+v2none   memory      4000   500 optA2       150.1     73.1     80.2     72.0     39.9     41.8  9
+v2none   memory     64000   250 3.2.1        79.1     58.3     44.3     41.6     21.3     21.3  9
+v2none   memory     64000   250 main         99.0     49.7     60.6     62.0     34.4     38.5  9
+v2none   memory     64000   250 optA2        75.4     46.2     40.4     39.7     18.3     20.8  9

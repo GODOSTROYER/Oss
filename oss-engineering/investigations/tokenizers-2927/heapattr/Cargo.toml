@@ -1,0 +1,10 @@
+[package]
+name = "heapattr"
+version = "0.0.0"
+edition = "2021"
+[dependencies]
+# TOKENIZERS_SRC is substituted by run.sh (path to <clone>/tokenizers)
+tokenizers = { path = "@SRC@" }
+[profile.release]
+debug = 1
+[workspace]

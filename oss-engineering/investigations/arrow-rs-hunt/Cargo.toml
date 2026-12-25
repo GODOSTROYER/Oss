@@ -1,0 +1,22 @@
+[package]
+name = "arrow-rs-hunt"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+arrow-array  = { path = "/home/user/upstream/apache__arrow-rs-hunt/arrow-array" }
+arrow-buffer = { path = "/home/user/upstream/apache__arrow-rs-hunt/arrow-buffer" }
+arrow-data   = { path = "/home/user/upstream/apache__arrow-rs-hunt/arrow-data" }
+arrow-schema = { path = "/home/user/upstream/apache__arrow-rs-hunt/arrow-schema" }
+arrow-select = { path = "/home/user/upstream/apache__arrow-rs-hunt/arrow-select" }
+arrow-ord    = { path = "/home/user/upstream/apache__arrow-rs-hunt/arrow-ord" }
+arrow-cast   = { path = "/home/user/upstream/apache__arrow-rs-hunt/arrow-cast" }
+arrow-string = { path = "/home/user/upstream/apache__arrow-rs-hunt/arrow-string" }
+arrow-ipc    = { path = "/home/user/upstream/apache__arrow-rs-hunt/arrow-ipc" }
+arrow-row    = { path = "/home/user/upstream/apache__arrow-rs-hunt/arrow-row" }
+
+[profile.release]
+debug = 1

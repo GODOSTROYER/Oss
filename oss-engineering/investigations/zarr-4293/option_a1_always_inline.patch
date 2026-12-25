@@ -1,0 +1,36 @@
+diff --git a/src/zarr/codecs/_v2.py b/src/zarr/codecs/_v2.py
+index df63577..9ef8de7 100644
+--- a/src/zarr/codecs/_v2.py
++++ b/src/zarr/codecs/_v2.py
+@@ -82,6 +82,11 @@ class V2Codec(ArrayBytesCodec):
+ 
+     is_fixed_size = False
+ 
++    @property
++    def _has_codec_work(self) -> bool:
++        """Whether encoding or decoding a chunk calls a compressor or a filter."""
++        return self.compressor is not None or bool(self.filters)
++
+     def _decode_sync(
+         self,
+         chunk_bytes: Buffer,
+@@ -170,6 +175,9 @@ class V2Codec(ArrayBytesCodec):
+         chunk_bytes: Buffer,
+         chunk_spec: ArraySpec,
+     ) -> NDBuffer:
++        if not self._has_codec_work:
++            # Decoding is a view and a reshape: a thread hop costs far more than the work.
++            return self._decode_sync(chunk_bytes, chunk_spec)
+         return await asyncio.to_thread(self._decode_sync, chunk_bytes, chunk_spec)
+ 
+     async def _encode_single(
+@@ -177,6 +185,9 @@ class V2Codec(ArrayBytesCodec):
+         chunk_array: NDBuffer,
+         chunk_spec: ArraySpec,
+     ) -> Buffer | None:
++        if not self._has_codec_work:
++            # Encoding is at most two memory copies, as in `BytesCodec`, which also runs inline.
++            return self._encode_sync(chunk_array, chunk_spec)
+         return await asyncio.to_thread(self._encode_sync, chunk_array, chunk_spec)
+ 
+     def compute_encoded_size(self, _input_byte_length: int, _chunk_spec: ArraySpec) -> int:

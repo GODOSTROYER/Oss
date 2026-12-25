@@ -1,0 +1,8 @@
+s1k_20k_none.parquet      rand:10000 main/x: med=93032 (+0%) min=82288  proto/eager: med=91226 (-2%) min=85907  proto/adaptive: med=94612 (+2%) min=86408  proto/hybrid: med=73485 (-21%) min=69361
+s1k_20k_none.parquet      all        main/x: med=38139 (+0%) min=31644  proto/eager: med=34076 (-11%) min=31633  proto/adaptive: med=45602 (+20%) min=39346  proto/hybrid: med=31366 (-18%) min=29104
+s16_50k_none.parquet      all        main/x: med=5225 (+0%) min=4756  proto/eager: med=5246 (+0%) min=3951  proto/adaptive: med=5257 (+1%) min=4293  proto/hybrid: med=5036 (-4%) min=4027
+s16_50k_zstd.parquet      all        main/x: med=5447 (+0%) min=5266  proto/eager: med=5646 (+4%) min=5280  proto/adaptive: med=5564 (+2%) min=5385  proto/hybrid: med=5657 (+4%) min=5421
+s16_50k_zstd.parquet      rand:100   main/x: med=1358 (+0%) min=1356  proto/eager: med=1391 (+2%) min=1376  proto/adaptive: med=899 (-34%) min=891  proto/hybrid: med=910 (-33%) min=896
+s12_1k_none.parquet       all        main/x: med=5573 (+0%) min=3164  proto/eager: med=5660 (+2%) min=3172  proto/adaptive: med=5609 (+1%) min=5499  proto/hybrid: med=5718 (+3%) min=5208
+s16_distinct_none.parquet all        main/x: med=397 (+0%) min=369  proto/eager: med=406 (+2%) min=399  proto/adaptive: med=356 (-10%) min=326  proto/hybrid: med=563 (+42%) min=535
+s64_100k_zstd.parquet     all        main/x: med=26043 (+0%) min=25312  proto/eager: med=27172 (+4%) min=26647  proto/adaptive: med=30132 (+16%) min=28338  proto/hybrid: med=26300 (+1%) min=25810

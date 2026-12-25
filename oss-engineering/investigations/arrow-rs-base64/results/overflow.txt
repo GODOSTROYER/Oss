@@ -1,0 +1,6 @@
+prototype: ok, len=1 nulls=1 bytes=0
+
+thread 'main' (30492) panicked at /home/user/upstream/apache__arrow-rs-b64/arrow-buffer/src/buffer/offset.rs:141:62:
+offset overflow: 2200000000 does not fit in i32
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+current: panicked=true

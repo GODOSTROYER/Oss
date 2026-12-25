@@ -1,0 +1,40 @@
+diff --git a/core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableConvention.java b/core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableConvention.java
+index cdcba816..43711be4 100644
+--- a/core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableConvention.java
++++ b/core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableConvention.java
+@@ -20,6 +20,7 @@
+ import org.apache.calcite.plan.Convention;
+ import org.apache.calcite.plan.ConventionTraitDef;
+ import org.apache.calcite.plan.RelOptPlanner;
++import org.apache.calcite.plan.RelOptRule;
+ import org.apache.calcite.plan.RelTrait;
+ import org.apache.calcite.plan.RelTraitDef;
+ import org.apache.calcite.plan.RelTraitSet;
+@@ -66,6 +67,12 @@ public enum EnumerableConvention implements Convention {
+     }
+     RelCollation collation = required.getCollation();
+     if (collation != null && collation != RelCollations.EMPTY) {
++      // EnumerableSort does not make use of an existing order of its input. So
++      // sort the unordered subset, which contains every rel of the set, rather
++      // than create one sort per ordered subset.
++      rel =
++          RelOptRule.convert(rel,
++              rel.getTraitSet().replace(RelCollations.EMPTY));
+       rel = EnumerableSort.create(rel, collation, null, null);
+     }
+     return rel;
+diff --git a/core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableLimitRule.java b/core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableLimitRule.java
+index 7cea6575..be53d6cf 100644
+--- a/core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableLimitRule.java
++++ b/core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableLimitRule.java
+@@ -67,7 +67,9 @@ protected EnumerableLimitRule(Config config) {
+   @Value.Immutable
+   public interface Config extends RelRule.Config {
+     Config DEFAULT = ImmutableEnumerableLimitRule.Config.of()
+-        .withOperandSupplier(b -> b.operand(Sort.class).anyInputs());
++        .withOperandSupplier(b -> b.operand(Sort.class)
++            .predicate(sort -> sort.offset != null || sort.fetch != null)
++            .anyInputs());
+ 
+     @Override default EnumerableLimitRule toRule() {
+       return new EnumerableLimitRule(this);

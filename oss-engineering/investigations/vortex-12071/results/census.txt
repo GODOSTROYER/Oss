@@ -1,0 +1,181 @@
+synth.f64_lowcard: chunks=7 dict_values={'fastlanes.bitpacked.v2': 6} rows/values e.g. {'fastlanes.bitpacked.v2': [(131072, 2997), (131072, 2997)]}
+synth.i64_lowcard: chunks=7 dict_values={'vortex.zigzag': 6} rows/values e.g. {'vortex.zigzag': [(65536, 5000), (65536, 5000)]}
+synth.i64_late_lowcard: chunks=7 dict_values={'vortex.zigzag': 4} rows/values e.g. {'vortex.zigzag': [(65536, 5000), (65536, 5000)]}
+synth.ts_lowcard: chunks=7 dict_values={'vortex.ext': 6, 'fastlanes.bitpacked.v2': 1} rows/values e.g. {'vortex.ext': [(65536, 3000), (65536, 3000)], 'fastlanes.bitpacked.v2': [(6784, 2707)]}
+synth_nested.list_f64_lowcard: chunks=4 dict_values={'fastlanes.bitpacked.v2': 3} rows/values e.g. {'fastlanes.bitpacked.v2': [(131072, 2997), (131072, 2997)]}
+synth_nested.list_i64_lowcard: chunks=4 dict_values={'vortex.zigzag': 3} rows/values e.g. {'vortex.zigzag': [(131072, 5000), (131072, 5000)]}
+synth_nested.fsl_f64_lowcard: chunks=4 dict_values={'fastlanes.bitpacked.v2': 3} rows/values e.g. {'fastlanes.bitpacked.v2': [(131072, 2997), (131072, 2997)]}
+lineitem.l_orderkey: chunks=27 no dict
+lineitem.l_partkey: chunks=27 no dict
+lineitem.l_suppkey: chunks=27 no dict
+lineitem.l_linenumber: chunks=27 no dict
+lineitem.l_quantity: chunks=21 dict_values={'vortex.shared': 21} rows/values e.g. {'vortex.shared': [(87382, 50), (87382, 50)]}
+lineitem.l_extendedprice: chunks=27 no dict
+lineitem.l_discount: chunks=27 no dict
+lineitem.l_tax: chunks=27 no dict
+lineitem.l_returnflag: chunks=21 dict_values={'vortex.shared': 21} rows/values e.g. {'vortex.shared': [(87382, 3), (87382, 3)]}
+lineitem.l_linestatus: chunks=21 dict_values={'vortex.shared': 21} rows/values e.g. {'vortex.shared': [(87382, 2), (87382, 2)]}
+lineitem.l_shipdate: chunks=21 no dict
+lineitem.l_commitdate: chunks=21 no dict
+lineitem.l_receiptdate: chunks=21 no dict
+lineitem.l_shipinstruct: chunks=21 dict_values={'vortex.shared': 21} rows/values e.g. {'vortex.shared': [(87382, 4), (87382, 4)]}
+lineitem.l_shipmode: chunks=21 dict_values={'vortex.shared': 21} rows/values e.g. {'vortex.shared': [(87382, 7), (87382, 7)]}
+lineitem.l_comment: chunks=56 no dict
+orders.o_orderkey: chunks=7 no dict
+orders.o_custkey: chunks=7 no dict
+orders.o_orderstatus: chunks=5 dict_values={'vortex.shared': 5} rows/values e.g. {'vortex.shared': [(90000, 3), (90000, 3)]}
+orders.o_totalprice: chunks=7 no dict
+orders.o_orderdate: chunks=5 no dict
+orders.o_orderpriority: chunks=5 dict_values={'vortex.shared': 5} rows/values e.g. {'vortex.shared': [(90000, 5), (90000, 5)]}
+orders.o_clerk: chunks=5 dict_values={'vortex.shared': 5} rows/values e.g. {'vortex.shared': [(90000, 1000), (90000, 1000)]}
+orders.o_shippriority: chunks=5 no dict
+orders.o_comment: chunks=28 no dict
+partsupp.ps_partkey: chunks=4 no dict
+partsupp.ps_suppkey: chunks=4 no dict
+partsupp.ps_availqty: chunks=4 no dict
+partsupp.ps_supplycost: chunks=4 no dict
+partsupp.ps_comment: chunks=30 dict_values={'fastlanes.bitpacked.v2': 6} rows/values e.g. {'fastlanes.bitpacked.v2': [(111795, 2040), (111947, 2027)]}
+part.p_partkey: chunks=1 no dict
+part.p_name: chunks=3 dict_values={'fastlanes.bitpacked.v2': 1} rows/values e.g. {'fastlanes.bitpacked.v2': [(52120, 855)]}
+part.p_mfgr: chunks=1 dict_values={'vortex.shared': 1} rows/values e.g. {'vortex.shared': [(60000, 5)]}
+part.p_brand: chunks=1 dict_values={'vortex.shared': 1} rows/values e.g. {'vortex.shared': [(60000, 25)]}
+part.p_type: chunks=1 dict_values={'vortex.shared': 1} rows/values e.g. {'vortex.shared': [(60000, 150)]}
+part.p_size: chunks=1 no dict
+part.p_container: chunks=1 dict_values={'vortex.shared': 1} rows/values e.g. {'vortex.shared': [(60000, 40)]}
+part.p_retailprice: chunks=1 dict_values={'fastlanes.for.v2': 1} rows/values e.g. {'fastlanes.for.v2': [(60000, 6899)]}
+part.p_comment: chunks=2 no dict
+store_sales.ss_sold_date_sk: chunks=7 dict_values={'vortex.shared': 7} rows/values e.g. {'vortex.shared': [(87382, 1824), (87382, 1824)]}
+store_sales.ss_sold_time_sk: chunks=7 dict_values={'vortex.shared': 7} rows/values e.g. {'vortex.shared': [(87382, 28607), (87382, 28607)]}
+store_sales.ss_item_sk: chunks=9 no dict
+store_sales.ss_customer_sk: chunks=7 dict_values={'vortex.shared': 7} rows/values e.g. {'vortex.shared': [(87382, 18227), (87382, 18227)]}
+store_sales.ss_cdemo_sk: chunks=7 dict_values={'vortex.shared': 7} rows/values e.g. {'vortex.shared': [(87382, 45133), (87382, 45133)]}
+store_sales.ss_hdemo_sk: chunks=7 dict_values={'vortex.shared': 7} rows/values e.g. {'vortex.shared': [(87382, 7191), (87382, 7191)]}
+store_sales.ss_addr_sk: chunks=7 dict_values={'vortex.shared': 7} rows/values e.g. {'vortex.shared': [(87382, 9914), (87382, 9914)]}
+store_sales.ss_store_sk: chunks=7 dict_values={'vortex.shared': 7} rows/values e.g. {'vortex.shared': [(87382, 3), (87382, 3)]}
+store_sales.ss_promo_sk: chunks=7 dict_values={'vortex.shared': 7} rows/values e.g. {'vortex.shared': [(87382, 61), (87382, 61)]}
+store_sales.ss_ticket_number: chunks=9 no dict
+store_sales.ss_quantity: chunks=9 dict_values={'vortex.primitive': 9} rows/values e.g. {'vortex.primitive': [(65536, 100), (65536, 100)]}
+store_sales.ss_wholesale_cost: chunks=7 no dict
+store_sales.ss_list_price: chunks=7 no dict
+store_sales.ss_sales_price: chunks=7 no dict
+store_sales.ss_ext_discount_amt: chunks=7 no dict
+store_sales.ss_ext_sales_price: chunks=7 no dict
+store_sales.ss_ext_wholesale_cost: chunks=7 no dict
+store_sales.ss_ext_list_price: chunks=7 no dict
+store_sales.ss_ext_tax: chunks=7 no dict
+store_sales.ss_coupon_amt: chunks=7 no dict
+store_sales.ss_net_paid: chunks=7 no dict
+store_sales.ss_net_paid_inc_tax: chunks=7 no dict
+store_sales.ss_net_profit: chunks=7 no dict
+catalog_sales.cs_sold_date_sk: chunks=3 dict_values={'vortex.shared': 3} rows/values e.g. {'vortex.shared': [(96058, 1851), (96058, 1851)]}
+catalog_sales.cs_sold_time_sk: chunks=5 no dict
+catalog_sales.cs_ship_date_sk: chunks=5 dict_values={'fastlanes.for.v2': 5} rows/values e.g. {'fastlanes.for.v2': [(65536, 1011), (65536, 1011)]}
+catalog_sales.cs_bill_customer_sk: chunks=5 no dict
+catalog_sales.cs_bill_cdemo_sk: chunks=5 no dict
+catalog_sales.cs_bill_hdemo_sk: chunks=5 dict_values={'fastlanes.bitpacked.v2': 3} rows/values e.g. {'fastlanes.bitpacked.v2': [(65536, 6246), (65536, 6246)]}
+catalog_sales.cs_bill_addr_sk: chunks=5 no dict
+catalog_sales.cs_ship_customer_sk: chunks=5 no dict
+catalog_sales.cs_ship_cdemo_sk: chunks=5 no dict
+catalog_sales.cs_ship_hdemo_sk: chunks=5 dict_values={'fastlanes.bitpacked.v2': 1} rows/values e.g. {'fastlanes.bitpacked.v2': [(26029, 2356)]}
+catalog_sales.cs_ship_addr_sk: chunks=5 no dict
+catalog_sales.cs_call_center_sk: chunks=5 no dict
+catalog_sales.cs_catalog_page_sk: chunks=5 dict_values={'fastlanes.for.v2': 1} rows/values e.g. {'fastlanes.for.v2': [(26029, 712)]}
+catalog_sales.cs_ship_mode_sk: chunks=5 dict_values={'vortex.primitive': 2} rows/values e.g. {'vortex.primitive': [(65536, 20), (65536, 20)]}
+catalog_sales.cs_warehouse_sk: chunks=5 no dict
+catalog_sales.cs_item_sk: chunks=5 no dict
+catalog_sales.cs_promo_sk: chunks=5 dict_values={'vortex.primitive': 4} rows/values e.g. {'vortex.primitive': [(65536, 60), (65536, 60)]}
+catalog_sales.cs_order_number: chunks=5 no dict
+catalog_sales.cs_quantity: chunks=5 no dict
+catalog_sales.cs_wholesale_cost: chunks=4 no dict
+catalog_sales.cs_list_price: chunks=4 no dict
+catalog_sales.cs_sales_price: chunks=4 no dict
+catalog_sales.cs_ext_discount_amt: chunks=4 no dict
+catalog_sales.cs_ext_sales_price: chunks=4 no dict
+catalog_sales.cs_ext_wholesale_cost: chunks=4 no dict
+catalog_sales.cs_ext_list_price: chunks=4 no dict
+catalog_sales.cs_ext_tax: chunks=4 no dict
+catalog_sales.cs_coupon_amt: chunks=4 no dict
+catalog_sales.cs_ext_ship_cost: chunks=4 no dict
+catalog_sales.cs_net_paid: chunks=4 no dict
+catalog_sales.cs_net_paid_inc_tax: chunks=4 no dict
+catalog_sales.cs_net_paid_inc_ship: chunks=4 no dict
+catalog_sales.cs_net_paid_inc_ship_tax: chunks=4 no dict
+catalog_sales.cs_net_profit: chunks=4 no dict
+web_sales.ws_sold_date_sk: chunks=2 dict_values={'vortex.shared': 2} rows/values e.g. {'vortex.shared': [(71835, 1804), (71834, 1804)]}
+web_sales.ws_sold_time_sk: chunks=3 no dict
+web_sales.ws_ship_date_sk: chunks=3 no dict
+web_sales.ws_item_sk: chunks=3 no dict
+web_sales.ws_bill_customer_sk: chunks=3 no dict
+web_sales.ws_bill_cdemo_sk: chunks=3 no dict
+web_sales.ws_bill_hdemo_sk: chunks=3 dict_values={'fastlanes.bitpacked.v2': 2} rows/values e.g. {'fastlanes.bitpacked.v2': [(65536, 5621), (65536, 5621)]}
+web_sales.ws_bill_addr_sk: chunks=3 dict_values={'fastlanes.bitpacked.v2': 2} rows/values e.g. {'fastlanes.bitpacked.v2': [(65536, 6629), (65536, 6629)]}
+web_sales.ws_ship_customer_sk: chunks=3 no dict
+web_sales.ws_ship_cdemo_sk: chunks=3 no dict
+web_sales.ws_ship_hdemo_sk: chunks=3 dict_values={'fastlanes.bitpacked.v2': 2} rows/values e.g. {'fastlanes.bitpacked.v2': [(65536, 5611), (65536, 5611)]}
+web_sales.ws_ship_addr_sk: chunks=3 dict_values={'fastlanes.bitpacked.v2': 2} rows/values e.g. {'fastlanes.bitpacked.v2': [(65536, 6639), (65536, 6639)]}
+web_sales.ws_web_page_sk: chunks=3 no dict
+web_sales.ws_web_site_sk: chunks=3 no dict
+web_sales.ws_ship_mode_sk: chunks=3 no dict
+web_sales.ws_warehouse_sk: chunks=3 no dict
+web_sales.ws_promo_sk: chunks=3 no dict
+web_sales.ws_order_number: chunks=3 no dict
+web_sales.ws_quantity: chunks=3 no dict
+web_sales.ws_wholesale_cost: chunks=2 no dict
+web_sales.ws_list_price: chunks=2 no dict
+web_sales.ws_sales_price: chunks=2 no dict
+web_sales.ws_ext_discount_amt: chunks=2 no dict
+web_sales.ws_ext_sales_price: chunks=2 no dict
+web_sales.ws_ext_wholesale_cost: chunks=2 no dict
+web_sales.ws_ext_list_price: chunks=2 no dict
+web_sales.ws_ext_tax: chunks=2 no dict
+web_sales.ws_coupon_amt: chunks=2 no dict
+web_sales.ws_ext_ship_cost: chunks=2 no dict
+web_sales.ws_net_paid: chunks=2 no dict
+web_sales.ws_net_paid_inc_tax: chunks=2 no dict
+web_sales.ws_net_paid_inc_ship: chunks=2 no dict
+web_sales.ws_net_paid_inc_ship_tax: chunks=2 no dict
+web_sales.ws_net_profit: chunks=2 no dict
+inventory.inv_date_sk: chunks=5 dict_values={'vortex.shared': 5} rows/values e.g. {'vortex.shared': [(93960, 261), (93960, 261)]}
+inventory.inv_item_sk: chunks=7 dict_values={'fastlanes.bitpacked.v2': 2} rows/values e.g. {'fastlanes.bitpacked.v2': [(65536, 1800), (65536, 1800)]}
+inventory.inv_warehouse_sk: chunks=5 no dict
+inventory.inv_quantity_on_hand: chunks=6 dict_values={'fastlanes.bitpacked.v2': 6} rows/values e.g. {'fastlanes.bitpacked.v2': [(87382, 1001), (87382, 1001)]}
+item.i_item_sk: chunks=1 no dict
+item.i_item_id: chunks=1 dict_values={'vortex.shared': 1} rows/values e.g. {'vortex.shared': [(3600, 1800)]}
+item.i_rec_start_date: chunks=1 dict_values={'vortex.primitive': 1} rows/values e.g. {'vortex.primitive': [(3600, 4)]}
+item.i_rec_end_date: chunks=1 dict_values={'vortex.sequence': 1} rows/values e.g. {'vortex.sequence': [(3600, 3)]}
+item.i_item_desc: chunks=1 dict_values={'vortex.shared': 1} rows/values e.g. {'vortex.shared': [(3600, 2702)]}
+item.i_current_price: chunks=1 no dict
+item.i_wholesale_cost: chunks=1 no dict
+item.i_brand_id: chunks=1 dict_values={'vortex.shared': 1} rows/values e.g. {'vortex.shared': [(3600, 734)]}
+item.i_brand: chunks=1 dict_values={'vortex.shared': 1, 'vortex.primitive': 1} rows/values e.g. {'vortex.shared': [(3600, 634)], 'vortex.primitive': [(634, 13)]}
+item.i_class_id: chunks=1 no dict
+item.i_class: chunks=1 dict_values={'vortex.shared': 1} rows/values e.g. {'vortex.shared': [(3600, 100)]}
+item.i_category_id: chunks=1 no dict
+item.i_category: chunks=1 dict_values={'vortex.shared': 1} rows/values e.g. {'vortex.shared': [(3600, 11)]}
+item.i_manufact_id: chunks=1 no dict
+item.i_manufact: chunks=1 dict_values={'vortex.shared': 1, 'vortex.primitive': 1} rows/values e.g. {'vortex.shared': [(3600, 774)], 'vortex.primitive': [(774, 14)]}
+item.i_size: chunks=1 dict_values={'vortex.shared': 1} rows/values e.g. {'vortex.shared': [(3600, 8)]}
+item.i_formulation: chunks=1 dict_values={'vortex.shared': 1} rows/values e.g. {'vortex.shared': [(3600, 2714)]}
+item.i_color: chunks=1 dict_values={'vortex.shared': 1} rows/values e.g. {'vortex.shared': [(3600, 93)]}
+item.i_units: chunks=1 dict_values={'vortex.shared': 1} rows/values e.g. {'vortex.shared': [(3600, 22)]}
+item.i_container: chunks=1 no dict
+item.i_manager_id: chunks=1 no dict
+item.i_product_name: chunks=1 no dict
+customer.c_customer_sk: chunks=1 no dict
+customer.c_customer_id: chunks=1 no dict
+customer.c_current_cdemo_sk: chunks=1 no dict
+customer.c_current_hdemo_sk: chunks=1 no dict
+customer.c_current_addr_sk: chunks=1 no dict
+customer.c_first_shipto_date_sk: chunks=1 no dict
+customer.c_first_sales_date_sk: chunks=1 no dict
+customer.c_salutation: chunks=1 dict_values={'vortex.shared': 1} rows/values e.g. {'vortex.shared': [(20000, 7)]}
+customer.c_first_name: chunks=1 dict_values={'vortex.shared': 1} rows/values e.g. {'vortex.shared': [(20000, 2439)]}
+customer.c_last_name: chunks=1 dict_values={'vortex.shared': 1} rows/values e.g. {'vortex.shared': [(20000, 3915)]}
+customer.c_preferred_cust_flag: chunks=1 dict_values={'vortex.shared': 1} rows/values e.g. {'vortex.shared': [(20000, 3)]}
+customer.c_birth_day: chunks=1 dict_values={'vortex.shared': 1} rows/values e.g. {'vortex.shared': [(20000, 32)]}
+customer.c_birth_month: chunks=1 dict_values={'vortex.shared': 1} rows/values e.g. {'vortex.shared': [(20000, 13)]}
+customer.c_birth_year: chunks=1 dict_values={'vortex.shared': 1} rows/values e.g. {'vortex.shared': [(20000, 70)]}
+customer.c_birth_country: chunks=1 dict_values={'vortex.shared': 1} rows/values e.g. {'vortex.shared': [(20000, 212)]}
+customer.c_login: chunks=1 no dict
+customer.c_email_address: chunks=1 no dict
+customer.c_last_review_date_sk: chunks=1 dict_values={'fastlanes.for.v2': 1} rows/values e.g. {'fastlanes.for.v2': [(20000, 366)]}

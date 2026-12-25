@@ -1,0 +1,103 @@
+### sparse_none: /home/user/upstream/apache__arrow-rs/target/dict-harness/main/harness read /home/user/upstream/apache__arrow-rs/target/dict-harness/data/s16_50k_none.parquet utf8 rand:2 3000 8192
+    49.64%  harness  harness               [.] _RINvMs2_NtNtNtCs9fOZoikpuCp_7parquet5arrow12array_reader10byte_arrayNtB6_21ByteArrayDecoderPlain4readlEBc_
+    25.12%  harness  libc.so.6             [.] __memmove_avx512_unaligned_erms
+    11.83%  harness  harness               [.] _RNvNtNtCsiNekjdl96nZ_4core3str8converts9from_utf8
+--- inclusive:
+    87.25%     0.11%  harness  harness               [.] _RNvXs0_NtNtNtCs9fOZoikpuCp_7parquet5arrow12array_reader10byte_arrayINtB5_27ByteArrayColumnValueDecoderlENtNtNtNtBb_6column6reader7decoder18ColumnValueDecoder8set_dictBb_
+    62.17%    49.64%  harness  harness               [.] _RINvMs2_NtNtNtCs9fOZoikpuCp_7parquet5arrow12array_reader10byte_arrayNtB6_21ByteArrayDecoderPlain4readlEBc_
+     0.97%     0.13%  harness  harness               [.] _RNvXsb_NtNtCs9fOZoikpuCp_7parquet4file17serialized_readerINtB5_20SerializedPageReaderNtNtCsh8Nn0c8xJl7_5bytes5bytes5BytesENtNtNtB9_6column4page10PageReader13get_next_pageCs39JraWapNyu_12dict_harness
+     0.52%     0.05%  harness  harness               [.] _RNvMNtNtNtCs9fOZoikpuCp_7parquet5arrow6buffer13offset_bufferINtB2_12OffsetBufferlE10into_arrayB8_
+     0.23%     0.13%  harness  harness               [.] _RINvMNtNtNtCs9fOZoikpuCp_7parquet5arrow6buffer13offset_bufferINtB3_12OffsetBufferlE22extend_from_dictionaryllEB9_
+     0.16%     0.16%  harness  harness               [.] _RNvNtNtCs9fOZoikpuCp_7parquet4file17serialized_reader11decode_page
+     0.02%     0.02%  harness  harness               [.] _RNvMNtNtNtCs9fOZoikpuCp_7parquet5arrow6buffer13offset_bufferINtB2_12OffsetBufferlE16check_valid_utf8B8_
+### sparse_s1k: /home/user/upstream/apache__arrow-rs/target/dict-harness/main/harness read /home/user/upstream/apache__arrow-rs/target/dict-harness/data/s1k_20k_none.parquet utf8 rand:100 300 8192
+    51.99%  harness  libc.so.6             [.] __memmove_avx512_unaligned_erms
+    40.48%  harness  harness               [.] _RNvNtNtCsiNekjdl96nZ_4core3str8converts9from_utf8
+     2.46%  harness  harness               [.] _RINvMs2_NtNtNtCs9fOZoikpuCp_7parquet5arrow12array_reader10byte_arrayNtB6_21ByteArrayDecoderPlain4readlEBc_
+--- inclusive:
+    95.66%     0.01%  harness  harness               [.] _RNvXs0_NtNtNtCs9fOZoikpuCp_7parquet5arrow12array_reader10byte_arrayINtB5_27ByteArrayColumnValueDecoderlENtNtNtNtBb_6column6reader7decoder18ColumnValueDecoder8set_dictBb_
+    43.43%     2.46%  harness  harness               [.] _RINvMs2_NtNtNtCs9fOZoikpuCp_7parquet5arrow12array_reader10byte_arrayNtB6_21ByteArrayDecoderPlain4readlEBc_
+     0.31%     0.20%  harness  harness               [.] _RINvMNtNtNtCs9fOZoikpuCp_7parquet5arrow6buffer13offset_bufferINtB3_12OffsetBufferlE22extend_from_dictionaryllEB9_
+     0.10%     0.01%  harness  harness               [.] _RNvXsb_NtNtCs9fOZoikpuCp_7parquet4file17serialized_readerINtB5_20SerializedPageReaderNtNtCsh8Nn0c8xJl7_5bytes5bytes5BytesENtNtNtB9_6column4page10PageReader13get_next_pageCs39JraWapNyu_12dict_harness
+     0.04%     0.00%  harness  harness               [.] _RNvMNtNtNtCs9fOZoikpuCp_7parquet5arrow6buffer13offset_bufferINtB2_12OffsetBufferlE10into_arrayB8_
+     0.03%     0.03%  harness  harness               [.] _RNvMNtNtNtCs9fOZoikpuCp_7parquet5arrow6buffer13offset_bufferINtB2_12OffsetBufferlE16check_valid_utf8B8_
+     0.01%     0.01%  harness  harness               [.] _RNvNtNtCs9fOZoikpuCp_7parquet4file17serialized_reader11decode_page
+### sparse_zstd: /home/user/upstream/apache__arrow-rs/target/dict-harness/main/harness read /home/user/upstream/apache__arrow-rs/target/dict-harness/data/s16_50k_zstd.parquet utf8 rand:2 1000 8192
+    27.13%  harness  harness               [.] ZSTD_decompressSequences_bmi2.constprop.0
+     9.49%  harness  harness               [.] _RINvMs2_NtNtNtCs9fOZoikpuCp_7parquet5arrow12array_reader10byte_arrayNtB6_21ByteArrayDecoderPlain4readlEBc_
+     8.57%  harness  libc.so.6             [.] __memmove_avx512_unaligned_erms
+     7.30%  harness  [kernel.kallsyms]     [k] clear_page_erms
+     3.57%  harness  [kernel.kallsyms]     [k] exc_page_fault
+     3.56%  harness  harness               [.] _RNvNtNtCsiNekjdl96nZ_4core3str8converts9from_utf8
+--- inclusive:
+    38.71%     0.14%  harness  harness               [.] _RNvNtNtCs9fOZoikpuCp_7parquet4file17serialized_reader11decode_page
+    31.19%     0.06%  harness  harness               [.] _RNvXs0_NtNtNtCs9fOZoikpuCp_7parquet5arrow12array_reader10byte_arrayINtB5_27ByteArrayColumnValueDecoderlENtNtNtNtBb_6column6reader7decoder18ColumnValueDecoder8set_dictBb_
+    15.69%     9.49%  harness  harness               [.] _RINvMs2_NtNtNtCs9fOZoikpuCp_7parquet5arrow12array_reader10byte_arrayNtB6_21ByteArrayDecoderPlain4readlEBc_
+     2.47%     0.05%  harness  harness               [.] _RNvXsb_NtNtCs9fOZoikpuCp_7parquet4file17serialized_readerINtB5_20SerializedPageReaderNtNtCsh8Nn0c8xJl7_5bytes5bytes5BytesENtNtNtB9_6column4page10PageReader13get_next_pageCs39JraWapNyu_12dict_harness
+     0.34%     0.03%  harness  harness               [.] _RNvMNtNtNtCs9fOZoikpuCp_7parquet5arrow6buffer13offset_bufferINtB2_12OffsetBufferlE10into_arrayB8_
+     0.05%     0.01%  harness  harness               [.] _RINvMNtNtNtCs9fOZoikpuCp_7parquet5arrow6buffer13offset_bufferINtB3_12OffsetBufferlE22extend_from_dictionaryllEB9_
+     0.03%     0.03%  harness  harness               [.] _RNvMNtNtNtCs9fOZoikpuCp_7parquet5arrow6buffer13offset_bufferINtB2_12OffsetBufferlE16check_valid_utf8B8_
+### sparse_64_zstd: /home/user/upstream/apache__arrow-rs/target/dict-harness/main/harness read /home/user/upstream/apache__arrow-rs/target/dict-harness/data/s64_100k_zstd.parquet utf8 rand:100 200 8192
+    12.93%  harness  libc.so.6             [.] __memmove_avx512_unaligned_erms
+    10.08%  harness  [kernel.kallsyms]     [k] clear_page_erms
+     9.53%  harness  harness               [.] ZSTD_decompressSequences_bmi2.constprop.0
+     7.99%  harness  harness               [.] _RNvNtNtCsiNekjdl96nZ_4core3str8converts9from_utf8
+     3.74%  harness  [kernel.kallsyms]     [k] exc_page_fault
+     2.84%  harness  harness               [.] _RINvMs2_NtNtNtCs9fOZoikpuCp_7parquet5arrow12array_reader10byte_arrayNtB6_21ByteArrayDecoderPlain4readlEBc_
+     2.29%  harness  [kernel.kallsyms]     [k] unmap_page_range
+     2.20%  harness  [kernel.kallsyms]     [k] __list_del_entry_valid_or_report
+     1.72%  harness  [kernel.kallsyms]     [k] _raw_spin_unlock_irqrestore
+     1.67%  harness  [kernel.kallsyms]     [k] _raw_spin_lock
+     1.62%  harness  [kernel.kallsyms]     [k] get_mem_cgroup_from_mm
+--- inclusive:
+    34.32%     0.00%  harness  harness               [.] _RNvXs0_NtNtNtCs9fOZoikpuCp_7parquet5arrow12array_reader10byte_arrayINtB5_27ByteArrayColumnValueDecoderlENtNtNtNtBb_6column6reader7decoder18ColumnValueDecoder8set_dictBb_
+    15.16%     0.13%  harness  harness               [.] _RNvNtNtCs9fOZoikpuCp_7parquet4file17serialized_reader11decode_page
+    11.68%     2.84%  harness  harness               [.] _RINvMs2_NtNtNtCs9fOZoikpuCp_7parquet5arrow12array_reader10byte_arrayNtB6_21ByteArrayDecoderPlain4readlEBc_
+     2.17%     0.01%  harness  harness               [.] _RNvXsb_NtNtCs9fOZoikpuCp_7parquet4file17serialized_readerINtB5_20SerializedPageReaderNtNtCsh8Nn0c8xJl7_5bytes5bytes5BytesENtNtNtB9_6column4page10PageReader13get_next_pageCs39JraWapNyu_12dict_harness
+     0.21%     0.19%  harness  harness               [.] _RINvMNtNtNtCs9fOZoikpuCp_7parquet5arrow6buffer13offset_bufferINtB3_12OffsetBufferlE22extend_from_dictionaryllEB9_
+     0.04%     0.00%  harness  harness               [.] _RNvMNtNtNtCs9fOZoikpuCp_7parquet5arrow6buffer13offset_bufferINtB2_12OffsetBufferlE10into_arrayB8_
+     0.01%     0.01%  harness  harness               [.] _RNvMNtNtNtCs9fOZoikpuCp_7parquet5arrow6buffer13offset_bufferINtB2_12OffsetBufferlE16check_valid_utf8B8_
+     0.01%     0.00%  harness  harness               [.] _RNvMNtNtNtCs9fOZoikpuCp_7parquet4file8metadata12push_decoderNtB2_26ParquetMetaDataPushDecoder21try_decode_page_index
+     0.01%     0.00%  harness  harness               [.] _RNvMNtNtNtCs9fOZoikpuCp_7parquet4file8metadata12push_decoderNtB2_26ParquetMetaDataPushDecoder34try_decode_page_index_for_metadata.llvm.13414545265030254078
+### full_lowcard: /home/user/upstream/apache__arrow-rs/target/dict-harness/main/harness read /home/user/upstream/apache__arrow-rs/target/dict-harness/data/s12_1k_none.parquet utf8 all 200 8192
+    40.66%  harness  harness               [.] _RINvMNtNtNtCs9fOZoikpuCp_7parquet5arrow6buffer13offset_bufferINtB3_12OffsetBufferlE22extend_from_dictionaryllEB9_
+    39.72%  harness  libc.so.6             [.] __memmove_avx512_unaligned_erms
+     6.01%  harness  harness               [.] _RINvNtNtNtCs9fOZoikpuCp_7parquet4util8bit_pack8unpack326unpackKja_EB8_
+     2.13%  harness  harness               [.] _RINvMs7_NtNtCs9fOZoikpuCp_7parquet4util8bit_utilNtB6_9BitReader9get_batchmEBa_
+--- inclusive:
+    47.16%    40.66%  harness  harness               [.] _RINvMNtNtNtCs9fOZoikpuCp_7parquet5arrow6buffer13offset_bufferINtB3_12OffsetBufferlE22extend_from_dictionaryllEB9_
+     0.66%     0.05%  harness  harness               [.] _RNvMNtNtNtCs9fOZoikpuCp_7parquet5arrow6buffer13offset_bufferINtB2_12OffsetBufferlE10into_arrayB8_
+     0.51%     0.08%  harness  harness               [.] _RNvXsb_NtNtCs9fOZoikpuCp_7parquet4file17serialized_readerINtB5_20SerializedPageReaderNtNtCsh8Nn0c8xJl7_5bytes5bytes5BytesENtNtNtB9_6column4page10PageReader13get_next_pageCs39JraWapNyu_12dict_harness
+     0.15%     0.00%  harness  harness               [.] _RNvXs0_NtNtNtCs9fOZoikpuCp_7parquet5arrow12array_reader10byte_arrayINtB5_27ByteArrayColumnValueDecoderlENtNtNtNtBb_6column6reader7decoder18ColumnValueDecoder8set_dictBb_
+     0.10%     0.07%  harness  harness               [.] _RINvMs2_NtNtNtCs9fOZoikpuCp_7parquet5arrow12array_reader10byte_arrayNtB6_21ByteArrayDecoderPlain4readlEBc_
+     0.08%     0.08%  harness  harness               [.] _RNvNtNtCs9fOZoikpuCp_7parquet4file17serialized_reader11decode_page
+     0.02%     0.00%  harness  harness               [.] _RNvMNtNtNtCs9fOZoikpuCp_7parquet4file8metadata12push_decoderNtB2_26ParquetMetaDataPushDecoder21try_decode_page_index
+     0.02%     0.00%  harness  harness               [.] _RNvMNtNtNtCs9fOZoikpuCp_7parquet4file8metadata12push_decoderNtB2_26ParquetMetaDataPushDecoder34try_decode_page_index_for_metadata.llvm.13414545265030254078
+### large_none: /home/user/upstream/apache__arrow-rs/target/dict-harness/main/harness read /home/user/upstream/apache__arrow-rs/target/dict-harness/data/p256k_none.parquet binary all 15 1024
+    30.22%  harness  [kernel.kallsyms]     [k] clear_page_erms
+    21.68%  harness  libc.so.6             [.] __memmove_avx512_unaligned_erms
+    10.98%  harness  [kernel.kallsyms]     [k] exc_page_fault
+     8.07%  harness  harness               [.] _RNvCs39JraWapNyu_12dict_harness4main
+     5.03%  harness  [kernel.kallsyms]     [k] _raw_spin_lock
+     4.07%  harness  [kernel.kallsyms]     [k] _raw_spin_unlock_irqrestore
+     2.24%  harness  [kernel.kallsyms]     [k] do_anonymous_page
+--- inclusive:
+    38.57%     0.00%  harness  harness               [.] _RNvXs0_NtNtNtCs9fOZoikpuCp_7parquet5arrow12array_reader10byte_arrayINtB5_27ByteArrayColumnValueDecoderlENtNtNtNtBb_6column6reader7decoder18ColumnValueDecoder8set_dictBb_
+     0.61%     0.08%  harness  harness               [.] _RINvMNtNtNtCs9fOZoikpuCp_7parquet5arrow6buffer13offset_bufferINtB3_12OffsetBufferlE22extend_from_dictionaryllEB9_
+     0.06%     0.06%  harness  harness               [.] _RINvMs2_NtNtNtCs9fOZoikpuCp_7parquet5arrow12array_reader10byte_arrayNtB6_21ByteArrayDecoderPlain4readlEBc_
+     0.02%     0.00%  harness  harness               [.] _RNvXsb_NtNtCs9fOZoikpuCp_7parquet4file17serialized_readerINtB5_20SerializedPageReaderNtNtCsh8Nn0c8xJl7_5bytes5bytes5BytesENtNtNtB9_6column4page10PageReader13get_next_pageCs39JraWapNyu_12dict_harness
+### large_snappy: /home/user/upstream/apache__arrow-rs/target/dict-harness/main/harness read /home/user/upstream/apache__arrow-rs/target/dict-harness/data/p256k_snappy.parquet binary all 12 1024
+    27.36%  harness  [kernel.kallsyms]     [k] clear_page_erms
+    25.79%  harness  libc.so.6             [.] __memmove_avx512_unaligned_erms
+     9.87%  harness  [kernel.kallsyms]     [k] exc_page_fault
+     6.71%  harness  harness               [.] _RNvCs39JraWapNyu_12dict_harness4main
+     5.81%  harness  [kernel.kallsyms]     [k] _raw_spin_lock
+     4.62%  harness  [kernel.kallsyms]     [k] _raw_spin_unlock_irqrestore
+     1.83%  harness  [kernel.kallsyms]     [k] do_anonymous_page
+     1.69%  harness  [kernel.kallsyms]     [k] folio_remove_rmap_ptes
+--- inclusive:
+    30.24%     0.00%  harness  harness               [.] _RNvXs0_NtNtNtCs9fOZoikpuCp_7parquet5arrow12array_reader10byte_arrayINtB5_27ByteArrayColumnValueDecoderlENtNtNtNtBb_6column6reader7decoder18ColumnValueDecoder8set_dictBb_
+    29.56%     0.00%  harness  harness               [.] _RNvNtNtCs9fOZoikpuCp_7parquet4file17serialized_reader11decode_page
+    29.56%     0.00%  harness  harness               [.] _RNvXsb_NtNtCs9fOZoikpuCp_7parquet4file17serialized_readerINtB5_20SerializedPageReaderNtNtCsh8Nn0c8xJl7_5bytes5bytes5BytesENtNtNtB9_6column4page10PageReader13get_next_pageCs39JraWapNyu_12dict_harness
+     0.38%     0.06%  harness  harness               [.] _RINvMNtNtNtCs9fOZoikpuCp_7parquet5arrow6buffer13offset_bufferINtB3_12OffsetBufferlE22extend_from_dictionaryllEB9_
+     0.02%     0.02%  harness  harness               [.] _RINvMs2_NtNtNtCs9fOZoikpuCp_7parquet5arrow12array_reader10byte_arrayNtB6_21ByteArrayDecoderPlain4readlEBc_

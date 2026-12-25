@@ -1,0 +1,95 @@
+diff --git a/encodings/alp/src/alp/compute/take.rs b/encodings/alp/src/alp/compute/take.rs
+index d713ccd..f718a19 100644
+--- a/encodings/alp/src/alp/compute/take.rs
++++ b/encodings/alp/src/alp/compute/take.rs
+@@ -13,6 +13,8 @@ use crate::ALPArrayExt;
+ use crate::ALPArraySlotsExt;
+ 
+ impl TakeExecute for ALP {
++    const DECODE_BEFORE_EXPANDING_TAKE: bool = true;
++
+     fn take(
+         array: ArrayView<'_, Self>,
+         indices: &ArrayRef,
+diff --git a/encodings/alp/src/alp_rd/compute/take.rs b/encodings/alp/src/alp_rd/compute/take.rs
+index 4a3e490..d50f4bd 100644
+--- a/encodings/alp/src/alp_rd/compute/take.rs
++++ b/encodings/alp/src/alp_rd/compute/take.rs
+@@ -15,6 +15,8 @@ use crate::ALPRDArrayExt;
+ use crate::ALPRDArraySlotsExt;
+ 
+ impl TakeExecute for ALPRD {
++    const DECODE_BEFORE_EXPANDING_TAKE: bool = true;
++
+     fn take(
+         array: ArrayView<'_, Self>,
+         indices: &ArrayRef,
+diff --git a/encodings/fastlanes/src/for_/compute/mod.rs b/encodings/fastlanes/src/for_/compute/mod.rs
+index 45276bd..2ea7f28 100644
+--- a/encodings/fastlanes/src/for_/compute/mod.rs
++++ b/encodings/fastlanes/src/for_/compute/mod.rs
+@@ -22,6 +22,8 @@ use crate::for_::array::FoRArrayExt;
+ use crate::for_::array::FoRArraySlotsExt;
+ 
+ impl TakeExecute for FoR {
++    const DECODE_BEFORE_EXPANDING_TAKE: bool = true;
++
+     fn take(
+         array: ArrayView<'_, Self>,
+         indices: &ArrayRef,
+diff --git a/encodings/zigzag/src/compute/mod.rs b/encodings/zigzag/src/compute/mod.rs
+index b047a32..c887e52 100644
+--- a/encodings/zigzag/src/compute/mod.rs
++++ b/encodings/zigzag/src/compute/mod.rs
+@@ -26,6 +26,8 @@ impl FilterReduce for ZigZag {
+ }
+ 
+ impl TakeExecute for ZigZag {
++    const DECODE_BEFORE_EXPANDING_TAKE: bool = true;
++
+     fn take(
+         array: ArrayView<'_, Self>,
+         indices: &ArrayRef,
+diff --git a/vortex-array/src/arrays/dict/take.rs b/vortex-array/src/arrays/dict/take.rs
+index 10bbfc5..64a74d9 100644
+--- a/vortex-array/src/arrays/dict/take.rs
++++ b/vortex-array/src/arrays/dict/take.rs
+@@ -45,6 +45,14 @@ pub trait TakeReduce: VTable {
+ }
+ 
+ pub trait TakeExecute: VTable {
++    /// Whether a take with more indices than values should decode the values once and gather from
++    /// the result instead of running [`take`](Self::take).
++    ///
++    /// Encodings that decode each element on its own set this, because taking first makes them
++    /// decode every row of a dictionary rather than every distinct value. It stays off for
++    /// encodings whose take avoids decoding or keeps structure, such as runs or chunks.
++    const DECODE_BEFORE_EXPANDING_TAKE: bool = false;
++
+     /// Take elements from an array at the given indices, potentially reading buffers.
+     ///
+     /// Unlike [`TakeReduce`], this trait is for take implementations that may need to read
+@@ -213,6 +221,10 @@ where
+         {
+             return Ok(None);
+         }
++        // Declining makes `Dict::execute` decode the values once and gather from them.
++        if V::DECODE_BEFORE_EXPANDING_TAKE && codes.len() > array.len() {
++            return Ok(None);
++        }
+         let result = <V as TakeExecute>::take(array, &codes, ctx)?;
+         if let Some(taken) = &result {
+             propagate_take_stats(array.array(), taken, &codes)?;
+diff --git a/vortex-array/src/arrays/widen/compute/take.rs b/vortex-array/src/arrays/widen/compute/take.rs
+index dee1230..07f799d 100644
+--- a/vortex-array/src/arrays/widen/compute/take.rs
++++ b/vortex-array/src/arrays/widen/compute/take.rs
+@@ -14,6 +14,8 @@ use crate::arrays::widen::WidenArraySlotsExt;
+ use crate::arrays::widen::compute::wrap_values;
+ 
+ impl TakeExecute for Widen {
++    const DECODE_BEFORE_EXPANDING_TAKE: bool = true;
++
+     fn take(
+         array: ArrayView<'_, Self>,
+         indices: &ArrayRef,

@@ -1,0 +1,27 @@
+crates: 140
+HIT arrow-json 60.2.0 normal 94123280
+    arrow-json-60.2.0/src/lib.rs:38: //! use arrow_cast::base64::{b64_decode, b64_encode, BASE64_STANDARD};
+    arrow-json-60.2.0/src/lib.rs:45: //! let encoded: StringArray = b64_encode(&BASE64_STANDARD, &input);
+    arrow-json-60.2.0/src/lib.rs:61: //! let output = b64_decode(&BASE64_STANDARD, &col).unwrap();
+HIT parquet2json 4.4.0 normal 27611
+    parquet2json-4.4.0/src/cast.rs:4: use arrow_cast::base64::{b64_encode, BASE64_STANDARD};
+    parquet2json-4.4.0/src/cast.rs:15: Ok(Arc::new(b64_encode(&BASE64_STANDARD, array)))
+HIT vgi 0.53.2 normal 14125
+    vgi-0.53.2/src/pushdown.rs:342: let bytes = b64_decode(encoded).ok_or_else(|| value_error("invalid base64 filter"))?;
+    vgi-0.53.2/src/pushdown.rs:350: b64_decode(encoded).ok_or_else(|| value_error("invalid base64 filter delta"))?;
+    vgi-0.53.2/src/pushdown.rs:848: let bytes = b64_decode(encoded).ok_or_else(|| value_error("invalid base64 filter delta"))?;
+    vgi-0.53.2/src/pushdown.rs:2343: fn b64_decode(value: &str) -> Option<Vec<u8>> {
+HIT bigtext 0.27.2 normal 267
+    bigtext-0.27.2/src/codec.rs:5: pub fn b64_encode(b: &[u8]) -> String {
+    bigtext-0.27.2/src/codec.rs:24: pub fn b64_decode(s: &str) -> Result<Vec<u8>, String> {
+    bigtext-0.27.2/src/codec.rs:58: let text = String::from_utf8(b64_decode(p).ok()?).ok()?;
+    bigtext-0.27.2/src/codec.rs:64: let sig = b64_decode(parts[2]).map(|b| b.len()).unwrap_or(0);
+    bigtext-0.27.2/src/codec.rs:317: assert_eq!(b64_encode(b"hello world"), "aGVsbG8gd29ybGQ=");
+    bigtext-0.27.2/src/codec.rs:318: assert_eq!(b64_encode(b""), "");
+    bigtext-0.27.2/src/codec.rs:319: assert_eq!(b64_encode(b"ab"), "YWI=");
+    bigtext-0.27.2/src/codec.rs:320: assert_eq!(b64_decode("aGVsbG8gd29ybGQ=").unwrap(), b"hello world");
+    bigtext-0.27.2/src/codec.rs:321: assert_eq!(b64_decode("aGVsbG8gd29ybGQ").unwrap(), b"hello world");
+    bigtext-0.27.2/src/codec.rs:322: assert_eq!(b64_decode("-_-_").unwrap(), b64_decode("+/+/").unwrap());
+    bigtext-0.27.2/src/codec.rs:323: assert!(b64_decode("abc$").is_err());
+    bigtext-0.27.2/src/codec.rs:324: assert!(b64_decode("a").is_err());
+scanned 140 hits 4 crates with any base64:: path 36 failed 0

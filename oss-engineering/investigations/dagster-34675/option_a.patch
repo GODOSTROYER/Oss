@@ -1,0 +1,22 @@
+--- a/python_modules/dagster/dagster/_core/definitions/freshness.py
++++ b/python_modules/dagster/dagster/_core/definitions/freshness.py
+@@ -206,11 +206,14 @@
+             actual_lower_bound_delta >= timedelta(minutes=1),
+             f"lower_bound_delta must be greater than or equal to 1 minute, was {actual_lower_bound_delta.total_seconds()} seconds",
+         )
+-        smallest_cron_interval = get_smallest_cron_interval(deadline_cron)
+-        check.invariant(
+-            actual_lower_bound_delta <= smallest_cron_interval,
+-            f"lower_bound_delta must be less than or equal to the smallest cron interval of ({smallest_cron_interval.total_seconds()} seconds for deadline_cron {deadline_cron}). Provided lower_bound_delta is {actual_lower_bound_delta.total_seconds()} seconds",
+-        )
++        # The interval check samples many cron ticks, so only run it for policies defined in code. A
++        # policy that is being deserialized already passed this check when it was first constructed.
++        if not isinstance(lower_bound_delta, SerializableTimeDelta):
++            smallest_cron_interval = get_smallest_cron_interval(deadline_cron)
++            check.invariant(
++                actual_lower_bound_delta <= smallest_cron_interval,
++                f"lower_bound_delta must be less than or equal to the smallest cron interval of ({smallest_cron_interval.total_seconds()} seconds for deadline_cron {deadline_cron}). Provided lower_bound_delta is {actual_lower_bound_delta.total_seconds()} seconds",
++            )
+ 
+         try:
+             get_timezone(timezone)

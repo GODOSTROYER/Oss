@@ -1,0 +1,12 @@
+peek pg_exist 250 cpu=0.17s copies=1600 {'cpu16': 200} infeasible 0
+peek pg_exist 1000 cpu=0.38s copies=4600 {'cpu16': 200} infeasible 0
+peek pg_exist 4000 cpu=1.64s copies=16600 {'cpu16': 200} infeasible 0
+peek pg1 250 cpu=0.12s copies=750 {'cpu16': 250} infeasible 0
+peek pg1 500 cpu=0.33s copies=1500 {'cpu16': 500} infeasible 0
+peek pg1 1000 cpu=1.12s copies=3000 {'cpu16': 1000} infeasible 0
+master pg_exist 250 cpu=1.68s copies=71950 {'cpu16': 200} infeasible 0
+master pg_exist 1000 cpu=6.71s copies=225700 {'cpu16': 200} infeasible 0
+master pg_exist 4000 cpu=28.24s copies=840700 {'cpu16': 200} infeasible 0
+master pg1 250 cpu=0.86s copies=32125 {'cpu16': 250} infeasible 0
+master pg1 500 cpu=3.85s copies=126750 {'cpu16': 500} infeasible 0
+master pg1 1000 cpu=18.07s copies=503500 {'cpu16': 1000} infeasible 0

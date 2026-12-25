@@ -1,0 +1,244 @@
+    Finished `bench` profile [optimized] target(s) in 0.11s
+     Running benches/sort_kernel.rs (target/release/build/arrow/2675a6f128997633/out/sort_kernel-2675a6f128997633)
+Benchmarking sort string[10] dict to indices 2^12
+Benchmarking sort string[10] dict to indices 2^12: Warming up for 3.0000 s
+Benchmarking sort string[10] dict to indices 2^12: Collecting 100 samples in estimated 6.0847 s (20k iterations)
+Benchmarking sort string[10] dict to indices 2^12: Analyzing
+sort string[10] dict to indices 2^12
+                        time:   [270.96 µs 273.58 µs 276.33 µs]
+                        change: [+2.0061% +2.7552% +3.6588%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Found 14 outliers among 100 measurements (14.00%)
+  3 (3.00%) low severe
+  6 (6.00%) high mild
+  5 (5.00%) high severe
+
+Benchmarking sort string[10] dict nulls to indices 2^12
+Benchmarking sort string[10] dict nulls to indices 2^12: Warming up for 3.0000 s
+Benchmarking sort string[10] dict nulls to indices 2^12: Collecting 100 samples in estimated 5.4747 s (45k iterations)
+Benchmarking sort string[10] dict nulls to indices 2^12: Analyzing
+sort string[10] dict nulls to indices 2^12
+                        time:   [120.12 µs 121.66 µs 123.20 µs]
+                        change: [−13.985% −10.029% −6.1064%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 10 outliers among 100 measurements (10.00%)
+  1 (1.00%) low mild
+  9 (9.00%) high mild
+
+Benchmarking sort string[10] dict 2^6 values to indices 2^12
+Benchmarking sort string[10] dict 2^6 values to indices 2^12: Warming up for 3.0000 s
+Benchmarking sort string[10] dict 2^6 values to indices 2^12: Collecting 100 samples in estimated 5.0084 s (167k iterations)
+Benchmarking sort string[10] dict 2^6 values to indices 2^12: Analyzing
+sort string[10] dict 2^6 values to indices 2^12
+                        time:   [31.176 µs 32.461 µs 34.051 µs]
+                        change: [+11.046% +17.297% +23.805%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Found 19 outliers among 100 measurements (19.00%)
+  19 (19.00%) high severe
+
+Benchmarking sort string[10] dict 2^6 values nulls to indices 2^12
+Benchmarking sort string[10] dict 2^6 values nulls to indices 2^12: Warming up for 3.0000 s
+Benchmarking sort string[10] dict 2^6 values nulls to indices 2^12: Collecting 100 samples in estimated 5.1227 s (177k iterations)
+Benchmarking sort string[10] dict 2^6 values nulls to indices 2^12: Analyzing
+sort string[10] dict 2^6 values nulls to indices 2^12
+                        time:   [30.556 µs 31.784 µs 33.208 µs]
+                        change: [+7.9214% +11.263% +14.670%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Found 10 outliers among 100 measurements (10.00%)
+  2 (2.00%) high mild
+  8 (8.00%) high severe
+
+Benchmarking sort i64 dict 2^6 values to indices 2^12
+Benchmarking sort i64 dict 2^6 values to indices 2^12: Warming up for 3.0000 s
+Benchmarking sort i64 dict 2^6 values to indices 2^12: Collecting 100 samples in estimated 5.0602 s (177k iterations)
+Benchmarking sort i64 dict 2^6 values to indices 2^12: Analyzing
+sort i64 dict 2^6 values to indices 2^12
+                        time:   [31.651 µs 33.504 µs 35.341 µs]
+                        change: [+8.8090% +12.566% +16.553%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Found 18 outliers among 100 measurements (18.00%)
+  2 (2.00%) high mild
+  16 (16.00%) high severe
+
+Benchmarking sort string[10] dict 2^13 values to indices 2^12
+Benchmarking sort string[10] dict 2^13 values to indices 2^12: Warming up for 3.0000 s
+Benchmarking sort string[10] dict 2^13 values to indices 2^12: Collecting 100 samples in estimated 6.0645 s (10k iterations)
+Benchmarking sort string[10] dict 2^13 values to indices 2^12: Analyzing
+sort string[10] dict 2^13 values to indices 2^12
+                        time:   [585.08 µs 594.90 µs 607.33 µs]
+                        change: [+9.3236% +11.903% +14.848%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Found 13 outliers among 100 measurements (13.00%)
+  5 (5.00%) high mild
+  8 (8.00%) high severe
+
+Benchmarking sort string[10] dict 2^13 values nulls to indices 2^12
+Benchmarking sort string[10] dict 2^13 values nulls to indices 2^12: Warming up for 3.0000 s
+Benchmarking sort string[10] dict 2^13 values nulls to indices 2^12: Collecting 100 samples in estimated 5.5589 s (10k iterations)
+Benchmarking sort string[10] dict 2^13 values nulls to indices 2^12: Analyzing
+sort string[10] dict 2^13 values nulls to indices 2^12
+                        time:   [494.44 µs 508.28 µs 523.25 µs]
+                        change: [+13.883% +19.102% +24.001%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+
+Benchmarking sort i64 dict 2^13 values to indices 2^12
+Benchmarking sort i64 dict 2^13 values to indices 2^12: Warming up for 3.0000 s
+Benchmarking sort i64 dict 2^13 values to indices 2^12: Collecting 100 samples in estimated 5.2670 s (25k iterations)
+Benchmarking sort i64 dict 2^13 values to indices 2^12: Analyzing
+sort i64 dict 2^13 values to indices 2^12
+                        time:   [244.45 µs 258.45 µs 274.64 µs]
+                        change: [+36.867% +43.582% +49.864%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+
+Benchmarking sort string[10] dict 2^14 values to indices 2^12
+Benchmarking sort string[10] dict 2^14 values to indices 2^12: Warming up for 3.0000 s
+Benchmarking sort string[10] dict 2^14 values to indices 2^12: Collecting 100 samples in estimated 6.1345 s (20k iterations)
+Benchmarking sort string[10] dict 2^14 values to indices 2^12: Analyzing
+sort string[10] dict 2^14 values to indices 2^12
+                        time:   [296.03 µs 298.24 µs 300.73 µs]
+                        change: [−74.030% −73.771% −73.512%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 4 outliers among 100 measurements (4.00%)
+  1 (1.00%) low mild
+  3 (3.00%) high mild
+
+Benchmarking sort string[10] dict 2^14 values nulls to indices 2^12
+Benchmarking sort string[10] dict 2^14 values nulls to indices 2^12: Warming up for 3.0000 s
+Benchmarking sort string[10] dict 2^14 values nulls to indices 2^12: Collecting 100 samples in estimated 5.5470 s (20k iterations)
+Benchmarking sort string[10] dict 2^14 values nulls to indices 2^12: Analyzing
+sort string[10] dict 2^14 values nulls to indices 2^12
+                        time:   [248.59 µs 251.59 µs 254.56 µs]
+                        change: [−75.578% −75.134% −74.718%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 21 outliers among 100 measurements (21.00%)
+  8 (8.00%) low mild
+  4 (4.00%) high mild
+  9 (9.00%) high severe
+
+Benchmarking sort i64 dict 2^14 values to indices 2^12
+Benchmarking sort i64 dict 2^14 values to indices 2^12: Warming up for 3.0000 s
+Benchmarking sort i64 dict 2^14 values to indices 2^12: Collecting 100 samples in estimated 5.2083 s (40k iterations)
+Benchmarking sort i64 dict 2^14 values to indices 2^12: Analyzing
+sort i64 dict 2^14 values to indices 2^12
+                        time:   [118.07 µs 119.45 µs 121.06 µs]
+                        change: [−69.590% −69.388% −69.164%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 7 outliers among 100 measurements (7.00%)
+  4 (4.00%) high mild
+  3 (3.00%) high severe
+
+Benchmarking sort string[10] dict 2^16 values to indices 2^12
+Benchmarking sort string[10] dict 2^16 values to indices 2^12: Warming up for 3.0000 s
+Benchmarking sort string[10] dict 2^16 values to indices 2^12: Collecting 100 samples in estimated 5.6079 s (15k iterations)
+Benchmarking sort string[10] dict 2^16 values to indices 2^12: Analyzing
+sort string[10] dict 2^16 values to indices 2^12
+                        time:   [364.25 µs 366.41 µs 369.05 µs]
+                        change: [−93.254% −93.036% −92.829%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 5 outliers among 100 measurements (5.00%)
+  3 (3.00%) high mild
+  2 (2.00%) high severe
+
+Benchmarking sort string[10] dict 2^16 values nulls to indices 2^12
+Benchmarking sort string[10] dict 2^16 values nulls to indices 2^12: Warming up for 3.0000 s
+Benchmarking sort string[10] dict 2^16 values nulls to indices 2^12: Collecting 100 samples in estimated 6.2494 s (20k iterations)
+Benchmarking sort string[10] dict 2^16 values nulls to indices 2^12: Analyzing
+sort string[10] dict 2^16 values nulls to indices 2^12
+                        time:   [300.80 µs 305.06 µs 309.42 µs]
+                        change: [−93.740% −93.649% −93.564%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 24 outliers among 100 measurements (24.00%)
+  8 (8.00%) low severe
+  6 (6.00%) low mild
+  5 (5.00%) high mild
+  5 (5.00%) high severe
+
+Benchmarking sort i64 dict 2^16 values to indices 2^12
+Benchmarking sort i64 dict 2^16 values to indices 2^12: Warming up for 3.0000 s
+Benchmarking sort i64 dict 2^16 values to indices 2^12: Collecting 100 samples in estimated 5.0600 s (35k iterations)
+Benchmarking sort i64 dict 2^16 values to indices 2^12: Analyzing
+sort i64 dict 2^16 values to indices 2^12
+                        time:   [143.40 µs 145.52 µs 148.47 µs]
+                        change: [−91.474% −91.326% −91.151%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 12 outliers among 100 measurements (12.00%)
+  7 (7.00%) high mild
+  5 (5.00%) high severe
+
+Benchmarking sort sliced list<i64>[4] to indices 2^12
+Benchmarking sort sliced list<i64>[4] to indices 2^12: Warming up for 3.0000 s
+Benchmarking sort sliced list<i64>[4] to indices 2^12: Collecting 100 samples in estimated 8.5622 s (200 iterations)
+Benchmarking sort sliced list<i64>[4] to indices 2^12: Analyzing
+sort sliced list<i64>[4] to indices 2^12
+                        time:   [42.532 ms 42.959 ms 43.380 ms]
+                        change: [−15.943% −13.349% −10.748%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 8 outliers among 100 measurements (8.00%)
+  1 (1.00%) low severe
+  5 (5.00%) low mild
+  1 (1.00%) high mild
+  1 (1.00%) high severe
+
+Benchmarking sort list<i64>[4] to indices 2^12
+Benchmarking sort list<i64>[4] to indices 2^12: Warming up for 3.0000 s
+Benchmarking sort list<i64>[4] to indices 2^12: Collecting 100 samples in estimated 7.0742 s (15k iterations)
+Benchmarking sort list<i64>[4] to indices 2^12: Analyzing
+sort list<i64>[4] to indices 2^12
+                        time:   [443.77 µs 452.03 µs 460.15 µs]
+                        change: [−25.742% −23.048% −19.995%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 9 outliers among 100 measurements (9.00%)
+  2 (2.00%) low severe
+  2 (2.00%) low mild
+  3 (3.00%) high mild
+  2 (2.00%) high severe
+
+Benchmarking sort sliced list<i64>[0-8] nulls to indices 2^12
+Benchmarking sort sliced list<i64>[0-8] nulls to indices 2^12: Warming up for 3.0000 s
+Benchmarking sort sliced list<i64>[0-8] nulls to indices 2^12: Collecting 100 samples in estimated 7.6591 s (200 iterations)
+Benchmarking sort sliced list<i64>[0-8] nulls to indices 2^12: Analyzing
+sort sliced list<i64>[0-8] nulls to indices 2^12
+                        time:   [36.303 ms 36.787 ms 37.356 ms]
+                        change: [−7.9132% −5.0526% −2.2449%] (p = 0.00 < 0.05)
+                        Performance has improved.
+Found 10 outliers among 100 measurements (10.00%)
+  4 (4.00%) low mild
+  3 (3.00%) high mild
+  3 (3.00%) high severe
+
+Benchmarking sort list<i64>[0-8] nulls to indices 2^12
+Benchmarking sort list<i64>[0-8] nulls to indices 2^12: Warming up for 3.0000 s
+Benchmarking sort list<i64>[0-8] nulls to indices 2^12: Collecting 100 samples in estimated 6.1212 s (15k iterations)
+Benchmarking sort list<i64>[0-8] nulls to indices 2^12: Analyzing
+sort list<i64>[0-8] nulls to indices 2^12
+                        time:   [402.87 µs 406.67 µs 410.85 µs]
+                        change: [−4.7941% −2.5848% −0.5152%] (p = 0.02 < 0.05)
+                        Change within noise threshold.
+Found 3 outliers among 100 measurements (3.00%)
+  2 (2.00%) high mild
+  1 (1.00%) high severe
+
+Benchmarking sort sliced list_view<i64>[0-8] nulls to indices 2^12
+Benchmarking sort sliced list_view<i64>[0-8] nulls to indices 2^12: Warming up for 3.0000 s
+Benchmarking sort sliced list_view<i64>[0-8] nulls to indices 2^12: Collecting 100 samples in estimated 7.2528 s (200 iterations)
+Benchmarking sort sliced list_view<i64>[0-8] nulls to indices 2^12: Analyzing
+sort sliced list_view<i64>[0-8] nulls to indices 2^12
+                        time:   [36.192 ms 36.798 ms 37.532 ms]
+                        change: [+1.3653% +3.4028% +5.5961%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+Found 7 outliers among 100 measurements (7.00%)
+  1 (1.00%) high mild
+  6 (6.00%) high severe
+
+Benchmarking sort list_view<i64>[0-8] nulls to indices 2^12
+Benchmarking sort list_view<i64>[0-8] nulls to indices 2^12: Warming up for 3.0000 s
+Benchmarking sort list_view<i64>[0-8] nulls to indices 2^12: Collecting 100 samples in estimated 6.0692 s (15k iterations)
+Benchmarking sort list_view<i64>[0-8] nulls to indices 2^12: Analyzing
+sort list_view<i64>[0-8] nulls to indices 2^12
+                        time:   [391.85 µs 394.39 µs 397.79 µs]
+                        change: [−4.8244% −2.2959% +0.0433%] (p = 0.07 > 0.05)
+                        No change in performance detected.
+Found 3 outliers among 100 measurements (3.00%)
+  2 (2.00%) high mild
+  1 (1.00%) high severe
+

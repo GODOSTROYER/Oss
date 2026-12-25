@@ -1,0 +1,2 @@
+whole array, 1 call: 67.232589ms
+same rows, 32 slices: 1.364832337s

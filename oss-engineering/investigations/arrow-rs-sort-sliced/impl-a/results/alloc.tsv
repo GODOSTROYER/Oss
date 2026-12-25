@@ -1,0 +1,7 @@
+case	bytes before	bytes after	allocations before	allocations after
+List, 2^12 rows of 2^18	21138988	462240	6	7
+ListView, 2^12 rows of 2^18	21138988	462240	6	7
+ListView, 2^12 rows of 2^18, empty rows at offset 0	21138988	462240	6	7
+ListView, 2^12 rows spread over the child	21138988	21133980	6	7
+List, unsliced 2^18	29396524	29396636	6	7
+ListView, unsliced 2^18	29396524	29396636	6	7

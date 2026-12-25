@@ -1,0 +1,8 @@
+60000 arrays x 4 option sets: identical index vectors, correct order
+  List/LargeList arrays: 30000
+  ListView empty valid row with offset above max: 3710
+  ListView empty valid row with offset below min: 8634
+  ListView/LargeListView arrays: 30000
+  child nulls only outside the range: 4581
+  null list row hiding elements: 14368
+rank whole = [5, 4, 1, 4, 2]; whole[1..4] = [4, 1, 4]; rank of slice(1,3) = [3, 1, 3]

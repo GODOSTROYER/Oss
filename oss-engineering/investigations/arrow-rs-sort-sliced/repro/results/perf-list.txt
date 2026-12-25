@@ -1,0 +1,26 @@
+# perf record -e cpu-clock -g profile 'List<Int64>' 262144 32 10
+## self
+    46.57%  profile  profile               [.] _RINvNtNtNtNtCscI6d9CVNmLh_4core5slice4sort8unstable9quicksort9quicksortTxmENCINvMB8_SB17_16sort_unstable_byNCINvNtCs8zqf2k1LY9Q_9arrow_ord4rank9rank_implxNvYxNtNtCs7FQ7rPOpGs5_11arro
+    24.78%  profile  profile               [.] _RINvNtNtNtNtCscI6d9CVNmLh_4core5slice4sort6shared9smallsort18small_sort_generalTxmENCINvMB8_SB1f_16sort_unstable_byNCINvNtCs8zqf2k1LY9Q_9arrow_ord4rank9rank_implxNvYxNtNtCs7FQ7rPOpGs
+    21.81%  profile  profile               [.] _RINvNtCs8zqf2k1LY9Q_9arrow_ord4rank14primitive_rankxEB4_
+     3.28%  profile  profile               [.] _RINvNtNtNtNtCscI6d9CVNmLh_4core5slice4sort6shared9smallsort12sort8_stableTxmENCINvMB8_SB19_16sort_unstable_byNCINvNtCs8zqf2k1LY9Q_9arrow_ord4rank9rank_implxNvYxNtNtCs7FQ7rPOpGs5_11ar
+     1.39%  profile  profile               [.] _RINvNtNtNtNtCscI6d9CVNmLh_4core5slice4sort6shared5pivot11median3_recTxmENCINvMB8_SB14_16sort_unstable_byNCINvNtCs8zqf2k1LY9Q_9arrow_ord4rank9rank_implxNvYxNtNtCs7FQ7rPOpGs5_11arrow_a
+     1.07%  profile  libc.so.6             [.] __memset_avx512_unaligned_erms
+## inclusive
+    99.99%     0.00%  profile  libc.so.6             [.] __libc_start_call_main
+    99.99%     0.00%  profile  libc.so.6             [.] __libc_start_main@@GLIBC_2.34
+    99.99%     0.00%  profile  profile               [.] _RNvNtCsgczF5crJ4sT_3std2rt19lang_start_internal
+    99.99%     0.00%  profile  profile               [.] _start
+    99.99%     0.00%  profile  profile               [.] main
+    99.99%     0.00%  profile  profile               [.] _RINvNtNtCsgczF5crJ4sT_3std3sys9backtrace28___rust_begin_short_backtraceFEuuECs5hTY1wBpRsp_7profile
+    99.99%     0.00%  profile  profile               [.] _RNCINvNtCsgczF5crJ4sT_3std2rt10lang_startuE0Cs5hTY1wBpRsp_7profile
+    99.98%     0.00%  profile  profile               [.] _RNvCs5hTY1wBpRsp_7profile4main
+    99.89%     0.00%  profile  profile               [.] _RNvNtCs8zqf2k1LY9Q_9arrow_ord4sort15sort_to_indices
+    99.88%     0.00%  profile  profile               [.] _RINvNtCs8zqf2k1LY9Q_9arrow_ord4sort9sort_listlEB4_
+    99.12%     0.00%  profile  profile               [.] _RNvNtCs8zqf2k1LY9Q_9arrow_ord4rank4rank
+    98.04%    21.81%  profile  profile               [.] _RINvNtCs8zqf2k1LY9Q_9arrow_ord4rank14primitive_rankxEB4_
+    76.09%    46.57%  profile  profile               [.] _RINvNtNtNtNtCscI6d9CVNmLh_4core5slice4sort8unstable9quicksort9quicksortTxmENCINvMB8_SB17_16sort_unstable_byNCINvNtCs8zqf2k1LY9Q_9arrow_ord4rank9rank_implxNvYxNtNtCs7FQ7rPOp
+    28.02%    24.78%  profile  profile               [.] _RINvNtNtNtNtCscI6d9CVNmLh_4core5slice4sort6shared9smallsort18small_sort_generalTxmENCINvMB8_SB1f_16sort_unstable_byNCINvNtCs8zqf2k1LY9Q_9arrow_ord4rank9rank_implxNvYxNtNtCs
+     3.28%     3.28%  profile  profile               [.] _RINvNtNtNtNtCscI6d9CVNmLh_4core5slice4sort6shared9smallsort12sort8_stableTxmENCINvMB8_SB19_16sort_unstable_byNCINvNtCs8zqf2k1LY9Q_9arrow_ord4rank9rank_implxNvYxNtNtCs7FQ7rP
+     1.39%     1.39%  profile  profile               [.] _RINvNtNtNtNtCscI6d9CVNmLh_4core5slice4sort6shared5pivot11median3_recTxmENCINvMB8_SB14_16sort_unstable_byNCINvNtCs8zqf2k1LY9Q_9arrow_ord4rank9rank_implxNvYxNtNtCs7FQ7rPOpGs5
+     1.07%     1.07%  profile  libc.so.6             [.] __memset_avx512_unaligned_erms

@@ -17,7 +17,7 @@ ratings = {
         difficulty="Low to medium", impact_rating="Medium", evidence_confidence="High",
         effort_short=entry.get("effort_short", "2-4 for the owner to review, rerun and submit"),
         maintenance="Low", review_complexity="Low",
-        alignment="Medium to high: same class of bug fixed three times in 2026; no maintainer has seen this one yet",
+        alignment="Medium to high: four fixes of the same class merged in 2025 and 2026; no maintainer has seen this one yet",
         hardware="Any x86-64 or aarch64 machine. A quiet machine is needed for timings; allocation counts are deterministic.",
         next_investigation=entry.get("next_investigation", ""),
         lead_note=entry.get("lead_note", ""),

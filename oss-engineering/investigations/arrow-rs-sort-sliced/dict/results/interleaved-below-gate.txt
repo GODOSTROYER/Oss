@@ -1,0 +1,224 @@
+## round 1 before
+sort string[10] dict to indices 2^12
+                        time:   [258.42 µs 259.45 µs 260.28 µs]
+sort string[10] dict nulls to indices 2^12
+                        time:   [117.90 µs 118.96 µs 120.14 µs]
+sort string[10] dict 2^6 values to indices 2^12
+                        time:   [28.222 µs 28.398 µs 28.573 µs]
+sort string[10] dict 2^6 values nulls to indices 2^12
+                        time:   [27.763 µs 27.841 µs 27.932 µs]
+sort i64 dict 2^6 values to indices 2^12
+                        time:   [27.784 µs 27.950 µs 28.144 µs]
+sort string[10] dict 2^13 values to indices 2^12
+                        time:   [549.88 µs 555.76 µs 561.13 µs]
+sort string[10] dict 2^13 values nulls to indices 2^12
+                        time:   [508.10 µs 511.53 µs 515.23 µs]
+sort i64 dict 2^13 values to indices 2^12
+                        time:   [182.26 µs 183.71 µs 185.43 µs]
+sort list<i64>[4] to indices 2^12
+                        time:   [448.77 µs 452.55 µs 456.21 µs]
+MED	before	1	181.75	sort i64 dict 2^13 values to indices 2^12
+MED	before	1	450.15	sort list<i64>[4] to indices 2^12
+MED	before	1	27.61	sort i64 dict 2^6 values to indices 2^12
+MED	before	1	116.83	sort string[10] dict nulls to indices 2^12
+MED	before	1	502.85	sort string[10] dict 2^13 values nulls to indices 2^12
+MED	before	1	28.41	sort string[10] dict 2^6 values to indices 2^12
+MED	before	1	260.48	sort string[10] dict to indices 2^12
+MED	before	1	27.73	sort string[10] dict 2^6 values nulls to indices 2^12
+MED	before	1	560.01	sort string[10] dict 2^13 values to indices 2^12
+## round 1 after
+sort string[10] dict to indices 2^12
+                        time:   [275.54 µs 283.75 µs 295.18 µs]
+sort string[10] dict nulls to indices 2^12
+                        time:   [119.74 µs 120.21 µs 120.75 µs]
+sort string[10] dict 2^6 values to indices 2^12
+                        time:   [28.717 µs 28.808 µs 28.909 µs]
+sort string[10] dict 2^6 values nulls to indices 2^12
+                        time:   [28.706 µs 30.136 µs 31.877 µs]
+sort i64 dict 2^6 values to indices 2^12
+                        time:   [28.146 µs 29.099 µs 30.228 µs]
+sort string[10] dict 2^13 values to indices 2^12
+                        time:   [556.15 µs 560.69 µs 566.74 µs]
+sort string[10] dict 2^13 values nulls to indices 2^12
+                        time:   [505.25 µs 507.70 µs 510.38 µs]
+sort i64 dict 2^13 values to indices 2^12
+                        time:   [187.05 µs 187.80 µs 188.72 µs]
+sort list<i64>[4] to indices 2^12
+                        time:   [447.09 µs 448.12 µs 449.24 µs]
+MED	after	1	187.09	sort i64 dict 2^13 values to indices 2^12
+MED	after	1	446.03	sort list<i64>[4] to indices 2^12
+MED	after	1	27.67	sort i64 dict 2^6 values to indices 2^12
+MED	after	1	119.94	sort string[10] dict nulls to indices 2^12
+MED	after	1	503.79	sort string[10] dict 2^13 values nulls to indices 2^12
+MED	after	1	28.64	sort string[10] dict 2^6 values to indices 2^12
+MED	after	1	271.39	sort string[10] dict to indices 2^12
+MED	after	1	28.0	sort string[10] dict 2^6 values nulls to indices 2^12
+MED	after	1	554.85	sort string[10] dict 2^13 values to indices 2^12
+## round 2 before
+sort string[10] dict to indices 2^12
+                        time:   [262.60 µs 263.50 µs 264.41 µs]
+sort string[10] dict nulls to indices 2^12
+                        time:   [117.88 µs 119.07 µs 120.65 µs]
+sort string[10] dict 2^6 values to indices 2^12
+                        time:   [29.104 µs 30.241 µs 31.539 µs]
+sort string[10] dict 2^6 values nulls to indices 2^12
+                        time:   [28.081 µs 29.117 µs 30.488 µs]
+sort i64 dict 2^6 values to indices 2^12
+                        time:   [48.216 µs 48.244 µs 48.277 µs]
+sort string[10] dict 2^13 values to indices 2^12
+                        time:   [543.26 µs 551.08 µs 563.53 µs]
+sort string[10] dict 2^13 values nulls to indices 2^12
+                        time:   [505.16 µs 517.31 µs 532.31 µs]
+sort i64 dict 2^13 values to indices 2^12
+                        time:   [186.40 µs 196.89 µs 209.02 µs]
+sort list<i64>[4] to indices 2^12
+                        time:   [446.33 µs 449.31 µs 453.40 µs]
+MED	before	2	181.88	sort i64 dict 2^13 values to indices 2^12
+MED	before	2	448.71	sort list<i64>[4] to indices 2^12
+MED	before	2	48.23	sort i64 dict 2^6 values to indices 2^12
+MED	before	2	117.04	sort string[10] dict nulls to indices 2^12
+MED	before	2	496.18	sort string[10] dict 2^13 values nulls to indices 2^12
+MED	before	2	28.18	sort string[10] dict 2^6 values to indices 2^12
+MED	before	2	263.15	sort string[10] dict to indices 2^12
+MED	before	2	27.6	sort string[10] dict 2^6 values nulls to indices 2^12
+MED	before	2	543.26	sort string[10] dict 2^13 values to indices 2^12
+## round 2 after
+sort string[10] dict to indices 2^12
+                        time:   [268.89 µs 269.39 µs 269.97 µs]
+sort string[10] dict nulls to indices 2^12
+                        time:   [117.25 µs 117.45 µs 117.73 µs]
+sort string[10] dict 2^6 values to indices 2^12
+                        time:   [28.407 µs 28.425 µs 28.447 µs]
+sort string[10] dict 2^6 values nulls to indices 2^12
+                        time:   [28.084 µs 29.338 µs 30.831 µs]
+sort i64 dict 2^6 values to indices 2^12
+                        time:   [27.484 µs 27.499 µs 27.515 µs]
+sort string[10] dict 2^13 values to indices 2^12
+                        time:   [561.14 µs 572.18 µs 586.69 µs]
+sort string[10] dict 2^13 values nulls to indices 2^12
+                        time:   [500.36 µs 502.05 µs 503.96 µs]
+sort i64 dict 2^13 values to indices 2^12
+                        time:   [188.63 µs 189.54 µs 190.57 µs]
+sort list<i64>[4] to indices 2^12
+                        time:   [444.13 µs 446.30 µs 448.74 µs]
+MED	after	2	187.47	sort i64 dict 2^13 values to indices 2^12
+MED	after	2	443.72	sort list<i64>[4] to indices 2^12
+MED	after	2	27.51	sort i64 dict 2^6 values to indices 2^12
+MED	after	2	117.24	sort string[10] dict nulls to indices 2^12
+MED	after	2	499.23	sort string[10] dict 2^13 values nulls to indices 2^12
+MED	after	2	28.4	sort string[10] dict 2^6 values to indices 2^12
+MED	after	2	268.46	sort string[10] dict to indices 2^12
+MED	after	2	27.94	sort string[10] dict 2^6 values nulls to indices 2^12
+MED	after	2	554.57	sort string[10] dict 2^13 values to indices 2^12
+## round 3 before
+sort string[10] dict to indices 2^12
+                        time:   [262.28 µs 262.95 µs 263.64 µs]
+sort string[10] dict nulls to indices 2^12
+                        time:   [117.91 µs 118.77 µs 120.10 µs]
+sort string[10] dict 2^6 values to indices 2^12
+                        time:   [28.264 µs 28.446 µs 28.669 µs]
+sort string[10] dict 2^6 values nulls to indices 2^12
+                        time:   [29.188 µs 30.697 µs 32.435 µs]
+sort i64 dict 2^6 values to indices 2^12
+                        time:   [27.900 µs 28.063 µs 28.267 µs]
+sort string[10] dict 2^13 values to indices 2^12
+                        time:   [541.68 µs 544.43 µs 547.91 µs]
+sort string[10] dict 2^13 values nulls to indices 2^12
+                        time:   [504.89 µs 516.99 µs 532.10 µs]
+sort i64 dict 2^13 values to indices 2^12
+                        time:   [188.93 µs 199.06 µs 210.48 µs]
+sort list<i64>[4] to indices 2^12
+                        time:   [443.85 µs 446.63 µs 450.32 µs]
+MED	before	3	182.04	sort i64 dict 2^13 values to indices 2^12
+MED	before	3	442.06	sort list<i64>[4] to indices 2^12
+MED	before	3	27.8	sort i64 dict 2^6 values to indices 2^12
+MED	before	3	117.33	sort string[10] dict nulls to indices 2^12
+MED	before	3	494.27	sort string[10] dict 2^13 values nulls to indices 2^12
+MED	before	3	28.13	sort string[10] dict 2^6 values to indices 2^12
+MED	before	3	262.43	sort string[10] dict to indices 2^12
+MED	before	3	28.67	sort string[10] dict 2^6 values nulls to indices 2^12
+MED	before	3	542.18	sort string[10] dict 2^13 values to indices 2^12
+## round 3 after
+sort string[10] dict to indices 2^12
+                        time:   [325.12 µs 344.01 µs 363.10 µs]
+sort string[10] dict nulls to indices 2^12
+                        time:   [119.30 µs 119.77 µs 120.25 µs]
+sort string[10] dict 2^6 values to indices 2^12
+                        time:   [29.376 µs 30.595 µs 32.013 µs]
+sort string[10] dict 2^6 values nulls to indices 2^12
+                        time:   [28.100 µs 28.178 µs 28.272 µs]
+sort i64 dict 2^6 values to indices 2^12
+                        time:   [27.799 µs 27.981 µs 28.204 µs]
+sort string[10] dict 2^13 values to indices 2^12
+                        time:   [549.76 µs 566.67 µs 588.47 µs]
+sort string[10] dict 2^13 values nulls to indices 2^12
+                        time:   [561.23 µs 595.87 µs 627.98 µs]
+sort i64 dict 2^13 values to indices 2^12
+                        time:   [190.79 µs 193.49 µs 196.95 µs]
+sort list<i64>[4] to indices 2^12
+                        time:   [444.44 µs 448.64 µs 454.54 µs]
+MED	after	3	190.44	sort i64 dict 2^13 values to indices 2^12
+MED	after	3	446.93	sort list<i64>[4] to indices 2^12
+MED	after	3	27.64	sort i64 dict 2^6 values to indices 2^12
+MED	after	3	119.26	sort string[10] dict nulls to indices 2^12
+MED	after	3	501.52	sort string[10] dict 2^13 values nulls to indices 2^12
+MED	after	3	28.47	sort string[10] dict 2^6 values to indices 2^12
+MED	after	3	272.31	sort string[10] dict to indices 2^12
+MED	after	3	28.07	sort string[10] dict 2^6 values nulls to indices 2^12
+MED	after	3	546.4	sort string[10] dict 2^13 values to indices 2^12
+## round 4 before
+sort string[10] dict to indices 2^12
+                        time:   [237.61 µs 245.51 µs 253.20 µs]
+sort string[10] dict nulls to indices 2^12
+                        time:   [118.64 µs 119.48 µs 120.53 µs]
+sort string[10] dict 2^6 values to indices 2^12
+                        time:   [27.830 µs 27.949 µs 28.044 µs]
+sort string[10] dict 2^6 values nulls to indices 2^12
+                        time:   [26.746 µs 27.293 µs 27.740 µs]
+sort i64 dict 2^6 values to indices 2^12
+                        time:   [27.513 µs 27.597 µs 27.701 µs]
+sort string[10] dict 2^13 values to indices 2^12
+                        time:   [459.93 µs 475.32 µs 492.54 µs]
+sort string[10] dict 2^13 values nulls to indices 2^12
+                        time:   [489.64 µs 498.71 µs 508.44 µs]
+sort i64 dict 2^13 values to indices 2^12
+                        time:   [163.41 µs 167.42 µs 171.13 µs]
+sort list<i64>[4] to indices 2^12
+                        time:   [434.57 µs 437.94 µs 440.59 µs]
+MED	before	4	167.27	sort i64 dict 2^13 values to indices 2^12
+MED	before	4	437.82	sort list<i64>[4] to indices 2^12
+MED	before	4	27.42	sort i64 dict 2^6 values to indices 2^12
+MED	before	4	118.34	sort string[10] dict nulls to indices 2^12
+MED	before	4	481.34	sort string[10] dict 2^13 values nulls to indices 2^12
+MED	before	4	28.07	sort string[10] dict 2^6 values to indices 2^12
+MED	before	4	263.86	sort string[10] dict to indices 2^12
+MED	before	4	27.45	sort string[10] dict 2^6 values nulls to indices 2^12
+MED	before	4	539.07	sort string[10] dict 2^13 values to indices 2^12
+## round 4 after
+sort string[10] dict to indices 2^12
+                        time:   [264.32 µs 265.60 µs 266.92 µs]
+sort string[10] dict nulls to indices 2^12
+                        time:   [100.76 µs 103.78 µs 106.97 µs]
+sort string[10] dict 2^6 values to indices 2^12
+                        time:   [28.223 µs 28.303 µs 28.369 µs]
+sort string[10] dict 2^6 values nulls to indices 2^12
+                        time:   [27.073 µs 27.653 µs 28.389 µs]
+sort i64 dict 2^6 values to indices 2^12
+                        time:   [28.086 µs 28.581 µs 29.396 µs]
+sort string[10] dict 2^13 values to indices 2^12
+                        time:   [555.83 µs 584.52 µs 617.64 µs]
+sort string[10] dict 2^13 values nulls to indices 2^12
+                        time:   [512.14 µs 519.11 µs 526.57 µs]
+sort i64 dict 2^13 values to indices 2^12
+                        time:   [174.19 µs 178.11 µs 182.14 µs]
+sort list<i64>[4] to indices 2^12
+                        time:   [511.87 µs 537.07 µs 564.38 µs]
+MED	after	4	187.39	sort i64 dict 2^13 values to indices 2^12
+MED	after	4	466.31	sort list<i64>[4] to indices 2^12
+MED	after	4	27.96	sort i64 dict 2^6 values to indices 2^12
+MED	after	4	119.43	sort string[10] dict nulls to indices 2^12
+MED	after	4	503.39	sort string[10] dict 2^13 values nulls to indices 2^12
+MED	after	4	28.36	sort string[10] dict 2^6 values to indices 2^12
+MED	after	4	260.45	sort string[10] dict to indices 2^12
+MED	after	4	28.12	sort string[10] dict 2^6 values nulls to indices 2^12
+MED	after	4	528.91	sort string[10] dict 2^13 values to indices 2^12

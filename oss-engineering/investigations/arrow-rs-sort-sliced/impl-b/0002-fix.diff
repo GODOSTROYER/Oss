@@ -1,0 +1,179 @@
+diff --git a/arrow-ord/src/sort.rs b/arrow-ord/src/sort.rs
+index bdcb1749..a78cc448 100644
+--- a/arrow-ord/src/sort.rs
++++ b/arrow-ord/src/sort.rs
+@@ -12,6 +12,7 @@ use arrow_buffer::ArrowNativeType;
+ use arrow_buffer::BooleanBufferBuilder;
+ use arrow_data::{ArrayDataBuilder, ByteView, MAX_INLINE_VIEW_LEN};
+ use arrow_schema::{ArrowError, DataType};
++use arrow_select::nullif::nullif;
+ use arrow_select::take::take;
+ use std::cmp::Ordering;
+ use std::sync::Arc;
+@@ -568,13 +569,17 @@ fn sort_list<O: OffsetSizeTrait>(
+     options: SortOptions,
+     limit: Option<usize>,
+ ) -> Result<UInt32Array, ArrowError> {
+-    let rank = child_rank(array.values().as_ref(), options)?;
+     let offsets = array.value_offsets();
++    // `values` can include more data than the rows of a sliced array reference
++    let first = offsets[0].as_usize();
++    let last = offsets[array.len()].as_usize();
++    let values = array.values().slice(first, last - first);
++    let rank = child_rank(&values, options)?;
+     let mut valids = value_indices
+         .into_iter()
+         .map(|index| {
+-            let end = offsets[index as usize + 1].as_usize();
+-            let start = offsets[index as usize].as_usize();
++            let end = offsets[index as usize + 1].as_usize() - first;
++            let start = offsets[index as usize].as_usize() - first;
+             (index, &rank[start..end])
+         })
+         .collect::<Vec<(u32, &[u32])>>();
+@@ -588,16 +593,47 @@ fn sort_list_view<O: OffsetSizeTrait>(
+     options: SortOptions,
+     limit: Option<usize>,
+ ) -> Result<UInt32Array, ArrowError> {
+-    let rank = child_rank(array.values().as_ref(), options)?;
+     let offsets = array.offsets();
+     let sizes = array.sizes();
++    let ranges = || {
++        value_indices.iter().map(|index| {
++            let start = offsets[*index as usize].as_usize();
++            start..start + sizes[*index as usize].as_usize()
++        })
++    };
++
++    // `values` can include much more data than the rows reference, as `slice`,
++    // `take` and `filter` of a list view keep all of it
++    let (mut first, mut last, mut used) = (usize::MAX, 0, 0);
++    for r in ranges().filter(|r| !r.is_empty()) {
++        first = first.min(r.start);
++        last = last.max(r.end);
++        used += r.len();
++    }
++    let first = first.min(last);
++    let mut values = array.values().slice(first, last - first);
++
++    // `rank` sorts neither nulls nor booleans, so mask the values between the rows
++    if used < values.len() / 2 && values.data_type() != &DataType::Boolean {
++        let mut unused = BooleanBufferBuilder::new(values.len());
++        unused.append_n(values.len(), true);
++        for i in ranges().flatten() {
++            unused.set_bit(i - first, false);
++        }
++        values = nullif(&values, &BooleanArray::new(unused.finish(), None))?;
++    }
++
++    let rank = child_rank(&values, options)?;
+     let mut valids = value_indices
+-        .into_iter()
+-        .map(|index| {
+-            let start = offsets[index as usize].as_usize();
+-            let size = sizes[index as usize].as_usize();
+-            let end = start + size;
+-            (index, &rank[start..end])
++        .iter()
++        .zip(ranges())
++        .map(|(index, r)| {
++            // The offset of an empty row can be outside `first..last`
++            let ranks = match r.is_empty() {
++                true => &[],
++                false => &rank[r.start - first..r.end - first],
++            };
++            (*index, ranks)
+         })
+         .collect::<Vec<(u32, &[u32])>>();
+     Ok(sort_impl(options, &mut valids, &null_indices, limit, Ord::cmp).into())
+@@ -1229,7 +1265,7 @@ mod tests {
+         BooleanBuilder, FixedSizeListBuilder, GenericListBuilder, Int64Builder, ListBuilder,
+         PrimitiveRunBuilder,
+     };
+-    use arrow_buffer::{NullBuffer, i256};
++    use arrow_buffer::{NullBuffer, OffsetBuffer, i256};
+     use arrow_schema::Field;
+     use half::f16;
+     use rand::rngs::StdRng;
+@@ -4990,6 +5026,81 @@ mod tests {
+         assert_eq!(sort_indices.values(), &[1, 2, 0]);
+     }
+ 
++    /// Sorts the rows `[3, 1]`, `[]`, null, `[3, null]` and `[4]`
++    fn test_sort_list_rows(array: &dyn Array) {
++        for (descending, nulls_first, expected) in [
++            (false, true, [2, 1, 3, 0, 4]),
++            (false, false, [1, 0, 3, 4, 2]),
++            (true, true, [2, 4, 3, 0, 1]),
++            (true, false, [4, 0, 3, 1, 2]),
++        ] {
++            let options = Some(SortOptions {
++                descending,
++                nulls_first,
++            });
++            for limit in [None, Some(3)] {
++                let indices = sort_to_indices(array, options, limit).unwrap();
++                let expected = &expected[..limit.unwrap_or(5)];
++                assert_eq!(indices.values(), expected, "{options:?} {limit:?}");
++            }
++        }
++    }
++
++    fn test_sort_sliced_list_array<O: OffsetSizeTrait>() {
++        let array = GenericListArray::<O>::new(
++            Arc::new(Field::new_list_field(DataType::Int32, true)),
++            OffsetBuffer::from_lengths([2, 2, 0, 1, 2, 1, 1]),
++            Arc::new(Int32Array::from(vec![
++                Some(9),
++                Some(9),
++                Some(3),
++                Some(1),
++                Some(7),
++                Some(3),
++                None,
++                Some(4),
++                Some(0),
++            ])),
++            Some(NullBuffer::from(vec![
++                true, true, true, false, true, true, true,
++            ])),
++        );
++        test_sort_list_rows(&array.slice(1, 5));
++    }
++
++    fn test_sort_sliced_list_view_array<O: OffsetSizeTrait>() {
++        // The number of values that no row uses
++        for gap in [0, 20] {
++            let mut values = vec![Some(9), Some(3), None, Some(4)];
++            values.extend(vec![Some(7); gap]);
++            values.extend([Some(3), Some(1), Some(0)]);
++            let len = values.len();
++            // An empty row can have any offset, also outside the values of the other rows
++            for empty in [0, len] {
++                let offsets = [0, 4 + gap, empty, 0, 1, 3, len - 1].map(O::usize_as);
++                let sizes = [1, 2, 0, len, 2, 1, 1].map(O::usize_as);
++                let array = GenericListViewArray::<O>::new(
++                    Arc::new(Field::new_list_field(DataType::Int32, true)),
++                    offsets.to_vec().into(),
++                    sizes.to_vec().into(),
++                    Arc::new(Int32Array::from(values.clone())),
++                    Some(NullBuffer::from(vec![
++                        true, true, true, false, true, true, true,
++                    ])),
++                );
++                test_sort_list_rows(&array.slice(1, 5));
++            }
++        }
++    }
++
++    #[test]
++    fn test_sort_sliced_list() {
++        test_sort_sliced_list_array::<i32>();
++        test_sort_sliced_list_array::<i64>();
++        test_sort_sliced_list_view_array::<i32>();
++        test_sort_sliced_list_view_array::<i64>();
++    }
++
+     #[test]
+     fn sort_struct_fallback_to_lexsort() {
+         let float = Arc::new(Float32Array::from(vec![1.0, -0.1, 3.5, 1.0]));

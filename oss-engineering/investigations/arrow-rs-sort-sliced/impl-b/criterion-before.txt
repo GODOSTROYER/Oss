@@ -1,0 +1,12 @@
+sort sliced list<i64>[4] to indices 2^12
+                        time:   [44.218 ms 44.750 ms 45.377 ms]
+sort list<i64>[4] to indices 2^12
+                        time:   [473.52 µs 498.83 µs 526.47 µs]
+sort sliced list<i64>[0-8] nulls to indices 2^12
+                        time:   [35.900 ms 36.122 ms 36.345 ms]
+sort list<i64>[0-8] nulls to indices 2^12
+                        time:   [378.42 µs 378.93 µs 379.58 µs]
+sort sliced list_view<i64>[0-8] nulls to indices 2^12
+                        time:   [35.750 ms 35.906 ms 36.066 ms]
+sort list_view<i64>[0-8] nulls to indices 2^12
+                        time:   [386.30 µs 388.87 µs 391.69 µs]

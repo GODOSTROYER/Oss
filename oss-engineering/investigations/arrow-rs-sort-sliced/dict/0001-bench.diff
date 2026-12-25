@@ -1,0 +1,37 @@
+diff --git a/arrow/benches/sort_kernel.rs b/arrow/benches/sort_kernel.rs
+index e68c175f..a5c59ee0 100644
+--- a/arrow/benches/sort_kernel.rs
++++ b/arrow/benches/sort_kernel.rs
+@@ -182,6 +182,32 @@ fn add_benchmark(c: &mut Criterion) {
+         b.iter(|| bench_sort_to_indices(&arr, None))
+     });
+ 
++    // From far fewer values than rows to far more.
++    for exp in [6, 13, 14, 16] {
++        let num_values = 2usize.pow(exp);
++
++        let values = create_string_array_with_len::<i32>(num_values, 0.0, 10);
++        let arr = create_dict_from_values::<Int32Type>(2usize.pow(12), 0.0, &values);
++        c.bench_function(
++            &format!("sort string[10] dict 2^{exp} values to indices 2^12"),
++            |b| b.iter(|| bench_sort_to_indices(&arr, None)),
++        );
++
++        let values = create_string_array_with_len::<i32>(num_values, 0.1, 10);
++        let arr = create_dict_from_values::<Int32Type>(2usize.pow(12), 0.1, &values);
++        c.bench_function(
++            &format!("sort string[10] dict 2^{exp} values nulls to indices 2^12"),
++            |b| b.iter(|| bench_sort_to_indices(&arr, None)),
++        );
++
++        let values = create_primitive_array::<Int64Type>(num_values, 0.0);
++        let arr = create_dict_from_values::<Int32Type>(2usize.pow(12), 0.0, &values);
++        c.bench_function(
++            &format!("sort i64 dict 2^{exp} values to indices 2^12"),
++            |b| b.iter(|| bench_sort_to_indices(&arr, None)),
++        );
++    }
++
+     let arr = ListArray::from(create_primitive_fixed_size_list_array::<Int64Type>(
+         2usize.pow(18),
+         0.0,

@@ -1,0 +1,21 @@
+[mem, one 262144-row batch, avg 4]
+  SELECT id, tags FROM t ORDER BY tags
+  SortExec <- DataSourceExec
+[mem, one 262144-row batch, avg 4, 4 partitions]
+  SELECT id, tags FROM t ORDER BY tags
+  SortExec <- DataSourceExec
+[mem, one 262144-row batch, avg 16]
+  SELECT id, tags FROM t ORDER BY tags
+  SortExec <- DataSourceExec
+[mem, one 262144-row batch, avg 16, 4 partitions]
+  SELECT id, tags FROM t ORDER BY tags
+  SortExec <- DataSourceExec
+[mem, window PARTITION BY tags]
+  SELECT tags, row_number() OVER (PARTITION BY tags) AS n FROM t
+  ProjectionExec <- BoundedWindowAggExec <- SortExec <- DataSourceExec
+[control mem, LIMIT 10]
+  SELECT id, tags FROM t ORDER BY tags LIMIT 10
+  SortExec <- DataSourceExec
+[control mem, two keys]
+  SELECT id, tags FROM t ORDER BY tags, id
+  SortExec <- DataSourceExec

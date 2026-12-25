@@ -1,0 +1,10 @@
+300000 cases from seed 0: slice and parent, 4 option sets each, 0 failures
+  List or LargeList: 150192
+  ListView or LargeListView: 149808
+  all rows null: 96960
+  empty slice: 57281
+  less than half of the span used: 20729
+  null row hiding elements: 143605
+  span smaller than the child: 282579
+  valid empty row with offset outside the span: 34939
+  with limit: 150046

@@ -126,6 +126,8 @@ A("|---|---|---|---|---|---|---|")
 for i, e in enumerate(top, 1):
     A(f"| {i} | [{one_line(e['title'])}]({e['url'].split(' ')[0]}) | {e['repo']} | **{e['net']}** ({e['subtotal']} {e['pen_total']:+d}) | {e['availability']} | {e['verdict']} | {e.get('readiness','Reproduced')} |")
 A("")
+A("## Top 3 to act on now, and the one primary contribution")
+A("")
 A(adj["top3_md"].strip())
 A("")
 A("## Separate ratings for the top 10")

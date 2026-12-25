@@ -1,0 +1,48 @@
+[mem, one 262144-row batch, avg 4]
+  SELECT id, tags FROM t ORDER BY tags
+  SortExec <- DataSourceExec
+[mem, one 262144-row batch, avg 16]
+  SELECT id, tags FROM t ORDER BY tags
+  SortExec <- DataSourceExec
+[mem, window PARTITION BY tags]
+  SELECT tags, row_number() OVER (PARTITION BY tags) AS n FROM t
+  ProjectionExec <- BoundedWindowAggExec <- SortExec <- DataSourceExec
+[control mem, LIMIT 10]
+  SELECT id, tags FROM t ORDER BY tags LIMIT 10
+  SortExec <- DataSourceExec
+[control mem, two keys]
+  SELECT id, tags FROM t ORDER BY tags, id
+  SortExec <- DataSourceExec
+[IPC file, 65536-row batches, avg 16]
+  SELECT id, tags FROM ipc ORDER BY tags
+  SortExec <- DataSourceExec
+[control Parquet file, avg 16]
+  SELECT id, tags FROM pq ORDER BY tags
+  SortExec <- DataSourceExec
+[GROUP BY then ORDER BY array_agg, 1 partition]
+  SELECT id % 65536 AS g, count(*) AS c, repeat('x', 100) || (id % 65536) AS pad, array_agg(id ORDER BY id) AS a FROM t GROUP BY id % 65536 ORDER BY a
+  SortExec <- ProjectionExec <- AggregateExec <- SortExec <- DataSourceExec
+[GROUP BY then ORDER BY array_agg, 4 partitions]
+  SELECT id % 65536 AS g, count(*) AS c, repeat('x', 100) || (id % 65536) AS pad, array_agg(id ORDER BY id) AS a FROM t GROUP BY id % 65536 ORDER BY a
+  SortPreservingMergeExec <- SortExec <- ProjectionExec <- AggregateExec <- RepartitionExec <- AggregateExec <- SortExec <- RepartitionExec <- DataSourceExec
+[stream ordered by ts, 8 rows per ts]
+  SELECT ts, tags FROM s ORDER BY ts, tags
+  PartialSortExec <- StreamingTableExec
+[stream, dictionary of 1000, 8 rows per ts]
+  SELECT ts, d FROM s ORDER BY ts, d
+  PartialSortExec <- StreamingTableExec
+[control stream, three keys]
+  SELECT ts, tags, id FROM s ORDER BY ts, tags, id
+  ProjectionExec <- PartialSortExec <- StreamingTableExec
+[stream ordered by ts, 100 rows per ts]
+  SELECT ts, tags FROM s ORDER BY ts, tags
+  PartialSortExec <- StreamingTableExec
+[stream, dictionary of 1000, 100 rows per ts]
+  SELECT ts, d FROM s ORDER BY ts, d
+  PartialSortExec <- StreamingTableExec
+[stream ordered by ts, 1000 rows per ts]
+  SELECT ts, tags FROM s ORDER BY ts, tags
+  PartialSortExec <- StreamingTableExec
+[stream, dictionary of 1000, 1000 rows per ts]
+  SELECT ts, d FROM s ORDER BY ts, d
+  PartialSortExec <- StreamingTableExec

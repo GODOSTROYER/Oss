@@ -1,0 +1,21 @@
+[package]
+name = "e2e"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+datafusion = { version = "=56.0.0", default-features = false, features = ["sql", "parquet", "nested_expressions"] }
+arrow-ord = "=60.2.0"
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+futures = "0.3"
+async-trait = "0.1"
+
+[patch.crates-io]
+arrow-ord = { path = "../arrow-ord-toggle" }
+
+[profile.release]
+debug = false
+opt-level = 3
+
+[workspace]

@@ -1,0 +1,84 @@
+## sort list_i64_[0-8] nulls to indices 2_12
+median ratio 1.0157, bootstrap 95% interval 1.0028 to 1.0291, candidate slower in 8 of 10 rounds
+round	baseline us	candidate us	ratio
+01	381.5	382.6	1.0028
+02	381.7	379.5	0.9943
+03	295.3	383.3	1.2981
+04	375.9	386.9	1.0291
+05	377.9	381.1	1.0084
+06	376.2	382.9	1.0177
+07	379.4	394.4	1.0397
+08	385.8	383.0	0.9929
+09	377.4	382.5	1.0137
+10	377.0	384.4	1.0195
+
+## sort list_i64_[4] to indices 2_12
+median ratio 0.9933, bootstrap 95% interval 0.9685 to 1.0219, candidate slower in 4 of 10 rounds
+round	baseline us	candidate us	ratio
+01	466.9	445.8	0.9549
+02	458.8	446.9	0.9740
+03	447.3	444.1	0.9929
+04	440.0	446.7	1.0153
+05	437.2	445.4	1.0187
+06	450.9	448.1	0.9937
+07	443.4	456.0	1.0284
+08	453.6	445.5	0.9822
+09	460.2	434.9	0.9451
+10	438.6	454.6	1.0366
+
+## sort list_view_i64_[0-8] nulls to indices 2_12
+median ratio 1.0455, bootstrap 95% interval 1.0402 to 1.0686, candidate slower in 9 of 10 rounds
+round	baseline us	candidate us	ratio
+01	381.0	398.4	1.0455
+02	379.1	397.5	1.0485
+03	378.1	394.4	1.0431
+04	382.6	396.6	1.0366
+05	369.8	401.0	1.0844
+06	376.3	310.2	0.8244
+07	378.3	404.3	1.0686
+08	380.5	397.8	1.0454
+09	378.0	406.5	1.0752
+10	377.1	393.6	1.0437
+
+## sort sliced list_i64_[0-8] nulls to indices 2_12
+median ratio 0.0112, bootstrap 95% interval 0.0107 to 0.0116, candidate slower in 0 of 10 rounds
+round	baseline us	candidate us	ratio
+01	36138.5	381.8	0.0106
+02	36426.9	299.2	0.0082
+03	34418.5	383.8	0.0112
+04	33143.7	387.2	0.0117
+05	33514.9	378.1	0.0113
+06	33711.0	386.2	0.0115
+07	35897.6	386.3	0.0108
+08	35106.6	383.8	0.0109
+09	33471.1	382.6	0.0114
+10	29418.6	405.3	0.0138
+
+## sort sliced list_i64_[4] to indices 2_12
+median ratio 0.0106, bootstrap 95% interval 0.0101 to 0.0112, candidate slower in 0 of 10 rounds
+round	baseline us	candidate us	ratio
+01	52933.9	449.0	0.0085
+02	43828.6	450.9	0.0103
+03	41387.3	443.3	0.0107
+04	40873.6	448.3	0.0110
+05	40218.6	425.9	0.0106
+06	39008.3	448.5	0.0115
+07	41577.6	451.3	0.0109
+08	43007.0	446.9	0.0104
+09	44915.2	443.7	0.0099
+10	38867.0	462.9	0.0119
+
+## sort sliced list_view_i64_[0-8] nulls to indices 2_12
+median ratio 0.0115, bootstrap 95% interval 0.0111 to 0.0118, candidate slower in 0 of 10 rounds
+round	baseline us	candidate us	ratio
+01	35839.9	395.5	0.0110
+02	33524.0	396.0	0.0118
+03	35678.1	395.5	0.0111
+04	33624.7	395.7	0.0118
+05	32978.3	395.0	0.0120
+06	33923.7	392.2	0.0116
+07	35061.1	399.7	0.0114
+08	35273.0	400.2	0.0113
+09	34142.6	401.9	0.0118
+10	35697.1	397.4	0.0111
+

@@ -1,0 +1,33 @@
+# Same sources as the sibling directory, built against another arrow-rs worktree.
+[package]
+name = "sort-sliced-check"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[lib]
+path = "../src/lib.rs"
+
+[[bin]]
+name = "strategies"
+path = "../src/bin/strategies.rs"
+
+[[bin]]
+name = "measure"
+path = "../src/bin/measure.rs"
+
+[[bin]]
+name = "oracle"
+path = "../src/bin/oracle.rs"
+
+[dependencies]
+arrow-array = { path = "/home/user/upstream/arrow-rs-wt/bench/arrow-array" }
+arrow-buffer = { path = "/home/user/upstream/arrow-rs-wt/bench/arrow-buffer" }
+arrow-ord = { path = "/home/user/upstream/arrow-rs-wt/bench/arrow-ord" }
+arrow-schema = { path = "/home/user/upstream/arrow-rs-wt/bench/arrow-schema" }
+arrow-select = { path = "/home/user/upstream/arrow-rs-wt/bench/arrow-select" }
+
+[profile.release]
+debug = 1

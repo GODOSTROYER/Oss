@@ -1,0 +1,260 @@
+{
+ "updated_utc": "2026-12-25 03:30",
+ "summary_md": "\n**Recommendation.** Primary ecosystem: Apache Arrow Rust (arrow-rs), with Apache DataFusion as part of the same ecosystem only for work the owner personally directs. Complementary ecosystem: Apache Calcite. Long-term target: committer in Arrow Rust or DataFusion. First contribution: the arrow-rs fix below, which is implemented, tested and benchmarked locally and waits for the owner's review.\n\n**Why this one first.** It is the only candidate that is unowned, permitted by the project's AI policy with disclosure, fully reproduced with deterministic evidence, small enough to review in one sitting, and of a kind the maintainers have merged four times before. Its weakness is reach: it matters only to code that sorts slices of list columns by a single key. The ranking below is close at the top (56, 53, 51, 50, 50), so the choice also rests on the ecosystem decision, not on three points of score.\n",
+ "coverage_md": "\n- **Repositories screened: 83** entries (81 distinct repositories) across eleven domains: Apache query engines, Apache big-data systems, table formats and storage, analytical engines, distributed computing, orchestration, AI inference, ML infrastructure, cloud platform, observability, and emerging projects. Table: `repository-inventory.md`. Policies: `contribution-policies.md`.\n- **Candidate opportunities from screening: 46**, each checked for competing work (`competing-work.md`).\n- **Deeply evaluated: 16 opportunities in 15 repositories** (apache/calcite, apache/arrow-rs, apache/airflow, dagster-io/dagster, huggingface/datasets, huggingface/tokenizers, pola-rs/polars, zarr-developers/zarr-python, apache/pinot, apache/spark, apache/datafusion-ballista, ray-project/ray, delta-io/delta-kernel-rs, kubernetes-sigs/karpenter, vortex-data/vortex). Each was reproduced locally at a pinned upstream commit by one agent and then attacked by a second, independent agent. Result: 7 confirmed, 9 weakened, 0 refuted; every score went down on checking, by 4 to 10 points.\n- **Own profiling: 6 unreported performance problems** found in arrow-rs (`raw/C-arrow-rs-hunt.md`); two more were dropped because a maintainer already owns them.\n- **Qualified opportunities listed here: 24** (the selected contribution, 16 dossiers, 5 further hunt findings, and 2 unscored findings that surfaced during evaluation).\n- **Initial leads: 6**, all re-validated, none suitable as a primary target.\n- Agents used: 19 in the screening wave, 34 in the deep-evaluation wave, plus the investigation and review waves for the selected contribution. Models: orchestration by the session model; workers on Claude Opus 5.6 at high effort, as requested. No GPU, paid API or cloud resource was used.\n",
+ "top3_md": "\n1. **arrow-rs: sort of sliced lists** (this report's first entry). State: Benchmarks complete; independent review pending. Next step is the owner's: read the patch, rerun it, and decide whether to file the issue. Package: `../implementation/arrow-rs-sort-sliced/`, `../pull-requests/arrow-rs-sort-sliced/`.\n2. **CALCITE-7903** (top-down optimizer explores 3.6 times more with the default join rules). The analysis and two prototype patches exist; the right first move is a Jira comment with the measurements, asking which direction the maintainers prefer. Calcite has no AI restriction on file, but the same disclosure applies.\n3. **arrow-rs: sort of dictionaries with many unused values.** A working prototype exists (`../investigations/arrow-rs-sort-sliced/dict/`): compact the dictionary when it has at least four values per row. It needs a threshold discussion and should follow the first pull request, not accompany it.\n\nHeld in reserve: huggingface/datasets formatters (score 51, available) and the four other arrow-rs findings from our own profiling.\n",
+ "extra_findings_md": "\nTwo more findings surfaced inside dossiers and are **not scored** because they have not had their own availability check or skeptic pass:\n\n- **Ray autoscaler v2 deep-copies every node per pending placement group** (found while evaluating ray-63812). 200 groups on 4,000 full nodes took 28.2 s; a shallow-list experiment took 1.6 s with equal launch counts and 622 tests passing (indicative timings). Open pull request #68679 changes the same gang-scheduling loop, and no real user report was found. See `dossiers/ray-63812.md` and its `.verify.md`.\n- **Airflow siblings #71721 (masking key cache) and #69814** (found while evaluating airflow-66158). The skeptic's rough net score is about 48 each. #71721's patch in #75232 needs rework after #73797; #69814's benefit still needs reproducing. See `dossiers/airflow-66158.verify.md`.\n",
+ "leads": [
+  {
+   "lead": "[datafusion #26937](https://github.com/apache/datafusion/issues/26937) GenericDistinctBuffer::size under-reports memory",
+   "present": "Yes",
+   "owner": "Issue author has open PR #26941",
+   "verdict": "Complementary only"
+  },
+  {
+   "lead": "[datafusion #20942](https://github.com/apache/datafusion/issues/20942) MultiDistinctToCrossJoin",
+   "present": "Yes",
+   "owner": "A PMC member's complete PR #20940 lapsed on 2026-05-29; direction mixed",
+   "verdict": "Complementary only"
+  },
+  {
+   "lead": "[datafusion #23978](https://github.com/apache/datafusion/issues/23978) page-index load bypasses FileMetadataCache",
+   "present": "Yes",
+   "owner": "Open PR #27488, approved by one committer, design issue #28560",
+   "verdict": "Complementary only"
+  },
+  {
+   "lead": "[ray #67565](https://github.com/ray-project/ray/issues/67565) Parquet statistics pruning",
+   "present": "No: fixed by merged PR #68916",
+   "owner": "Follow-up #69388 is owned",
+   "verdict": "Reject"
+  },
+  {
+   "lead": "[ray #66999](https://github.com/ray-project/ray/issues/66999) ORC stripe split",
+   "present": "Yes",
+   "owner": "Issue author's draft PR #67278",
+   "verdict": "Complementary only"
+  },
+  {
+   "lead": "[ray #66995](https://github.com/ray-project/ray/issues/66995) ORC statistics pruning",
+   "present": "Yes",
+   "owner": "Issue author's draft PRs #67274 and #67278",
+   "verdict": "Complementary only"
+  }
+ ],
+ "excluded_md": "\n- **Apache DataFusion, for agent-prepared work.** Its AI policy says it does \"not accept contributions from fully autonomous agents\" and tells an agent working without \"meaningful, task-specific human supervision\" to stop and to \"exclude this repository from future autonomous contribution attempts\". The three DataFusion leads are therefore research only. DataFusion remains part of the recommended ecosystem for work the owner personally directs and supervises task by task. In this investigation DataFusion was only read and built locally to measure downstream impact of the arrow-rs problem; nothing was prepared for it.\n- **DuckDB.** Its policy prohibits AI-generated contributions.\n- **Anything needing a GPU or paid infrastructure** (vLLM, SGLang, llama.cpp GPU paths, large-cluster benchmarks): not measurable here, and no charges were authorised.\n- **Issues owned by someone else**: the six initial leads above; arrow-rs IPC writer problems for sliced ListView and dense unions (owned by a maintainer, #12182/#12185 and #12183/#12186).\n- **Projects with no realistic path to maintainer status for an unaffiliated contributor** are not excluded from one-off fixes but are excluded as the primary ecosystem: Ray, Hugging Face libraries, Karpenter (see `raw/B-governance.md`).\n",
+ "change_md": "\n- The owner's answers on GSoC eligibility (student status, existing public contributions, earlier GSoC participation). If the owner is not a student and already has many merged pull requests, GSoC may not be open to them and the plan becomes a pure committer-path plan.\n- A maintainer taking or fixing any item first. Fresh performance issues in these projects are often claimed within hours.\n- Apache DataFusion or Arrow publishing (or not publishing) GSoC 2027 ideas under the ASF umbrella; the DataFusion thread was undecided when read.\n- The owner choosing to supervise a specific DataFusion task personally, which would make DataFusion items eligible.\n- Benchmark results on a quiet machine contradicting the indicative timings from the research waves.\n",
+ "ratings": {
+  "arrow-rs-sort-sliced": {
+   "readiness": "Benchmarks complete; independent review pending",
+   "difficulty": "Low to medium",
+   "impact_rating": "Medium",
+   "evidence_confidence": "High",
+   "effort_short": "Agent work done; 2-4 for the owner",
+   "maintenance": "Low",
+   "review_complexity": "Low",
+   "alignment": "Medium to high: four fixes of the same class merged in 2025 and 2026; no maintainer has seen this one yet",
+   "hardware": "Any x86-64 or aarch64 machine. A quiet machine is needed for timings; allocation counts are deterministic.",
+   "next_investigation": "None needed before submission. Before opening the pull request: repeat the duplicate search, rebase on main, and recheck #12823 and #12434. Open question for maintainers: whether the extra pass for list views is acceptable or list views should be left out.",
+   "lead_note": "Scores are the lead's, set on the same scale the skeptic agents used for the other entries; this entry did not go through the same dossier-and-skeptic pair but through a dedicated reproduction, two independent implementations, a quiet-machine benchmark and an adversarial review (`../reviews/arrow-rs-sort-sliced/`)."
+  },
+  "calcite-7903": {
+   "readiness": "Root cause identified (two prototype fixes)",
+   "difficulty": "High",
+   "impact_rating": "Low to medium",
+   "evidence_confidence": "High",
+   "effort_short": "8-12 (3-4 for option A alone)",
+   "maintenance": "Medium",
+   "review_complexity": "High",
+   "alignment": "Medium: reporter was asked to log it; no maintainer reply since",
+   "hardware": "Any 4-core machine with a JDK. Memo counts are deterministic.",
+   "next_investigation": "Get memo counts on TPC-H and TPC-DS with top-down planning on; add a test with a custom convention that does not derive traits from metadata; rebuild test resources in the local clone (top-down is still switched on there); wait for the 1.43.0 release before any planner pull request.",
+   "lead_note": "Best candidate found on a public tracker: clean ownership, deep optimiser work, exact counts. It ranks second because it needs two non-default flags, GSoC relevance is weak, and Calcite reviewers reacted badly to long AI-assisted write-ups in September 2026. It is the recommended complementary track, started only after the Arrow work is in review."
+  },
+  "hf-datasets-formatters": {
+   "readiness": "Reproduced (prototype measured)",
+   "difficulty": "Low",
+   "impact_rating": "Medium",
+   "evidence_confidence": "High",
+   "effort_short": "1-3",
+   "maintenance": "Low",
+   "review_complexity": "Low",
+   "alignment": "Medium: a maintainer hinted at this follow-up, but the project prefers to write most changes itself",
+   "hardware": "CPU laptop with NumPy, JAX and TensorFlow installed.",
+   "next_investigation": "Re-measure on an idle machine with a real streaming dataset; run the torch formatter tests because the shared helper moves; re-check for a pull request from the maintainer or the earlier asker just before any public step.",
+   "lead_note": "Good small change, but in a project with no contributor ladder and no GSoC route. Outside the chosen ecosystem, so it is not scheduled."
+  },
+  "polars-25707": {
+   "readiness": "Reproduced (no patched build yet)",
+   "difficulty": "Medium",
+   "impact_rating": "Medium",
+   "evidence_confidence": "High for sizes, medium for timings",
+   "effort_short": "3-5",
+   "maintenance": "Low",
+   "review_complexity": "Medium",
+   "alignment": "Low to medium: labelled low priority; no agreed design",
+   "hardware": "At least 8 GB RAM for the build; a test above 4 GiB needs more memory than this machine has.",
+   "next_investigation": "Build a patched Polars and measure encode peak memory; nobody has yet. Confirm the regression shipped in 1.36.0.",
+   "lead_note": "Polars forbids agents from interacting with the repository and requires human-written pull request text, so only the owner could carry this, after asking on the issue."
+  },
+  "vortex-12071": {
+   "readiness": "Reproduced (22-line prototype)",
+   "difficulty": "Medium",
+   "impact_rating": "Low",
+   "evidence_confidence": "High",
+   "effort_short": "4-6",
+   "maintenance": "Low",
+   "review_complexity": "Medium",
+   "alignment": "Medium to high: maintainer-filed issue; a maintainer's open pull request already uses the same guard",
+   "hardware": "Ordinary x86-64 machine.",
+   "next_investigation": "Handle or test statistics propagation on the nullable path; drop Widen from the prototype; quote only in-binary ratios.",
+   "lead_note": "Real but small effect (about 1.4-1.55x on the shape real files contain, no query-level effect expected). Ask first because of the maintainer's pull request #12823."
+  },
+  "tokenizers-2927": {
+   "readiness": "Reproduced (local prototype)",
+   "difficulty": "Medium",
+   "impact_rating": "Medium to high",
+   "evidence_confidence": "High",
+   "effort_short": "2-4",
+   "maintenance": "Low",
+   "review_complexity": "Medium",
+   "alignment": "Medium: the maintainer fixed the sister issue himself and closed an outside draft",
+   "hardware": "Ordinary machine; tokbench runs need it quiet.",
+   "next_investigation": "Report live heap and RSS separately; include the four-thread Llama-2 case; re-check the issue immediately before commenting because the maintainer may fix it first.",
+   "lead_note": "Memory retention after one long input is a real production problem. High race risk and no ladder or GSoC route in this project."
+  },
+  "dagster-34675": {
+   "readiness": "Reproduced (prototype passes 276 targeted tests)",
+   "difficulty": "Low",
+   "impact_rating": "Medium",
+   "evidence_confidence": "High",
+   "effort_short": "1-2",
+   "maintenance": "Low",
+   "review_complexity": "Low",
+   "alignment": "Medium: a maintainer suggested this approach 14 months ago; the new issue is untriaged",
+   "hardware": "A laptop.",
+   "next_investigation": "Re-run the refresh benchmark with distinct policies; restore the clone to master before any 'before' number; track draft pull requests #34478 and #34481.",
+   "lead_note": "Clean and quick, but two draft pull requests would remove much of the cost another way. Outside the chosen ecosystem."
+  },
+  "pinot-20465": {
+   "readiness": "Reproduced on released jars (master not built)",
+   "difficulty": "High",
+   "impact_rating": "Medium",
+   "evidence_confidence": "Medium",
+   "effort_short": "8-12 or more",
+   "maintenance": "Medium",
+   "review_complexity": "High",
+   "alignment": "Medium: the maintainer planned these parts himself and invited nobody",
+   "hardware": "JDK 25, ordinary x86-64 machine; JMH on a quiet machine.",
+   "next_investigation": "Repeat on a master build with JMH; design the decision at execution time in AndDocIdSet/OrDocIdSet, because the prototype slows three query shapes by up to about 2x.",
+   "lead_note": "Deep work with real gains for the default push-down setting, but the prototype regresses other shapes and the maintainer may do it himself."
+  },
+  "zarr-4293": {
+   "readiness": "Reproduced (patch measured)",
+   "difficulty": "Low",
+   "impact_rating": "Medium",
+   "evidence_confidence": "High for counts",
+   "effort_short": "1-2",
+   "maintenance": "Low",
+   "review_complexity": "Low",
+   "alignment": "Medium: the question of which fix is acceptable has had no answer since October 28",
+   "hardware": "Ordinary machine; idle for timings.",
+   "next_investigation": "Offer both variants as a choice; describe it as part of the issue, not a fix for it.",
+   "lead_note": "Zarr forbids pasting AI-generated text into comments and pull request descriptions and requires a human attestation; the owner would have to write all of it."
+  },
+  "spark-62350": {
+   "readiness": "Reproduced (prototype passes 379 Catalyst tests)",
+   "difficulty": "High",
+   "impact_rating": "Medium",
+   "evidence_confidence": "High for node counts",
+   "effort_short": "6-9 plus waiting on the reporter",
+   "maintenance": "Medium",
+   "review_complexity": "High",
+   "alignment": "Low to medium: the reporter is a committer who deferred the sibling case",
+   "hardware": "Ordinary laptop plus fork CI.",
+   "next_investigation": "Raise the column-operand DELETE/UPDATE case; run the golden-file, sql/core and plan-stability suites; plan a separate ticket for the constant-column scope.",
+   "lead_note": "Exponential optimiser time is a strong finding, but an open pull request rewrites the same condition and the reporter may take it."
+  },
+  "arrow-rs-parquet-dict": {
+   "lower_reason": "Another contributor stated interest on #11303, which covers both options; the simple option slows small-value BINARY scans by about 15% as prototyped; with the same allocator arrow-rs is already faster than parquet-cpp."
+  },
+  "delta-kernel-3235": {
+   "lower_reason": "No maintainer reply; open bug #4683 may change how pruned Adds are tracked in the same visitor; no reliable peak-memory gain on multi-commit ranges."
+  },
+  "karpenter-3744": {
+   "lower_reason": "The recommended core change saves about 6% of AWS calls in the simulation and slows node cleanup; the larger saving is in the AWS provider and is unverified on real EC2."
+  },
+  "airflow-66158": {
+   "lower_reason": "Real and unfixed but niche; the reported symptom is owned by open pull request #79253. Siblings #71721 and #69814 score higher (about 48 each, rough) and need their own check."
+  },
+  "ballista-2674": {
+   "lower_reason": "The claimed slowdown was not reproduced: the model shows about 1% or less lost to the lock for uniform keys. At most a benchmark-first pull request with a null result expected."
+  },
+  "ray-63812": {
+   "lower_reason": "The maintainer discourages investment in autoscaler v1 and the reporter already published a full patch. A separate v2 finding (deep copy per pending placement group) needs its own evaluation and overlaps open pull request #68679."
+  },
+  "arrow-rs-base64": {
+   "lower_reason": "The minify kernel merged on 2026-12-23 removes nearly all of the measured cost when called first; the reporter has an outstanding offer to open the pull request."
+  }
+ },
+ "extra_entries": [
+  {
+   "id": "arrow-rs-sort-sliced",
+   "repo": "apache/arrow-rs",
+   "url": "https://github.com/apache/arrow-rs/blob/11f2fdb645ef749c1ee5094d3f7cb4a668ccea9a/arrow-ord/src/sort.rs#L564-L605 (no upstream issue exists; found by our own profiling)",
+   "title": "`sort_to_indices` on a sliced List or ListView ranks the parent's whole child array",
+   "checked": "2026-12-25",
+   "sha": "11f2fdb645ef",
+   "status": "Unreported upstream. No issue or pull request describes it (25 tracker searches and one web search on 2026-12-25). Present on main at the pinned commit and in release 60.2.0.",
+   "availability": "available",
+   "availability_evidence": "Nobody can have claimed an issue that does not exist. Closest items: #7993 (same bug class in the row format, closed), #11359 (cast, merged), #7992 (open discussion of the `values()` trap; no fix for sort proposed). The one open pull request that touches `sort.rs`, #12823, edits `lexsort_to_indices` and merged cleanly with a trial edit of the list functions. Issue #12434 (convert the sort tests to rstest) could conflict with a new test if its pull request is reopened.",
+   "policy_class": "disclosure_required",
+   "first_step": "The owner reads and reruns the patch, then files the issue from their own account with the feature form and \"I plan to contribute to this feature independently\", then opens one pull request with the benchmark as the first commit and the AI usage section filled in. Agents do not post, comment or tag maintainers. Limit: three open non-draft pull requests for contributors without write access; fork CI must be enabled first.",
+   "problem": "`sort_list` and `sort_list_view` rank `array.values()` before sorting the rows. Slicing a List, LargeList, ListView or LargeListView keeps the parent's whole child array, so sorting a slice sorts every child value of the parent: time and memory follow the parent's size, not the slice's.",
+   "user_impact": "Anyone who sorts slices of a larger list batch by a single list key. Measured: a 4,096-row slice of a 262,144-row parent takes 34 to 41 ms before and 0.38 to 0.45 ms after; sorting 262,144 rows as 128 slices requests 2.70 GB from the allocator before and 29 MB after. In DataFusion 56 this is reached by `ORDER BY <list column>` or `PARTITION BY <list column>` with exactly one key, no LIMIT, over in-memory batches or Arrow IPC batches larger than the batch size, and by partial sorts on unbounded inputs. Scalar and string sorts, multi-key sorts, top-k and Parquet scans are not affected. How often real workloads sort by one list column is not known.",
+   "files": "`arrow-ord/src/sort.rs` (`sort_list` line 564, `sort_list_view` line 584, `child_rank` line 662); `arrow-ord/src/rank.rs`; `arrow-array/src/array/list_array.rs:415` and `list_view_array.rs:387` (slice keeps the child); `arrow/benches/sort_kernel.rs`.",
+   "existing": "`child_rank(array.values())` assigns every child element a rank with one sort of the child, then each row becomes a slice of ranks and the rows are sorted by comparing those slices. Introduced for lists by #4613 (release 46.0.0, 2023) and for list views by #9347 (release 58.0.0, 2026). FixedSizeList is unaffected because its `slice` slices the child.",
+   "reproduced": "yes",
+   "evidence": "Reproduced by an independent agent at the pinned commit and again on a quiet machine. Deterministic allocator counts for `List<Int64>` with 0 to 8 values per row: one 4,096-row slice of a 262,144-row parent requests 21,139,088 bytes, the same rows as a compact array 461,748. Sorting the parent in 1, 8, 32 and 128 slices requests 29 MB, 176 MB, 681 MB and 2,697 MB. Profile of the 32-slice case: 99.1% of samples inside `rank`. Raw data: `../benchmarks/raw-results/arrow-rs-sort-sliced/`, `../investigations/arrow-rs-sort-sliced/repro/`.",
+   "root_cause": "`GenericListArray::slice` and `GenericListViewArray::slice` clone the whole child (`values: self.values.clone()`), and `sort_list` / `sort_list_view` pass `array.values()` to `child_rank` without narrowing it to the elements the rows reference. Ranking runs before `limit` is applied, so a limit does not help.",
+   "root_cause_confidence": "high",
+   "fix_options": "A. Rank only the child range the rows reference: `offsets[0]..offsets[len]` for lists; lowest start to highest end of the non-empty valid rows for list views. About 20 lines, no new API, no unsafe. Chosen.\nB. A plus masking the unused values inside the range for list views, which also speeds up the output of `take` and `filter`. Works, but adds a threshold and a special case. Kept as a possible follow-up.\nC. Compare rows directly with a comparator and drop ranking. Changes the performance of every list sort. Out of scope.",
+   "recommended": "Option A, with the benchmarks as the first commit. Integrated and tested in a local worktree; diffs in `../implementation/arrow-rs-sort-sliced/`.",
+   "bench": "Six criterion cases added to `arrow/benches/sort_kernel.rs`: a 4,096-row slice of a 262,144-row parent and the same rows as a compact array, for constant-length lists without nulls, random-length lists with nulls, and random-length list views with nulls. Baseline and candidate binaries were run alternately for ten rounds on an otherwise idle machine, swapping the order each round; every criterion estimate and raw sample is stored. Unsliced, tiny and `take`-shaped inputs were timed with a separate alternating harness, and allocator bytes were counted deterministically.",
+   "risks": "Wrong range arithmetic gives wrong order or a panic; covered by one new test (sliced lists and list views, out-of-order and overlapping rows, empty rows whose offset is outside the range, null rows hiding values, all four option sets, with and without limit), by 11 deliberate breakages that the test catches, and by 1.6 million randomised comparisons against an independent oracle. A valid empty list-view row may have any offset, so it must not be rebased; this was the one trap found. List views that are not slices pay one extra pass over offsets and sizes (about 4.5% on the compact 4,096-row benchmark).",
+   "maintainers": "No CODEOWNERS file. Recent approvals and merges in arrow-ord came from Jefffrey, alamb and Rich-T-kid; Dandandan comments on sort performance. Four fixes of the same class were merged in 2025 and 2026 (#7996, #11270, #11359, #11360). Maintainers are closing pull requests they take for unattended AI output, including some that disclosed AI use (#12615, #12791), and say they prioritise regular contributors (issue #11808).",
+   "related": "#7996 (row format, sliced lists), #11359 (cast, same range rule in private helpers), #11360 (take), #11270 (concat), #12184 (`minify` kernel, merged 2026-12-23), #4613 and #9347 (introduced the code), #12823 (open, same file, different function), #12742 (merged 2026-12-18, unreleased: changes how DataFusion would size list slices).",
+   "effort": "Agent work is done. For the owner: 2 to 4 days to read the patch until every line can be explained, rerun the tests and benchmarks, rewrite the issue and pull-request text in their own words, and answer review.",
+   "gsoc": "Low. Apache Arrow had no GSoC project in 2024-2026 and a PMC member said in February 2026 that no Arrow implementation planned to take part. The value is for the committer path, not GSoC.",
+   "rejection": "Narrow audience: one list sort key on sliced input. No maintainer has asked for it. A first-time contributor with AI-assisted work may be closed unread unless the owner clearly owns the text and the discussion. arrow-rs #12742 will, once released, make DataFusion copy most narrow list slices before sorting, which removes part of the downstream effect (inferred from the size formula, not run).",
+   "scores": {
+    "impact": 6,
+    "benefit": 12,
+    "depth": 5,
+    "demand": 5,
+    "reproducibility": 10,
+    "feasibility": 9,
+    "ownership": 6,
+    "gsoc": 1,
+    "portfolio": 3,
+    "reviewability": 3
+   },
+   "penalties": [
+    {
+     "reason": "No maintainer has seen or asked for this; first-time contributor in a project that is closing suspected AI pull requests",
+     "points": -3
+    },
+    {
+     "reason": "Compact list views get about 4.5% slower in the new benchmark",
+     "points": -1
+    }
+   ],
+   "confidence": "high for the defect and the fix; low for how many users meet it",
+   "verdict": "confirmed",
+   "competing": "None found. Searches: 25 tracker queries on sort, rank, sliced list, list view and dictionary terms; all 246 open pull-request merge refs listed by changed file; one web search. GitHub Discussions and the mailing list were not searched.",
+   "corrections": "The first design note indexed every list-view row with `offset - min`; the reproduction agent showed that a valid empty row can have an offset outside the range, which would underflow or panic. Fixed in the design and covered by the test.\nEarly timings from the research waves (for example 46 to 49 ms for the sliced case) were taken while other agents were building; the figures here come from the quiet-machine run.\nThe first-wave report suggested a DataFusion effect without measuring it. It has now been measured and is narrow: one list key, no LIMIT, sliced input.",
+   "dossier_file": "../investigations/arrow-rs-sort-sliced/repro/REPORT.md",
+   "verify_file": "../investigations/arrow-rs-sort-sliced/downstream/REPORT.md"
+  }
+ ]
+}

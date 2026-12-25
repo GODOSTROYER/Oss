@@ -1,0 +1,15 @@
+[package]
+name = "sort-sliced-final-harness"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+# run.sh replaces ARROW_ROOT with the baseline or candidate worktree
+[dependencies]
+arrow-array  = { path = "ARROW_ROOT/arrow-array" }
+arrow-buffer = { path = "ARROW_ROOT/arrow-buffer" }
+arrow-ord    = { path = "ARROW_ROOT/arrow-ord" }
+arrow-schema = { path = "ARROW_ROOT/arrow-schema" }
+arrow-select = { path = "ARROW_ROOT/arrow-select" }

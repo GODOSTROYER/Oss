@@ -1,0 +1,87 @@
+diff --git a/arrow-ord/src/sort.rs b/arrow-ord/src/sort.rs
+index bdcb1749..cf225664 100644
+--- a/arrow-ord/src/sort.rs
++++ b/arrow-ord/src/sort.rs
+@@ -12,6 +12,7 @@ use arrow_buffer::ArrowNativeType;
+ use arrow_buffer::BooleanBufferBuilder;
+ use arrow_data::{ArrayDataBuilder, ByteView, MAX_INLINE_VIEW_LEN};
+ use arrow_schema::{ArrowError, DataType};
++use arrow_select::dictionary::garbage_collect_dictionary;
+ use arrow_select::take::take;
+ use std::cmp::Ordering;
+ use std::sync::Arc;
+@@ -19,6 +20,10 @@ use std::sync::Arc;
+ use crate::rank::{can_rank, rank};
+ pub use arrow_schema::SortOptions;
+ 
++// Compacting a dictionary scans and remaps all of its values, so only do it when the
++// dictionary has enough unused values for skipping their ranking to pay off.
++const DICTIONARY_COMPACT_RATIO: usize = 4;
++
+ /// Sort the `ArrayRef` using `SortOptions`.
+ ///
+ /// Performs a sort on values and indices. Nulls are ordered according
+@@ -546,6 +551,13 @@ fn sort_dictionary<K: ArrowDictionaryKeyType>(
+     options: SortOptions,
+     limit: Option<usize>,
+ ) -> Result<UInt32Array, ArrowError> {
++    let compacted;
++    let dict = if dict.values().len() >= dict.len().saturating_mul(DICTIONARY_COMPACT_RATIO) {
++        compacted = garbage_collect_dictionary(dict)?;
++        &compacted
++    } else {
++        dict
++    };
+     let keys: &PrimitiveArray<K> = dict.keys();
+     let rank = child_rank(dict.values().as_ref(), options)?;
+ 
+@@ -4937,6 +4949,49 @@ mod tests {
+         );
+     }
+ 
++    #[test]
++    fn test_sort_dict_with_unused_values() {
++        let keys = Int8Array::from(vec![
++            Some(20),
++            None,
++            Some(3),
++            Some(27),
++            Some(7),
++            Some(3),
++            Some(12),
++        ]);
++        let mut values = vec![Some(-1); keys.len() * DICTIONARY_COMPACT_RATIO];
++        values[3] = Some(5);
++        values[7] = None;
++        values[12] = Some(5);
++        values[20] = Some(9);
++        values[27] = Some(1);
++
++        for descending in [false, true] {
++            for nulls_first in [false, true] {
++                let mut expected = vec![Some(1), Some(5), Some(5), Some(5), Some(9)];
++                if descending {
++                    expected.reverse();
++                }
++                let nulls_at = if nulls_first { 0 } else { expected.len() };
++                expected.splice(nulls_at..nulls_at, [None, None]);
++
++                for limit in [None, Some(4)] {
++                    test_sort_primitive_dict_arrays::<Int8Type, Int64Type>(
++                        keys.clone(),
++                        Int64Array::from(values.clone()),
++                        Some(SortOptions {
++                            descending,
++                            nulls_first,
++                        }),
++                        limit,
++                        expected[..limit.unwrap_or(expected.len())].to_vec(),
++                    );
++                }
++            }
++        }
++    }
++
+     #[test]
+     fn test_lexicographic_comparator_null_dict_values() {
+         let values = Int32Array::new(

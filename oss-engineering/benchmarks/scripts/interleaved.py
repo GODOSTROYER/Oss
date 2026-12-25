@@ -78,6 +78,8 @@ def main():
     ap.add_argument("--criterion-args", default="--noplot")
     a = ap.parse_args()
 
+    # The benchmark binary runs in another directory, so every path must be absolute.
+    a.out = os.path.abspath(a.out)
     os.makedirs(a.out, exist_ok=True)
     sides = {"base": a.base_dir, "cand": a.cand_dir}
     exes = {k: find_bench_binary(v, a.bench, a.cargo_args) for k, v in sides.items()}
@@ -95,7 +97,10 @@ def main():
             log = sh(f"{exes[side]} --bench {a.criterion_args} '{a.filter}'",
                      cwd=os.path.join(sides[side], "arrow"), env={"CRITERION_HOME": home}, capture=True)
             dest = os.path.join(a.out, f"round{r:02d}", side)
+            os.makedirs(dest, exist_ok=True)
             n = collect(home, dest)
+            if n == 0:
+                sys.exit(f"no criterion results found under {home}; output was:\n{log[-2000:]}")
             open(os.path.join(dest, "stdout.txt"), "w").write(log)
             meta["runs"].append(dict(round=r, side=side, load_before=load, seconds=round(time.time() - t0, 1), benches=n))
             print(f"round {r} {side}: {n} benchmarks, load {load}, {time.time() - t0:.0f}s", flush=True)

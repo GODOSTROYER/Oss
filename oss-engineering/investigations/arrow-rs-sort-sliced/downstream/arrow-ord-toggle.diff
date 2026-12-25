@@ -1,0 +1,106 @@
+--- /tmp/claude-0/s/710034618274/scratchpad/sort_stock.rs	2026-12-25 01:03:56.813730505 +0000
++++ arrow-ord-toggle/src/sort.rs	2026-12-25 01:03:56.830386353 +0000
+@@ -547,6 +547,7 @@
+     limit: Option<usize>,
+ ) -> Result<UInt32Array, ArrowError> {
+     let keys: &PrimitiveArray<K> = dict.keys();
++    experiment::record(dict.values().len(), value_indices.len());
+     let rank = child_rank(dict.values().as_ref(), options)?;
+ 
+     // create tuples that are used for sorting
+@@ -568,14 +569,23 @@
+     options: SortOptions,
+     limit: Option<usize>,
+ ) -> Result<UInt32Array, ArrowError> {
+-    let rank = child_rank(array.values().as_ref(), options)?;
+     let offsets = array.value_offsets();
++    let first_ = offsets[0].as_usize();
++    let visible = offsets[array.len()].as_usize() - first_;
++    let (base, rank) = if experiment::option_a() {
++        experiment::record(visible, visible);
++        let values = array.values().slice(first_, visible);
++        (first_, child_rank(values.as_ref(), options)?)
++    } else {
++        experiment::record(array.values().len(), visible);
++        (0, child_rank(array.values().as_ref(), options)?)
++    };
+     let mut valids = value_indices
+         .into_iter()
+         .map(|index| {
+             let end = offsets[index as usize + 1].as_usize();
+             let start = offsets[index as usize].as_usize();
+-            (index, &rank[start..end])
++            (index, &rank[start - base..end - base])
+         })
+         .collect::<Vec<(u32, &[u32])>>();
+     Ok(sort_impl(options, &mut valids, &null_indices, limit, Ord::cmp).into())
+@@ -588,14 +598,37 @@
+     options: SortOptions,
+     limit: Option<usize>,
+ ) -> Result<UInt32Array, ArrowError> {
+-    let rank = child_rank(array.values().as_ref(), options)?;
+     let offsets = array.offsets();
+     let sizes = array.sizes();
++    let visible: usize = value_indices
++        .iter()
++        .map(|i| sizes[*i as usize].as_usize())
++        .sum();
++    let (base, rank) = if experiment::option_a() {
++        let (mut lo, mut hi) = (usize::MAX, 0);
++        for i in &value_indices {
++            let size = sizes[*i as usize].as_usize();
++            if size > 0 {
++                let start = offsets[*i as usize].as_usize();
++                lo = lo.min(start);
++                hi = hi.max(start + size);
++            }
++        }
++        let lo = lo.min(hi);
++        experiment::record(hi - lo, visible);
++        (lo, child_rank(array.values().slice(lo, hi - lo).as_ref(), options)?)
++    } else {
++        experiment::record(array.values().len(), visible);
++        (0, child_rank(array.values().as_ref(), options)?)
++    };
+     let mut valids = value_indices
+         .into_iter()
+         .map(|index| {
+-            let start = offsets[index as usize].as_usize();
+             let size = sizes[index as usize].as_usize();
++            if size == 0 {
++                return (index, &rank[0..0]);
++            }
++            let start = offsets[index as usize].as_usize() - base;
+             let end = start + size;
+             (index, &rank[start..end])
+         })
+@@ -5464,3 +5497,29 @@
+         assert!(indices.is_empty());
+     }
+ }
++
++/// Measurement scaffolding, not for upstream. `option_a` picks the path at run time;
++/// the counters record every List, ListView and Dictionary sort.
++#[doc(hidden)]
++pub mod experiment {
++    use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed};
++    static OPTION_A: AtomicBool = AtomicBool::new(false);
++    static CALLS: AtomicU64 = AtomicU64::new(0);
++    static RANKED: AtomicU64 = AtomicU64::new(0);
++    static VISIBLE: AtomicU64 = AtomicU64::new(0);
++    pub fn set_option_a(on: bool) {
++        OPTION_A.store(on, Relaxed)
++    }
++    pub(super) fn option_a() -> bool {
++        OPTION_A.load(Relaxed)
++    }
++    pub(super) fn record(ranked: usize, visible: usize) {
++        CALLS.fetch_add(1, Relaxed);
++        RANKED.fetch_add(ranked as u64, Relaxed);
++        VISIBLE.fetch_add(visible as u64, Relaxed);
++    }
++    /// (kernel calls, child elements ranked, child elements (or keys) visible); resets
++    pub fn take() -> (u64, u64, u64) {
++        (CALLS.swap(0, Relaxed), RANKED.swap(0, Relaxed), VISIBLE.swap(0, Relaxed))
++    }
++}

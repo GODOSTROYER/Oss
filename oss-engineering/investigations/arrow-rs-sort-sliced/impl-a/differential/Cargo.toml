@@ -1,0 +1,23 @@
+[package]
+name = "sort-sliced-differential"
+version = "0.0.0"
+edition = "2024"
+publish = false
+default-run = "differential"
+
+[workspace]
+
+# alloc_compare.sh rewrites `impl-a` to `bench` in a copy of this file to measure the baseline
+[dependencies]
+arrow-array  = { path = "/home/user/upstream/arrow-rs-wt/impl-a/arrow-array" }
+arrow-buffer = { path = "/home/user/upstream/arrow-rs-wt/impl-a/arrow-buffer" }
+arrow-ord    = { path = "/home/user/upstream/arrow-rs-wt/impl-a/arrow-ord" }
+arrow-schema = { path = "/home/user/upstream/arrow-rs-wt/impl-a/arrow-schema" }
+
+[profile.release]
+debug-assertions = true
+overflow-checks = true
+
+[[bin]]
+name = "differential"
+path = "src/main.rs"

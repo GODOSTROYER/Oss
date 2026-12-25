@@ -1,0 +1,12 @@
+OK Stats {
+    cases: 60000,
+    calls: 480000,
+    compacted: 40852,
+    null_keys: 37503,
+    null_values_referenced: 15833,
+    unused_values: 59085,
+    repeated_values: 48749,
+    out_of_range_null_keys: 2144376,
+    empty_rows: 6019,
+    all_null_keys: 19052,
+}

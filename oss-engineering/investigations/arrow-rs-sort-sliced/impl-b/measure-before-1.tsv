@@ -1,0 +1,49 @@
+input	rows	bytes	us
+List<i64> 4096-row slice	4096	18488648	34900.52
+ListView<i64> 4096-row slice	4096	18488648	34035.23
+ListView<i64> take 1/1	262144	26746184	56210.21
+ListView<i64> take 1/2	131072	22551880	42021.63
+ListView<i64> take 1/3	87381	21153768	41827.17
+ListView<i64> take 1/16	16384	18881864	37113.09
+ListView<i64> take 1/64	4096	18488648	35843.22
+ListView<i64> take 1/256	1024	18390344	34911.29
+List<i64> unsliced, 50% null rows hiding values	16384	1472888	1566.05
+List<i64> unsliced, 60% null rows hiding values	16384	1435880	1507.98
+List<i64> unsliced, 90% null rows hiding values	16384	1316024	1351.65
+List<i64> unsliced, 99% null rows hiding values	16384	1280336	1312.92
+List<bool> 4096-row slice	4096	3808960	1076.95
+ListView<bool> 4096-row slice	4096	3808960	1070.88
+ListView<bool> take 1/1	262144	12066496	26608.04
+ListView<bool> take 1/2	131072	7872192	12667.62
+ListView<bool> take 1/3	87381	6474080	9282.34
+ListView<bool> take 1/16	16384	4202176	2306.90
+ListView<bool> take 1/64	4096	3808960	1162.61
+ListView<bool> take 1/256	1024	3710656	855.04
+List<bool> unsliced, 50% null rows hiding values	16384	559676	644.81
+List<bool> unsliced, 60% null rows hiding values	16384	520724	544.87
+List<bool> unsliced, 90% null rows hiding values	16384	402188	158.82
+List<bool> unsliced, 99% null rows hiding values	16384	366356	60.44
+List<utf8> 4096-row slice	4096	25792288	126659.47
+ListView<utf8> 4096-row slice	4096	25792288	131167.80
+ListView<utf8> take 1/1	262144	34049824	158152.27
+ListView<utf8> take 1/2	131072	29855520	145604.67
+ListView<utf8> take 1/3	87381	28457408	141638.60
+ListView<utf8> take 1/16	16384	26185504	211043.53
+ListView<utf8> take 1/64	4096	25792288	150285.30
+ListView<utf8> take 1/256	1024	25693984	135085.23
+List<utf8> unsliced, 50% null rows hiding values	16384	1931420	4404.22
+List<utf8> unsliced, 60% null rows hiding values	16384	1894028	4343.57
+List<utf8> unsliced, 90% null rows hiding values	16384	1774820	4222.88
+List<utf8> unsliced, 99% null rows hiding values	16384	1739348	4122.89
+List<view> 4096-row slice	4096	33145936	65619.60
+ListView<view> 4096-row slice	4096	33145936	65283.85
+ListView<view> take 1/1	262144	41403472	86802.35
+ListView<view> take 1/2	131072	37209168	72425.10
+ListView<view> take 1/3	87381	35811056	69818.50
+ListView<view> take 1/16	16384	33539152	61624.72
+ListView<view> take 1/64	4096	33145936	61667.80
+ListView<view> take 1/256	1024	33047632	61579.32
+List<view> unsliced, 50% null rows hiding values	16384	2380340	2594.10
+List<view> unsliced, 60% null rows hiding values	16384	2340860	2532.25
+List<view> unsliced, 90% null rows hiding values	16384	2224364	2384.43
+List<view> unsliced, 99% null rows hiding values	16384	2188340	2282.52

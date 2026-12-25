@@ -1,0 +1,20 @@
+[package]
+name = "dict-sort-harness"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+arrow-array = { path = "/home/user/upstream/arrow-rs-wt/dict/arrow-array" }
+arrow-buffer = { path = "/home/user/upstream/arrow-rs-wt/dict/arrow-buffer" }
+arrow-ord = { path = "/home/user/upstream/arrow-rs-wt/dict/arrow-ord" }
+arrow-schema = { path = "/home/user/upstream/arrow-rs-wt/dict/arrow-schema" }
+arrow-select = { path = "/home/user/upstream/arrow-rs-wt/dict/arrow-select" }
+rand = "0.9"
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+debug = 1

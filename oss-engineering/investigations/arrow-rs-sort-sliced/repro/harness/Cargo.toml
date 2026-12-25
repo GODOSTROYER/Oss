@@ -1,0 +1,17 @@
+[package]
+name = "sort-sliced-repro"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+arrow-array  = { path = "/home/user/upstream/arrow-rs-wt/repro/arrow-array" }
+arrow-buffer = { path = "/home/user/upstream/arrow-rs-wt/repro/arrow-buffer" }
+arrow-ord    = { path = "/home/user/upstream/arrow-rs-wt/repro/arrow-ord" }
+arrow-schema = { path = "/home/user/upstream/arrow-rs-wt/repro/arrow-schema" }
+arrow-select = { path = "/home/user/upstream/arrow-rs-wt/repro/arrow-select" }
+
+[profile.release]
+debug = 1

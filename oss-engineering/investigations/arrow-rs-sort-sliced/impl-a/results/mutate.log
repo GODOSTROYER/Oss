@@ -1,0 +1,68 @@
+== list: end not rebased: test result: FAILED. 43 passed; 1 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.30s
+error: test failed, to rerun pass `-p arrow-ord --lib`
+test sort::tests::test_sort_sliced_list ... FAILED
+thread 'sort::tests::test_sort_sliced_list' (1630) panicked at arrow-ord/src/sort.rs:580:26:
+range end index 8 out of range for slice of length 7
+== list: neither offset rebased: test result: FAILED. 43 passed; 1 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.33s
+error: test failed, to rerun pass `-p arrow-ord --lib`
+test sort::tests::test_sort_sliced_list ... FAILED
+thread 'sort::tests::test_sort_sliced_list' (1941) panicked at arrow-ord/src/sort.rs:580:26:
+range end index 8 out of range for slice of length 7
+== list: range one short: test result: FAILED. 40 passed; 4 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.30s
+error: test failed, to rerun pass `-p arrow-ord --lib`
+test sort::tests::sort_list_equal ... FAILED
+test sort::tests::test_sort_list ... FAILED
+test sort::tests::test_sort_list_of_booleans ... FAILED
+test sort::tests::test_sort_sliced_list ... FAILED
+thread 'sort::tests::sort_list_equal' (2218) panicked at arrow-ord/src/sort.rs:580:26:
+range end index 6 out of range for slice of length 4
+--
+thread 'sort::tests::test_sort_list' (2247) panicked at arrow-ord/src/sort.rs:580:26:
+== list: range starts at child 0, still rebased: test result: FAILED. 43 passed; 1 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.35s
+error: test failed, to rerun pass `-p arrow-ord --lib`
+test sort::tests::test_sort_sliced_list ... FAILED
+thread 'sort::tests::test_sort_sliced_list' (2726) panicked at arrow-ord/src/sort.rs:5062:21:
+assertion `left == right` failed
+== view: start not rebased: test result: FAILED. 43 passed; 1 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.38s
+error: test failed, to rerun pass `-p arrow-ord --lib`
+test sort::tests::test_sort_sliced_list ... FAILED
+thread 'sort::tests::test_sort_sliced_list' (3119) panicked at arrow-ord/src/sort.rs:618:26:
+range start index 9 out of range for slice of length 5
+== view: range starts at child 0, still rebased: test result: FAILED. 43 passed; 1 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.36s
+error: test failed, to rerun pass `-p arrow-ord --lib`
+test sort::tests::test_sort_sliced_list ... FAILED
+thread 'sort::tests::test_sort_sliced_list' (3543) panicked at arrow-ord/src/sort.rs:5062:21:
+assertion `left == right` failed
+== view: last ignores size: test result: FAILED. 42 passed; 2 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.33s
+error: test failed, to rerun pass `-p arrow-ord --lib`
+test sort::tests::test_sort_list ... FAILED
+test sort::tests::test_sort_sliced_list ... FAILED
+thread 'sort::tests::test_sort_list' (3860) panicked at arrow-ord/src/sort.rs:618:26:
+range end index 4 out of range for slice of length 3
+--
+thread 'sort::tests::test_sort_sliced_list' (3865) panicked at arrow-ord/src/sort.rs:618:26:
+== view: first = last row, not min: test result: FAILED. 42 passed; 2 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.23s
+error: test failed, to rerun pass `-p arrow-ord --lib`
+test sort::tests::test_sort_list ... FAILED
+test sort::tests::test_sort_sliced_list ... FAILED
+thread 'sort::tests::test_sort_list' (4181) panicked at arrow-ord/src/sort.rs:616:25:
+attempt to subtract with overflow
+--
+thread 'sort::tests::test_sort_sliced_list' (4186) panicked at arrow-ord/src/sort.rs:616:25:
+== view: last = last row, not max: test result: FAILED. 43 passed; 1 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.32s
+error: test failed, to rerun pass `-p arrow-ord --lib`
+test sort::tests::test_sort_sliced_list ... FAILED
+thread 'sort::tests::test_sort_sliced_list' (4567) panicked at arrow-ord/src/sort.rs:618:26:
+range start index 4 out of range for slice of length 2
+== view: empty rows indexed by offset: test result: FAILED. 43 passed; 1 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.21s
+error: test failed, to rerun pass `-p arrow-ord --lib`
+test sort::tests::test_sort_sliced_list ... FAILED
+thread 'sort::tests::test_sort_sliced_list' (4895) panicked at arrow-ord/src/sort.rs:616:25:
+attempt to subtract with overflow
+== view: no guard for all-empty: test result: FAILED. 43 passed; 1 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.34s
+error: test failed, to rerun pass `-p arrow-ord --lib`
+test sort::tests::test_sort_sliced_list ... FAILED
+thread 'sort::tests::test_sort_sliced_list' (5231) panicked at arrow-ord/src/sort.rs:608:56:
+attempt to subtract with overflow
+ arrow-ord/src/sort.rs | 98 +++++++++++++++++++++++++++++++++++++++++++++++----
+ 1 file changed, 92 insertions(+), 6 deletions(-)

@@ -1,0 +1,18 @@
+[package]
+name = "slices"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+arrow-array = "=60.2.0"
+arrow-buffer = "=60.2.0"
+arrow-schema = "=60.2.0"
+arrow-select = "=60.2.0"
+stock = { package = "arrow-ord", version = "=60.2.0" }
+toggle = { package = "arrow-ord", path = "../arrow-ord-toggle" }
+
+[profile.release]
+debug = false
+
+[workspace]

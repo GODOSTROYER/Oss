@@ -1,0 +1,24 @@
+sort sliced list<i64>[4] to indices 2^12
+                        time:   [452.42 µs 455.15 µs 458.11 µs]
+                        change: [−99.000% −98.984% −98.971%] (p = 0.00 < 0.05)
+                        Performance has improved.
+sort list<i64>[4] to indices 2^12
+                        time:   [443.92 µs 446.25 µs 448.90 µs]
+                        change: [−7.0314% −4.3081% −1.8586%] (p = 0.00 < 0.05)
+                        Performance has improved.
+sort sliced list<i64>[0-8] nulls to indices 2^12
+                        time:   [409.31 µs 420.27 µs 433.96 µs]
+                        change: [−98.871% −98.839% −98.804%] (p = 0.00 < 0.05)
+                        Performance has improved.
+sort list<i64>[0-8] nulls to indices 2^12
+                        time:   [403.11 µs 409.51 µs 417.14 µs]
+                        change: [+4.7564% +5.9129% +7.3917%] (p = 0.00 < 0.05)
+                        Performance has regressed.
+sort sliced list_view<i64>[0-8] nulls to indices 2^12
+                        time:   [412.57 µs 422.76 µs 436.26 µs]
+                        change: [−98.847% −98.829% −98.806%] (p = 0.00 < 0.05)
+                        Performance has improved.
+sort list_view<i64>[0-8] nulls to indices 2^12
+                        time:   [393.75 µs 395.01 µs 396.56 µs]
+                        change: [+1.4989% +2.0893% +2.7043%] (p = 0.00 < 0.05)
+                        Performance has regressed.

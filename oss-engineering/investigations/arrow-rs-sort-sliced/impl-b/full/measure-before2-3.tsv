@@ -1,0 +1,181 @@
+input	rows	bytes	us
+full List<i64> len 0-7	1	188	0.17
+full ListView<i64> len 0-7	1	188	0.17
+full List<i64> len 0-7	8	792	0.32
+full ListView<i64> len 0-7	8	792	0.32
+full List<i64> len 0-7	64	7064	3.19
+full ListView<i64> len 0-7	64	7064	3.21
+full List<i64> len 0-7	4096	423468	406.79
+full ListView<i64> len 0-7	4096	423468	403.70
+full List<i64> len 0-7	65536	6695288	8959.15
+full ListView<i64> len 0-7	65536	6695288	9013.30
+full List<i64> len 1	1	108	0.16
+full ListView<i64> len 1	1	108	0.16
+full List<i64> len 1	8	472	0.21
+full ListView<i64> len 1	8	472	0.21
+full List<i64> len 1	64	3384	1.40
+full ListView<i64> len 1	64	3384	1.43
+full List<i64> len 1	4096	213048	153.55
+full ListView<i64> len 1	4096	213048	151.83
+full List<i64> len 1	65536	3407928	4073.23
+full ListView<i64> len 1	65536	3407928	4065.65
+full List<i64> len 0-63	1	428	0.22
+full ListView<i64> len 0-63	1	428	0.22
+full List<i64> len 0-63	8	6892	3.27
+full ListView<i64> len 0-63	8	6892	3.28
+full List<i64> len 0-63	64	43004	22.78
+full ListView<i64> len 0-63	64	43004	22.82
+full List<i64> len 0-63	4096	2699848	3427.42
+full ListView<i64> len 0-63	4096	2699848	3366.34
+full List<i64> len 0-63	65536	43376428	97093.96
+full ListView<i64> len 0-63	65536	43376428	93509.98
+full List<i64 constant> len 0-7	1	88	0.14
+full ListView<i64 constant> len 0-7	1	88	0.14
+full List<i64 constant> len 0-7	8	932	0.23
+full ListView<i64 constant> len 0-7	8	932	0.24
+full List<i64 constant> len 0-7	64	6724	1.43
+full ListView<i64 constant> len 0-7	64	6724	1.46
+full List<i64 constant> len 0-7	4096	416728	86.86
+full ListView<i64 constant> len 0-7	4096	416728	86.92
+full List<i64 constant> len 0-7	65536	6664808	2201.31
+full ListView<i64 constant> len 0-7	65536	6664808	2233.44
+full List<i64 constant> len 1	1	108	0.16
+full ListView<i64 constant> len 1	1	108	0.16
+full List<i64 constant> len 1	8	472	0.18
+full ListView<i64 constant> len 1	8	472	0.18
+full List<i64 constant> len 1	64	3384	0.43
+full ListView<i64 constant> len 1	64	3384	0.44
+full List<i64 constant> len 1	4096	213048	15.38
+full ListView<i64 constant> len 1	4096	213048	16.38
+full List<i64 constant> len 1	65536	3407928	385.73
+full ListView<i64 constant> len 1	65536	3407928	394.98
+full List<i64 constant> len 0-63	1	648	0.18
+full ListView<i64 constant> len 0-63	1	648	0.18
+full List<i64 constant> len 0-63	8	4412	0.53
+full ListView<i64 constant> len 0-63	8	4412	0.53
+full List<i64 constant> len 0-63	64	43544	8.63
+full ListView<i64 constant> len 0-63	64	43544	8.57
+full List<i64 constant> len 0-63	4096	2695988	926.97
+full ListView<i64 constant> len 0-63	4096	2695988	917.66
+full List<i64 constant> len 0-63	65536	43400068	27164.41
+full ListView<i64 constant> len 0-63	65536	43400068	28652.34
+full List<i64 sorted> len 0-7	1	108	0.16
+full ListView<i64 sorted> len 0-7	1	108	0.16
+full List<i64 sorted> len 0-7	8	892	0.20
+full ListView<i64 sorted> len 0-7	8	892	0.20
+full List<i64 sorted> len 0-7	64	6904	1.14
+full ListView<i64 sorted> len 0-7	64	6904	1.16
+full List<i64 sorted> len 0-7	4096	417108	96.26
+full ListView<i64 sorted> len 0-7	4096	417108	95.86
+full List<i64 sorted> len 0-7	65536	6700308	2775.18
+full ListView<i64 sorted> len 0-7	65536	6700308	2768.10
+full List<i64 sorted> len 1	1	108	0.16
+full ListView<i64 sorted> len 1	1	108	0.16
+full List<i64 sorted> len 1	8	472	0.18
+full ListView<i64 sorted> len 1	8	472	0.18
+full List<i64 sorted> len 1	64	3384	0.43
+full ListView<i64 sorted> len 1	64	3384	0.44
+full List<i64 sorted> len 1	4096	213048	15.21
+full ListView<i64 sorted> len 1	4096	213048	16.25
+full List<i64 sorted> len 1	65536	3407928	355.49
+full ListView<i64 sorted> len 1	65536	3407928	381.62
+full List<i64 sorted> len 0-63	1	828	0.20
+full ListView<i64 sorted> len 0-63	1	828	0.20
+full List<i64 sorted> len 0-63	8	6132	0.61
+full ListView<i64 sorted> len 0-63	8	6132	0.61
+full List<i64 sorted> len 0-63	64	41384	3.42
+full ListView<i64 sorted> len 0-63	64	41384	3.45
+full List<i64 sorted> len 0-63	4096	2726048	439.64
+full ListView<i64 sorted> len 0-63	4096	2726048	429.77
+full List<i64 sorted> len 0-63	65536	43357988	18662.49
+full ListView<i64 sorted> len 0-63	65536	43357988	19348.14
+full List<bool> len 0-7	1	116	0.17
+full ListView<bool> len 0-7	1	116	0.17
+full List<bool> len 0-7	8	428	0.22
+full ListView<bool> len 0-7	8	428	0.23
+full List<bool> len 0-7	64	3148	1.40
+full ListView<bool> len 0-7	64	3148	1.42
+full List<bool> len 0-7	4096	187676	277.78
+full ListView<bool> len 0-7	4096	187676	273.67
+full List<bool> len 0-7	65536	3015356	4758.72
+full ListView<bool> len 0-7	65536	3015356	4806.73
+full List<bool> len 1	1	104	0.17
+full ListView<bool> len 1	1	104	0.17
+full List<bool> len 1	8	344	0.19
+full ListView<bool> len 1	8	344	0.20
+full List<bool> len 1	64	2360	0.72
+full ListView<bool> len 1	64	2360	0.76
+full List<bool> len 1	4096	147512	29.99
+full ListView<bool> len 1	4096	147512	29.98
+full List<bool> len 1	65536	2359352	1083.27
+full ListView<bool> len 1	65536	2359352	1086.27
+full List<bool> len 0-63	1	120	0.17
+full ListView<bool> len 0-63	1	120	0.17
+full List<bool> len 0-63	8	1376	0.52
+full ListView<bool> len 0-63	8	1376	0.46
+full List<bool> len 0-63	64	10012	3.56
+full ListView<bool> len 0-63	64	10012	3.52
+full List<bool> len 0-63	4096	641300	800.09
+full ListView<bool> len 0-63	4096	641300	802.77
+full List<bool> len 0-63	65536	10348540	21130.64
+full ListView<bool> len 0-63	65536	10348540	20706.82
+full List<utf8> len 0-7	1	144	0.17
+full ListView<utf8> len 0-7	1	144	0.17
+full List<utf8> len 0-7	8	1124	0.76
+full ListView<utf8> len 0-7	8	1124	0.77
+full List<utf8> len 0-7	64	9244	8.55
+full ListView<utf8> len 0-7	64	9244	8.59
+full List<utf8> len 0-7	4096	538136	1040.11
+full ListView<utf8> len 0-7	4096	538136	1037.60
+full List<utf8> len 0-7	65536	8524608	26202.00
+full ListView<utf8> len 0-7	65536	8524608	26332.56
+full List<utf8> len 1	1	116	0.17
+full ListView<utf8> len 1	1	116	0.17
+full List<utf8> len 1	8	536	0.26
+full ListView<utf8> len 1	8	536	0.26
+full List<utf8> len 1	64	3896	2.43
+full ListView<utf8> len 1	64	3896	2.49
+full List<utf8> len 1	4096	245816	297.89
+full ListView<utf8> len 1	4096	245816	296.71
+full List<utf8> len 1	65536	3932216	7176.88
+full ListView<utf8> len 1	65536	3932216	7164.91
+full List<utf8> len 0-63	1	536	0.33
+full ListView<utf8> len 0-63	1	536	0.33
+full List<utf8> len 0-63	8	10952	12.21
+full ListView<utf8> len 0-63	8	10952	12.19
+full List<utf8> len 0-63	64	62920	95.46
+full ListView<utf8> len 0-63	64	62920	95.66
+full List<utf8> len 0-63	4096	3748420	11310.09
+full ListView<utf8> len 0-63	4096	3748420	10828.19
+full List<utf8> len 0-63	65536	59803444	389667.09
+full ListView<utf8> len 0-63	65536	59803444	381202.83
+full List<view> len 0-7	1	304	0.23
+full ListView<view> len 0-7	1	304	0.23
+full List<view> len 0-7	8	1644	0.80
+full ListView<view> len 0-7	8	1644	0.78
+full List<view> len 0-7	64	11068	5.53
+full ListView<view> len 0-7	64	11068	5.58
+full List<view> len 0-7	4096	657232	647.61
+full ListView<view> len 0-7	4096	657232	641.37
+full List<view> len 0-7	65536	10360792	13700.03
+full ListView<view> len 0-7	65536	10360792	13859.69
+full List<view> len 1	1	124	0.17
+full ListView<view> len 1	1	124	0.17
+full List<view> len 1	8	600	0.29
+full ListView<view> len 1	8	600	0.30
+full List<view> len 1	64	4408	1.97
+full ListView<view> len 1	64	4408	2.00
+full List<view> len 1	4096	278584	209.54
+full ListView<view> len 1	4096	278584	207.58
+full List<view> len 1	65536	4456504	5208.27
+full ListView<view> len 1	65536	4456504	5210.43
+full List<view> len 0-63	1	628	0.34
+full ListView<view> len 0-63	1	628	0.34
+full List<view> len 0-63	8	8988	4.27
+full ListView<view> len 0-63	8	8988	4.26
+full List<view> len 0-63	64	73492	44.21
+full ListView<view> len 0-63	64	73492	44.15
+full List<view> len 0-63	4096	4801444	5882.81
+full ListView<view> len 0-63	4096	4801444	5864.07
+full List<view> len 0-63	65536	76408264	172627.84
+full ListView<view> len 0-63	65536	76408264	175400.23

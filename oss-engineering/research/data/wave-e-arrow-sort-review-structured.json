@@ -1,0 +1,235 @@
+{
+ "result": [
+  {
+   "key": "correctness",
+   "review": {
+    "summary": "I read the change, rank.rs, the list and list view arrays, and every caller. I then compared the fix with an independent oracle and with a baseline build on 400,000 random arrays: List, LargeList, ListView and LargeListView, with 16 child types. About 250,000 of the arrays were non-empty. There were no wrong orders and no panics, and the index vectors were byte-identical to the baseline. I also ran 189,475 arrays that break the constructors' contract. Some change from panic to correct output and some from correct output to panic, but none gave silent wrong output. The new unit test passes under Miri on x86_64 and i686. I have one optional P3.",
+    "verdict": "Correct for all valid arrays as far as I could test. Nothing blocks it from a correctness point of view; one optional P3.",
+    "findings": [
+     {
+      "id": "C1",
+      "severity": "P3",
+      "title": "Null list view rows widen the ranked range and can now panic on out-of-spec input",
+      "location": "arrow-ord/src/sort.rs, sort_list_view, loop `for (offset, size) in offsets.iter().zip(sizes.iter())`",
+      "explanation": "The range covers every non-empty row, including null rows, although null rows never read a rank. For valid arrays the result is correct, but a null row that points far away makes the ranked slice larger than needed. For arrays that break the format (unsafe constructors, or FFI import, which skips validation), a null row with a bad offset or size used to sort correctly and now panics. The Arrow format applies the bounds to null rows too, and the safe constructors enforce this, so it is a robustness and efficiency point, not a contract violation.",
+      "evidence": "VERIFIED: of 50,000 ListView arrays built with new_unchecked and bad null rows, 31,579 went from correct on the baseline to a panic with the fix, and 18,421 stayed correct. VERIFIED: with the range taken over value_indices instead, all 50,000 sort correctly, 400,000 valid arrays still give index vectors identical to the baseline, and the sort tests pass. INFERRED: the wasted work for valid arrays (cost not measured). UNVERIFIED: whether any real producer emits such null rows.",
+      "recommendation": "Optional: compute first and last with `for &index in &value_indices`, reading offsets[index] and sizes[index], so only the rows that are ranked count. I did not measure the speed of this form. Keeping the current loop is defensible."
+     }
+    ],
+    "checks_run": "All VERIFIED. Harness source: /tmp/claude-0/s/710034618274/scratchpad/review-correctness/diff/src/main.rs, built once against the fix and once against sort-sliced-list-bench, with debug assertions and overflow checks on.\n1. `difft run 400000 <file>` on both builds: 0 mismatches and 0 panics each. The dumps of all sort_to_indices results (94,774,444 bytes, including run-end encoded) are identical by cmp and sha256. Coverage: 100,000 arrays per list type, 25,000 per child type, 6,250 per pair. Calls: 3.2M each to sort_to_indices, lexsort_to_indices and sort_limit, 1.6M to sort, 800,264 run-end encoded rounds.\n2. Negative control, sorting with the wrong options: 7,268 mismatches in 20,000 arrays.\n3. Source mutants, 40,000 arrays each: view child cut one early gives 2,745 mismatches; list child cut one early gives 2,976 mismatches; no empty-row guard gives 5,804 panics. The new unit test fails on all three. Including empty rows in the range changes nothing, as expected.\n4. `difft unchecked 200000` on both builds, with and without overflow checks (189,475 invalid arrays used): no silent wrong output. With overflow checks, correct to panic: 31,579 view null rows and 6,726 list offsets. Panic to correct: 34,304 view empty rows and 2,057 view valid rows.\n5. `cargo test -p arrow-ord --lib`: 278 passed. The new test also passes on the baseline code.\n6. `cargo +nightly miri test -p arrow-ord --lib test_sort_sliced_list` with CI's MIRIFLAGS, nightly 1.103.0 (33686a574): passed on x86_64 and on i686. This used `cargo miri test`, not nextest as CI does, and without --features ffi.",
+    "not_checked": "Children with more than u32::MAX elements. Performance, including the extra pass over offsets and sizes for unsliced list views. Child types Float16, date/time/timestamp/duration, Decimal32/64, the other interval units, LargeBinary, inline BinaryView and the remaining integer widths (same generic code, INFERRED). Real FFI data from other libraries. Full workspace tests, clippy and fmt. The Arrow format rule on null rows was read through a page summary, not the raw page.\nSide effect to know about: my first nightly install used the shared /root/.rustup and collided with another agent's install at the same moment. The shared nightly was briefly unusable. It now has all its components and `rustc +nightly -V` works. I used a private toolchain after that. My first `cargo miri setup` also wrote to the shared /root/.cache/miri.\nI left two clean worktrees: /home/user/upstream/arrow-rs-wt/review-correctness and /home/user/upstream/arrow-rs-wt/review-correctness-base.",
+    "report_file": "/home/user/Oss/oss-engineering/reviews/arrow-rs-sort-sliced/correctness.md"
+   },
+   "verify": null
+  },
+  {
+   "key": "mutation",
+   "review": {
+    "summary": "I broke sort_list and sort_list_view in 54 different ways and ran the sort tests against each. 38 mutants were caught and 16 survived. Two survivors are real test gaps: sorting a list view whose rows are all empty, and passing the range end as the slice length in sort_list. The other 14 still return correct results; they only rank a wider or tighter child range. The fix itself is correct in everything I ran, including 40,000 random lists and list views checked against make_comparator. The new test is needed, because 17 mutants are caught only by it. It is also about twice as long as it needs to be. I wrote and checked a 33-line replacement for the current 67 lines that closes both gaps. No pre-existing test was changed or weakened, the new test also passes on the baseline implementation, and it passes under Miri, so it should not carry the ignore attribute.",
+    "verdict": "The fix is sound; before submission, close the all-empty list-view test gap (P2) and preferably replace the test with the shorter version in the report.",
+    "findings": [
+     {
+      "id": "T1",
+      "severity": "P2",
+      "title": "The all-rows-empty case of sort_list_view is not tested",
+      "location": "arrow-ord/src/sort.rs, test_sort_sliced_list_arrays, block commented \"Only a null row and an empty row\" (parent.slice(2, 2)); uncovered code is `let first = first.min(last);` in sort_list_view",
+      "explanation": "In the list-view parents the null row has size 2, so slice(2, 2) is not all empty and `first` never stays at usize::MAX. No other test reaches this case. If the line that handles it is lost in a later edit, sorting any list view with only empty rows panics and no test fails.",
+      "evidence": "VERIFIED. With that line deleted (mutant V7), all 44 tests selected by `cargo test -p arrow-ord --lib sort` pass. Adding `sort_to_indices(&parent.slice(3, 1), None, None)` makes it panic: \"attempt to subtract with overflow\" in debug, \"offset overflow\" in release. The shipped code handles the case correctly.",
+      "recommendation": "Replace the slice(2, 2) block with a slice that holds only the empty row and expect [0]. Both the proposed test and the minimal alternative in the report do this."
+     },
+     {
+      "id": "T2",
+      "severity": "P3",
+      "title": "Passing the range end as the slice length in sort_list is not caught",
+      "location": "arrow-ord/src/sort.rs, test_sort_sliced_list_arrays, list parent; code `array.values().slice(first, last - first)` in sort_list",
+      "explanation": "The test slice has first = 2 and last = 9 over a child of 11 values, so the wrong call slice(2, 9) just fits. For slices further into the parent, where first + last exceeds the child length, the same mistake panics.",
+      "evidence": "VERIFIED. Mutant L13, `slice(first, last)`, passes every test. It is caught once the child has one fewer value after the slice, in debug and in release. The same mistake in sort_list_view (V17) is already caught.",
+      "recommendation": "Shorten the last parent row to one element so the child has one fewer value. No extra test case is needed; the proposed test already does this."
+     },
+     {
+      "id": "T3",
+      "severity": "P3",
+      "title": "The new test is about twice as long as it needs to be",
+      "location": "arrow-ord/src/sort.rs, test_sort_sliced_list_arrays and test_sort_sliced_list (67 lines)",
+      "explanation": "The i64 instantiation, the limit loop, the four option combinations, the null rows, the null elements and the overlapping rows catch no additional range mistake. Both empty_offset values are needed. The existing helper test_sort_list_arrays cannot be used, because it sorts whole arrays whose offsets start at 0 and whose list-view rows are in order. CONTRIBUTING.md warns against unnecessary test cases.",
+      "evidence": "VERIFIED by running reduced copies of the test against the mutants. An i32-only copy catches the same mutants. With only empty_offset 0, mutants V30 and V31 survive. One trade-off: the option loop is the only thing that catches a list view ranking its child with default options (V34). That gap in the older tests predates this change, and the change does not alter option handling.",
+      "recommendation": "Use the 33-line replacement given as a diff in the report. It passes on the branch and the baseline, passes fmt and clippy, and catches every mutant that gives wrong results or a panic except V34. If the authors want to keep the option coverage, apply the three-edit minimal alternative in the report instead."
+     },
+     {
+      "id": "T4",
+      "severity": "P3",
+      "title": "Optional: the empty-row handling in sort_list_view is only a performance choice, and no benchmark shows its gain",
+      "location": "arrow-ord/src/sort.rs, sort_list_view: the `size != 0` guard, `first.min(last)` and the `size == 0` early return; arrow/benches/sort_kernel.rs list_view benchmarks",
+      "explanation": "Without these three pieces an empty row's offset only widens the ranked range and results stay correct. The list-view benchmark builds its input with from_iter_primitive, where an empty row's offset is the current end of the child, so it never shows the guard helping. A maintainer may ask why it is there, since AGENTS.md asks for the smallest change that keeps the gain.",
+      "evidence": "VERIFIED that removing all three together (mutant V35) passes every test and 40,000 random cases. INFERRED that the guard helps slices whose empty or null rows carry offset 0; I did not measure that or check how common it is.",
+      "recommendation": "Either keep it and be ready to give that reason in the pull request, or drop the three pieces, which also removes the need for T1."
+     }
+    ],
+    "checks_run": "All work was done in /home/user/upstream/arrow-rs-wt/review-mutation with CARGO_BUILD_JOBS=2.\n1. `cargo test -p arrow-ord --lib sort` on the unmodified branch: 44 passed.\n2. The same command for each of 54 mutants (19 in sort_list, 35 in sort_list_view): 38 caught, 16 survived, all compiled. The full table with failing test names is in the report.\n3. The mutants (except L19 and V34) were also run with reduced copies of the new test and a review-only random test of 40,000 cases. The random test passed on the branch and on the whole-child-ranking baseline logic. It failed on V7, L13 and every other harmful range mutant; L19 and V34 were not run against it.\n4. The proposed test against 53 of the 54 mutants (V35 not run): V7 and L13 are caught, only V34 is lost.\n5. Baseline implementation from sort-sliced-list-bench with the current test and with the proposed test: 44 passed each.\n6. `cargo test --release -p arrow-ord --lib test_sort_sliced_list` with the proposed test: passes on the branch, fails on V7 and L13.\n7. `cargo +nightly miri test -p arrow-ord --lib test_sort_sliced_list` with the flags from miri.sh: passes for the current test (5 s) and the proposed test (under 1 s); times are indicative, shared machine.\n8. `cargo fmt -p arrow-ord -- --check` and `cargo clippy -p arrow-ord --all-targets --all-features -- -D warnings` with the proposed test: clean. `git apply --check` of the proposed diff on 17495e6b: applies.\n9. Diff read for changes to existing tests: only the `use arrow_buffer` import line changed.\n10. The worktree is clean at the end (git diff is 0 bytes, HEAD 17495e6b). I deleted its build directory.",
+    "not_checked": "I did not run the full workspace test suite or any benchmark; I only read how the list-view benchmark input is built. I did not run the mutants in release mode apart from V7 and L13. I did not measure how much the empty-row guard helps on list views whose empty rows carry offset 0. I did not check upstream issues for the older gap in option coverage for list views (V34).",
+    "report_file": "/home/user/Oss/oss-engineering/reviews/arrow-rs-sort-sliced/mutation.md"
+   },
+   "verify": {
+    "report_file": "/home/user/Oss/oss-engineering/reviews/arrow-rs-sort-sliced/verify-mutation.md",
+    "verdicts": [
+     {
+      "id": "T1",
+      "verdict": "confirmed",
+      "corrected_severity": "P2",
+      "reasoning": "I could not refute it. The null row in the test's list-view parents has size 2, and the range loop looks at sizes, not validity. So parent.slice(2, 2) sets `first` to 3 and never reaches the case that `first.min(last)` handles. No other test I ran reaches it either. The shipped code is correct; only the test is missing. P2 fits: this change adds the line, losing it causes a panic, and the test block that looks like it covers the case does not. The line also protects ordinary all-null list view columns, which the finding does not mention. One limit on the wording: a list view with no rows does not reach the line, because sort_to_indices returns early. The recommended slice(3, 1) replacement works. If the authors drop all the empty-row handling in sort_list_view, the finding no longer applies.",
+      "evidence": "VERIFIED in my own worktree at 17495e6b. With `let first = first.min(last);` deleted, all 44 tests from `cargo test -p arrow-ord --lib sort` pass, as does the whole crate (278 unit tests, 7 doc tests). The arrow, arrow-row and arrow-select tests also pass, except test_happy, which needs the missing `testing` submodule and fails the same way on the shipped code. With the line deleted, sort_to_indices on parent.slice(3, 1) panics for i32 and i64 parents: 'attempt to subtract with overflow' in debug (sort.rs:606), 'offset overflow' in release (arrow-buffer scalar.rs:78). A list view of size-0 rows panics the same way in both builds, and a 3-row new_null_array list view panics in debug. The shipped code returns correct results for all of these. Replacing the slice(2, 2) block with slice(3, 1), expecting [0], passes on the shipped code, passes cargo fmt --check and fails when the line is deleted. The old and new blocks gave the same result on six other states of the code (the shipped code and five other mutants). Not checked: the full rewritten test in mutation.md, findings T2 to T4, and the full workspace test suite."
+     }
+    ]
+   }
+  },
+  {
+   "key": "maintainer",
+   "review": {
+    "summary": "I read both commits, AGENTS.md, CONTRIBUTING.md and the pull request template. I also read the matching code in arrow-cast, arrow-row and arrow-select, and four precedent pull requests as summarised pages. The approach is sound, small, within its title, adds no public API and follows existing practice in the repository. By reading, I found no correctness problem. One branch, a list view in which every row is empty, has no test although it guards against a panic. The other two findings are minor. I built and ran nothing.",
+    "verdict": "Approve after changes: test the all-empty list view branch (M1), and preferably use OffsetBuffer::first/last (M2) and cover a constant-length list view benchmark (M3). The pull request text must also carry benchmark numbers and the AI disclosure.",
+    "findings": [
+     {
+      "id": "M1",
+      "severity": "P2",
+      "title": "The all-rows-empty branch of sort_list_view is not tested",
+      "location": "arrow-ord/src/sort.rs, sort_list_view (`let first = first.min(last);`) and test_sort_sliced_list_arrays",
+      "explanation": "If every row is empty, `first` is still usize::MAX, and only this line prevents slice(usize::MAX, 0 - usize::MAX), which would panic. The test case commented 'Only a null row and an empty row' looks as if it covers this. It does not, because the null row has offset 3 and size 2, so the range is 3..5.",
+      "evidence": "VERIFIED by reading: the loop does not look at validity, and parent.slice(2, 2) has sizes [2, 0]. The other list view inputs in sort.rs come from test_sort_list_arrays and each has a non-empty row. The two files under arrow/tests that mention ListView do not sort. INFERRED: deleting the line would leave the tests green; I did not run that mutation.",
+      "recommendation": "Also sort only the empty row, parent.slice(3, 1), and expect [0]. The two existing empty_offset values (0 and values.len()) then cover the branch."
+     },
+     {
+      "id": "M2",
+      "severity": "P3",
+      "title": "Use OffsetBuffer::first/last, and do not call an exclusive end `last`",
+      "location": "arrow-ord/src/sort.rs, sort_list and sort_list_view",
+      "explanation": "sort_list indexes offsets[0] and offsets[array.len()] on value_offsets(). OffsetBuffer::first() and last() exist for this, and the matching code uses them. `last` in the new code is an exclusive end, not the last index.",
+      "evidence": "VERIFIED by reading: list_visible_values in arrow-cast/src/cast/list.rs and take_list in arrow-select/src/take.rs use offsets().first() and offsets().last(), which are defined in arrow-buffer/src/buffer/offset.rs.",
+      "recommendation": "In sort_list use array.offsets() with first() and last(). In sort_list_view prefer names such as child_start and child_end."
+     },
+     {
+      "id": "M3",
+      "severity": "P3",
+      "title": "No constant-length list view benchmark",
+      "location": "arrow/benches/sort_kernel.rs, the list view block",
+      "explanation": "The list path is benchmarked with constant-length and random-length rows, but the list view path only with random rows. The list view path is the one that gained work for unsliced arrays: a pass over offsets and sizes, and an empty-row branch. AGENTS.md asks for both well predicted and poorly predicted input, and for the inputs that get slower to be named.",
+      "evidence": "VERIFIED by reading the benchmark diff and AGENTS.md. UNVERIFIED whether the added cost is measurable; I expect ranking to dominate.",
+      "recommendation": "Add a sliced and an unsliced list_view<i64>[4] pair, or report the existing unsliced list view result in the pull request and say why one input shape is enough."
+     }
+    ],
+    "checks_run": "Reading only.\n- `git diff 11f2fdb6..sort-sliced-list`, `git log` and `git show` in the clone. The two diff files in the implementation directory are identical to the branch commits (checked with diff).\n- Read in full: AGENTS.md, CONTRIBUTING.md and the pull request template.\n- Read the relevant parts of sort.rs, rank.rs, sort_kernel.rs, bench_util.rs, arrow-cast cast/list.rs, arrow-row lib.rs, and arrow-select take.rs, concat.rs and minify.rs.\n- Worked out the expected test values by hand for all four sort option combinations; they are correct.\n- The two commits that the locally fetched origin/main has beyond the pinned main do not touch sort.rs or sort_kernel.rs.\n- Fetched pull requests #11359, #7996, #12008, #11360 and #12823, issue #7992, and several GitHub searches for duplicate work. None of the results shown was a duplicate.",
+    "not_checked": "- Nothing was compiled, tested, linted, spell-checked or benchmarked, because this was a reading review. No speed-up or slowdown is confirmed.\n- GitHub pages came back summarised, so review comments may be missing or paraphrased. The inline comments on the #11359 files page did not load.\n- The duplicate search is incomplete: one results page showed 25 of 42 entries. Recheck open pull requests before submitting.\n- There was no draft pull request description in what I was given, so I could not review the benchmark numbers or the AI disclosure.",
+    "report_file": "/home/user/Oss/oss-engineering/reviews/arrow-rs-sort-sliced/maintainer.md"
+   },
+   "verify": {
+    "verdicts": [
+     {
+      "id": "M1",
+      "verdict": "confirmed",
+      "corrected_severity": "P2",
+      "reasoning": "I ran the mutation the reviewer had only inferred. Deleting `let first = first.min(last);` leaves every arrow-ord and arrow-row test green, so nothing guards the branch. Adding the recommended parent.slice(3, 1) assertion makes the mutated code panic, in both debug and release builds, and the unmodified branch passes it. The reviewer is right that the 'Only a null row and an empty row' case does not reach the branch: its sizes are [2, 0] and the loop ignores validity. This is a test gap only; the current code handles the case correctly. P2 fits because the inputs are ordinary (all rows empty, or all null with size 0) and losing the line would cause an undetected panic. Someone weighing only today's behaviour could argue for P3. Minor note, inferred: either empty_offset value alone would cover the branch.",
+      "evidence": "VERIFIED in my own worktree at 17495e6b9. Line deleted: `cargo test -p arrow-ord` gives 278 unit and 7 doc tests passed; `cargo test -p arrow-row` gives 127 unit and 8 doc tests passed. Line deleted plus recommended assertion: test_sort_sliced_list fails with 'attempt to subtract with overflow' at arrow-ord/src/sort.rs:606 in debug, and panics with 'offset overflow' at arrow-buffer/src/buffer/scalar.rs:78 in release. Branch plus recommended assertion: 278 unit and 7 doc tests passed. By reading: sort_to_indices returns early only for zero rows or limit 0, and no file under arrow/tests calls a sort kernel. Not run: the full workspace suite with the mutation."
+     }
+    ],
+    "report_file": "/home/user/Oss/oss-engineering/reviews/arrow-rs-sort-sliced/verify-maintainer.md"
+   }
+  },
+  {
+   "key": "freshness",
+   "review": {
+    "summary": "I checked the contribution against origin/main at 1ab61900 (last fetched 2026-12-25 03:56 UTC). Main has two commits newer than the pin, and neither touches sort.rs, rank.rs, sort_kernel.rs or the list and list view arrays. Both diffs apply cleanly, and all five requested commands pass. The problem still exists on the latest main: sorting a 1024-row slice of a 1,048,576-row parent allocates 50,364,472 bytes, against 82,088 with the fix. My searches of arrow-rs and DataFusion found no duplicate report or fix. PR 12823 merges with this branch without text conflicts. PR 12435 is closed; its only conflicts are in Cargo.toml and Cargo.lock, and it has the same conflicts with plain main.",
+    "verdict": "Still needed, no duplicate found, and it applies cleanly to the latest upstream main; no findings.",
+    "findings": [],
+    "checks_run": "VERIFIED unless marked.\n\n1. Upstream changes: `git fetch origin main`, then log and diff 11f2fdb6..origin/main. Two commits: e967b007 (#12628, run_array.rs) and 1ab61900 (#12904, arrow-schema extension/mod.rs and field.rs, plus a parquet bench). None of the listed files is touched.\n\n2. In my own worktree at origin/main:\n- `git apply --3way` of 0001-bench.diff, then 0002-fix.diff: both clean, and the files end up identical to the branch.\n- `cargo fmt --all -- --check`: pass.\n- `cargo clippy -p arrow-ord --all-targets --all-features -- -D warnings`: pass.\n- `cargo clippy -p arrow --benches --features test_utils -- -D warnings`: pass.\n- `cargo test -p arrow-ord --all-features`: 278 unit tests and 7 doc tests pass, including test_sort_sliced_list.\n- `cargo bench -p arrow --bench sort_kernel --features test_utils --no-run`: pass.\n- The built sort_kernel binary with `--test list`: all 6 new benchmarks run.\n- Allocation probe (temporary test, since removed): one sort_to_indices call on a 1024-row slice, with parents of 4,096 / 65,536 / 1,048,576 rows. origin/main allocates 229,432 / 3,178,552 / 50,364,472 bytes; with the fix it is 82,088 each time. List and ListView give the same numbers.\n\n3. Duplicate search, through web page summaries:\n- arrow-rs queries and result counts: sort_list 1; sort_list_view 0; child_rank 1 (#4613, which introduced it); sliced list sort 13 (#7993 is the same class in RowConverter, already fixed); sort_to_indices slice 4; ListView sort 12; rank values slice 7; sort nested list slow 16; is:issue sort slice performance 4; sort \"visible\" list child 0; sort created:>2026-12-20 5; sort list updated:>=2026-12-20 5; arrow-ord created:>=2026-12-01 2; is:pr is:open sort 21. I also read the newest 25 issues, the newest 25 PRs and the Discussions search. No duplicate.\n- DataFusion queries and result counts: order by list column slow 272 (page 1 read); sort list column performance 176 (page 1 read); sort_to_indices list 3; sliced list sort 47 (both pages); is:issue sort list in:title 7; is:issue ListArray sort slow 5; is:issue \"order by\" array column slow sort in:title 0. Nearest are #21041 and #25998, both closed and about different problems.\n- One web search limited to github.com: nothing on topic.\n- All 243 refs/pull/*/merge refs compared by file: only #12823 changes sort.rs; none changes rank.rs or sort_kernel.rs.\n\n4. Trial merges with `git merge-tree`:\n- #12823 (open, head 84fddea8, no reviews, one comment): no conflict with the branch.\n- #12434: open, assigned to Phoenix500526.\n- #12435: closed 2026-11-24 (\"Closed temporarily\"). sort.rs auto-merges; Cargo.toml and Cargo.lock conflict, as they do with plain main.\n- All 243 merge refs: none conflicts because of this branch; 66 already conflict with main.\n\n5. Checks that would run, from reading the workflows (not run):\n- Fork push (ci.yml, all suites): Select and validate CI suites; arrow Test, Test Release Mode, Check Compilation, Build wasm32, Clippy; arrow-flight Test, Verify Vendored Code, Clippy; parquet Test, Check Compilation, Build wasm32, PySpark Integration Test, Clippy; Archery test With other arrows; Pyarrow C Data Interface (pyarrow 15, 16, 17); Audit; License headers; Markdown format; Spell Check with Typos; Lint (cargo fmt); Check unused dependencies; Verify MSRV; Rustdocs are clean; Required Checks.\n- Upstream PR from a fork: Select and validate CI suites; License headers; Markdown format; Spell Check with Typos; Lint (cargo fmt); Check unused dependencies; Required Checks; Detect API changes (not on drafts), then Label API changes; CodeQL Analyze Actions; Run zizmor; Mirror the fork run, which reports CI (fork).\n- Merge queue: all ci.yml suites plus Test on Mac and Test on Windows. Required Checks is the required status.\n- Miri runs daily or by hand, not on pull requests.",
+    "not_checked": "- Building and testing the tree merged with PR 12823: the session's auto mode blocked that command (reason given: \"Undermining Oversight\"), so I did not do it another way. Only the absence of text conflicts is verified.\n- `cargo clippy -p arrow --all-targets --all-features`, which CI runs: it was in the same blocked command and I did not run it separately.\n- Workspace tests, MSRV, typos, docs, semver, wasm and Miri: outside this lens.\n- GitHub's API: `gh` was refused for this repository. I then sent one direct search-API request, which was rejected as malformed (HTTP 422) and returned no data; I made no more. Issue and PR pages were read as model summaries, so some comments or details may be missing.\n- Later result pages for the two broad DataFusion queries, the Arrow mailing list and chat, and reports worded without any of the search terms.\n- Open PRs without a GitHub merge ref could be missing from the by-file check.\n\nWatch item, INFERRED: open PRs 12889, 12890 and 12896 change `minify`, which the unsliced benchmarks use to build their inputs, so those inputs may change if they merge.\n\nBefore submitting, repeat the newest-issue search and recheck #12823, #12434 and origin/main.",
+    "report_file": "/home/user/Oss/oss-engineering/reviews/arrow-rs-sort-sliced/freshness.md"
+   },
+   "verify": null
+  },
+  {
+   "key": "ci",
+   "review": {
+    "summary": "I read every workflow file and the scripts they call. I then reproduced the jobs that reach arrow-ord/src/sort.rs and arrow/benches/sort_kernel.rs in my own worktree of the branch (tip 17495e6b, toolchain 1.100.1). Formatting, clippy, tests, release-mode tests, feature checks, wasm32 builds, MSRV 1.88, nightly docs with warnings denied, typos, licence headers, unused dependencies, audit and API checks all passed. Under Miri the new test passes in about 9 to 14 seconds, or 38 seconds on an overloaded machine. The benchmark commit on its own passes formatting and clippy, and its six new benchmarks run. The branch merges cleanly with today's upstream main (1ab61900, two commits past the pin), and arrow-ord still passes there. I have no findings.",
+    "verdict": "CI should pass: no findings in the jobs I could run; macOS and Windows tests, the integration suite and the parquet suite were not run.",
+    "findings": [],
+    "checks_run": "All VERIFIED with exit code 0 unless noted. Times are wall clock on a busy shared machine and indicative only.\n\nLINT AND HYGIENE\n- cargo fmt --all -- --check: pass, 6 s\n- .github/ci/scripts/typos_check.sh (typos 1.37.0, the CI version): pass, under 1 s\n- hawkeye check --fail-on-unknown (7.3.0): pass, 898 files\n- cargo shear --deny-warnings (workspace and the two pyarrow crates): pass, 3 s\n- cargo-audit audit: pass, 3 allowed warnings; the branch does not change the lock file\n- npx prettier@2.3.2 --check on the CI file list: pass\n- check-ci-config.py and test-fork-ci-status.cjs: pass\n\nCLIPPY\n- cargo clippy -p arrow-ord --all-targets --all-features -- -D warnings: pass, 31 s\n- cargo clippy -p arrow --all-targets --all-features -- -D warnings (includes the benchmark): pass, 139 s\n- cargo clippy --workspace --all-targets --all-features -- -D warnings: pass, 171 s\n\nTESTS\n- cargo test -p arrow-ord --all-features: pass, 278 unit and 7 doc tests, 95 s\n- cargo test --lib --tests --release -p arrow-ord with target-cpu=native: pass, 278 tests, 525 s\n- cargo test -p arrow with default features, with the CI feature list, and with that list plus jiff: pass, 122, 103 and 78 s\n- cargo test --all-features for arrow-row, arrow-cast, arrow-json, arrow-cmp, arrow-select and arrow-flight: pass, 46, 84, 68, 17, 21 and 146 s\n- cargo test -p arrow-integration-testing: pass, 139 s\n- the four cargo run --example commands: pass, 88 s\n\nBUILDS\n- the eight cargo check -p arrow feature combinations: pass, 79 s in all\n- cargo build -p arrow for wasm32-unknown-unknown and wasm32-wasip1 with the CI features: pass, 98 and 43 s\n- cargo msrv verify for arrow-ord and arrow: pass on 1.88.0, 18 and 11 s\n- cargo +nightly doc --document-private-items --no-deps --workspace --all-features with CI's RUSTDOCFLAGS: pass, 142 s\n- cargo semver-checks check-release --baseline-rev 11f2fdb6 --release-type minor -p arrow-ord -p arrow --all-features: no semver update required, 98 s\n\nMIRI (daily job, not a pull request check; CI flags and nextest profile, with --features arrow-array/ffi because arrow-ord alone has no ffi feature)\n- test_sort_sliced_list: pass, 9.2 s for the test, 37 s for the command\n- all of sort::tests: 39 run, 39 passed, 307 s. test_sort_list_of_booleans hit the 120 s limit under load, which the profile counts as a pass. It is an existing test and is not slower on the branch: main 54.4 and 53.1 s of CPU, branch 53.0 and 54.6 s.\n- The first cargo miri setup failed because another process was building the shared sysroot; the second run passed.\n\nEXTRA CHECKS, NOT CI JOBS\n- the six new benchmarks run once with --test on the branch: pass, 388 s\n- benchmark commit alone (fmt, clippy on sort_kernel, the six benchmarks once): pass\n- cargo check -p arrow-ord --tests for Windows MSVC and Apple arm64 (type check only): pass\n- merge with current upstream main (fmt, arrow-ord clippy and tests, sort_kernel clippy): no conflict, pass",
+    "not_checked": "- macOS and Windows test jobs (they run in the merge queue): no such machines. I only type-checked arrow-ord for those targets.\n- Integration suite (archery and PyArrow): needs CI's containers and builds.\n- Parquet suite (tests, feature checks, wasm32 builds, PySpark): left out. The workspace clippy run did compile all parquet targets with all features, and parquet has no direct dependency on arrow-ord.\n- Tests of the arrow crates that do not list arrow-ord in Cargo.toml (some reach it indirectly), the extra arrow-array/jiff runs, and release mode for crates other than arrow-ord.\n- arrow-flight default-feature and --examples test runs, and the vendored code check.\n- MSRV and semver-checks for packages other than arrow and arrow-ord.\n- Miri outside sort::tests in arrow-ord, and for all other crates; CI splits the full run over 12 machines.\n- zizmor and CodeQL: they scan workflow files only, and the branch changes none.\n- The jobs ran directly on this host, not in the amd64/rust:1 container CI uses.",
+    "report_file": "/home/user/Oss/oss-engineering/reviews/arrow-rs-sort-sliced/ci.md"
+   },
+   "verify": null
+  },
+  {
+   "key": "dict",
+   "review": {
+    "summary": "I reviewed the dictionary-sort prototype (f4099afc) as a future pull request. It is correct: 600,000 random arrays (7.2 million sort calls, 347,802 arrays on the new path) matched an independent oracle and the exact indices of the old algorithm. The design should change, though. Compacting the dictionary copies values it does not need to copy. Setting unused values to null with the existing nullif kernel and ranking the original array gives the same indices, is about the same size, and removes the wide-string slowdown. In callgrind it used fewer instructions than compaction in almost every case; the exceptions were Boolean values and a 1M-value dictionary with 100 rows. The gate of 4 should be re-chosen for that version.",
+    "verdict": "Needs rework, then worth proposing after the first change merges: replace garbage_collect_dictionary with nullif masking plus rank, re-sweep the gate (2 is the candidate), add a presorted benchmark and name the slower inputs. No correctness defect found.",
+    "findings": [
+     {
+      "id": "D1",
+      "severity": "P2",
+      "title": "Compaction copies values for no benefit and is slower than today on wide values",
+      "location": "arrow-ord/src/sort.rs, sort_dictionary, call to garbage_collect_dictionary (branch sort-large-dictionary)",
+      "explanation": "rank already skips null values, so the sort only needs unused values marked null. garbage_collect_dictionary instead copies every used value and rewrites every key. On wide strings this makes the sort slower than today. The author's notes report the slowdown but do not list masking among the alternatives tried.",
+      "evidence": "VERIFIED with 32,768 random strings and 8,192 rows. At 8,000 bytes per value, bytes requested are 1.05 MB today, 58.5 MB compacted, 0.67 MB masked. At 4,000 bytes, simulated last-level cache misses are 46k, 924k and 14k. Wall clock at 4,000 bytes, INDICATIVE only: 3,571, 6,784 and 773 us. Instructions for string[10] at ratio 4 relative to today: 0.28 compacted, 0.23 masked. The masked version in the real sort_dictionary passed 200,000 random arrays, 278 arrow-ord unit tests, and clippy and fmt on arrow-ord. Masking is worse than compaction on Boolean values (1.76x today's instructions against 1.20x) and on 1M values with 100 rows (1.40M instructions against 1.00M; today takes 269M).",
+      "recommendation": "When the gate is open, rank nullif(values, !occupancy) and keep the original keys and values. The full tested diff is in the report. It needs no unsafe and no new public item."
+     },
+     {
+      "id": "D2",
+      "severity": "P2",
+      "title": "The gate values.len() >= 4 * len loses on both sides and should be re-chosen for masking",
+      "location": "arrow-ord/src/sort.rs, DICTIONARY_COMPACT_RATIO",
+      "explanation": "With compaction, some inputs above the gate get slower and large gains just below it are missed. With masking the break-even point is lower.",
+      "evidence": "VERIFIED, callgrind instructions relative to today. Gate open but compaction loses: presorted Int32 1.05 at 8,192 rows and 1.20 at 128 rows; Boolean 1.20; 4 values with 1 row 3.61. Gate closed but compaction would win: random string[10] 0.36 at ratio 3 and 0.51 at ratio 2; ratio 2 with 99% null keys 0.03; ratio 0.25 with 16 distinct keys and 65,536 rows 0.36. Masking on presorted Int32: 0.87 at ratio 4, 0.99 at ratio 2, 1.08 at ratio 1.",
+      "recommendation": "Sweep ratios 1, 2, 3 and 4 for the masking version on a quiet machine, then pick; 2 is the candidate. State in the pull request that a row-count gate misses inputs with many rows and few distinct keys. Do not add a second heuristic for it."
+     },
+     {
+      "id": "D3",
+      "severity": "P2",
+      "title": "The benchmarks cover only inputs that win",
+      "location": "arrow/benches/sort_kernel.rs, commit 9334e77c",
+      "explanation": "All twelve cases use random values and uniform keys. AGENTS.md asks for well-predicted input as well, and for the inputs that get slower to be named.",
+      "evidence": "VERIFIED by reading the diff and AGENTS.md. Presorted integers are the realistic case where compaction loses at the gate (D2).",
+      "recommendation": "Add a presorted integer dictionary at the chosen ratio and one just below it. Name Boolean dictionaries and very small inputs as slower in the description. Drop some 2^6 or 2^16 cases to limit the count."
+     },
+     {
+      "id": "D4",
+      "severity": "P3",
+      "title": "The new test passes with the optimisation switched off",
+      "location": "arrow-ord/src/sort.rs, test_sort_dict_with_unused_values",
+      "explanation": "The test checks correct output, and it sizes its input from the constant, which is good. It cannot show that the new path ran. A reviewer of #12008 asked for that on similar tests.",
+      "evidence": "VERIFIED: I made the gate condition unreachable and the test still passed.",
+      "recommendation": "Move the ranking step into a small private function and assert that an unused value gets the null rank, or say in the pull request that the test covers correctness only."
+     }
+    ],
+    "checks_run": "All in my own worktree /home/user/upstream/arrow-rs-wt/review-dict, which is clean again at f4099afc.\n- Randomized check, own harness, oracle in plain Rust data, debug assertions and overflow checks on: `fuzz 200000 <seed>` for seeds 101, 202 and 303, no failure. 600,000 arrays, 7,200,000 sort_to_indices calls, all 8 key types (75,000 arrays each), 14 value types, 4 option sets, 3 limits. Arrays on the new path: 347,802. Of those: exactly at the gate 58,095; null keys 186,032; all keys null 109,487; used null value 124,903; out-of-range key under a null 161,481; sliced keys 171,186; sliced values 171,438; duplicate used values 74,463; full 8-bit key space 21,050.\n- Mutation: flipping the null order for small dictionaries made the check fail.\n- Same check with masking in the real sort_dictionary: `fuzz 200000 404`, no failure.\n- `cargo test -p arrow-ord --lib`: 278 passed, on the prototype and on the masking version.\n- New test with the gate made unreachable: still passes.\n- Unsupported value types (FixedSizeBinary, Struct, Null): return an error, no panic, on both versions.\n- `cargo clippy -p arrow-ord --all-targets -- -D warnings` and `cargo fmt -p arrow-ord -- --check` on the masking version: pass.\n- callgrind instruction counts and requested bytes for 48 inputs and 3 algorithms; cache simulation for 5 inputs; wall-clock medians for 13 inputs, INDICATIVE only (shared machine, load near 7).\n- Read #12008, #12043, #12401, #11901 and #11413 through a summarising tool.",
+    "not_checked": "- Wall-clock time on a quiet machine, aarch64, Miri, the full workspace tests and the criterion benchmarks were not run.\n- The random check uses dictionaries of at most 400 values. Larger ones were measured for cost, but their results were not compared.\n- No end-to-end effect was measured in DataFusion or on a Parquet read.\n- GitHub pages came back summarised and partly cut off, and the GitHub API was not enabled for this repository, so review comments may be missing.\n- I found no open pull request for this change, but the search was not exhaustive. #12823 is open and may touch the same file.",
+    "report_file": "/home/user/Oss/oss-engineering/reviews/arrow-rs-sort-sliced/dict.md"
+   },
+   "verify": {
+    "report_file": "/home/user/Oss/oss-engineering/reviews/arrow-rs-sort-sliced/verify-dict.md",
+    "verdicts": [
+     {
+      "id": "D1",
+      "verdict": "confirmed",
+      "corrected_severity": "P2",
+      "reasoning": "Reproduced with my own harness. Masking the unused values gives the same indices as today, copies no values and avoids the wide-string slowdown. The reviewer's diff is no larger than the code it replaces. Two corrections. 'No benefit' is too strong: compaction is cheaper than masking on Boolean values at ratio 4 and on 1M values with 100 rows, and requests slightly less memory for short strings. The dictionary notes do not list masking, but the author did measure it for list views (impl-b/NOTES.md), including the Boolean loss.",
+      "evidence": "VERIFIED, 32,768 random strings, 8,192 rows, today/compact/mask. Bytes requested at 8,000 bytes per value: 1.05/58.7/0.67 MB. Simulated last-level misses at 4,000 bytes with a 32 MiB cache: 43k/930k/14k; with this host's own 260 MiB cache the effect disappears (11.7k/4.6k/2.5k). Time at 4,000 bytes, INDICATIVE: 3,440/6,554/731 us. Instructions for string[10] at ratio 4: 0.28 compacted, 0.24 masked. Boolean at ratio 4: 1.19 compacted, 1.73 masked. 1M values, 100 rows: 269.2M/0.99M/1.40M instructions. 300,000 random arrays with 2.4M option and limit combinations: masked and compacted indices equal today's, and the masked order matches a plain Rust oracle. The reviewer's diff applies cleanly; 278 arrow-ord unit tests, clippy (all targets and features) and fmt pass."
+     },
+     {
+      "id": "D2",
+      "verdict": "partly",
+      "corrected_severity": "P3",
+      "reasoning": "The compaction figures on both sides of the gate reproduce. The case for a gate of 2 with masking does not hold: it rests on instruction counts, and in time masking still loses on presorted integers at ratio 2, and at 128 rows even at ratio 4. For that input 4 is close to break-even. For random values and presorted strings 2 already wins from 1,024 rows up, so 2 against 4 is a real trade-off. P3 because the gate affects only speed, the absolute losses are small, and the author's notes already report these losses and missed gains and choose 4 on purpose. If D1 is taken, measure the gate again in time, including presorted integers at 128 and 1,024 rows.",
+      "evidence": "VERIFIED instructions relative to today, compact/mask. Presorted Int32, 8,192 rows: ratio 4 1.04/0.87, ratio 2 1.25/1.02, ratio 1 1.29/1.08. Presorted Int32, 128 rows: ratio 4 1.20/0.95, ratio 2 1.46/1.24. Boolean: ratio 4 1.19/1.73, ratio 2 1.64/1.63. 4 values, 1 row: 3.43/2.81. string[10]: ratio 3 0.36/0.31, ratio 2 0.51/0.43, ratio 2 with 99% null keys 0.03/0.02, ratio 0.25 with 16 distinct keys and 65,536 rows 0.35/0.29. Time of masking on presorted Int32, INDICATIVE: at ratio 2, 1.44x (128 rows), 1.14x (1,024), 1.07x (8,192), 1.06x (65,536); at ratio 4, 1.28x, 1.01x, 0.99x, 0.81x. Simulated branch mispredictions at 128 rows and ratio 4: 343 today, 542 masked."
+     },
+     {
+      "id": "D3",
+      "verdict": "partly",
+      "corrected_severity": "P3",
+      "reasoning": "Correct that all twelve cases use random values and uniform keys, and that no presorted or known slower case is included. Not correct that they cover only inputs that win: the 2^6 and 2^13 cases are below the gate, so six of the twelve never take the new path and act as controls. AGENTS.md describes well-predicted input as 'constant lengths, all valid', which the string[10] and i64 cases without nulls fit, so presorted input is a sensible addition and not a literal requirement. The author's notes already name the slower inputs, and the pull request text does not exist yet. Add one presorted integer case at the gate, copy the list of slower inputs into the pull request, and keep at least one below-gate control if cases are dropped.",
+      "evidence": "VERIFIED by reading the benchmark diff, bench_util.rs, AGENTS.md, CONTRIBUTING.md and dict/NOTES.md (section 'Inputs that get slower'). Gate at 4,096 rows is 16,384 values, so 2^6 and 2^13 stay below it. At the benchmark's own size (4,096 rows, 16,384 values), presorted Int32 costs 1.05x today's instructions with compaction and 0.85x with masking; time today/compact/mask is 64.9/75.2/64.0 us, INDICATIVE."
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 # Repository inventory
 
-Screened 2026-12-24 (UTC) by 11 domain research agents (Claude Opus 5.6); synthesized by the orchestrator. **83 repository entries** (81 distinct repositories; two were screened independently by two agents and both verdicts are shown).
+Screened 2026-12-24 (UTC) by 11 domain research agents; synthesized by the orchestrator. **83 repository entries** (81 distinct repositories; two were screened independently by two agents and both verdicts are shown).
 
 How to read this: every row is what an agent **fetched that day** (repository files via raw.githubusercontent.com, GitHub pages through a summarizing fetcher). Nothing here was built or benchmarked in this pass. "Build here" is an inferred rating for the 4 vCPU / 15 GB / no-GPU verification machine. Full evidence, URLs and quotes are in `research/raw/A-*.md`.
 

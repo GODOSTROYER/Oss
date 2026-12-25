@@ -1,5 +1,5 @@
 diff --git a/arrow/benches/sort_kernel.rs b/arrow/benches/sort_kernel.rs
-index 5a220ae9..e68c175f 100644
+index 5a220ae9d..95cec76d4 100644
 --- a/arrow/benches/sort_kernel.rs
 +++ b/arrow/benches/sort_kernel.rs
 @@ -8,8 +8,8 @@ use criterion::Criterion;
@@ -13,22 +13,31 @@ index 5a220ae9..e68c175f 100644
  use arrow::util::bench_util::*;
  use arrow::{array::*, datatypes::Float32Type};
  use arrow_ord::rank::rank;
-@@ -182,6 +182,42 @@ fn add_benchmark(c: &mut Criterion) {
+@@ -182,6 +182,51 @@ fn add_benchmark(c: &mut Criterion) {
          b.iter(|| bench_sort_to_indices(&arr, None))
      });
  
-+    let arr = ListArray::from(create_primitive_fixed_size_list_array::<Int64Type>(
++    let list = ListArray::from(create_primitive_fixed_size_list_array::<Int64Type>(
 +        2usize.pow(18),
 +        0.0,
 +        0.0,
 +        4,
 +    ));
-+    let sliced = arr.slice(2usize.pow(17), 2usize.pow(12));
++    let sliced = list.slice(2usize.pow(17), 2usize.pow(12));
 +    c.bench_function("sort sliced list<i64>[4] to indices 2^12", |b| {
 +        b.iter(|| bench_sort_to_indices(&sliced, None))
 +    });
 +    let arr = minify(&sliced).unwrap();
 +    c.bench_function("sort list<i64>[4] to indices 2^12", |b| {
++        b.iter(|| bench_sort_to_indices(&arr, None))
++    });
++
++    let sliced = ListViewArray::from(list).slice(2usize.pow(17), 2usize.pow(12));
++    c.bench_function("sort sliced list_view<i64>[4] to indices 2^12", |b| {
++        b.iter(|| bench_sort_to_indices(&sliced, None))
++    });
++    let arr = minify(&sliced).unwrap();
++    c.bench_function("sort list_view<i64>[4] to indices 2^12", |b| {
 +        b.iter(|| bench_sort_to_indices(&arr, None))
 +    });
 +

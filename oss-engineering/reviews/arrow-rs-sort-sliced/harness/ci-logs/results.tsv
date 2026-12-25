@@ -1,0 +1,57 @@
+fmt	rc=0	6s	cargo fmt --all -- --check
+typos	rc=0	0s	.github/ci/scripts/typos_check.sh
+shear	rc=0	2s	cargo shear --deny-warnings
+shear-pt	rc=0	0s	cargo shear --deny-warnings arrow-pyarrow-testing
+shear-pit	rc=0	1s	cargo shear --deny-warnings arrow-pyarrow-integration-testing
+audit	rc=0	5s	cargo-audit audit
+ciconfig	rc=0	1s	python3 .github/ci/scripts/check-ci-config.py
+forkstatus	rc=0	1s	node --test .github/ci/scripts/test-fork-ci-status.cjs
+prettier	rc=0	3s	npx --yes prettier@2.3.2 --check {arrow,arrow-flight,dev,arrow-integration-testing,parquet}/**/*.md README.md CODE_OF_CONDUCT.md CONTRIBUTING.md
+clippy-ord	rc=0	31s	cargo clippy -p arrow-ord --all-targets --all-features -- -D warnings
+clippy-arrow	rc=0	139s	cargo clippy -p arrow --all-targets --all-features -- -D warnings
+test-ord	rc=0	95s	cargo test -p arrow-ord --all-features
+miri-setup	rc=1	102s	cargo miri setup
+miri-new-test	rc=101	87s	cargo miri nextest run -p arrow-ord --features ffi --no-fail-fast -E "test(sort_sliced_list)"
+test-ord-release	rc=0	525s	RUSTFLAGS="$RUSTFLAGS -C target-cpu=native" cargo test --lib --tests --release -p arrow-ord
+miri-list	rc=0	207s	cargo miri nextest run -p arrow-ord --no-fail-fast -E "test(list)"
+hawkeye	rc=0	0s	hawkeye check --fail-on-unknown
+miri-setup2	rc=0	1s	cargo miri setup
+test-arrow-default	rc=0	122s	cargo test -p arrow
+miri-new-test2	rc=0	37s	cargo miri nextest run -p arrow-ord --features arrow-array/ffi --no-fail-fast -E "test(sort_sliced_list)"
+test-arrow-features	rc=0	103s	cargo test -p arrow --features=force_validate,prettyprint,ipc_compression,ffi,chrono-tz
+test-arrow-jiff	rc=0	78s	cargo test -p arrow --features=force_validate,prettyprint,ipc_compression,ffi,chrono-tz,jiff
+check-1	rc=0	18s	cargo check -p arrow
+check-2	rc=0	1s	cargo check -p arrow --no-default-features
+check-3	rc=0	19s	cargo check -p arrow --all-targets
+check-4	rc=0	7s	cargo check -p arrow --no-default-features --all-targets
+check-5	rc=0	6s	cargo check -p arrow --no-default-features --all-targets --features test_utils
+check-6	rc=0	10s	cargo check -p arrow --no-default-features --all-targets --features ffi
+check-7	rc=0	10s	cargo check -p arrow --no-default-features --all-targets --features chrono-tz
+check-8	rc=0	8s	cargo check -p arrow --no-default-features --all-targets --features jiff
+miri-sort-mod	rc=0	307s	cargo miri nextest run --test-threads 2 -p arrow-ord --features arrow-array/ffi --no-fail-fast -E "test(/^sort::tests/)"
+wasm-unknown	rc=0	98s	cargo build -p arrow --no-default-features --features=json,csv,ipc,ffi,jiff --target wasm32-unknown-unknown
+wasm-wasip1	rc=0	43s	cargo build -p arrow --no-default-features --features=json,csv,ipc,ffi --target wasm32-wasip1
+msrv-ord	rc=0	18s	cargo msrv verify --manifest-path ./arrow-ord/Cargo.toml --output-format=json
+msrv-arrow	rc=0	11s	cargo msrv verify --manifest-path ./arrow/Cargo.toml --output-format=json
+miri-base-booleans	rc=0	74s	cargo miri nextest run -p arrow-ord --features arrow-array/ffi --no-fail-fast -E "test(test_sort_list_of_booleans)"
+benchcommit-fmt	rc=0	4s	cargo fmt --all -- --check
+benchcommit-clippy	rc=0	63s	cargo clippy -p arrow --bench sort_kernel --all-features -- -D warnings
+benchcommit-bench	rc=0	103s	cargo test -p arrow --features test_utils --bench sort_kernel -- --test "list"
+bench-smoke	rc=0	388s	cargo bench -p arrow --features test_utils --bench sort_kernel -- --test "list"
+docs	rc=0	142s	RUSTDOCFLAGS="-Dwarnings --enable-index-page -Zunstable-options" cargo +nightly doc --document-private-items --no-deps --workspace --all-features --target-dir target/doc-nightly
+semver	rc=0	98s	cargo semver-checks check-release --baseline-rev 11f2fdb645ef749c1ee5094d3f7cb4a668ccea9a --release-type minor -p arrow-ord -p arrow --all-features
+test-row	rc=0	46s	cargo test -p arrow-row --all-features
+test-cast	rc=0	84s	cargo test -p arrow-cast --all-features
+test-json	rc=0	68s	cargo test -p arrow-json --all-features
+test-integ	rc=0	139s	cargo test -p arrow-integration-testing
+examples	rc=0	88s	cargo run --example builders && cargo run --example dynamic_types && cargo run --example read_csv && cargo run --example read_csv_infer_schema
+check-win	rc=0	13s	cargo check -p arrow-ord --tests --target x86_64-pc-windows-msvc
+check-mac	rc=0	14s	cargo check -p arrow-ord --tests --target aarch64-apple-darwin
+merged-fmt	rc=0	4s	cargo fmt --all -- --check
+merged-clippy-ord	rc=0	16s	cargo clippy -p arrow-ord --all-targets --all-features -- -D warnings
+merged-test-ord	rc=0	43s	cargo test -p arrow-ord --all-features
+merged-clippy-bench	rc=0	79s	cargo clippy -p arrow --bench sort_kernel --all-features -- -D warnings
+clippy-workspace	rc=0	171s	cargo clippy --workspace --all-targets --all-features -- -D warnings
+test-cmp	rc=0	17s	cargo test -p arrow-cmp --all-features
+test-flight	rc=0	146s	cargo test -p arrow-flight --all-features
+test-select	rc=0	21s	cargo test -p arrow-select --all-features

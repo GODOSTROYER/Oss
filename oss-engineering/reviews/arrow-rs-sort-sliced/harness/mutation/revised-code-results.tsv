@@ -1,0 +1,29 @@
+L2 list: range start offsets[1]	caught by: sort_list_equal, test_sort_list, test_sort_list_of_booleans, test_sort_sliced_list
+L5 list: range end offsets[len-1]	caught by: sort_list_equal, test_sort_list, test_sort_list_of_booleans, test_sort_sliced_list
+L9 list: rank whole child, still rebase	caught by: test_sort_sliced_list
+L10 list: no rebase	caught by: test_sort_sliced_list
+L11 list: no rebase of start	caught by: test_sort_sliced_list
+L12 list: no rebase of end	caught by: test_sort_sliced_list
+L13 list: slice(first, last)	caught by: test_sort_sliced_list
+L14 list: slice(0, last - first)	caught by: test_sort_sliced_list
+L19 list: child ranked with default options	caught by: test_sort_list_of_booleans, test_sort_sliced_list
+V1 view: range start from first row only	caught by: test_sort_sliced_list
+V3 view: no min (last non-empty row wins)	caught by: test_sort_list, test_sort_sliced_list
+V2 view: no max (last non-empty row wins)	caught by: test_sort_sliced_list
+V5 view: no empty-row early return	caught by: test_sort_sliced_list
+V7 view: no min_offset.min(max_end)	caught by: test_sort_sliced_list
+V8 view: range end ignores size	caught by: test_sort_list, test_sort_sliced_list
+V9 view: min and max swapped	caught by: test_sort_list, test_sort_sliced_list
+V14 view: rank whole child, still rebase	caught by: test_sort_sliced_list
+V15 view: no rebase	caught by: test_sort_sliced_list
+V17 view: slice(min_offset, max_end)	caught by: test_sort_sliced_list
+V18 view: slice(0, max_end - min_offset)	caught by: test_sort_sliced_list
+V24 view: empty rows compare as the whole range	caught by: test_sort_sliced_list
+V30 view: saturating_sub instead of early return	caught by: test_sort_sliced_list
+V31 view: early return only for empty rows before the range	caught by: test_sort_sliced_list
+V33 view: all-empty resolved by max	caught by: test_sort_sliced_list
+V34 view: child ranked with default options	caught by: test_sort_sliced_list
+V19 view: guard size > 1	caught by: test_sort_list, test_sort_sliced_list
+V21 view: range loop skips the first row	caught by: test_sort_list, test_sort_sliced_list
+V4 view: no size guard in range loop (benign: wider range)	SURVIVES
+done

@@ -1,0 +1,22 @@
+[package]
+name = "difft"
+version = "0.0.0"
+edition = "2024"
+[[bin]]
+name = "difft"
+path = "src/main.rs"
+[dependencies]
+arrow-array = { path = "ARROW_ROOT/arrow-array" }
+arrow-buffer = { path = "ARROW_ROOT/arrow-buffer" }
+arrow-data = { path = "ARROW_ROOT/arrow-data" }
+arrow-ord = { path = "ARROW_ROOT/arrow-ord" }
+arrow-schema = { path = "ARROW_ROOT/arrow-schema" }
+[profile.release]
+opt-level = 2
+debug-assertions = true
+overflow-checks = true
+[profile.wrap]
+inherits = "release"
+debug-assertions = false
+overflow-checks = false
+[workspace]

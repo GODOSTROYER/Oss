@@ -26,6 +26,13 @@ pub enum Child {
 }
 
 pub fn child(kind: Child, len: usize) -> ArrayRef {
+    child_salted(kind, len, 0)
+}
+
+/// Like [`child`], with different random content for every `salt`. Salt 0 is what `child`
+/// returns. The sorted child does not depend on the salt.
+pub fn child_salted(kind: Child, len: usize, salt: u64) -> ArrayRef {
+    let mix = |x: u64| mix(x ^ (salt << 40));
     match kind {
         Child::Int => Arc::new(Int64Array::from_iter_values(
             (0..len).map(|i| mix(i as u64 + 1) as i64),
@@ -54,11 +61,24 @@ pub fn child(kind: Child, len: usize) -> ArrayRef {
 /// A list array of `rows` rows. `len(i)` is the length of row `i`. With `null_rows`, 10% of
 /// the rows are null; they keep their elements.
 pub fn list(rows: usize, len: impl Fn(usize) -> usize, kind: Child, null_rows: bool) -> ListArray {
+    list_salted(rows, len, kind, null_rows, 0)
+}
+
+/// Like [`list`], with different child values and null rows for every `salt`. The row
+/// lengths are the same for every salt. Salt 0 is what `list` returns.
+pub fn list_salted(
+    rows: usize,
+    len: impl Fn(usize) -> usize,
+    kind: Child,
+    null_rows: bool,
+    salt: u64,
+) -> ListArray {
     let offsets = OffsetBuffer::<i32>::from_lengths((0..rows).map(len));
-    let values = child(kind, offsets.last() as usize);
+    let values = child_salted(kind, offsets.last() as usize, salt);
     let field = Arc::new(Field::new_list_field(values.data_type().clone(), true));
-    let nulls =
-        null_rows.then(|| NullBuffer::from_iter((0..rows).map(|i| mix(i as u64 + 9) % 10 != 0)));
+    let nulls = null_rows.then(|| {
+        NullBuffer::from_iter((0..rows).map(|i| mix((i as u64 + 9) ^ (salt << 40)) % 10 != 0))
+    });
     ListArray::new(field, offsets, values, nulls)
 }
 

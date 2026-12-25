@@ -1,0 +1,14 @@
+unsliced ListView<i64>[0-8] rows=262144	57632.122	54005.193	41
+unsliced ListView<i64>[0-8] 10% null elements rows=262144	53432.224	52180.258	41
+unsliced ListView<i64>[0-8] 10% null rows rows=262144	53644.155	51626.732	41
+unsliced ListView<i64>[1] sorted child rows=262144	2510.245	2323.181	41
+unsliced ListView<bool>[1] rows=262144	3962.360	3636.357	41
+unsliced ListView<i64> all rows empty rows=262144	1097.320	1066.795	41
+unsliced ListView<utf8 16>[0-8] rows=262144	159506.375	147638.340	41
+unsliced ListView<i64>[0-8] rows=4096	457.470	444.783	41
+unsliced ListView<i64>[0-8] 10% null elements rows=4096	442.914	440.656	41
+unsliced ListView<i64>[0-8] 10% null rows rows=4096	441.846	438.631	41
+unsliced ListView<i64>[1] sorted child rows=4096	20.980	20.919	41
+unsliced ListView<bool>[1] rows=4096	53.536	52.317	41
+unsliced ListView<i64> all rows empty rows=4096	9.604	9.555	41
+unsliced ListView<utf8 16>[0-8] rows=4096	1193.626	1179.313	41

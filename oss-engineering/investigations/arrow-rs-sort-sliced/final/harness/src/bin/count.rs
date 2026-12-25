@@ -2,7 +2,7 @@
 //! valgrind (`valgrind --tool=cachegrind --cache-sim=no`). The count for one call is
 //! `(Ir(n calls) - Ir(0 calls)) / n`, which removes the cost of building the input.
 //!
-//! usage: count <case> <calls>
+//! usage: count <case> <calls> [rows, default 4096]
 use std::hint::black_box;
 
 use arrow_array::*;
@@ -13,7 +13,7 @@ fn main() {
     let mut args = std::env::args().skip(1);
     let case = args.next().expect("case");
     let calls: usize = args.next().expect("calls").parse().expect("number of calls");
-    let rows = 1usize << 12;
+    let rows: usize = args.next().map_or(1 << 12, |r| r.parse().expect("number of rows"));
     let (kind, null_rows, one) = match case.split_once('-').expect("kind-shape").1 {
         "i64" => (Child::Int, false, false),
         "i64-nullrows" => (Child::Int, true, false),

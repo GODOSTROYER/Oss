@@ -1,0 +1,2155 @@
+[
+ {
+  "id": "M0",
+  "desc": "unmutated",
+  "rc": 0,
+  "fails": [],
+  "compile": [],
+  "msgs": [],
+  "result": [
+   "test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 234 filtered out; finished in 2.20s"
+  ]
+ },
+ {
+  "id": "L1",
+  "desc": "list: range start 0 instead of offsets[0] (rebased by 0)",
+  "rc": 0,
+  "fails": [],
+  "compile": [],
+  "msgs": [],
+  "result": [
+   "test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 234 filtered out; finished in 2.19s"
+  ]
+ },
+ {
+  "id": "L2",
+  "desc": "list: range start offsets[1]",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_full_i32",
+   "sort::tests::sort_cur_main_empty_after",
+   "sort::tests::sort_cur_main_empty_before",
+   "sort::tests::sort_cur_one_option_no_limit",
+   "sort::tests::sort_cur_only_main",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_list_equal",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_list",
+   "sort::tests::test_sort_list_of_booleans",
+   "sort::tests::test_sort_sliced_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:579:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:579:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:579:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:579:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:579:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:579:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:579:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:579:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:579:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:579:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:579:25:",
+    "attempt to subtract with overflow"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 42 passed; 11 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.55s"
+  ]
+ },
+ {
+  "id": "L3",
+  "desc": "list: range start off by one (+1)",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_full_i32",
+   "sort::tests::sort_cur_main_empty_after",
+   "sort::tests::sort_cur_main_empty_before",
+   "sort::tests::sort_cur_one_option_no_limit",
+   "sort::tests::sort_cur_only_empty_row",
+   "sort::tests::sort_cur_only_main",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_list_equal",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_list",
+   "sort::tests::test_sort_list_of_booleans",
+   "sort::tests::test_sort_sliced_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:579:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:579:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:579:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:579:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:574:56:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:579:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:579:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:579:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:579:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:579:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:579:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:579:25:",
+    "attempt to subtract with overflow"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 41 passed; 12 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.53s"
+  ]
+ },
+ {
+  "id": "L4",
+  "desc": "list: range start off by one (saturating -1)",
+  "rc": 0,
+  "fails": [],
+  "compile": [],
+  "msgs": [],
+  "result": [
+   "test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 234 filtered out; finished in 2.23s"
+  ]
+ },
+ {
+  "id": "L5",
+  "desc": "list: range end offsets[len-1] (last row dropped)",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_full_i32",
+   "sort::tests::sort_cur_main_empty_after",
+   "sort::tests::sort_cur_main_empty_before",
+   "sort::tests::sort_cur_one_option_no_limit",
+   "sort::tests::sort_cur_only_main",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_list_equal",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_list",
+   "sort::tests::test_sort_list_of_booleans",
+   "sort::tests::test_sort_sliced_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 7 out of range for slice of length 6"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 7 out of range for slice of length 6"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 7 out of range for slice of length 6"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 7 out of range for slice of length 6"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 6 out of range for slice of length 4"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 7 out of range for slice of length 6"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 4 out of range for slice of length 3"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 7 out of range for slice of length 6"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 4 out of range for slice of length 3"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 81 out of range for slice of length 78"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 7 out of range for slice of length 6"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 42 passed; 11 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.51s"
+  ]
+ },
+ {
+  "id": "L6",
+  "desc": "list: range end = whole child length",
+  "rc": 0,
+  "fails": [],
+  "compile": [],
+  "msgs": [],
+  "result": [
+   "test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 234 filtered out; finished in 2.16s"
+  ]
+ },
+ {
+  "id": "L7",
+  "desc": "list: range end - 1",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_full_i32",
+   "sort::tests::sort_cur_main_empty_after",
+   "sort::tests::sort_cur_main_empty_before",
+   "sort::tests::sort_cur_one_option_no_limit",
+   "sort::tests::sort_cur_only_empty_row",
+   "sort::tests::sort_cur_only_main",
+   "sort::tests::sort_cur_only_small",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_list_equal",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_list",
+   "sort::tests::test_sort_list_of_booleans",
+   "sort::tests::test_sort_sliced_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 7 out of range for slice of length 6"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 7 out of range for slice of length 6"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 7 out of range for slice of length 6"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 7 out of range for slice of length 6"
+   ],
+   [
+    "arrow-ord/src/sort.rs:574:56:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 7 out of range for slice of length 6"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range start index 2 out of range for slice of length 1"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 7 out of range for slice of length 6"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 6 out of range for slice of length 5"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 4 out of range for slice of length 3"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 4 out of range for slice of length 3"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 81 out of range for slice of length 80"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 7 out of range for slice of length 6"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 40 passed; 13 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.50s"
+  ]
+ },
+ {
+  "id": "L8",
+  "desc": "list: range end + 1",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_list_equal",
+   "sort::tests::test_sort_list",
+   "sort::tests::test_sort_list_of_booleans"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-buffer/src/buffer/immutable.rs:287:33:",
+    "the offset of the new Buffer cannot exceed the existing length: slice offset=16 length=32 selflen=44"
+   ],
+   [
+    "arrow-buffer/src/buffer/immutable.rs:287:33:",
+    "the offset of the new Buffer cannot exceed the existing length: slice offset=0 length=56 selflen=48"
+   ],
+   [
+    "arrow-buffer/src/buffer/immutable.rs:287:33:",
+    "the offset of the new Buffer cannot exceed the existing length: slice offset=0 length=5 selflen=4"
+   ],
+   [
+    "arrow-buffer/src/buffer/boolean.rs:508:9:",
+    "the length + offset of the sliced BooleanBuffer cannot exceed the existing length"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 49 passed; 4 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.50s"
+  ]
+ },
+ {
+  "id": "L9",
+  "desc": "list: rank whole child but still rebase",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_full_i32",
+   "sort::tests::sort_cur_main_empty_after",
+   "sort::tests::sort_cur_main_empty_before",
+   "sort::tests::sort_cur_one_option_no_limit",
+   "sort::tests::sort_cur_only_main",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_sliced_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:5116:25:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 2, 5, 0, 4, 3])\n right: [1, 2, 5, 4, 3, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5116:25:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 2, 5, 0, 4, 3])\n right: [1, 2, 5, 4, 3, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5116:25:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 2, 5, 0, 4, 3])\n right: [1, 2, 5, 4, 3, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5225:17:",
+    "assertion `left != right` failed: LargeListArray"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5176:13:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 0, 2, 3])\n right: [1, 3, 2, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5116:25:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 2, 5, 0, 4, 3])\n right: [1, 2, 5, 4, 3, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5116:25:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 2, 5, 0, 4, 3])\n right: [1, 2, 5, 4, 3, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5061:21:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 2, 5, 0, 4, 3])\n right: [1, 2, 5, 4, 3, 0]"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 45 passed; 8 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.53s"
+  ]
+ },
+ {
+  "id": "L10",
+  "desc": "list: no rebase of start and end",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_full_i32",
+   "sort::tests::sort_cur_main_empty_after",
+   "sort::tests::sort_cur_main_empty_before",
+   "sort::tests::sort_cur_one_option_no_limit",
+   "sort::tests::sort_cur_only_empty_row",
+   "sort::tests::sort_cur_only_main",
+   "sort::tests::sort_cur_only_small",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_sliced_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 8 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 8 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 8 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 8 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range start index 5 out of range for slice of length 0"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 8 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range start index 5 out of range for slice of length 2"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 8 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 5 out of range for slice of length 4"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 8 out of range for slice of length 7"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 43 passed; 10 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.49s"
+  ]
+ },
+ {
+  "id": "L11",
+  "desc": "list: no rebase of start only",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_full_i32",
+   "sort::tests::sort_cur_main_empty_after",
+   "sort::tests::sort_cur_main_empty_before",
+   "sort::tests::sort_cur_one_option_no_limit",
+   "sort::tests::sort_cur_only_empty_row",
+   "sort::tests::sort_cur_only_main",
+   "sort::tests::sort_cur_only_small",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_sliced_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "slice index starts at 2 but ends at 1"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "slice index starts at 2 but ends at 1"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "slice index starts at 2 but ends at 1"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "slice index starts at 2 but ends at 1"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "slice index starts at 2 but ends at 1"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range start index 5 out of range for slice of length 2"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "slice index starts at 2 but ends at 1"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range start index 5 out of range for slice of length 0"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "slice index starts at 4 but ends at 1"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "slice index starts at 2 but ends at 1"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 43 passed; 10 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.57s"
+  ]
+ },
+ {
+  "id": "L12",
+  "desc": "list: no rebase of end only",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_full_i32",
+   "sort::tests::sort_cur_main_empty_after",
+   "sort::tests::sort_cur_main_empty_before",
+   "sort::tests::sort_cur_one_option_no_limit",
+   "sort::tests::sort_cur_only_empty_row",
+   "sort::tests::sort_cur_only_main",
+   "sort::tests::sort_cur_only_small",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_sliced_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 8 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 8 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 5 out of range for slice of length 0"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 8 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 5 out of range for slice of length 2"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 8 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 5 out of range for slice of length 4"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 8 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 8 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 8 out of range for slice of length 7"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 43 passed; 10 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.61s"
+  ]
+ },
+ {
+  "id": "L13",
+  "desc": "list: slice(first, last) (end passed as length)",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_proposed"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-buffer/src/buffer/immutable.rs:287:33:",
+    "the offset of the new Buffer cannot exceed the existing length: slice offset=16 length=44 selflen=44"
+   ],
+   [
+    "arrow-buffer/src/buffer/immutable.rs:287:33:",
+    "the offset of the new Buffer cannot exceed the existing length: slice offset=8 length=24 selflen=28"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 51 passed; 2 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.55s"
+  ]
+ },
+ {
+  "id": "L14",
+  "desc": "list: slice(0, last - first) (right length, wrong start)",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_full_i32",
+   "sort::tests::sort_cur_main_empty_after",
+   "sort::tests::sort_cur_main_empty_before",
+   "sort::tests::sort_cur_one_option_no_limit",
+   "sort::tests::sort_cur_only_main",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_sliced_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:5116:25:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 2, 5, 0, 4, 3])\n right: [1, 2, 5, 4, 3, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5116:25:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 2, 5, 0, 4, 3])\n right: [1, 2, 5, 4, 3, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5116:25:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 2, 5, 0, 4, 3])\n right: [1, 2, 5, 4, 3, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5225:17:",
+    "assertion `left != right` failed: LargeListArray"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5176:13:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 0, 2, 3])\n right: [1, 3, 2, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5116:25:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 2, 5, 0, 4, 3])\n right: [1, 2, 5, 4, 3, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5116:25:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 2, 5, 0, 4, 3])\n right: [1, 2, 5, 4, 3, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5061:21:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 2, 5, 0, 4, 3])\n right: [1, 2, 5, 4, 3, 0]"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 45 passed; 8 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.51s"
+  ]
+ },
+ {
+  "id": "L15",
+  "desc": "list: range from first and last VALID row",
+  "rc": 0,
+  "fails": [],
+  "compile": [],
+  "msgs": [],
+  "result": [
+   "test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 234 filtered out; finished in 2.07s"
+  ]
+ },
+ {
+  "id": "L16",
+  "desc": "list: revert to ranking the whole child (baseline)",
+  "rc": 0,
+  "fails": [],
+  "compile": [],
+  "msgs": [],
+  "result": [
+   "test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 234 filtered out; finished in 2.15s"
+  ]
+ },
+ {
+  "id": "L17",
+  "desc": "list: range uses value_indices.len() instead of array.len()",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_full_i32",
+   "sort::tests::sort_cur_main_empty_after",
+   "sort::tests::sort_cur_main_empty_before",
+   "sort::tests::sort_cur_one_option_no_limit",
+   "sort::tests::sort_cur_only_main",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::test_sort_list",
+   "sort::tests::test_sort_list_of_booleans",
+   "sort::tests::test_sort_sliced_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 7 out of range for slice of length 6"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 7 out of range for slice of length 6"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 7 out of range for slice of length 6"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 7 out of range for slice of length 6"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 7 out of range for slice of length 6"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 8 out of range for slice of length 2"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 9 out of range for slice of length 6"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 81 out of range for slice of length 78"
+   ],
+   [
+    "arrow-ord/src/sort.rs:580:26:",
+    "range end index 7 out of range for slice of length 6"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 44 passed; 9 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.55s"
+  ]
+ },
+ {
+  "id": "V1",
+  "desc": "view: range start from first row only (offsets[0])",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_full_i32",
+   "sort::tests::sort_cur_main_empty_after",
+   "sort::tests::sort_cur_main_empty_before",
+   "sort::tests::sort_cur_one_option_no_limit",
+   "sort::tests::sort_cur_only_empty_row",
+   "sort::tests::sort_cur_only_main",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_sliced_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:615:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:615:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:607:56:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:615:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:607:56:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:615:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:615:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:615:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:615:25:",
+    "attempt to subtract with overflow"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 44 passed; 9 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.51s"
+  ]
+ },
+ {
+  "id": "V2",
+  "desc": "view: range end from last row only",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_full_i32",
+   "sort::tests::sort_cur_main_empty_after",
+   "sort::tests::sort_cur_main_empty_before",
+   "sort::tests::sort_cur_one_option_no_limit",
+   "sort::tests::sort_cur_only_main",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_sliced_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 6 out of range for slice of length 4"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 6 out of range for slice of length 4"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 6 out of range for slice of length 4"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 6 out of range for slice of length 4"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 3 out of range for slice of length 2"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 6 out of range for slice of length 4"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 4 out of range for slice of length 3"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 6 out of range for slice of length 4"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 45 passed; 8 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.55s"
+  ]
+ },
+ {
+  "id": "V3",
+  "desc": "view: range start from last non-empty row (no min)",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_full_i32",
+   "sort::tests::sort_cur_main_empty_after",
+   "sort::tests::sort_cur_main_empty_before",
+   "sort::tests::sort_cur_one_option_no_limit",
+   "sort::tests::sort_cur_only_main",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_list",
+   "sort::tests::test_sort_sliced_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:615:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:615:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:615:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:615:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:615:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:615:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:615:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:615:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:615:25:",
+    "attempt to subtract with overflow"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 44 passed; 9 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.49s"
+  ]
+ },
+ {
+  "id": "V4",
+  "desc": "view: no size != 0 guard in range loop",
+  "rc": 0,
+  "fails": [],
+  "compile": [],
+  "msgs": [],
+  "result": [
+   "test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 234 filtered out; finished in 2.27s"
+  ]
+ },
+ {
+  "id": "V5",
+  "desc": "view: no empty-row early return in map",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_full_i32",
+   "sort::tests::sort_cur_main_empty_after",
+   "sort::tests::sort_cur_main_empty_before",
+   "sort::tests::sort_cur_one_option_no_limit",
+   "sort::tests::sort_cur_only_empty_row",
+   "sort::tests::sort_cur_only_main",
+   "sort::tests::sort_cur_only_small",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_sliced_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:614:26:",
+    "range start index 8 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:612:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:612:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:614:26:",
+    "range start index 11 out of range for slice of length 0"
+   ],
+   [
+    "arrow-ord/src/sort.rs:612:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:612:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:614:26:",
+    "range start index 1 out of range for slice of length 0"
+   ],
+   [
+    "arrow-ord/src/sort.rs:612:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:612:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:612:25:",
+    "attempt to subtract with overflow"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 43 passed; 10 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.53s"
+  ]
+ },
+ {
+  "id": "V6",
+  "desc": "view: V4+V5 together (no empty-row handling)",
+  "rc": 0,
+  "fails": [],
+  "compile": [],
+  "msgs": [],
+  "result": [
+   "test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 234 filtered out; finished in 2.17s"
+  ]
+ },
+ {
+  "id": "V7",
+  "desc": "view: no first.min(last) for all-empty",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_only_empty_row",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_proposed"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:606:56:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:606:56:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:606:56:",
+    "attempt to subtract with overflow"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 50 passed; 3 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.48s"
+  ]
+ },
+ {
+  "id": "V8",
+  "desc": "view: range end ignores size",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_full_i32",
+   "sort::tests::sort_cur_main_empty_after",
+   "sort::tests::sort_cur_main_empty_before",
+   "sort::tests::sort_cur_one_option_no_limit",
+   "sort::tests::sort_cur_only_main",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_list",
+   "sort::tests::test_sort_sliced_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 7 out of range for slice of length 6"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 7 out of range for slice of length 6"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 7 out of range for slice of length 6"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 7 out of range for slice of length 6"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 1 out of range for slice of length 0"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 4 out of range for slice of length 3"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 7 out of range for slice of length 6"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 4 out of range for slice of length 3"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 7 out of range for slice of length 6"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 44 passed; 9 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.56s"
+  ]
+ },
+ {
+  "id": "V9",
+  "desc": "view: min and max swapped",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_full_i32",
+   "sort::tests::sort_cur_main_empty_after",
+   "sort::tests::sort_cur_main_empty_before",
+   "sort::tests::sort_cur_one_option_no_limit",
+   "sort::tests::sort_cur_only_main",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_list",
+   "sort::tests::test_sort_sliced_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 9 out of range for slice of length 0"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 9 out of range for slice of length 0"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 9 out of range for slice of length 0"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 9 out of range for slice of length 0"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 1 out of range for slice of length 0"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 6 out of range for slice of length 0"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 9 out of range for slice of length 0"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 1 out of range for slice of length 0"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 9 out of range for slice of length 0"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 44 passed; 9 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.51s"
+  ]
+ },
+ {
+  "id": "V10",
+  "desc": "view: range end - 1",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_full_i32",
+   "sort::tests::sort_cur_main_empty_after",
+   "sort::tests::sort_cur_main_empty_before",
+   "sort::tests::sort_cur_one_option_no_limit",
+   "sort::tests::sort_cur_only_main",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_list",
+   "sort::tests::test_sort_sliced_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 7 out of range for slice of length 6"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 7 out of range for slice of length 6"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 7 out of range for slice of length 6"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 7 out of range for slice of length 6"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 7 out of range for slice of length 6"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 1 out of range for slice of length 0"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 4 out of range for slice of length 3"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 4 out of range for slice of length 3"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 7 out of range for slice of length 6"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 44 passed; 9 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.56s"
+  ]
+ },
+ {
+  "id": "V11",
+  "desc": "view: range end + 1",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-buffer/src/buffer/immutable.rs:287:33:",
+    "the offset of the new Buffer cannot exceed the existing length: slice offset=16 length=32 selflen=32"
+   ],
+   [
+    "arrow-buffer/src/buffer/immutable.rs:287:33:",
+    "the offset of the new Buffer cannot exceed the existing length: slice offset=12 length=20 selflen=28"
+   ],
+   [
+    "arrow-buffer/src/buffer/immutable.rs:287:33:",
+    "the offset of the new Buffer cannot exceed the existing length: slice offset=0 length=5 selflen=4"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 50 passed; 3 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.48s"
+  ]
+ },
+ {
+  "id": "V12",
+  "desc": "view: range start + 1",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:615:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:615:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:615:25:",
+    "attempt to subtract with overflow"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 50 passed; 3 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.50s"
+  ]
+ },
+ {
+  "id": "V13",
+  "desc": "view: range start - 1 (saturating)",
+  "rc": 0,
+  "fails": [],
+  "compile": [],
+  "msgs": [],
+  "result": [
+   "test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 234 filtered out; finished in 2.71s"
+  ]
+ },
+ {
+  "id": "V14",
+  "desc": "view: rank whole child but still rebase",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_full_i32",
+   "sort::tests::sort_cur_main_empty_after",
+   "sort::tests::sort_cur_main_empty_before",
+   "sort::tests::sort_cur_one_option_no_limit",
+   "sort::tests::sort_cur_only_main",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_sliced_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:5116:25:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 2, 0, 4, 3, 5])\n right: [1, 2, 5, 4, 3, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5116:25:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 2, 0, 4, 3, 5])\n right: [1, 2, 5, 4, 3, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5116:25:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 2, 0, 4, 3, 5])\n right: [1, 2, 5, 4, 3, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5116:25:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 2, 0, 4, 3, 5])\n right: [1, 2, 5, 4, 3, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5116:25:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 2, 0, 4, 3, 5])\n right: [1, 2, 5, 4, 3, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5176:13:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 2, 0, 3])\n right: [1, 3, 2, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5225:17:",
+    "assertion `left != right` failed: ListViewArray"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5061:21:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 2, 0, 4, 3, 5])\n right: [1, 2, 5, 4, 3, 0]"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 45 passed; 8 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.72s"
+  ]
+ },
+ {
+  "id": "V15",
+  "desc": "view: no rebase",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_full_i32",
+   "sort::tests::sort_cur_main_empty_after",
+   "sort::tests::sort_cur_main_empty_before",
+   "sort::tests::sort_cur_one_option_no_limit",
+   "sort::tests::sort_cur_only_main",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_sliced_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 9 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 9 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 9 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 9 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 9 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 2 out of range for slice of length 1"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 6 out of range for slice of length 4"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 9 out of range for slice of length 7"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 45 passed; 8 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.64s"
+  ]
+ },
+ {
+  "id": "V16",
+  "desc": "view: range start 0 (first forced to 0)",
+  "rc": 0,
+  "fails": [],
+  "compile": [],
+  "msgs": [],
+  "result": [
+   "test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 234 filtered out; finished in 3.17s"
+  ]
+ },
+ {
+  "id": "V17",
+  "desc": "view: slice(first, last)",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_full_i32",
+   "sort::tests::sort_cur_main_empty_after",
+   "sort::tests::sort_cur_main_empty_before",
+   "sort::tests::sort_cur_one_option_no_limit",
+   "sort::tests::sort_cur_only_main",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_sliced_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-buffer/src/buffer/immutable.rs:287:33:",
+    "the offset of the new Buffer cannot exceed the existing length: slice offset=12 length=40 selflen=44"
+   ],
+   [
+    "arrow-buffer/src/buffer/immutable.rs:287:33:",
+    "the offset of the new Buffer cannot exceed the existing length: slice offset=12 length=40 selflen=44"
+   ],
+   [
+    "arrow-buffer/src/buffer/immutable.rs:287:33:",
+    "the offset of the new Buffer cannot exceed the existing length: slice offset=12 length=40 selflen=44"
+   ],
+   [
+    "arrow-buffer/src/buffer/immutable.rs:287:33:",
+    "the offset of the new Buffer cannot exceed the existing length: slice offset=12 length=40 selflen=44"
+   ],
+   [
+    "arrow-buffer/src/buffer/immutable.rs:287:33:",
+    "the offset of the new Buffer cannot exceed the existing length: slice offset=12 length=40 selflen=44"
+   ],
+   [
+    "arrow-buffer/src/buffer/immutable.rs:287:33:",
+    "the offset of the new Buffer cannot exceed the existing length: slice offset=16 length=32 selflen=32"
+   ],
+   [
+    "arrow-buffer/src/buffer/immutable.rs:287:33:",
+    "the offset of the new Buffer cannot exceed the existing length: slice offset=12 length=28 selflen=28"
+   ],
+   [
+    "arrow-buffer/src/buffer/immutable.rs:287:33:",
+    "the offset of the new Buffer cannot exceed the existing length: slice offset=12 length=40 selflen=44"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 45 passed; 8 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.84s"
+  ]
+ },
+ {
+  "id": "V18",
+  "desc": "view: slice(0, last - first)",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_full_i32",
+   "sort::tests::sort_cur_main_empty_after",
+   "sort::tests::sort_cur_main_empty_before",
+   "sort::tests::sort_cur_one_option_no_limit",
+   "sort::tests::sort_cur_only_main",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_sliced_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:5116:25:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 2, 0, 4, 3, 5])\n right: [1, 2, 5, 4, 3, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5116:25:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 2, 0, 4, 3, 5])\n right: [1, 2, 5, 4, 3, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5116:25:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 2, 0, 4, 3, 5])\n right: [1, 2, 5, 4, 3, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5116:25:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 2, 0, 4, 3, 5])\n right: [1, 2, 5, 4, 3, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5116:25:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 2, 0, 4, 3, 5])\n right: [1, 2, 5, 4, 3, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5176:13:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 2, 0, 3])\n right: [1, 3, 2, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5225:17:",
+    "assertion `left != right` failed: ListViewArray"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5061:21:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 2, 0, 4, 3, 5])\n right: [1, 2, 5, 4, 3, 0]"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 45 passed; 8 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.77s"
+  ]
+ },
+ {
+  "id": "V19",
+  "desc": "view: guard size > 1 (single-element rows missed)",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_full_i32",
+   "sort::tests::sort_cur_main_empty_after",
+   "sort::tests::sort_cur_main_empty_before",
+   "sort::tests::sort_cur_one_option_no_limit",
+   "sort::tests::sort_cur_only_main",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_list",
+   "sort::tests::test_sort_sliced_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 6 out of range for slice of length 4"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 6 out of range for slice of length 4"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 6 out of range for slice of length 4"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 6 out of range for slice of length 4"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 6 out of range for slice of length 4"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 1 out of range for slice of length 0"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 3 out of range for slice of length 2"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 1 out of range for slice of length 0"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 6 out of range for slice of length 4"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 44 passed; 9 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.76s"
+  ]
+ },
+ {
+  "id": "V20",
+  "desc": "view: empty return for size <= 1",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_full_i32",
+   "sort::tests::sort_cur_main_empty_after",
+   "sort::tests::sort_cur_main_empty_before",
+   "sort::tests::sort_cur_one_option_no_limit",
+   "sort::tests::sort_cur_only_main",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_list",
+   "sort::tests::test_sort_sliced_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:5116:25:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 0, 2, 4, 5, 3])\n right: [1, 2, 5, 4, 3, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5116:25:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 0, 2, 4, 5, 3])\n right: [1, 2, 5, 4, 3, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5116:25:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 0, 2, 4, 5, 3])\n right: [1, 2, 5, 4, 3, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5225:17:",
+    "assertion `left != right` failed: LargeListViewArray"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5176:13:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([0, 1, 3, 2])\n right: [1, 3, 2, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5116:25:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 0, 2, 4, 5, 3])\n right: [1, 2, 5, 4, 3, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5116:25:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 0, 2, 4, 5, 3])\n right: [1, 2, 5, 4, 3, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:1560:9:",
+    "assertion `left == right` failed"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5061:21:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 0, 2, 4, 5, 3])\n right: [1, 2, 5, 4, 3, 0]"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 44 passed; 9 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.68s"
+  ]
+ },
+ {
+  "id": "V21",
+  "desc": "view: range loop skips the first row",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_full_i32",
+   "sort::tests::sort_cur_main_empty_after",
+   "sort::tests::sort_cur_main_empty_before",
+   "sort::tests::sort_cur_one_option_no_limit",
+   "sort::tests::sort_cur_only_main",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_list",
+   "sort::tests::test_sort_sliced_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 6 out of range for slice of length 4"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 6 out of range for slice of length 4"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 6 out of range for slice of length 4"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 6 out of range for slice of length 4"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 1 out of range for slice of length 0"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 4 out of range for slice of length 3"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 6 out of range for slice of length 4"
+   ],
+   [
+    "arrow-ord/src/sort.rs:615:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 6 out of range for slice of length 4"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 44 passed; 9 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.80s"
+  ]
+ },
+ {
+  "id": "V22",
+  "desc": "view: range loop skips the last row",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::test_sort_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 6 out of range for slice of length 0"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 4 out of range for slice of length 3"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 51 passed; 2 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.75s"
+  ]
+ },
+ {
+  "id": "V23",
+  "desc": "view: range over valid rows only",
+  "rc": 0,
+  "fails": [],
+  "compile": [],
+  "msgs": [],
+  "result": [
+   "test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 234 filtered out; finished in 2.85s"
+  ]
+ },
+ {
+  "id": "V24",
+  "desc": "view: empty rows compare as the whole range",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_full_i32",
+   "sort::tests::sort_cur_main_empty_after",
+   "sort::tests::sort_cur_main_empty_before",
+   "sort::tests::sort_cur_one_option_no_limit",
+   "sort::tests::sort_cur_only_main",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_sliced_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:5116:25:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 5, 4, 3, 0, 2])\n right: [1, 2, 5, 4, 3, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5116:25:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 5, 4, 3, 0, 2])\n right: [1, 2, 5, 4, 3, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5116:25:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 5, 4, 3, 0, 2])\n right: [1, 2, 5, 4, 3, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5116:25:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 5, 4, 3, 0, 2])\n right: [1, 2, 5, 4, 3, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5225:17:",
+    "assertion `left != right` failed: LargeListViewArray"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5176:13:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([3, 2, 1, 0])\n right: [1, 3, 2, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5116:25:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 5, 4, 3, 0, 2])\n right: [1, 2, 5, 4, 3, 0]"
+   ],
+   [
+    "arrow-ord/src/sort.rs:5061:21:",
+    "assertion `left == right` failed\n  left: ScalarBuffer([1, 5, 4, 3, 0, 2])\n right: [1, 2, 5, 4, 3, 0]"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 45 passed; 8 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.74s"
+  ]
+ },
+ {
+  "id": "V25",
+  "desc": "view: range indexes offsets by position in value_indices (0..valid count)",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::test_sort_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 5 out of range for slice of length 0"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 9 out of range for slice of length 6"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 51 passed; 2 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.52s"
+  ]
+ },
+ {
+  "id": "V26",
+  "desc": "view: revert to ranking the whole child (baseline)",
+  "rc": 0,
+  "fails": [],
+  "compile": [],
+  "msgs": [],
+  "result": [
+   "test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 234 filtered out; finished in 2.59s"
+  ]
+ },
+ {
+  "id": "V27",
+  "desc": "view: end not derived from rebased start (end = offset + size)",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_full_i32",
+   "sort::tests::sort_cur_main_empty_after",
+   "sort::tests::sort_cur_main_empty_before",
+   "sort::tests::sort_cur_one_option_no_limit",
+   "sort::tests::sort_cur_only_main",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_sliced_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 10 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 10 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 10 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 10 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 10 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 2 out of range for slice of length 1"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 7 out of range for slice of length 4"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 10 out of range for slice of length 7"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 45 passed; 8 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.61s"
+  ]
+ },
+ {
+  "id": "V28",
+  "desc": "view: size guard applied to max only (min sees empty rows)",
+  "rc": 0,
+  "fails": [],
+  "compile": [],
+  "msgs": [],
+  "result": [
+   "test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 234 filtered out; finished in 2.54s"
+  ]
+ },
+ {
+  "id": "V29",
+  "desc": "view: size guard applied to min only (max sees empty rows)",
+  "rc": 0,
+  "fails": [],
+  "compile": [],
+  "msgs": [],
+  "result": [
+   "test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 234 filtered out; finished in 2.61s"
+  ]
+ },
+ {
+  "id": "V30",
+  "desc": "view: saturating_sub instead of the empty-row early return",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_full_i32",
+   "sort::tests::sort_cur_main_empty_after",
+   "sort::tests::sort_cur_one_option_no_limit",
+   "sort::tests::sort_cur_only_empty_row",
+   "sort::tests::sort_cur_only_main",
+   "sort::tests::sort_cur_only_small",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_sliced_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:614:26:",
+    "range start index 8 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:614:26:",
+    "range start index 8 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:614:26:",
+    "range start index 11 out of range for slice of length 0"
+   ],
+   [
+    "arrow-ord/src/sort.rs:614:26:",
+    "range start index 8 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:614:26:",
+    "range start index 8 out of range for slice of length 2"
+   ],
+   [
+    "arrow-ord/src/sort.rs:614:26:",
+    "range start index 1 out of range for slice of length 0"
+   ],
+   [
+    "arrow-ord/src/sort.rs:614:26:",
+    "range start index 7 out of range for slice of length 0"
+   ],
+   [
+    "arrow-ord/src/sort.rs:614:26:",
+    "range start index 8 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:614:26:",
+    "range start index 8 out of range for slice of length 7"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 44 passed; 9 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.55s"
+  ]
+ },
+ {
+  "id": "V31",
+  "desc": "view: early return only if the empty row lies before the range",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_full_i32",
+   "sort::tests::sort_cur_main_empty_after",
+   "sort::tests::sort_cur_one_option_no_limit",
+   "sort::tests::sort_cur_only_empty_row",
+   "sort::tests::sort_cur_only_main",
+   "sort::tests::sort_cur_only_small",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_sliced_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 8 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 8 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 8 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 11 out of range for slice of length 0"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 8 out of range for slice of length 7"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 8 out of range for slice of length 2"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 1 out of range for slice of length 0"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 7 out of range for slice of length 0"
+   ],
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range start index 8 out of range for slice of length 7"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 44 passed; 9 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.70s"
+  ]
+ },
+ {
+  "id": "V32",
+  "desc": "view: guard skips rows starting at child offset 0 (tests offset, not size)",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::test_sort_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:617:26:",
+    "range end index 2 out of range for slice of length 0"
+   ],
+   [
+    "arrow-ord/src/sort.rs:615:25:",
+    "attempt to subtract with overflow"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 51 passed; 2 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.63s"
+  ]
+ },
+ {
+  "id": "V33",
+  "desc": "view: all-empty resolved by max instead of min",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_full_i32",
+   "sort::tests::sort_cur_main_empty_after",
+   "sort::tests::sort_cur_main_empty_before",
+   "sort::tests::sort_cur_one_option_no_limit",
+   "sort::tests::sort_cur_only_empty_row",
+   "sort::tests::sort_cur_only_main",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_list",
+   "sort::tests::test_sort_sliced_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:615:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:615:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:615:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:615:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:607:56:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:615:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:607:56:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:615:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:615:25:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:615:25:",
+    "attempt to subtract with overflow"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 43 passed; 10 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.59s"
+  ]
+ },
+ {
+  "id": "L18",
+  "desc": "list: rebase by offsets[index 0 row length] - start uses wrapping by last",
+  "rc": 101,
+  "fails": [
+   "sort::tests::sort_cur_full_i32",
+   "sort::tests::sort_cur_main_empty_after",
+   "sort::tests::sort_cur_main_empty_before",
+   "sort::tests::sort_cur_one_option_no_limit",
+   "sort::tests::sort_cur_only_main",
+   "sort::tests::sort_cur_only_small",
+   "sort::tests::sort_fuzz_oracle",
+   "sort::tests::sort_list_equal",
+   "sort::tests::sort_proposed",
+   "sort::tests::test_sort_list",
+   "sort::tests::test_sort_list_of_booleans",
+   "sort::tests::test_sort_sliced_list"
+  ],
+  "compile": [],
+  "msgs": [
+   [
+    "arrow-ord/src/sort.rs:574:56:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:574:56:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:574:56:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:574:56:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:574:56:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:574:56:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:574:56:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:574:56:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:574:56:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:574:56:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:574:56:",
+    "attempt to subtract with overflow"
+   ],
+   [
+    "arrow-ord/src/sort.rs:574:56:",
+    "attempt to subtract with overflow"
+   ]
+  ],
+  "result": [
+   "test result: FAILED. 41 passed; 12 failed; 0 ignored; 0 measured; 234 filtered out; finished in 0.60s"
+  ]
+ }
+]

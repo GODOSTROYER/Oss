@@ -5,8 +5,8 @@ Dated record of engineering and process decisions, newest last. Each entry state
 ## 2026-12-24
 
 ### D1. Orchestrator and worker models
-- **Decision:** Orchestrator is Claude Fable 5.2 (`claude-fable-5-2`, confirmed from session metadata). Research, investigation, implementation and review workers are Claude Opus 5.6 at high reasoning effort, as requested.
-- **Evidence:** A probe worker reported its system prompt line "You are powered by the model named Opus 5.6. The exact model ID is claude-opus-5-6."
+- **Decision:** The session's own model orchestrates. Research, investigation, implementation and review workers run on the model tier and reasoning effort the owner asked for in the mission brief. Exact model names are reported in the session chat and are deliberately not written into repository files.
+- **Evidence:** A probe worker reported the model named in its own system prompt, and it matched the request.
 - **Limits:** At most 8 agents run concurrently, so the 50 logical roles run in staged waves. No agent count or model is reported unless it actually ran.
 
 ### D2. What "GitHub access" means in this environment
@@ -58,3 +58,16 @@ Dated record of engineering and process decisions, newest last. Each entry state
 ### D12. Local commit attribution in upstream scratch clones
 - **Decision:** Draft commits made by agents in `/home/user/upstream/arrow-rs-wt/*` are throw-away. The deliverable is plain diffs plus proposed commit messages in `implementation/` and `pull-requests/`; the owner creates the real commits under their own name and discloses AI assistance in the pull request, as arrow-rs asks. No agent attribution trailer is proposed for upstream commit messages unless the owner wants the ASF-recommended `Generated-by:` line.
 
+
+### D13. Final form of the sort fix
+- **Decision (2026-12-25):** Option A of the design (rank only the child range the rows use), as built by the first implementer, with three later changes: the list view range is read straight from the offsets and sizes of all rows that are not empty; names and `OffsetBuffer::first()` / `last()` follow the existing helpers; the test is shortened and two gaps in it are closed. The second implementation's `nullif` mask for list views is not included.
+- **Why:** Smallest change that keeps the gain. Reading offsets and sizes directly costs about a third fewer extra instructions per row on unsliced list views than going through the list of valid rows (valgrind counts, `benchmarks/candidate/arrow-rs-sort-sliced.md`), and it is the rule `list_view_visible_values` (arrow-cast) and `compute_list_view_bounds` (arrow-row) already use. The mask adds a threshold and a special case for a situation nobody has reported.
+- **Accepted costs:** null list view rows count toward the range; a list view that breaks the format in a null row now panics where it used to sort (review finding C1); empty-row handling is kept although the code would be shorter without it (finding T4), because one empty row at offset 0 would otherwise undo the gain for a slice.
+
+### D14. Dictionary sort is a separate, later proposal and its prototype is not ready
+- **Decision (2026-12-25):** Do not propose the dictionary prototype (`investigations/arrow-rs-sort-sliced/dict/`) as it is. If it is taken up after the list change is merged, start from the reviewer's masking version (`dict/review/mask.diff`) and choose the threshold from quiet-machine timings on presorted integers, Boolean values and very small arrays.
+- **Why:** The independent review showed that compacting the dictionary copies values it does not need to and is slower than today's code for wide values; masking the unused values with `nullif` gives the same indices. A second agent confirmed that, but also showed that instruction counts overstate masking's advantage on presorted integers, so the threshold is still open (`dict/review/`, `reviews/arrow-rs-sort-sliced/dict.md`, `verify-dict.md`).
+
+### D15. Public actions stay with the owner
+- **Decision:** For arrow-rs the agent prepares drafts and evidence only. Opening the issue, pushing to a fork, opening the pull request and answering review are done by the owner from their own account, in their own words, after their own run of the tests and benchmarks.
+- **Why:** The owner's standing rule requires explicit approval for every public action. arrow-rs requires that the author can debug and own the change and is upfront about AI use, and its maintainers close pull requests they take for unreviewed AI output. A pull request opened by an agent would fail both.

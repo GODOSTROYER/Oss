@@ -1,0 +1,37 @@
+seed 303 OK
+arrays: 200000
+exactly at gate: 19448
+gate open: 115990
+gate: all keys null: 36330
+gate: full key space (8-bit): 6937
+gate: null key: 61854
+gate: null key and referenced null value: 13708
+gate: out-of-range key under null: 53805
+gate: referenced duplicate values: 24840
+gate: referenced null value: 41762
+gate: sliced keys: 57263
+gate: sliced values: 57534
+key Int16: 25000
+key Int32: 25000
+key Int64: 25000
+key Int8: 25000
+key UInt16: 25000
+key UInt32: 25000
+key UInt64: 25000
+key UInt8: 25000
+sort_to_indices calls: 2400000
+sort_to_indices calls, gate open: 1391880
+value Binary: 14280
+value BinaryView: 14338
+value Boolean: 14392
+value Date32: 14285
+value Decimal128(38, 10): 14248
+value Decimal256(76, 10): 14192
+value Float64: 14419
+value Int32: 14047
+value Int64: 14506
+value Int8: 14276
+value LargeBinary: 14419
+value LargeUtf8: 14210
+value Utf8: 14326
+value Utf8View: 14062

@@ -1,0 +1,9 @@
+571,573c571,572
+<     let offsets = array.offsets();
+<     let first = offsets.first().as_usize();
+<     let last = offsets.last().as_usize();
+---
+>     let first = array.offsets().first().as_usize();
+>     let last = array.offsets().last().as_usize();
+574a574
+>     let offsets = array.value_offsets();

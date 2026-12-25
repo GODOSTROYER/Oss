@@ -1,0 +1,44 @@
+unsliced List<i64>[0-8] rows=262144	58052.800	54657.817	41
+unsliced ListView<i64>[0-8] rows=262144	58835.255	55628.129	41
+unsliced List<i64>[0-8] 10% null elements rows=262144	56654.304	52879.978	41
+unsliced ListView<i64>[0-8] 10% null elements rows=262144	55766.701	54256.105	41
+unsliced List<i64>[0-8] 10% null rows rows=262144	55370.559	53236.425	41
+unsliced ListView<i64>[0-8] 10% null rows rows=262144	56495.789	53331.575	41
+unsliced List<i64>[1] sorted child rows=262144	2045.769	2010.728	41
+unsliced ListView<i64>[1] sorted child rows=262144	2112.675	2000.851	41
+unsliced List<bool>[1] rows=262144	3534.053	3352.349	41
+unsliced ListView<bool>[1] rows=262144	3486.735	3449.127	41
+unsliced List<i64> all rows empty rows=262144	1147.857	1037.702	41
+unsliced ListView<i64> all rows empty rows=262144	1235.236	1226.030	41
+unsliced List<utf8 16>[0-8] rows=262144	176687.454	161757.911	41
+unsliced ListView<utf8 16>[0-8] rows=262144	177536.088	159768.126	41
+unsliced List<i64>[0-8] rows=4096	453.661	445.248	41
+unsliced ListView<i64>[0-8] rows=4096	452.089	444.425	41
+unsliced List<i64>[0-8] 10% null elements rows=4096	434.814	430.793	41
+unsliced ListView<i64>[0-8] 10% null elements rows=4096	433.478	429.652	41
+unsliced List<i64>[0-8] 10% null rows rows=4096	442.275	426.822	41
+unsliced ListView<i64>[0-8] 10% null rows rows=4096	432.463	428.388	41
+unsliced List<i64>[1] sorted child rows=4096	15.711	15.650	41
+unsliced ListView<i64>[1] sorted child rows=4096	16.731	16.685	41
+unsliced List<bool>[1] rows=4096	50.010	48.076	41
+unsliced ListView<bool>[1] rows=4096	49.260	48.150	41
+unsliced List<i64> all rows empty rows=4096	8.607	8.490	41
+unsliced ListView<i64> all rows empty rows=4096	9.573	9.548	41
+unsliced List<utf8 16>[0-8] rows=4096	1157.027	1151.720	41
+unsliced ListView<utf8 16>[0-8] rows=4096	1161.331	1152.366	41
+tiny List<i64>[1] rows=1	0.147	0.144	41
+tiny ListView<i64>[1] rows=1	0.150	0.145	41
+tiny List<i64>[1] rows=8	0.215	0.214	41
+tiny ListView<i64>[1] rows=8	0.221	0.219	41
+tiny List<i64>[1] rows=64	1.420	1.408	41
+tiny ListView<i64>[1] rows=64	1.440	1.430	41
+taken ListView<i64>[0-8] 2^12 rows from 2^18	42998.619	41956.042	41
+slice List<i64>[0-8] 2^12 of 2^18	42780.307	40807.755	41
+slice List<i64>[0-8] 2^12 of 2^18, minify then sort	453.465	446.358	41
+slice List<i64>[0-8] 2^12 of 2^18, already compact	450.316	444.567	41
+slice List<utf8 16>[0-8] 2^12 of 2^18	155559.046	149890.948	41
+slice List<utf8 16>[0-8] 2^12 of 2^18, minify then sort	1202.721	1188.252	41
+slice List<utf8 16>[0-8] 2^12 of 2^18, already compact	1182.672	1161.591	41
+slice List<utf8 256>[0-8] 2^12 of 2^18	290021.432	268440.220	41
+slice List<utf8 256>[0-8] 2^12 of 2^18, minify then sort	1882.646	1859.334	41
+slice List<utf8 256>[0-8] 2^12 of 2^18, already compact	1445.987	1423.018	41

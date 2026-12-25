@@ -126,7 +126,7 @@ coverage_md = """
 - **Own profiling: 6 unreported performance problems** found in arrow-rs (`raw/C-arrow-rs-hunt.md`); two more were dropped because a maintainer already owns them.
 - **Qualified opportunities listed here: 24** (the selected contribution, 16 dossiers, 5 further hunt findings, and 2 unscored findings that surfaced during evaluation).
 - **Initial leads: 6**, all re-validated, none suitable as a primary target.
-- Agents used: 19 in the screening wave, 34 in the deep-evaluation wave, plus the investigation and review waves for the selected contribution. Models: orchestration by the session model; workers on Claude Opus 5.6 at high effort, as requested. No GPU, paid API or cloud resource was used.
+- Agents used: 19 in the screening wave, 34 in the deep-evaluation wave, plus the investigation and review waves for the selected contribution. Models: orchestration by the session model; workers on the model tier and effort the owner asked for. No GPU, paid API or cloud resource was used.
 """
 
 top3_md = entry["top3_md"]

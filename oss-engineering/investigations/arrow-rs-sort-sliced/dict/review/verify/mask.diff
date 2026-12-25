@@ -1,0 +1,57 @@
+diff --git a/arrow-ord/src/sort.rs b/arrow-ord/src/sort.rs
+index cf2256649..4651f21c0 100644
+--- a/arrow-ord/src/sort.rs
++++ b/arrow-ord/src/sort.rs
+@@ -12,7 +12,7 @@ use arrow_buffer::ArrowNativeType;
+ use arrow_buffer::BooleanBufferBuilder;
+ use arrow_data::{ArrayDataBuilder, ByteView, MAX_INLINE_VIEW_LEN};
+ use arrow_schema::{ArrowError, DataType};
+-use arrow_select::dictionary::garbage_collect_dictionary;
++use arrow_select::nullif::nullif;
+ use arrow_select::take::take;
+ use std::cmp::Ordering;
+ use std::sync::Arc;
+@@ -20,9 +20,9 @@ use std::sync::Arc;
+ use crate::rank::{can_rank, rank};
+ pub use arrow_schema::SortOptions;
+ 
+-// Compacting a dictionary scans and remaps all of its values, so only do it when the
+-// dictionary has enough unused values for skipping their ranking to pay off.
+-const DICTIONARY_COMPACT_RATIO: usize = 4;
++// Finding the unused values of a dictionary has a cost, so only do it when there are
++// enough of them for skipping their ranking to pay off.
++const DICTIONARY_UNUSED_RATIO: usize = 4;
+ 
+ /// Sort the `ArrayRef` using `SortOptions`.
+ ///
+@@ -551,15 +551,14 @@ fn sort_dictionary<K: ArrowDictionaryKeyType>(
+     options: SortOptions,
+     limit: Option<usize>,
+ ) -> Result<UInt32Array, ArrowError> {
+-    let compacted;
+-    let dict = if dict.values().len() >= dict.len().saturating_mul(DICTIONARY_COMPACT_RATIO) {
+-        compacted = garbage_collect_dictionary(dict)?;
+-        &compacted
++    let keys: &PrimitiveArray<K> = dict.keys();
++    let values = dict.values();
++    let rank = if values.len() >= dict.len().saturating_mul(DICTIONARY_UNUSED_RATIO) {
++        let unused = BooleanArray::new(!&dict.occupancy(), None);
++        child_rank(nullif(values.as_ref(), &unused)?.as_ref(), options)?
+     } else {
+-        dict
++        child_rank(values.as_ref(), options)?
+     };
+-    let keys: &PrimitiveArray<K> = dict.keys();
+-    let rank = child_rank(dict.values().as_ref(), options)?;
+ 
+     // create tuples that are used for sorting
+     let mut valids = value_indices
+@@ -4960,7 +4959,7 @@ mod tests {
+             Some(3),
+             Some(12),
+         ]);
+-        let mut values = vec![Some(-1); keys.len() * DICTIONARY_COMPACT_RATIO];
++        let mut values = vec![Some(-1); keys.len() * DICTIONARY_UNUSED_RATIO];
+         values[3] = Some(5);
+         values[7] = None;
+         values[12] = Some(5);

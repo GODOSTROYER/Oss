@@ -1,0 +1,23 @@
+0.78 2.79 5.05 1/160 5476
+round 1 base: 8 benchmarks, load ['0.78', '2.79', '5.05'], 87s
+round 1 cand: 8 benchmarks, load ['1.05', '2.37', '4.70'], 83s
+round 2 cand: 8 benchmarks, load ['1.01', '2.03', '4.37'], 80s
+round 2 base: 8 benchmarks, load ['1.06', '1.80', '4.09'], 86s
+round 3 base: 8 benchmarks, load ['1.01', '1.60', '3.82'], 92s
+round 3 cand: 8 benchmarks, load ['1.12', '1.47', '3.57'], 79s
+round 4 cand: 8 benchmarks, load ['1.11', '1.40', '3.36'], 80s
+round 4 base: 8 benchmarks, load ['1.05', '1.31', '3.17'], 90s
+round 5 base: 8 benchmarks, load ['1.01', '1.23', '2.97'], 92s
+round 5 cand: 8 benchmarks, load ['1.03', '1.18', '2.78'], 83s
+round 6 cand: 8 benchmarks, load ['1.01', '1.13', '2.62'], 80s
+round 6 base: 8 benchmarks, load ['1.00', '1.10', '2.49'], 89s
+round 7 base: 8 benchmarks, load ['1.00', '1.07', '2.35'], 89s
+round 7 cand: 8 benchmarks, load ['1.00', '1.05', '2.22'], 82s
+round 8 cand: 8 benchmarks, load ['1.00', '1.03', '2.11'], 84s
+round 8 base: 8 benchmarks, load ['1.00', '1.02', '2.01'], 94s
+round 9 base: 8 benchmarks, load ['1.00', '1.01', '1.91'], 95s
+round 9 cand: 8 benchmarks, load ['1.00', '1.00', '1.82'], 83s
+round 10 cand: 8 benchmarks, load ['1.04', '1.03', '1.76'], 85s
+round 10 base: 8 benchmarks, load ['1.01', '1.02', '1.69'], 91s
+done
+ALL-DONE

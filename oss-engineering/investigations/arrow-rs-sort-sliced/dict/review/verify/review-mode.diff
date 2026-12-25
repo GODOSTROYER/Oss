@@ -1,0 +1,40 @@
+diff --git a/arrow-ord/src/sort.rs b/arrow-ord/src/sort.rs
+index cf2256649..635cb7d89 100644
+--- a/arrow-ord/src/sort.rs
++++ b/arrow-ord/src/sort.rs
+@@ -24,6 +24,9 @@ pub use arrow_schema::SortOptions;
+ // dictionary has enough unused values for skipping their ranking to pay off.
+ const DICTIONARY_COMPACT_RATIO: usize = 4;
+ 
++#[doc(hidden)]
++pub static REVIEW_MODE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
++
+ /// Sort the `ArrayRef` using `SortOptions`.
+ ///
+ /// Performs a sort on values and indices. Nulls are ordered according
+@@ -551,15 +554,23 @@ fn sort_dictionary<K: ArrowDictionaryKeyType>(
+     options: SortOptions,
+     limit: Option<usize>,
+ ) -> Result<UInt32Array, ArrowError> {
++    // REVIEW: 0 = rank all, 1 = compact always, 2 = mask always
++    let mode = REVIEW_MODE.load(std::sync::atomic::Ordering::Relaxed);
+     let compacted;
+-    let dict = if dict.values().len() >= dict.len().saturating_mul(DICTIONARY_COMPACT_RATIO) {
++    let dict = if mode == 1 {
+         compacted = garbage_collect_dictionary(dict)?;
+         &compacted
+     } else {
+         dict
+     };
+     let keys: &PrimitiveArray<K> = dict.keys();
+-    let rank = child_rank(dict.values().as_ref(), options)?;
++    let rank = if mode == 2 {
++        let unused = BooleanArray::new(!&dict.occupancy(), None);
++        let used = arrow_select::nullif::nullif(dict.values().as_ref(), &unused)?;
++        child_rank(used.as_ref(), options)?
++    } else {
++        child_rank(dict.values().as_ref(), options)?
++    };
+ 
+     // create tuples that are used for sorting
+     let mut valids = value_indices

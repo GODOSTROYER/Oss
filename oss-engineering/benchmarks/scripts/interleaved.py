@@ -85,6 +85,9 @@ def main():
     exes = {k: find_bench_binary(v, a.bench, a.cargo_args) for k, v in sides.items()}
     meta = dict(args=vars(a), exes=exes, started=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                 commits={k: sh("git rev-parse HEAD", v, capture=True).strip() for k, v in sides.items()},
+                # Tracked files that differ from the commit; must be empty for the commit to describe the binary
+                uncommitted={k: sh("git status --porcelain --untracked-files=no", v, capture=True).strip()
+                             for k, v in sides.items()},
                 runs=[])
     for r in range(1, a.rounds + 1):
         order = ["base", "cand"] if r % 2 == 1 else ["cand", "base"]

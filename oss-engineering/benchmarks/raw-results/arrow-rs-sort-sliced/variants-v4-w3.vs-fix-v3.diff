@@ -1,0 +1,23 @@
+571,573c571,572
+<     let offsets = array.offsets();
+<     let first = offsets.first().as_usize();
+<     let last = offsets.last().as_usize();
+---
+>     let first = array.offsets().first().as_usize();
+>     let last = array.offsets().last().as_usize();
+574a574
+>     let offsets = array.value_offsets();
+593,594c593,594
+<     let offsets = array.offsets();
+<     let sizes = array.sizes();
+---
+>     let offsets = array.value_offsets();
+>     let sizes = array.value_sizes();
+600,603c600,601
+<         if size != 0 {
+<             min_offset = min_offset.min(offset);
+<             max_end = max_end.max(offset + size);
+<         }
+---
+>         min_offset = min_offset.min(if size == 0 { usize::MAX } else { offset });
+>         max_end = max_end.max(if size == 0 { 0 } else { offset + size });

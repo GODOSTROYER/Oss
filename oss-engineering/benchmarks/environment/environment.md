@@ -29,3 +29,21 @@ valgrind: valgrind-3.22.0
 - No GPU: GPU utilization, GPU memory and tokens/s on accelerators cannot be measured here.
 - 4 vCPU / 15 GB: no multi-node cluster behaviour, no large-scale (100 GB+) datasets.
 - Deterministic alternatives available: valgrind/cachegrind instruction counts, allocation counters, operation counts (files opened, requests issued, rows scanned).
+
+## Additions for the arrow-rs sort work (2026-12-25)
+
+- **Toolchain.** arrow-rs pins Rust in `rust-toolchain.toml` (1.100.1 at commit `11f2fdb6`). Cargo picks it up inside
+  the repository. A Cargo project outside the repository that depends on the crates by path needs a copy of that
+  file, or it builds with the machine default (1.97.0) and the two sides of a comparison are not built alike.
+- **Quiet runs.** Timing runs used for claims were made with no other build, test or agent running. Each run
+  records `/proc/loadavg` before it starts (the `.load` files next to the results). Timings taken while other
+  work was running are labelled indicative wherever they appear and are not used for claims.
+- **Order.** Baseline and candidate binaries are built once and run alternately; who goes first swaps each round
+  (`scripts/interleaved.py`, and `investigations/arrow-rs-sort-sliced/final/harness/run.sh`).
+- **Instruction counts.** `valgrind --tool=cachegrind --cache-sim=no <binary>` gives the same count on every run of
+  the same binary and input. The harness runs the sort N times after building its input; the count for building
+  the input alone (N = 0) is subtracted and the rest divided by N.
+- **Allocations.** A counting global allocator in the harness (`src/bin/alloc.rs`) reports bytes requested and the
+  number of allocations for one call. Deterministic.
+- **Not available.** Hardware counters, aarch64, a second machine. Wall-clock results come from one virtual x86-64
+  host. `typos` is not installed system-wide; reviewers installed `typos-cli` from PyPI into a scratch virtualenv.

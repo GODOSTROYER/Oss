@@ -1,0 +1,70 @@
+Benchmarking sort sliced list<i64>[4] to indices 2^12
+Benchmarking sort sliced list<i64>[4] to indices 2^12: Warming up for 3.0000 s
+Benchmarking sort sliced list<i64>[4] to indices 2^12: Collecting 100 samples in estimated 6.7727 s (15k iterations)
+Benchmarking sort sliced list<i64>[4] to indices 2^12: Analyzing
+sort sliced list<i64>[4] to indices 2^12
+                        time:   [466.33 µs 510.79 µs 552.80 µs]
+Found 25 outliers among 100 measurements (25.00%)
+  11 (11.00%) low severe
+  1 (1.00%) low mild
+  13 (13.00%) high severe
+
+Benchmarking sort list<i64>[4] to indices 2^12
+Benchmarking sort list<i64>[4] to indices 2^12: Warming up for 3.0000 s
+Benchmarking sort list<i64>[4] to indices 2^12: Collecting 100 samples in estimated 6.4846 s (15k iterations)
+Benchmarking sort list<i64>[4] to indices 2^12: Analyzing
+sort list<i64>[4] to indices 2^12
+                        time:   [426.04 µs 445.50 µs 467.22 µs]
+Found 31 outliers among 100 measurements (31.00%)
+  13 (13.00%) low severe
+  2 (2.00%) high mild
+  16 (16.00%) high severe
+
+Benchmarking sort sliced list_view<i64>[4] to indices 2^12
+Benchmarking sort sliced list_view<i64>[4] to indices 2^12: Warming up for 3.0000 s
+Benchmarking sort sliced list_view<i64>[4] to indices 2^12: Collecting 100 samples in estimated 6.6741 s (10k iterations)
+Benchmarking sort sliced list_view<i64>[4] to indices 2^12: Analyzing
+sort sliced list_view<i64>[4] to indices 2^12
+                        time:   [533.45 µs 560.06 µs 590.78 µs]
+
+Benchmarking sort list_view<i64>[4] to indices 2^12
+Benchmarking sort list_view<i64>[4] to indices 2^12: Warming up for 3.0000 s
+Benchmarking sort list_view<i64>[4] to indices 2^12: Collecting 100 samples in estimated 7.0982 s (15k iterations)
+Benchmarking sort list_view<i64>[4] to indices 2^12: Analyzing
+sort list_view<i64>[4] to indices 2^12
+                        time:   [449.61 µs 457.33 µs 464.14 µs]
+Found 8 outliers among 100 measurements (8.00%)
+  1 (1.00%) low severe
+  4 (4.00%) high mild
+  3 (3.00%) high severe
+
+Benchmarking sort sliced list<i64>[0-8] nulls to indices 2^12
+Benchmarking sort sliced list<i64>[0-8] nulls to indices 2^12: Warming up for 3.0000 s
+Benchmarking sort sliced list<i64>[0-8] nulls to indices 2^12: Collecting 100 samples in estimated 6.3627 s (15k iterations)
+Benchmarking sort sliced list<i64>[0-8] nulls to indices 2^12: Analyzing
+sort sliced list<i64>[0-8] nulls to indices 2^12
+                        time:   [550.57 µs 570.16 µs 585.44 µs]
+
+Benchmarking sort list<i64>[0-8] nulls to indices 2^12
+Benchmarking sort list<i64>[0-8] nulls to indices 2^12: Warming up for 3.0000 s
+Benchmarking sort list<i64>[0-8] nulls to indices 2^12: Collecting 100 samples in estimated 5.8781 s (10k iterations)
+Benchmarking sort list<i64>[0-8] nulls to indices 2^12: Analyzing
+sort list<i64>[0-8] nulls to indices 2^12
+                        time:   [612.75 µs 615.43 µs 617.83 µs]
+Found 23 outliers among 100 measurements (23.00%)
+  23 (23.00%) low severe
+
+Benchmarking sort sliced list_view<i64>[0-8] nulls to indices 2^12
+Benchmarking sort sliced list_view<i64>[0-8] nulls to indices 2^12: Warming up for 3.0000 s
+Benchmarking sort sliced list_view<i64>[0-8] nulls to indices 2^12: Collecting 100 samples in estimated 6.3753 s (10k iterations)
+Benchmarking sort sliced list_view<i64>[0-8] nulls to indices 2^12: Analyzing
+sort sliced list_view<i64>[0-8] nulls to indices 2^12
+                        time:   [389.56 µs 401.34 µs 413.23 µs]
+
+Benchmarking sort list_view<i64>[0-8] nulls to indices 2^12
+Benchmarking sort list_view<i64>[0-8] nulls to indices 2^12: Warming up for 3.0000 s
+Benchmarking sort list_view<i64>[0-8] nulls to indices 2^12: Collecting 100 samples in estimated 6.4592 s (15k iterations)
+Benchmarking sort list_view<i64>[0-8] nulls to indices 2^12: Analyzing
+sort list_view<i64>[0-8] nulls to indices 2^12
+                        time:   [432.78 µs 448.59 µs 467.47 µs]
+

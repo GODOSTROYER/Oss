@@ -1,8 +1,13 @@
-//! Runs `sort_to_indices` a fixed number of times on one input, for instruction counting under
-//! valgrind (`valgrind --tool=cachegrind --cache-sim=no`). The count for one call is
-//! `(Ir(n calls) - Ir(0 calls)) / n`, which removes the cost of building the input.
+//! Runs `sort_to_indices` a fixed number of times, for counting instructions and simulated
+//! branch mispredictions under valgrind (`valgrind --tool=cachegrind --cache-sim=no`, with
+//! `--branch-sim=yes` for branches). The count for one call is
+//! `(count(n calls) - count(0 calls)) / n`, which removes the cost of building the input.
 //!
-//! usage: count <case> <calls> [rows, default 4096]
+//! With `inputs` above 1 the calls rotate through that many arrays with different values and,
+//! for the shapes with random row lengths, different row lengths. A branch that depends on
+//! the data cannot be learned from one array to the next then, as it cannot in real use.
+//!
+//! usage: count <case> <calls> [rows, default 4096] [inputs, default 1]
 use std::hint::black_box;
 
 use arrow_array::*;
@@ -22,16 +27,21 @@ fn main() {
         "sorted1" => (Child::IntSorted, false, true),
         other => panic!("unknown shape {other}"),
     };
-    let len: fn(usize) -> usize = if one { |_| 1 } else { random_len };
-    let l = list(rows, len, kind, null_rows);
-    let a: ArrayRef = if case.starts_with("view-") {
-        std::sync::Arc::new(ListViewArray::from(l))
-    } else if case.starts_with("list-") {
-        std::sync::Arc::new(l)
-    } else {
-        panic!("case must start with list- or view-")
-    };
-    for _ in 0..calls {
-        black_box(sort_to_indices(black_box(&a), None, None).unwrap());
+    let inputs: u64 = args.next().map_or(1, |r| r.parse().expect("number of inputs"));
+    let arrays: Vec<ArrayRef> = (0..inputs)
+        .map(|salt| {
+            let len = |i| if one { 1 } else { random_len_salted(i, salt) };
+            let l = list_salted(rows, len, kind, null_rows, salt);
+            if case.starts_with("view-") {
+                std::sync::Arc::new(ListViewArray::from(l)) as ArrayRef
+            } else if case.starts_with("list-") {
+                std::sync::Arc::new(l)
+            } else {
+                panic!("case must start with list- or view-")
+            }
+        })
+        .collect();
+    for a in arrays.iter().cycle().take(calls) {
+        black_box(sort_to_indices(black_box(a), None, None).unwrap());
     }
 }

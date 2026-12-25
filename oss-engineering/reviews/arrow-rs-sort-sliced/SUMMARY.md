@@ -34,9 +34,10 @@ Version reviewed: `17495e6b`. Version after the fixes: `7d96ae01` (benchmarks `7
 
 No P0 or P1 finding was raised.
 
-## Checks on the revised code (`7d96ae01`)
+## Checks on version 3 (`7d96ae01`)
 
-Run by the orchestrator after applying the fixes:
+Run by the orchestrator after applying the round 1 fixes. Version 3 was later replaced by version 4
+(two accessor lines differ); the checks on version 4 are in the next section.
 
 | Check | Result |
 |---|---|
@@ -49,4 +50,40 @@ Run by the orchestrator after applying the fixes:
 | Implementer's differential check, 200,000 random arrays, 1,600,000 sorts, seeds 11 to 14 | 0 failures |
 | Correctness reviewer's fuzzer rerun against the revised code, 400,000 arrays | 0 mismatches, 0 panics; index dump identical to the unfixed code's (same SHA-256, `23a5acb5...`) |
 
-Round 2 results and the quality-gate score are added below once that round is complete.
+## Round 2, part 1: the code (version 4, `e4a107be`)
+
+2026-12-25, 06:03 to 07:05 UTC. Between the rounds the code changed once more (version 4): rows are
+indexed through plain slices instead of the buffer wrappers, because measuring version 3 showed
+that the wrappers cost 3 (list) and 6 (list view) instructions per row. Four reviewers, again
+separate and each in its own copy of the code; the one P2 finding went to a verifier whose task
+was to refute it. Reports are in `round2/`.
+
+| Reviewer | What it did | Result |
+|---|---|---|
+| `round2/maintainer.md` | Read both diffs as an arrow-rs maintainer; own random test with an independent row comparison (200,000 arrays, 3.2 million sorts); 11 deliberate breakages; went through every round 1 finding | Approve. No defect. Two P3, both about the text around the change |
+| `round2/checks.md` | Reran on version 4 every CI job that depends on the two files (fmt, cargo-shear, typos, licence headers, clippy for arrow-ord and arrow with all targets and features, tests with CI's feature sets, release-mode tests, eight `cargo check` commands, two wasm32 builds, MSRV 1.88, docs with warnings denied, semver check); Miri on the new test and on `sort::tests`; the new test on the unfixed code; both diffs on upstream main `1ab61900`; duplicate search by file over all pull request refs and 14 queries | All pass. Still needed, no competing work, applies cleanly. No findings |
+| `round2/difftest.md` | Round 1 fuzzer against baseline and version 4: 1.2 million arrays in three runs, round 1 seeds included; a second program for 14 more child types and unsupported children (150,000 parents, 2.4 million calls); 189,475 invalid arrays; 76 deliberate breakages | 0 mismatches, 0 panics, index dumps byte-identical (round 1 seeds give round 1's SHA-256, `23a5acb5...`). 60 of 76 breakages caught; 15 survivors only widen the ranked range or are equivalent; 1 minor gap (P3) |
+| `round2/overhead.md` | Reproduced every instruction count; built and counted four alternatives; explained the accessor effect from the generated code | Approve after changes: one P2 (cheaper closure form) |
+| `round2/verify-overhead.md` | Tried to refute that P2 | Partly: the saving exists only in the default build profile and is zero with one codegen unit. Downgraded to P3, no code change recommended |
+
+No P0, P1 or confirmed P2 finding.
+
+| Id | Severity | Finding | Resolution |
+|---|---|---|---|
+| F1 | P2, after verification P3 | Holding the ranks as a slice in a `move` closure removes the remaining 3 instructions per list row | **Not done.** With one codegen unit version 4 and the proposal execute the same instructions; in the default profile the saving is 0.26% on ordinary rows. The form would need explaining and nothing else in the file uses it |
+| R2-1 | P3 | The draft description did not mention the accessor change in `sort_list_view` and said the other lines "only shift indices" | **Fixed** in the draft: the accessor change and its effect are stated |
+| R2-2 | P3 | Briefing, implementation notes, this summary and one bullet of the draft still described version 3 | **Fixed**: all four updated to version 4; the bullet about list views spread over the child now says they pay for the range pass |
+| DT1 | P3 | No test sorts a list view whose child is empty (a breakage that starts `max_end` at 1 survives the tests and panics in the fuzzer) | **Not done.** The breakage is contrived, the natural wrong versions are caught, the randomized tests cover the case, and the project asks for few tests |
+
+Two things from this round changed how the numbers are reported, not the code:
+
+- Instruction counts per row depend on the build profile. arrow-rs sets none, so its benchmarks
+  use Cargo's default (16 codegen units). With one codegen unit the list view overhead is 14 to
+  16 instructions per row, not 7 to 9. Both are reported.
+- Wall-clock timings of small inputs that are sorted repeatedly depend on what the branch
+  predictor has learned, which varies with code placement
+  (`../../investigations/arrow-rs-sort-sliced/predictor/README.md`). The claim about cost on
+  unsliced input therefore rests on instruction counts.
+
+Round 2, part 2 (the documents and the numbers in them) and the quality-gate score are added
+below once the final measurements are in.

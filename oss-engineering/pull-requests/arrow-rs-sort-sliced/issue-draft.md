@@ -72,7 +72,7 @@ same rows, 32 slices: TBD-MRE-SLICES
 **Describe the solution you'd like**
 
 Rank only the part of the child that the rows of the array use, and shift each row's range by the
-start of that part. For a list that part is `offsets.first()..offsets.last()`. For a list view it
+start of that part. For a list that part is `offsets().first()..offsets().last()`. For a list view it
 runs from the smallest offset to the largest end of the rows that are not empty.
 
 This is what #7996 did for the row format and #11359 for casts.

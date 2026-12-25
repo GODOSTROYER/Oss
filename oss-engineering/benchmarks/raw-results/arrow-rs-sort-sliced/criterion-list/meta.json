@@ -1,0 +1,271 @@
+{
+ "args": {
+  "base_dir": "/home/user/upstream/arrow-rs-wt/bench2",
+  "cand_dir": "/home/user/upstream/arrow-rs-wt/final2",
+  "bench": "sort_kernel",
+  "filter": "list",
+  "rounds": 10,
+  "out": "/home/user/Oss/oss-engineering/benchmarks/raw-results/arrow-rs-sort-sliced/criterion-list",
+  "cargo_args": "-p arrow --features test_utils",
+  "criterion_args": "--noplot"
+ },
+ "exes": {
+  "base": "/home/user/upstream/arrow-rs-wt/bench2/target/release/build/arrow/2675a6f128997633/out/sort_kernel-2675a6f128997633",
+  "cand": "/home/user/upstream/arrow-rs-wt/final2/target/release/build/arrow/2675a6f128997633/out/sort_kernel-2675a6f128997633"
+ },
+ "started": "2026-12-25T07:13:32Z",
+ "commits": {
+  "base": "7271767d90dd379b9a1d18e8c16cf6f946f3e9d3",
+  "cand": "e4a107be6dd09e42fbd58ae0d9ff40a94f385a9c"
+ },
+ "uncommitted": {
+  "base": "",
+  "cand": ""
+ },
+ "runs": [
+  {
+   "round": 1,
+   "side": "base",
+   "load_before": [
+    "0.76",
+    "1.47",
+    "3.34"
+   ],
+   "seconds": 101.8,
+   "benches": 8,
+   "boot": "72870b98-3263-48d6-9f89-8ed5ffd24ccb"
+  },
+  {
+   "round": 1,
+   "side": "cand",
+   "load_before": [
+    "0.96",
+    "1.33",
+    "3.10"
+   ],
+   "seconds": 93.2,
+   "benches": 8,
+   "boot": "72870b98-3263-48d6-9f89-8ed5ffd24ccb"
+  },
+  {
+   "round": 2,
+   "side": "cand",
+   "load_before": [
+    "0.99",
+    "1.24",
+    "2.89"
+   ],
+   "seconds": 94.5,
+   "benches": 8,
+   "boot": "72870b98-3263-48d6-9f89-8ed5ffd24ccb"
+  },
+  {
+   "round": 2,
+   "side": "base",
+   "load_before": [
+    "1.00",
+    "1.17",
+    "2.70"
+   ],
+   "seconds": 101.8,
+   "benches": 8,
+   "boot": "72870b98-3263-48d6-9f89-8ed5ffd24ccb"
+  },
+  {
+   "round": 3,
+   "side": "base",
+   "load_before": [
+    "1.00",
+    "1.12",
+    "2.52"
+   ],
+   "seconds": 94.7,
+   "benches": 8,
+   "boot": "72870b98-3263-48d6-9f89-8ed5ffd24ccb"
+  },
+  {
+   "round": 3,
+   "side": "cand",
+   "load_before": [
+    "1.00",
+    "1.08",
+    "2.37"
+   ],
+   "seconds": 88.6,
+   "benches": 8,
+   "boot": "72870b98-3263-48d6-9f89-8ed5ffd24ccb"
+  },
+  {
+   "round": 4,
+   "side": "cand",
+   "load_before": [
+    "1.00",
+    "1.06",
+    "2.24"
+   ],
+   "seconds": 79.8,
+   "benches": 8,
+   "boot": "72870b98-3263-48d6-9f89-8ed5ffd24ccb"
+  },
+  {
+   "round": 4,
+   "side": "base",
+   "load_before": [
+    "1.09",
+    "1.09",
+    "2.15"
+   ],
+   "seconds": 94.6,
+   "benches": 8,
+   "boot": "72870b98-3263-48d6-9f89-8ed5ffd24ccb"
+  },
+  {
+   "round": 5,
+   "side": "base",
+   "load_before": [
+    "1.02",
+    "1.06",
+    "2.04"
+   ],
+   "seconds": 105.3,
+   "benches": 8,
+   "boot": "72870b98-3263-48d6-9f89-8ed5ffd24ccb"
+  },
+  {
+   "round": 5,
+   "side": "cand",
+   "load_before": [
+    "1.00",
+    "1.04",
+    "1.92"
+   ],
+   "seconds": 82.2,
+   "benches": 8,
+   "boot": "72870b98-3263-48d6-9f89-8ed5ffd24ccb"
+  },
+  {
+   "round": 6,
+   "side": "cand",
+   "load_before": [
+    "1.00",
+    "1.03",
+    "1.84"
+   ],
+   "seconds": 87.1,
+   "benches": 8,
+   "boot": "72870b98-3263-48d6-9f89-8ed5ffd24ccb"
+  },
+  {
+   "round": 6,
+   "side": "base",
+   "load_before": [
+    "1.00",
+    "1.02",
+    "1.77"
+   ],
+   "seconds": 93.6,
+   "benches": 8,
+   "boot": "72870b98-3263-48d6-9f89-8ed5ffd24ccb"
+  },
+  {
+   "round": 7,
+   "side": "base",
+   "load_before": [
+    "1.00",
+    "1.01",
+    "1.69"
+   ],
+   "seconds": 81.2,
+   "benches": 8,
+   "boot": "72870b98-3263-48d6-9f89-8ed5ffd24ccb"
+  },
+  {
+   "round": 7,
+   "side": "cand",
+   "load_before": [
+    "1.00",
+    "1.00",
+    "1.63"
+   ],
+   "seconds": 89.3,
+   "benches": 8,
+   "boot": "72870b98-3263-48d6-9f89-8ed5ffd24ccb"
+  },
+  {
+   "round": 8,
+   "side": "cand",
+   "load_before": [
+    "1.19",
+    "1.06",
+    "1.59"
+   ],
+   "seconds": 92.3,
+   "benches": 8,
+   "boot": "72870b98-3263-48d6-9f89-8ed5ffd24ccb"
+  },
+  {
+   "round": 8,
+   "side": "base",
+   "load_before": [
+    "1.04",
+    "1.04",
+    "1.52"
+   ],
+   "seconds": 90.4,
+   "benches": 8,
+   "boot": "72870b98-3263-48d6-9f89-8ed5ffd24ccb"
+  },
+  {
+   "round": 9,
+   "side": "base",
+   "load_before": [
+    "1.09",
+    "1.05",
+    "1.48"
+   ],
+   "seconds": 98.1,
+   "benches": 8,
+   "boot": "72870b98-3263-48d6-9f89-8ed5ffd24ccb"
+  },
+  {
+   "round": 9,
+   "side": "cand",
+   "load_before": [
+    "1.07",
+    "1.05",
+    "1.44"
+   ],
+   "seconds": 88.1,
+   "benches": 8,
+   "boot": "72870b98-3263-48d6-9f89-8ed5ffd24ccb"
+  },
+  {
+   "round": 10,
+   "side": "cand",
+   "load_before": [
+    "1.01",
+    "1.03",
+    "1.39"
+   ],
+   "seconds": 96.9,
+   "benches": 8,
+   "boot": "72870b98-3263-48d6-9f89-8ed5ffd24ccb"
+  },
+  {
+   "round": 10,
+   "side": "base",
+   "load_before": [
+    "1.00",
+    "1.02",
+    "1.35"
+   ],
+   "seconds": 99.8,
+   "benches": 8,
+   "boot": "72870b98-3263-48d6-9f89-8ed5ffd24ccb"
+  }
+ ],
+ "resumed": [
+  "2026-12-25T07:58:01Z"
+ ],
+ "finished": "2026-12-25T07:58:01Z"
+}

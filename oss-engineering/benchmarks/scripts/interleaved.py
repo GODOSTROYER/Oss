@@ -11,7 +11,8 @@ Usage:
 
 Both worktrees must already be built (the script builds with --no-run first, outside
 the timed part). Run it on an otherwise idle machine; it records the load average
-before every run so noisy rounds can be identified.
+before every run so noisy rounds can be identified. If it is interrupted, run the same
+command again: complete rounds are kept and the rest are run.
 """
 import argparse
 import json
@@ -89,7 +90,24 @@ def main():
                 uncommitted={k: sh("git status --porcelain --untracked-files=no", v, capture=True).strip()
                              for k, v in sides.items()},
                 runs=[])
+    # Resume: a results directory from an interrupted run of the same commits keeps its
+    # complete rounds. A round with only one side is run again, so that the two sides of a
+    # round are always adjacent in time.
+    meta_path = os.path.join(a.out, "meta.json")
+    done = set()
+    if os.path.exists(meta_path):
+        old = json.load(open(meta_path))
+        if old.get("commits") != meta["commits"] or old["args"]["filter"] != a.filter:
+            sys.exit(f"{a.out} holds results of a different run")
+        done = {r for r in range(1, a.rounds + 1) if sum(1 for x in old["runs"] if x["round"] == r) == 2}
+        meta["runs"] = [x for x in old["runs"] if x["round"] in done]
+        meta["started"] = old["started"]
+        meta["resumed"] = old.get("resumed", []) + [time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())]
+    boot = open("/proc/sys/kernel/random/boot_id").read().strip()
     for r in range(1, a.rounds + 1):
+        if r in done:
+            continue
+        shutil.rmtree(os.path.join(a.out, f"round{r:02d}"), ignore_errors=True)
         order = ["base", "cand"] if r % 2 == 1 else ["cand", "base"]
         for side in order:
             # A private criterion home per run so stale results can never be picked up.
@@ -105,11 +123,14 @@ def main():
             if n == 0:
                 sys.exit(f"no criterion results found under {home}; output was:\n{log[-2000:]}")
             open(os.path.join(dest, "stdout.txt"), "w").write(log)
-            meta["runs"].append(dict(round=r, side=side, load_before=load, seconds=round(time.time() - t0, 1), benches=n))
+            meta["runs"].append(dict(round=r, side=side, load_before=load, seconds=round(time.time() - t0, 1),
+                                     benches=n, boot=boot))
             print(f"round {r} {side}: {n} benchmarks, load {load}, {time.time() - t0:.0f}s", flush=True)
             shutil.rmtree(home, ignore_errors=True)
+            json.dump(meta, open(meta_path, "w"), indent=1)
+    meta["runs"].sort(key=lambda x: x["round"])
     meta["finished"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-    json.dump(meta, open(os.path.join(a.out, "meta.json"), "w"), indent=1)
+    json.dump(meta, open(meta_path, "w"), indent=1)
 
 
 if __name__ == "__main__":

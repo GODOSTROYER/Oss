@@ -60,21 +60,51 @@ cannot help.
 
 @@INSTR_TABLE@@
 
-For lists the extra work is the same few instructions per row in every shape. For list views it
-is the pass over offsets and sizes plus the empty-row check.
+For lists the extra work is two subtractions per row. For list views it is one pass over
+offsets and sizes, plus the empty-row check and one subtraction per row.
 
-How the form of the list view loop was chosen (earlier measurement, same method, on the earlier
-candidate versions; `../raw-results/arrow-rs-sort-sliced/superseded/variants-instructions.tsv`):
+Very small arrays show the fixed cost per call, which is the new `slice` of the child
+(1,000 calls, same method):
+
+@@TINY_INSTR_TABLE@@
+
+How the form of the code was chosen. Same method and inputs, measured on earlier versions
+(`../raw-results/arrow-rs-sort-sliced/superseded/variants-instructions.tsv` and
+`../raw-results/arrow-rs-sort-sliced/variants-v4-instructions.tsv`):
 
 @@VARIANT_TABLE@@
 
-## 4. Inputs where the change cannot help
+@@VARIANT_READING@@
+
+## 4. Inputs where the change cannot help: wall-clock
 
 Timing harness (`.../final/harness/src/bin/timing.rs`): for each case, 41 samples of about 20 ms
-each after 300 ms of warm-up; the figure is the median sample. Baseline and candidate binaries
-run alternately for six rounds; the ratio is taken per round.
+each after 300 ms of warm-up; the figure is the median sample. Every case runs in its own
+process, baseline and candidate back to back, for @@HARNESS_ROUNDS@@ rounds, swapping the order each
+round. The ratio is taken per round.
 
-@@HARNESS_TABLE@@
+Small inputs are sorted in rotation (64 arrays of the same shape with different values, one per
+call), because sorting one small array again and again is learned by the branch predictor and
+how well it is learned depends on code placement, not on the change
+(`../../investigations/arrow-rs-sort-sliced/predictor/README.md`). The wall-clock figures below
+are context. The claim about cost on these inputs is section 3.
+
+2^18 rows, one input:
+
+@@HARNESS_BIG@@
+
+2^12 rows, 64 inputs in rotation:
+
+@@HARNESS_ROTATING@@
+
+2^12 rows, one input repeated (what a criterion benchmark does):
+
+@@HARNESS_REPEATED@@
+
+Very small arrays (64 inputs in rotation) and a list view whose rows are spread over the whole
+child, as `take` leaves them:
+
+@@HARNESS_TINY@@
 
 Reading it:
 
@@ -83,7 +113,7 @@ Reading it:
 ## 5. Why not call `minify` first
 
 `minify` (merged in #12184) returns a compact copy, so sorting its output never ranks hidden
-values. Same harness, a 2^12-row slice of a 2^18-row list:
+values. Same harness, 64 different 2^12-row slices of a 2^18-row list in rotation:
 
 @@MINIFY_TABLE@@
 
@@ -123,6 +153,6 @@ python3 ../scripts/rounds.py <results dir>
 
 H=../../investigations/arrow-rs-sort-sliced/final/harness
 sh $H/build.sh <bench worktree> <fix worktree> <new build dir>
-sh $H/measure.sh <new build dir> <output dir> 6
+sh $H/measure.sh <new build dir> <output dir> 8
 python3 ../scripts/harness_summary.py <output dir> --md
 ```

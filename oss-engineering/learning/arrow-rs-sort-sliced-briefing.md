@@ -166,8 +166,10 @@ elements of the parent, and `L` the average list length.
 | row sort | `O(n log n)` comparisons of up to `L` integers | unchanged |
 | extra work added | none | lists: nothing per row beyond two subtractions; list views: one pass over `n` offsets and sizes |
 
-For an unsliced list `V = C` and nothing changes except a constant: one `slice()` of the child
-(about 50 ns per call) and, for list views, the extra pass (about 1.3 ns per row).
+For an unsliced list `V = C` and nothing changes except constants, counted in executed
+instructions: one `slice()` of the child (about 400 per call), two subtractions per row for
+lists (2 to 3 per row), and for list views the extra pass plus the empty-row check (7 to 16 per
+row, depending on how the crate is compiled).
 
 Sorting a parent in `k` slices goes from `k` sorts of the whole child to one sort's worth of
 work spread over the slices.
@@ -225,6 +227,17 @@ randomized comparisons against oracles that sort plain Rust values and never cal
 - **Looking for losers.** Unsliced arrays, tiny arrays, degenerate rows (one element,
   already-sorted child, all empty) and a list view produced by `take` were measured on
   purpose, because a fixed cost shows up most where the sort itself is cheapest.
+- **Small inputs and the branch predictor.** A first run showed one 4,096-row Boolean case
+  twice as slow with the fix. It was not the fix: the same binaries were at parity in a fresh
+  process, the instruction count differed by 4%, the time was inside the standard library's
+  sort, and a stand-alone program with no Arrow code sorts one fixed 4,096-row input 2.5 times
+  faster than inputs it has not seen. The harness now rotates through 64 inputs and runs each
+  case in its own process. The write-up is
+  `../investigations/arrow-rs-sort-sliced/predictor/README.md`. Know this story: a maintainer
+  who reruns a small benchmark may see the same kind of swing in either direction.
+- **Build profile.** arrow-rs sets no release or bench profile, so `cargo bench` uses Cargo's
+  default (16 codegen units, no LTO). Per-row instruction counts differ with one codegen unit,
+  so name the profile when you quote them.
 - **Limits.** One virtualized x86-64 machine, no hardware counters, no aarch64. Anything timed
   while other work was running is labelled indicative and not used for claims.
 
@@ -233,24 +246,28 @@ randomized comparisons against oracles that sort plain Rust values and never cal
 `sort_list` (applies to `List` and `LargeList`):
 
 ```rust
-let offsets = array.offsets();
+let first = array.offsets().first().as_usize();
+let last = array.offsets().last().as_usize();
 ```
-The slice's own offsets as an `OffsetBuffer`: `len + 1` values. For a sliced array the first one
-is usually not 0. (The old code used `value_offsets()`, the same data as a plain slice;
-`offsets()` gives access to `first()` and `last()`.)
-
-```rust
-let first = offsets.first().as_usize();
-let last = offsets.last().as_usize();
-```
-Start of the first row and end of the last row. Offsets are monotonic, so these bound every row.
-`take` and the cast helper in the same repository read the bounds the same way.
+`array.offsets()` is the slice's own offsets as an `OffsetBuffer`: `len + 1` values, never
+empty, never decreasing. `first()` is the start of the first row and `last()` the end of the
+last row, so they bound every row. For a sliced array `first` is usually not 0. `take` and the
+cast helper in the same repository read the bounds the same way, and
+`arrow-string/src/substring.rs` combines these accessors with `value_offsets()` as this code does.
 
 ```rust
 let rank = child_rank(&array.values().slice(first, last - first), options)?;
 ```
 Slice the child (no copy: it clones buffer references and adjusts offset and length) and rank
 only that. `rank[0]` now corresponds to child element `first`.
+
+```rust
+let offsets = array.value_offsets();
+```
+Unchanged from the old code. The same offsets as a plain `&[O]`. Rows are indexed through this
+and not through the `OffsetBuffer`, because each index through the buffer rebuilds the slice
+from a byte pointer and a byte length; in the default build profile that showed as 3 more
+instructions per row.
 
 ```rust
 let end = offsets[index as usize + 1].as_usize() - first;
@@ -260,6 +277,17 @@ let start = offsets[index as usize].as_usize() - first;
 Rebase each row's bounds. Cannot underflow because every offset is at least `offsets[0]`.
 
 `sort_list_view` (applies to `ListView` and `LargeListView`):
+
+```rust
+let offsets = array.value_offsets();
+let sizes = array.value_sizes();
+```
+The old code had `array.offsets()` and `array.sizes()` here, which return the buffers
+(`&ScalarBuffer<O>`). These return the same data as plain slices. It is a small separate
+optimisation, not part of the fix: indexing a plain slice saved about 6 instructions per row
+in the default build profile, which pays for part of the new pass below. With one codegen unit
+the compiler removes the difference by itself. Say this in the pull request, because a
+reviewer will ask why these two lines changed.
 
 ```rust
 // Empty rows are left out because their offsets can point anywhere in the child
@@ -321,12 +349,18 @@ the new arithmetic, not a demonstration of the speed-up; the benchmarks are that
 
 ## 11. Tradeoffs
 
-- Every call pays for one `slice()` of the child: about 50 ns. A one-row list goes from about
-  0.15 to 0.20 microseconds.
-- Unsliced list views pay one extra pass. On realistic rows it is around 1 to 2%; where the
-  sort is nearly free (one-element rows over an already sorted child) it is far more visible
-  in relative terms. Exact figures are in the benchmark document; you must be able to quote
-  them, because the project asks contributors to name the inputs that get slower.
+- Every call pays for one `slice()` of the child: about 400 instructions. That is 20% of a
+  one-row sort (1,974 to 2,366) and 1% of a 64-row sort.
+- Unsliced lists pay two subtractions per row: 3 instructions per row in the default build
+  profile, 2 with one codegen unit. That is 0.3% for rows of 0 to 8 random `i64` and 4% for the
+  cheapest sort there is, one value per row over an already sorted child.
+- Unsliced list views pay one extra pass over offsets and sizes: 7 to 9 instructions per row in
+  the default profile, 14 to 16 with one codegen unit. That is 0.6 to 1.2% for rows of 0 to 8
+  random `i64`, and 11 to 21% for one value per row over an already sorted child.
+- These are instruction counts, which are exact and repeatable. The wall-clock differences for
+  the same inputs were inside the run-to-run spread on the test machine. Both sets of figures
+  are in the benchmark document; you must be able to quote them, because the project asks
+  contributors to name the inputs that get slower.
 - The list view range includes null rows. Tighter would be valid rows only; it costs more per
   row and almost never matters.
 - A list view whose rows are spread across the whole child (the output of `take` or `filter`)
@@ -428,9 +462,11 @@ Answer each aloud before reading the answer.
    compare equal, and nulls are placed by `sort_impl` as before.
 
 5. **Which inputs get slower, and by how much?**
-   Every call: one child `slice()`, about 50 ns. Unsliced list views: one extra pass, about
-   1.3 ns per row; quote the benchmark figures. Lists otherwise: within noise. Rows spread over
-   the child: no gain.
+   Every call: one child `slice()`, about 400 instructions, which is 20% of a one-row sort.
+   Unsliced lists: 2 to 3 instructions per row (0.3% on ordinary rows, 4% at worst). Unsliced
+   list views: 7 to 16 per row for the extra pass (about 1% on ordinary rows, 11 to 21% for
+   one presorted value per row). A list view whose rows are spread over the whole child pays
+   the same pass and gains nothing. Quote the benchmark document for the timings.
 
 6. **Why does `FixedSizeList` not need this?**
    Its `slice` slices the child, because without offsets there is nowhere else to record the start.
@@ -447,8 +483,12 @@ Answer each aloud before reading the answer.
 
 9. **How do you know the benchmark numbers are real?**
    Alternating runs of two fixed binaries on an idle machine, ten rounds, raw samples kept;
-   allocator bytes and instruction counts are deterministic and agree with the timings; the
-   baseline is the same code with only the benchmark commit.
+   the baseline is the same code with only the benchmark commit. The sliced cases differ by a
+   factor of about 90, far outside any noise. For the small costs on unsliced input the
+   evidence is instruction counts and bytes allocated, which are exact. Small-input timings
+   are not used for that: sorting one small array repeatedly is learned by the branch
+   predictor (2.5 times faster in a stand-alone test), and how much a given binary benefits
+   depends on code placement.
 
 10. **What did the AI do and what did you do?**
     Be exact and truthful. At the time of writing: the investigation, code, test and

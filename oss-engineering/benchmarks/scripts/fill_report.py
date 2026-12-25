@@ -125,16 +125,35 @@ for case, v in ins.items():
     instr.append(f"| {'List' if kind == 'list' else 'ListView'}{SHAPES[shape]} | {n(v['base'])} | {n(v['cand'])} | "
                  f"{n(d)} | {d / ROWS:.1f} | {d / v['base'] * 100:+.2f}% |")
 
-var = {}
+tiny = {}
+for side, kind, rows, ir in tsv(os.path.join(HARN, "instructions-tiny.tsv")):
+    tiny.setdefault((kind, int(rows)), {})[side] = int(ir)
+tiny_table = ["| Input, not sliced | Baseline | Proposed | Added per call | Change |", "|---|---|---|---|---|"]
+for (kind, rows), v in tiny.items():
+    d = v["cand"] - v["base"]
+    tiny_table.append(f"| {'List' if kind == 'list' else 'ListView'}<i64>[0-8], {rows} row{'s' if rows > 1 else ''} | "
+                      f"{n(v['base'])} | {n(v['cand'])} | {n(d)} | {d / v['base'] * 100:+.1f}% |")
+
+# How the form of the code was chosen. Two earlier comparisons, same method, same inputs.
+# 1: range over valid rows through the index list ("final") against all rows straight from
+#    the buffers ("vall"), measured on the first candidate.
+# 2: indexing through OffsetBuffer / ScalarBuffer ("v3") against plain slices ("w1" for
+#    lists, "w2" for lists and list views), measured on version 3.
+var1, var2 = {}, {}
 for v, case, ir in tsv(os.path.join(RAW, "superseded", "variants-instructions.tsv")):
-    var.setdefault(case, {})[v] = int(ir)
-variant = ["| ListView input, 4,096 rows, not sliced | Baseline | Range over valid rows, through the index list | "
-           "Range over all rows, straight from the buffers (chosen) |", "|---|---|---|---|"]
-for case, v in var.items():
-    if not case.startswith("view-"):
-        continue
-    f = lambda k: f"{n(v[k] - v['base'])} ({(v[k] - v['base']) / v['base'] * 100:+.2f}%)"
-    variant.append(f"| {SHAPES[case[5:]]} | {n(v['base'])} | +{f('final')} | +{f('vall')} |")
+    var1.setdefault(case, {})[v] = int(ir)
+for v, case, ir in tsv(os.path.join(RAW, "variants-v4-instructions.tsv")):
+    var2.setdefault(case, {})[v] = int(ir)
+variant = ["| Input, 4,096 rows, not sliced | Baseline | Valid rows through the index list | "
+           "All rows, buffers indexed through their wrappers (version 3) | All rows, buffers as plain slices (version 4) |",
+           "|---|---|---|---|---|"]
+for case in var2:
+    base = var1[case]["base"]
+    add = lambda x: f"+{n(x - base)} ({(x - base) / ROWS:.1f} per row)"
+    kind, shape = case.split("-", 1)
+    first = add(var1[case]["final"]) if kind == "view" else "same as the next column"
+    variant.append(f"| {'List' if kind == 'list' else 'ListView'}{SHAPES[shape]} | {n(base)} | {first} | "
+                   f"{add(var2[case]['v3'])} | {add(var2[case]['w2'])} |")
 
 # ---- timing harness --------------------------------------------------------------------
 tim, order = {}, []
@@ -156,8 +175,20 @@ def trow(name):
 
 
 head = ["| Input | Baseline | Proposed | Proposed / baseline per round: median (min to max) |", "|---|---|---|---|"]
-harness = head + [trow(x) for x in order if not x.startswith("slice ")]
-minify = head + [trow(x) for x in order if x.startswith("slice ")]
+REPEAT = ", one input repeated"
+
+
+def table(pick, strip=""):
+    rows = [trow(x).replace(strip, "") for x in order if pick(x)]
+    return "\n".join(head + rows)
+
+
+big_t = table(lambda x: x.startswith("unsliced ") and "rows=262144" in x, "unsliced ")
+rot_t = table(lambda x: x.startswith("unsliced ") and "rows=4096" in x and REPEAT not in x, "unsliced ")
+rep_t = table(lambda x: x.startswith("unsliced ") and REPEAT in x, "unsliced ")
+tiny_t = table(lambda x: x.startswith("tiny ") or x.startswith("taken "))
+minify = table(lambda x: x.startswith("slice ")).split("\n")
+rounds_n = len({r for d in tim.values() for r in d["base"]})
 
 mre = ["| Run | Whole array, 1 call | Same rows, 32 slices |", "|---|---|---|"]
 lines = open(os.path.join(RAW, "reproducer-arrow-60.2.0.txt")).read().split("\n")
@@ -177,7 +208,12 @@ fills = {
     "ALLOC_TABLE": "\n".join(alloc),
     "INSTR_TABLE": "\n".join(instr),
     "VARIANT_TABLE": "\n".join(variant),
-    "HARNESS_TABLE": "\n".join(harness),
+    "HARNESS_BIG": big_t,
+    "HARNESS_ROTATING": rot_t,
+    "HARNESS_REPEATED": rep_t,
+    "HARNESS_TINY": tiny_t,
+    "HARNESS_ROUNDS": str(rounds_n),
+    "TINY_INSTR_TABLE": "\n".join(tiny_table),
     "MINIFY_TABLE": "\n".join(minify),
     "MRE_TABLE": "\n".join(mre),
 }

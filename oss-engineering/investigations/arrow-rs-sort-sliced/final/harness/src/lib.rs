@@ -86,6 +86,11 @@ pub fn random_len(i: usize) -> usize {
     (mix(i as u64 + 7) % 9) as usize
 }
 
+/// Like [`random_len`], with different lengths for every `salt`. Salt 0 is `random_len`.
+pub fn random_len_salted(i: usize, salt: u64) -> usize {
+    (mix((i as u64 + 7) ^ (salt << 40)) % 9) as usize
+}
+
 /// `rows` rows of `view` picked pseudo-randomly, as `take` returns them. The child is shared.
 pub fn taken(view: &ListViewArray, rows: usize) -> ListViewArray {
     let n = view.len() as u64;

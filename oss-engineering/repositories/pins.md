@@ -10,10 +10,10 @@ lost when the container is reclaimed. Everything needed to rebuild them is here 
 |---|---|
 | Upstream | https://github.com/apache/arrow-rs |
 | Pinned main | `11f2fdb645ef749c1ee5094d3f7cb4a668ccea9a` (2026-12-25; "bench(arrow): expand minify_kernels benchmarks for follow-up work (#12897)") |
-| Newer main seen | `1ab61900` on 2026-12-25 03:57 UTC, two commits ahead; neither touches the changed files; both diffs applied cleanly |
+| Newer main seen | `1ab61900` on 2026-12-25 06:53 UTC, two commits ahead; neither touches the changed files; both diffs apply cleanly and pass the arrow-ord checks there |
 | Toolchain | Rust 1.100.1, from the repository's `rust-toolchain.toml` |
 | Benchmark commit | pinned main + `../implementation/arrow-rs-sort-sliced/0001-bench.diff` (local scratch commit `7271767d`) |
-| Fix commit | benchmark commit + `../implementation/arrow-rs-sort-sliced/0002-fix.diff` (local scratch commit `7d96ae01`) |
+| Fix commit | benchmark commit + `../implementation/arrow-rs-sort-sliced/0002-fix.diff` (local scratch commit `e4a107be`, branch `sort-sliced-list-v4`; earlier versions `17495e6b` and `7d96ae01`, tagged `fix-v3`) |
 
 Recreate both trees:
 

@@ -1,0 +1,23 @@
+0.76 1.47 3.34 1/153 7786
+round 1 base: 8 benchmarks, load ['0.76', '1.47', '3.34'], 102s
+round 1 cand: 8 benchmarks, load ['0.96', '1.33', '3.10'], 93s
+round 2 cand: 8 benchmarks, load ['0.99', '1.24', '2.89'], 95s
+round 2 base: 8 benchmarks, load ['1.00', '1.17', '2.70'], 102s
+round 3 base: 8 benchmarks, load ['1.00', '1.12', '2.52'], 95s
+round 3 cand: 8 benchmarks, load ['1.00', '1.08', '2.37'], 89s
+round 4 cand: 8 benchmarks, load ['1.00', '1.06', '2.24'], 80s
+round 4 base: 8 benchmarks, load ['1.09', '1.09', '2.15'], 95s
+round 5 base: 8 benchmarks, load ['1.02', '1.06', '2.04'], 105s
+round 5 cand: 8 benchmarks, load ['1.00', '1.04', '1.92'], 82s
+round 6 cand: 8 benchmarks, load ['1.00', '1.03', '1.84'], 87s
+round 6 base: 8 benchmarks, load ['1.00', '1.02', '1.77'], 94s
+round 7 base: 8 benchmarks, load ['1.00', '1.01', '1.69'], 81s
+round 7 cand: 8 benchmarks, load ['1.00', '1.00', '1.63'], 89s
+round 8 cand: 8 benchmarks, load ['1.19', '1.06', '1.59'], 92s
+round 8 base: 8 benchmarks, load ['1.04', '1.04', '1.52'], 90s
+round 9 base: 8 benchmarks, load ['1.09', '1.05', '1.48'], 98s
+round 9 cand: 8 benchmarks, load ['1.07', '1.05', '1.44'], 88s
+round 10 cand: 8 benchmarks, load ['1.01', '1.03', '1.39'], 97s
+round 10 base: 8 benchmarks, load ['1.00', '1.02', '1.35'], 100s
+--- resumed 2026-12-25T07:58:01Z after stopping at harness timing round 2 to look at machine noise
+0.80 0.84 1.02 1/151 9357

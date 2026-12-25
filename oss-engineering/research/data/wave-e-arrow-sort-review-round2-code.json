@@ -1,0 +1,450 @@
+{
+ "result": {
+  "results": [
+   {
+    "label": "maintainer",
+    "review": {
+     "report_path": "/home/user/Oss/oss-engineering/reviews/arrow-rs-sort-sliced/round2/maintainer.md",
+     "verdict": "approve (two P3 items, both in the accompanying text; no code change needed)",
+     "summary": "I found no defect in either diff. On 200,000 random arrays (3.2 million sorts, all four list types), every result matched an independent row comparison, and the output indices were identical with and without the fix. The accessor mix in sort_list is fine: arrow-string already does the same, and using a single accessor costs the same number of instructions. Both code comments are needed. The test has no redundant part, and all seven round 1 resolutions hold in version 4. The eight benchmarks are reasonable and the minify controls are fair. The new code panics on a list view whose null row points outside the child, where the old code sorted it. Validated construction rejects such arrays, so I would not ask for a change. The two P3 items are an accessor change that the draft description leaves out and contradicts, and supporting documents that still describe version 3. My timings come from a busy shared machine and only show the order of magnitude: sliced cases go from about 33-60 ms to 0.5-0.7 ms.",
+     "findings": [
+      {
+       "id": "R2-1",
+       "severity": "P3",
+       "location": "0002-fix.diff, sort_list_view hunk (arrow-ord/src/sort.rs lines 593-594); pull-requests/arrow-rs-sort-sliced/pr-description-draft.md, sentence 'the other changed lines only shift indices'",
+       "explanation": "Replacing array.offsets()/sizes() with array.value_offsets()/value_sizes() is a separate small optimization. It does not shift indices and is not needed to rank a smaller child, so the draft's sentence is wrong and a reviewer will ask why those lines changed. AGENTS.md asks a performance change to say which part produces the gain.",
+       "reproduction": "Callgrind on a compact list view of 4,096 four-value rows: 186.6 instructions per row as submitted, 192.6 with offsets()/sizes(). The change is justified but not explained.",
+       "recommendation": "Keep the code. Add one sentence to the description saying sort_list_view now reads offsets and sizes as slices, saving about 6 instructions per row and offsetting part of the new range pass. Correct the quoted sentence. No code comment is needed."
+      },
+      {
+       "id": "R2-2",
+       "severity": "P3",
+       "location": "learning/arrow-rs-sort-sliced-briefing.md section 10; implementation/arrow-rs-sort-sliced/README.md (version table, line counts); reviews/arrow-rs-sort-sliced/SUMMARY.md 'Checks on the revised code'; pr-description-draft.md, 'Inputs that get slower', last bullet",
+       "explanation": "These documents still describe version 3. The briefing explains 'let offsets = array.offsets();', which is not in the diff. The README calls 7d96ae01 current and gives +82 -7, but the fix is +83 -8. The SUMMARY checks are for 7d96ae01, not e4a107be. The draft also says a list view spread over the whole child is 'unchanged', although it still pays for the new range pass. The project expects the submitter to be able to explain every line.",
+       "reproduction": "Compare the briefing's section 10 with 0002-fix.diff. Search the implementation, pull-requests and learning folders and SUMMARY.md for 7d96ae01 and e4a107be: only the former appears. git diff --numstat 7271767d9 e4a107be6 gives 83 and 8.",
+       "recommendation": "Update the four documents before the owner studies them, and rerun or relabel the version 3 checks. This report covers the main checks for version 4."
+      }
+     ],
+     "checks": [
+      {
+       "name": "Diffs match commits",
+       "command": "git diff 11f2fdb64..7271767d9 and git diff 7271767d9..e4a107be6, each compared with its diff file",
+       "result": "identical"
+      },
+      {
+       "name": "Formatting",
+       "command": "cargo fmt --all -- --check",
+       "result": "pass"
+      },
+      {
+       "name": "Lints",
+       "command": "cargo clippy -p arrow-ord --all-targets --all-features -- -D warnings",
+       "result": "pass"
+      },
+      {
+       "name": "Crate tests",
+       "command": "cargo test -p arrow-ord --all-features",
+       "result": "278 unit tests and 7 doc tests pass"
+      },
+      {
+       "name": "New test on unfixed code",
+       "command": "test hunks applied to 7271767d9, then cargo test -p arrow-ord --all-features --lib test_sort_sliced_list",
+       "result": "pass, so behaviour is unchanged"
+      },
+      {
+       "name": "Miri on the new test",
+       "command": "cargo +nightly miri test -p arrow-ord --lib test_sort_sliced_list",
+       "result": "pass"
+      },
+      {
+       "name": "Random differential and oracle check",
+       "command": "h 200000 (own program, built against each commit)",
+       "result": "200,000 arrays, 3,200,000 calls, 0 failures; output hash c97de3bfc0c66989 with and without the fix"
+      },
+      {
+       "name": "Invalid null row in a list view",
+       "command": "h bad (own program, built against each commit)",
+       "result": "sorts before the fix, panics after it; validated ArrayData build rejects the array"
+      },
+      {
+       "name": "Deliberate breakages",
+       "command": "python3 mutate.py (cargo test -p arrow-ord --all-features --lib sort:: for each)",
+       "result": "10 of 11 caught by the new test; the survivor only widens the ranked range. With only empty_offset 0, one more breakage survives, so both offsets are needed"
+      },
+      {
+       "name": "Accessor cost",
+       "command": "python3 variants.py, and valgrind --tool=callgrind on h count list|view 1|11",
+       "result": "instructions per row on compact arrays. List: 170.5 baseline, 173.6 submitted, 176.6 with offsets(), 173.6 with a single accessor. List view: 177.6 baseline, 186.6 submitted, 192.6 with offsets()/sizes()"
+      },
+      {
+       "name": "Benchmark run",
+       "command": "cargo bench -p arrow --bench sort_kernel --features test_utils --no-run on both commits, then the binaries with filter 'list'",
+       "result": "all eight run; sliced cases go from 33-60 ms to 0.47-0.73 ms; compact cases overlap. Busy machine, indicative only"
+      },
+      {
+       "name": "Benchmark set-up cost",
+       "command": "sort_kernel --bench --list, timed with and without the new benchmarks",
+       "result": "about 0.08 s against 0.05 s; 69 against 61 benchmarks"
+      },
+      {
+       "name": "Applies to upstream tip",
+       "command": "git ls-remote upstream main, then git apply --check of both diffs on 1ab61900f",
+       "result": "tip is 1ab61900; both diffs apply"
+      }
+     ],
+     "not_run": [
+      "Workspace-wide clippy and tests, typos, documentation build, minimum Rust version check",
+      "wasm32 and other 32-bit targets, macOS, Windows, aarch64",
+      "Miri on anything except the new test",
+      "Quiet-machine benchmarks, and the draft's figures for very small arrays",
+      "A new search for duplicate issues or pull requests"
+     ]
+    },
+    "verification": null
+   },
+   {
+    "label": "checks",
+    "review": {
+     "report_path": "/home/user/Oss/oss-engineering/reviews/arrow-rs-sort-sliced/round2/checks.md",
+     "verdict": "all checks passed",
+     "summary": "Every CI command I ran on version 4 (e4a107be) passed: formatting, clippy, tests, release-mode tests, wasm32 builds, MSRV 1.88, docs, semver check, typos, licence headers and unused dependencies. The new test passes under Miri. All 39 sort tests that Miri runs also passed, but one existing test hit the 120 s limit, which the repository counts as a pass; run alone, it finished and passed. The new test also passes on the unfixed code, as it should, because the fix does not change results. Upstream main is still 1ab61900, the same commit as in round 1, and its two new commits since the pin touch none of the relevant files. Main still has the problem, and both diffs apply cleanly there, with formatting, clippy, tests and the benchmark build all passing. I found no competing work: #12823 is the only open pull request that changes sort.rs, it edits a different function, and it merges with version 4 without text conflicts. The machine restarted during an earlier attempt, so I deleted that build output and ran every check again from the start.",
+     "findings": [],
+     "checks": [
+      {
+       "name": "Format",
+       "command": "cargo fmt --all -- --check",
+       "result": "pass"
+      },
+      {
+       "name": "Unused dependencies",
+       "command": "cargo shear --deny-warnings (workspace, arrow-pyarrow-testing, arrow-pyarrow-integration-testing)",
+       "result": "pass, 3 runs"
+      },
+      {
+       "name": "Typos",
+       "command": ".github/ci/scripts/typos_check.sh (typos 1.37.0)",
+       "result": "pass; both changed files confirmed as scanned"
+      },
+      {
+       "name": "License headers",
+       "command": "hawkeye check --fail-on-unknown",
+       "result": "pass, 898 files"
+      },
+      {
+       "name": "Clippy arrow-ord",
+       "command": "cargo clippy -p arrow-ord --all-targets --all-features -- -D warnings",
+       "result": "pass"
+      },
+      {
+       "name": "Clippy arrow",
+       "command": "cargo clippy -p arrow --all-targets --all-features -- -D warnings",
+       "result": "pass"
+      },
+      {
+       "name": "arrow-ord tests",
+       "command": "cargo test -p arrow-ord --all-features",
+       "result": "pass, 278 unit + 7 doc"
+      },
+      {
+       "name": "arrow tests, CI feature sets",
+       "command": "cargo test -p arrow; the same with --features=force_validate,prettyprint,ipc_compression,ffi,chrono-tz; the same plus jiff",
+       "result": "pass, 3 runs"
+      },
+      {
+       "name": "arrow-row tests",
+       "command": "cargo test -p arrow-row --all-features",
+       "result": "pass"
+      },
+      {
+       "name": "Release-mode tests",
+       "command": "RUSTFLAGS='-C debuginfo=1 -C target-cpu=native' cargo test --lib --tests --release -p arrow-ord",
+       "result": "pass, 278"
+      },
+      {
+       "name": "Check Compilation job",
+       "command": "the eight cargo check -p arrow commands from arrow.yml",
+       "result": "pass, 8 runs"
+      },
+      {
+       "name": "wasm32 builds",
+       "command": "cargo build -p arrow --no-default-features --features=json,csv,ipc,ffi,jiff --target wasm32-unknown-unknown; --features=json,csv,ipc,ffi --target wasm32-wasip1; cargo build -p arrow-ord --target wasm32-unknown-unknown",
+       "result": "pass"
+      },
+      {
+       "name": "MSRV 1.88",
+       "command": "cargo msrv verify --manifest-path ./arrow-ord/Cargo.toml --output-format=json (also ./arrow/Cargo.toml); cargo +1.88.0 check -p arrow-ord --all-features",
+       "result": "pass, compatible with 1.88.0"
+      },
+      {
+       "name": "Docs with warnings denied",
+       "command": "RUSTDOCFLAGS='-Dwarnings --enable-index-page -Zunstable-options' cargo +nightly doc --document-private-items --no-deps -p arrow-ord -p arrow --all-features",
+       "result": "pass"
+      },
+      {
+       "name": "Semver",
+       "command": "cargo semver-checks check-release --baseline-rev 11f2fdb645ef749c1ee5094d3f7cb4a668ccea9a --release-type minor -p arrow-ord -p arrow --all-features",
+       "result": "pass, no semver update required"
+      },
+      {
+       "name": "Benchmark build",
+       "command": "cargo bench -p arrow --bench sort_kernel --features test_utils --no-run",
+       "result": "pass"
+      },
+      {
+       "name": "Benchmark smoke run",
+       "command": "cargo bench -p arrow --features test_utils --bench sort_kernel -- --test \"list\"",
+       "result": "pass, all 8 new benchmarks ran once each"
+      },
+      {
+       "name": "Windows and macOS type check",
+       "command": "cargo check -p arrow-ord --tests --target x86_64-pc-windows-msvc / aarch64-apple-darwin",
+       "result": "pass (type check only, nothing executed)"
+      },
+      {
+       "name": "Miri, new test",
+       "command": "cargo +nightly miri test -p arrow-ord --lib sort::tests::test_sort_sliced_list",
+       "result": "pass, 1.75 s"
+      },
+      {
+       "name": "Miri, sort::tests",
+       "command": "cargo miri nextest run --test-threads 2 -p arrow-ord --features arrow-array/ffi --no-fail-fast -E \"test(/^sort::tests/)\"",
+       "result": "39 run, 39 counted as passed; test_sort_list_of_booleans (existing) hit the 120 s limit, which the repository profile counts as a pass"
+      },
+      {
+       "name": "Miri, the test that timed out, run alone",
+       "command": "cargo miri test -p arrow-ord --lib sort::tests::test_sort_list_of_booleans",
+       "result": "pass, ran to completion in 53 s"
+      },
+      {
+       "name": "New test on the unfixed code",
+       "command": "test hunks of 0002-fix.diff on 7271767d; cargo test -p arrow-ord --all-features --lib sort::tests",
+       "result": "pass, 44 of 44 including test_sort_sliced_list"
+      },
+      {
+       "name": "Upstream freshness",
+       "command": "git ls-remote and git fetch of apache/arrow-rs main; git log 11f2fdb6..main -- arrow-ord/src/sort.rs arrow-ord/src/rank.rs arrow/benches/sort_kernel.rs",
+       "result": "main is 1ab61900 at 06:07 and 06:53 UTC; two new commits (#12628, #12904), none touching these files; main still ranks the whole child at sort.rs lines 571 and 591"
+      },
+      {
+       "name": "Both diffs on current main",
+       "command": "on 1ab61900: cargo fmt --all -- --check; cargo clippy -p arrow-ord --all-targets --all-features -- -D warnings; cargo test -p arrow-ord --all-features; cargo clippy -p arrow --bench sort_kernel --all-features -- -D warnings; cargo bench -p arrow --bench sort_kernel --features test_utils --no-run",
+       "result": "all pass; both files identical to version 4"
+      },
+      {
+       "name": "Competing work by file",
+       "command": "git diff --name-only over all 243 pull request merge refs and all 759 pull request heads numbered 11800 and up",
+       "result": "only #12823 is open and changes sort.rs; no open pull request changes rank.rs or sort_kernel.rs"
+      },
+      {
+       "name": "Trial merge with #12823",
+       "command": "git merge-tree --write-tree refs/prm/12823^2 e4a107be6dd09e42fbd58ae0d9ff40a94f385a9c",
+       "result": "clean, text merge only"
+      },
+      {
+       "name": "Competing work by search",
+       "command": "GitHub searches through a page-summary fetch, 06:07-06:10 and 06:53 UTC: sort_list, sort_list_view, child_rank, sliced sort list, sort_to_indices list, recent sort and arrow-ord items, newest issues and pull requests, datafusion, plus one web search",
+       "result": "no duplicate. #12823 open with no reviews; #12434 open and idle, its sort.rs pull request #12435 closed; #12889 open; #12890 and #12896 open drafts. From reading, the three minify pull requests should not change the benchmark inputs"
+      }
+     ],
+     "not_run": [
+      "macOS and Windows tests (merge queue only): no such machines, type check only",
+      "Integration suite (other Arrow implementations, PyArrow): needs CI's containers",
+      "Parquet and arrow-flight suites and a workspace-wide clippy: not repeated on version 4; round 1 ran the arrow-flight tests and the workspace clippy on the earlier version",
+      "arrow suite tests for crates other than arrow, arrow-ord and arrow-row, and release mode for crates other than arrow-ord",
+      "Docs for the whole workspace: only arrow-ord and arrow were built",
+      "Markdown format, audit, zizmor, CodeQL and the CI-configuration self-tests: the change edits no Markdown, dependencies or workflows",
+      "Miri outside sort::tests",
+      "Building or testing version 4 merged with #12823: only the text merge was checked",
+      "The effect of the open minify pull requests on the benchmark inputs was judged by reading, not by running",
+      "Benchmark timings: not part of this review"
+     ]
+    },
+    "verification": null
+   },
+   {
+    "label": "difftest",
+    "review": {
+     "report_path": "/home/user/Oss/oss-engineering/reviews/arrow-rs-sort-sliced/round2/difftest.md",
+     "verdict": "approve (one optional P3 on the test; no correctness defect found)",
+     "summary": "Version 4 returned exactly the same indices as the baseline for every valid array I tried: 1.2 million arrays over three seed ranges, including round 1's 400,000 with the same 23a5acb5 hash, with no mismatches and no panics. A second program covered the child types round 1 left out, unsupported children and larger parents. It gave identical dumps over 2.4 million sorts. On arrays that break the format, version 4 behaves exactly as round 1 recorded, so finding C1 is unchanged. Of 76 deliberate breakages, 60 were caught and 16 survived. Fifteen of the survivors are benign or equivalent. The last one shows a small gap: no test sorts a list view whose child array is empty, although the code handles that case correctly. The new test passes under Miri on x86_64 and i686. It also passes on the old code, as it should for a change that keeps behaviour.",
+     "findings": [
+      {
+       "id": "DT1",
+       "severity": "P3",
+       "location": "arrow-ord/src/sort.rs, test_sort_sliced_list (line 5012, 'Only the empty row' block at line 5062); code under test at lines 596-606",
+       "explanation": "The all-empty list view case is tested only with a 10-element child. No sort test reaches a list view whose rows are all empty or null and whose child array has length 0, such as an entirely null column. The code is correct there (the range is 0..0), so this is a gap in the test, not a defect. It matters little: the mutant that exposes it is contrived, and the natural wrong versions (clamp removed, clamp with max, clamp moved to max_end) are all caught.",
+       "reproduction": "Change `let mut max_end = 0;` to `let mut max_end = 1;` in sort_list_view. `cargo test -p arrow-ord --lib sort` still passes (44 passed), but 1,827 of 100,000 fuzzer arrays panic, because the code calls slice(1, 0) on an empty child.",
+       "recommendation": "Optional. Leaving it is reasonable given the project's preference for few tests. If wanted, add one assertion that sorts a ListViewArray with offsets [0], sizes [0] and an empty Int32Array child."
+      }
+     ],
+     "checks": [
+      {
+       "name": "Reviewed diff matches the prepared patch",
+       "command": "git -C /home/user/upstream/arrow-rs-wt/r2-difftest-v4 diff 7271767d9 e4a107be6 | diff - 0002-fix.diff",
+       "result": "identical"
+      },
+      {
+       "name": "Differential run A, round 1 seeds",
+       "command": "difft run 400000 X.A.bin (base and v4 builds), then cmp and sha256sum",
+       "result": "0 mismatches, 0 panics on both sides; dumps identical, 94,774,444 bytes, sha256 23a5acb532ae... (same as round 1)"
+      },
+      {
+       "name": "Differential run B, new seeds",
+       "command": "difft run 600000 X.B.bin 7000000000",
+       "result": "0 mismatches, 0 panics; dumps identical, 142,226,352 bytes, sha256 ea52e313fa21..."
+      },
+      {
+       "name": "Differential run W, new seeds, overflow checks and debug assertions off",
+       "command": "target/wrap/difft run 200000 X.W.bin 90000000000",
+       "result": "0 mismatches, 0 panics; dumps identical, 47,248,204 bytes, sha256 87f596a5aecb..."
+      },
+      {
+       "name": "Extra program: child types round 1 left out, unsupported children, larger parents",
+       "command": "extra 150000 x.X.bin 0 (base and v4)",
+       "result": "2.4 million calls; indices and error texts identical, no panics (sha256 ca675b9f4318...). Compares the two builds only; it has no oracle"
+      },
+      {
+       "name": "Negative control",
+       "command": "difft neg 20000",
+       "result": "7,268 mismatches, as expected and as in round 1"
+      },
+      {
+       "name": "Invalid input probe",
+       "command": "difft unchecked 200000 (base and v4, overflow checks on and off), cmp with round 1's saved u.* files",
+       "result": "all four outputs byte-identical to round 1. Bad null list view row: 31,579 go from sorted to panic, 18,421 unchanged. No wrong order in any build"
+      },
+      {
+       "name": "Mutation testing",
+       "command": "python3 -I mutate.py mutation.tsv (cargo test -p arrow-ord --lib sort for each mutant)",
+       "result": "76 mutants, all compiled; 60 caught, 16 survived: 15 benign or equivalent, 1 minor gap (DT1). Unmodified code: 44 passed"
+      },
+      {
+       "name": "Survivors run through the fuzzer",
+       "command": "python3 -I survivors.py (100,000 arrays each)",
+       "result": "14 survivors give the baseline's dump; V05 gives 1,827 panics; the last survivor is the baseline code itself and was not run. Controls L12, V19 and V30 were all detected"
+      },
+      {
+       "name": "Miri on the new test",
+       "command": "cargo +nightly miri test --target {x86_64,i686}-unknown-linux-gnu -p arrow-ord --lib sliced_list, with the project's MIRIFLAGS",
+       "result": "1 passed, 0 failed on each target"
+      },
+      {
+       "name": "Worktrees unchanged",
+       "command": "git status --short in bench2, final2 and my three worktrees",
+       "result": "no local changes; HEADs as expected"
+      }
+     ],
+     "not_run": [
+      "Benchmarks or any timing (the machine was shared and busy)",
+      "The full arrow-ord suite, other crates, clippy, fmt and docs; mutants were run only against tests whose name contains 'sort'",
+      "Children with more than u32::MAX elements",
+      "Arrays received from another library through FFI; invalid arrays were built with unchecked constructors instead",
+      "Miri on the whole crate, on the fuzzer, with the ffi feature, or through nextest as CI does",
+      "A repeat of round 1's check that the checked constructors reject out-of-bounds null rows"
+     ]
+    },
+    "verification": null
+   },
+   {
+    "label": "overhead",
+    "review": {
+     "report_path": "/home/user/Oss/oss-engineering/reviews/arrow-rs-sort-sliced/round2/overhead.md",
+     "verdict": "approve after changes (one small P2: capture the rank as a plain slice; no lines added)",
+     "summary": "All 16 supplied instruction counts reproduce to within 2 instructions when the exact measure.sh command lines are used. One alternative is better than version 4: taking the rank as a plain slice in both functions and adding `move` to the sort_list closure. It cuts the list overhead from about 3 to 0.04-0.17 instructions per row (0.68 with null child elements) and the list view overhead from 7.1-9.1 to 5.3-7.1, with no added lines. In absolute terms this is small: 0.26% of the total for random i64 lists and 4% for the worst list input. No wall-clock effect was measured, so keeping the plainer code and naming the overhead is also defensible. The accessor statement holds: 3 more instructions per valid list row and 6 per valid non-empty list view row, because each index through the wrapper reloads the byte length and the pointer and shifts the length. On the baseline the list view accessor change is worth 5 per row, so the 7-9 per row reported for list views is net of that gain. The range pass and the extra closure work cost about 14 per non-empty row. I would not ask for the other two alternatives: skipping the slice when the range covers the whole child (fixed cost 392 to 48, or 412 to 69, per call for 7 more lines), or counting empty rows in the list view range (saves 1.5-3.5 per row but can bring the original slowness back).",
+     "findings": [
+      {
+       "id": "F1",
+       "severity": "P2",
+       "location": "arrow-ord/src/sort.rs at e4a107be: sort_list (`let rank = child_rank(...)?;` and `.map(|index| {`) and sort_list_view (`let rank = child_rank(&values, options)?;`)",
+       "explanation": "The per-row closures capture `rank` as a reference to a Vec and `first` as a reference to a usize, so the generated loop loads the vector length, the vector pointer and `first` from memory for every row. With a slice and a copied `first`, these stay in registers (partly on the stack for list views). This accounts for nearly all of the list path's per-row overhead on arrays that are not sliced, and about 2 of the 7-9 instructions per row on the list view path. By the scale set for this review it is P2, because no lines are added. In absolute terms it is only 3 instructions per row, no wall-clock effect was measured, and a maintainer is unlikely to block on it. The baseline also reloads the rank vector, so 2 of the 3 instructions are an old cost removed, not one that version 4 introduced. The fixed cost per call does not change.",
+       "reproduction": "valgrind cachegrind counts at 4,096 rows, baseline / version 4 / with the change: list-i64 4,740,740 / 4,753,171 / 4,740,885; list-sorted1 320,756 / 333,756 / 321,469; list-bool1 593,819 / 606,425 / 594,138; view-i64 4,768,717 / 4,797,879 / 4,790,573; view-sorted1 349,744 / 387,020 / 378,834. Closure loop length for one non-empty row, counted in the machine code: list 23 / 26 / 23, list view 30 / 28 / 26 (version 4 list views also run an 11-instruction range pass per row).",
+       "recommendation": "In sort_list: `let rank = &child_rank(&array.values().slice(first, last - first), options)?[..];` and `.map(move |index| {`. In sort_list_view: `let rank = &child_rank(&values, options)?[..];` (`move` saves nothing there). This exact diff passes all 278 arrow-ord unit tests, cargo fmt and clippy with -D warnings. Alternatively, keep version 4 and name the overhead in the pull request."
+      }
+     ],
+     "checks": [
+      {
+       "name": "Reproduce the ten 4,096-row cases",
+       "command": "valgrind --tool=cachegrind --cache-sim=no fh-v4b/target-{base,cand}/release/count <case> 0 and 50 (as in measure.sh)",
+       "result": "All 12 supplied 4,096-row figures match to within 2 instructions; no figure was supplied for the null-row and null-element cases"
+      },
+      {
+       "name": "Reproduce small arrays",
+       "command": "count <list|view>-i64 0 and 1000 <1|8|64> under valgrind",
+       "result": "One row: list 1,974 -> 2,366 and view 1,984 -> 2,396, matching the supplied figures. Extra at 8 rows: 414 / 463; at 64 rows: 581 / about 840"
+      },
+      {
+       "name": "Sensitivity of the counts to the command line",
+       "command": "count list-sorted1 50 versus count list-sorted1 50 4096 (baseline binary)",
+       "result": "320,756 versus 321,083 for the same work, repeatable; cause not investigated. The alternatives tables pass the rows argument, so differences under about 330 instructions per call are not meaningful there"
+      },
+      {
+       "name": "Build the alternatives",
+       "command": "build.sh with worktrees r2-overhead-{a,b}, {c1,c2}, {w,v4}",
+       "result": "All built. The first attempt was killed by a machine restart; the partial directory was deleted and the build rerun. Version 4 rebuilt from my own worktree gives the same counts as the existing build to within 155 instructions per call"
+      },
+      {
+       "name": "Alternative a: baseline plus the list view accessor change",
+       "command": "counts.sh a build-a-b/target-base/release/count",
+       "result": "Saves 5.0 instructions per valid row against the baseline; version 4 is 14.1 per row above it for one-element rows"
+      },
+      {
+       "name": "Alternative b: no slice when the range covers the whole child",
+       "command": "counts.sh b build-a-b/target-cand/release/count",
+       "result": "Fixed cost per call 392 -> 48 (list) and 412 -> 69 (list view); per-row cost unchanged; 7 more lines"
+      },
+      {
+       "name": "Alternative c1: include empty rows in the list view range",
+       "command": "counts.sh c1 build-c1-c2/target-base/release/count",
+       "result": "Saves 3.5 per row with no empty rows and 1.5 on random lengths; 10 fewer lines, but one empty row at offset 0 can widen the range back to the start of the parent's child"
+      },
+      {
+       "name": "Alternative c2 / F1: slice capture",
+       "command": "counts.sh on build-c1-c2/target-cand, then on build-w-v4/target-cand rebuilt incrementally with the F1 diff",
+       "result": "List overhead about 3 -> 0.04-0.17 per row; list view overhead 7.1-9.1 -> 5.3-7.1 per row; the short and long spellings agree to within 5 instructions per call"
+      },
+      {
+       "name": "Accessor statement",
+       "command": "counts.sh w build-w-v4/target-base/release/count; nm and objdump -d on the closure loops",
+       "result": "Holds: +3.00 per valid list row, +6.00 per valid non-empty list view row (+5.68 on random lengths, where about one row in nine is empty)"
+      },
+      {
+       "name": "Tests on the alternatives",
+       "command": "cargo test -p arrow-ord --lib sort (b, c1, c2); cargo test -p arrow-ord --lib (F1 diff)",
+       "result": "44 passed for each of b, c1 and c2; 278 passed for F1; 0 failed"
+      },
+      {
+       "name": "Format and lint",
+       "command": "cargo fmt -p arrow-ord -- --check (b, c1, c2, F1); cargo clippy -p arrow-ord --all-targets --all-features -- -D warnings (F1)",
+       "result": "pass"
+      },
+      {
+       "name": "Read-only worktrees untouched",
+       "command": "git status --short and git rev-parse in bench2 and final2",
+       "result": "clean, at 7271767d9 and e4a107be6"
+      }
+     ],
+     "not_run": [
+      "Any wall-clock measurement or criterion benchmark (by instruction)",
+      "LargeList and LargeListView, sliced inputs, limit and descending order in the instruction counts",
+      "Other compiler settings (link-time optimisation, one codegen unit, target-cpu=native) and architectures other than x86-64",
+      "Miri, fuzzers and the wider workspace tests on the alternatives",
+      "A fresh build.sh build of the exact F1 diff; it was an incremental rebuild in my own build directory, with the same counts as the fresh c2 build to within 5 instructions per call"
+     ]
+    },
+    "verification": {
+     "report_path": "/home/user/Oss/oss-engineering/reviews/arrow-rs-sort-sliced/round2/verify-overhead.md",
+     "verdicts": [
+      {
+       "id": "F1",
+       "verdict": "partly",
+       "severity_after_check": "P3",
+       "reasoning": "The instruction counts reproduce and the proposed diff is correct, but the gain exists only with the default release profile. With one codegen unit, with or without fat LTO, version 4 and F1 execute exactly the same number of instructions, because the closure loop is inlined and the reloads disappear without any source change. In the default profile the saving is 0.26% for random i64 lists and at most about 4% (one-element rows, sorted child). Two of the three instructions are also in the baseline. A noisy wall-clock run showed no supported gain, though it cannot show that the effect is zero. The `&child_rank(...)?[..]` form appears nowhere else in the repository, and the sibling callers sort_dictionary and sort_fixed_size_list use the plain form, so it would need a justification that the measurements do not give. Recommendation: no code change; keep version 4 and name the per-row overhead in the pull request. If a number is given, name the build profile: the list view overhead of 7 to 9 instructions per row is 13 to 16 with one codegen unit, up to 21% for one-element rows over a sorted child (cause not investigated).",
+       "evidence": "Own worktrees r2-verify-overhead-{base,v4,f1}. Cachegrind, 4,096 rows, baseline / version 4 / F1. Default profile: list-i64 4,740,741 / 4,753,172 / 4,740,885; list-sorted1 320,756 / 333,756 / 321,469; view-sorted1 349,745 / 387,020 / 378,834; the 64-bit offset cases behave the same. CODEGEN_UNITS=1: list-i64 4,701,734 / 4,710,064 / 4,710,064; list-sorted1 312,501 / 321,399 / 321,399; view-i64 4,701,037 / 4,759,302 / 4,759,302; view-sorted1 312,813 / 378,755 / 378,755. Fat LTO with one codegen unit: version 4 and F1 are also equal in all four cases measured. The version 4 and F1 binaries have different checksums, so one binary was not measured twice. objdump confirms the reloads in the default profile; nm finds the separate sort_list fold functions in the default build and none in the one-codegen-unit builds. F1 diff: cargo test -p arrow-ord --lib sort 44 passed, --lib 278 passed, cargo fmt and clippy -D warnings pass. `move` without the slice does not compile. Not run: criterion benchmarks, quiet-machine timing, Miri, target-cpu=native, thin LTO, other architectures."
+      }
+     ]
+    }
+   }
+  ],
+  "missing": []
+ }
+}

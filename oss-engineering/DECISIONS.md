@@ -71,3 +71,13 @@ Dated record of engineering and process decisions, newest last. Each entry state
 ### D15. Public actions stay with the owner
 - **Decision:** For arrow-rs the agent prepares drafts and evidence only. Opening the issue, pushing to a fork, opening the pull request and answering review are done by the owner from their own account, in their own words, after their own run of the tests and benchmarks.
 - **Why:** The owner's standing rule requires explicit approval for every public action. arrow-rs requires that the author can debug and own the change and is upfront about AI use, and its maintainers close pull requests they take for unreviewed AI output. A pull request opened by an agent would fail both.
+
+### D16. Version 4 is the final code; three further micro-optimisations were declined
+- **Decision (2026-12-25):** The fix stays at version 4 (`e4a107be`): version 3 with rows indexed through plain slices (`value_offsets()`, `value_sizes()`) instead of the buffer wrappers. Not adopted: a `move` closure over a rank slice (review finding F1), skipping `slice()` when the range covers the child, and a vectorisable range pass in the native offset type.
+- **Why:** Each declined change saves a few instructions per row or per call and costs an unusual form, a second code path, or generic integer code that neither precedent (`list_view_visible_values`, `compute_list_view_bounds`) uses. F1's saving disappears with one codegen unit (`reviews/arrow-rs-sort-sliced/round2/verify-overhead.md`). A maintainer can ask for any of them; the measurements are ready (`reviews/arrow-rs-sort-sliced/round2/overhead.md`).
+- **Would change it:** a maintainer asks for one of them, or objects to the list view overhead.
+
+### D17. How cost on unsliced input is measured and reported
+- **Decision (2026-12-25):** The claim about cost where the change cannot help rests on instructions executed (valgrind) and bytes allocated, reported for Cargo's default profile (what `cargo bench` uses in arrow-rs) and for one codegen unit. Wall-clock timings of small inputs are reported with their ranges as context only. The timing harness rotates through 64 inputs for small cases and runs each case in its own process.
+- **Why:** A first run showed a 4,096-row Boolean case twice as slow with the fix. The cause was not the fix: sorting one small input repeatedly is learned by the branch predictor, the benefit varies with code placement, and the slow mode also fell on the baseline (`investigations/arrow-rs-sort-sliced/predictor/README.md`). Per-row instruction counts also turned out to depend on the number of codegen units.
+- **Limit:** No hardware counters on the test machine, so mispredictions were not counted directly, and the cause of the slowest mode was not identified.

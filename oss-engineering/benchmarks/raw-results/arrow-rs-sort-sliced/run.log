@@ -21,3 +21,5 @@ round 10 cand: 8 benchmarks, load ['1.01', '1.03', '1.39'], 97s
 round 10 base: 8 benchmarks, load ['1.00', '1.02', '1.35'], 100s
 --- resumed 2026-12-25T07:58:01Z after stopping at harness timing round 2 to look at machine noise
 0.80 0.84 1.02 1/151 9357
+done
+ALL-DONE

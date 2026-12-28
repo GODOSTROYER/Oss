@@ -111,7 +111,9 @@ last offsets. Subtracting the first offset from both bounds indexes the same
 values in a sliced child. Removing values outside the range changes some
 numerical ranks while preserving every order and equality comparison among
 retained values. The outer sort still controls null rows, direction and limits.
-Tie order remains unspecified.
+Tie order remains unspecified. The [six-row example](../../learning/arrow-rs-sort-sliced-briefing.md#trace-the-six-row-test)
+shows how the offset ranges and null ordering work, with runnable checks for
+both offset widths.
 
 - **Both pairs** passed 8,912 workspace tests each, with 34 ignored and zero
   failures on `aa1980e4`. Each candidate produced the same output indices as its

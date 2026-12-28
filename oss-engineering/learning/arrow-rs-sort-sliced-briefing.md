@@ -23,6 +23,61 @@ Before choosing it, explain these three points in your own words.
 3. Why does this approach need no pass over List rows, and why does that argument
    break down for ListView?
 
+### Trace the six-row test
+
+The [runnable example](sliced_list.rs) uses the values in the
+[proposed test](../implementation/arrow-rs-sort-sliced/list-only/0002-fix.diff).
+The parent starts with `[0, 0]`. Skipping that row leaves the following
+six rows. The child still holds all seven values, `[0, 0, 5, 3, null, 3, null]`.
+The six-row slice has offsets `[2, 3, 3, 3, 5, 6, 7]`, so `first = 2` and
+`last = 7`. The change ranks the five values in `2..7`. Subtracting two from
+each row boundary gives the ranges in the last column.
+
+| Row in slice | List | Original child range | Range in rank vector |
+|---:|---|---|---|
+| 0 | `[5]` | `2..3` | `0..1` |
+| 1 | `null` | `3..3` | Excluded by the outer validity check |
+| 2 | `[]` | `3..3` | `1..1` |
+| 3 | `[3, null]` | `3..5` | `1..3` |
+| 4 | `[3]` | `5..6` | `3..4` |
+| 5 | `[null]` | `6..7` | `4..5` |
+
+For ascending order with nulls first, the result is **`[1, 2, 5, 4, 3, 0]`**.
+The null list comes first. The empty list is a prefix of every nonempty list.
+The next row, `[null]`, is a valid list whose first element sorts before any
+integer. Of the two rows starting with 3, the shorter prefix sorts first. The
+row starting with 5 comes last.
+
+Now take just rows 1 and 2. These have offsets `[3, 3, 3]` and an empty
+ranked span. The outer validity information still distinguishes the null
+list from the valid empty list. The vector owning the ranks must remain alive
+until the row comparisons finish, even when the iterator copies the borrowed
+slice into its closure.
+
+The example runs both offset widths, all four orderings, four slice lengths
+(6, 4, 2 and 0), and every limit from zero to one past each length. Both the
+baseline and proposed kernels passed. The [benchmarks](../benchmarks/candidate/arrow-rs-sort-sliced-list-only.md)
+measure how much work the change avoids.
+
+After [creating the two worktrees](../repositories/pins.md#recreate-a-pair-of-trees)
+with `variant=list-only`, run the following commands. They use temporary Cargo
+projects and leave the Arrow checkout unchanged. If you already built the
+[measurement harness](../benchmarks/candidate/arrow-rs-sort-sliced-list-only.md#8-verification-and-repetition),
+use `build="$out/build"` and skip the first two lines.
+
+```bash
+build="$work/example-build"
+sh "$oss/investigations/arrow-rs-sort-sliced/final/harness/build.sh" "$work/base" "$work/cand" "$build"
+for side in base cand; do
+    mkdir -p "$build/$side/examples"
+    cp "$oss/learning/sliced_list.rs" "$build/$side/examples/"
+    (cd "$build/$side" && CARGO_TARGET_DIR="$build/target-$side" \
+        cargo run --locked --release --example sliced_list) > "$build/example-$side.txt"
+done
+cmp "$build/example-base.txt" "$build/example-cand.txt"
+cat "$build/example-cand.txt"
+```
+
 ### Version 4 reference
 
 Upstream commit for the code excerpts and original results is `11f2fdb645ef749c1ee5094d3f7cb4a668ccea9a` (main, 2026-12-25).

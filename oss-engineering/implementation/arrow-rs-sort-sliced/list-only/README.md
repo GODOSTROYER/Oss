@@ -40,6 +40,9 @@ promise of stable tie order. The new focused test uses i32 offsets and a nonzero
 starting offset. The [separate comparison harness](../../../reviews/arrow-rs-sort-sliced/harness/correctness-fuzzer/)
 also covers i64 offsets and limits.
 
+For a worked example, [follow each row through the sort](../../../learning/arrow-rs-sort-sliced-briefing.md#trace-the-six-row-test)
+and run the same assertions on the two kernels.
+
 ## Apply and check
 
 Use the [worktree instructions](../../../repositories/pins.md#recreate-a-pair-of-trees)

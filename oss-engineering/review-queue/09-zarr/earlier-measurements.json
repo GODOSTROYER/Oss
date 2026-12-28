@@ -1,0 +1,162 @@
+{
+  "rows": [
+    {
+      "base": {
+        "small-write": 35586.697,
+        "small-read": 27693.758,
+        "boundary-write": 8313.685,
+        "boundary-read": 3690.486,
+        "blosc-write": 36121.427,
+        "blosc-read": 28634.627
+      },
+      "after": {
+        "small-write": 29003.496,
+        "small-read": 15717.319,
+        "boundary-write": 4397.527,
+        "boundary-read": 1477.982,
+        "blosc-write": 36689.599,
+        "blosc-read": 26136.168
+      }
+    },
+    {
+      "after": {
+        "small-write": 30617.973,
+        "small-read": 16773.515,
+        "boundary-write": 5391.244,
+        "boundary-read": 1773.835,
+        "blosc-write": 39168.253,
+        "blosc-read": 28437.171
+      },
+      "base": {
+        "small-write": 51577.128,
+        "small-read": 26475.656,
+        "boundary-write": 5605.906,
+        "boundary-read": 2119.741,
+        "blosc-write": 44839.181,
+        "blosc-read": 35997.718
+      }
+    },
+    {
+      "base": {
+        "small-write": 42939.562,
+        "small-read": 23545.742,
+        "boundary-write": 5145.886,
+        "boundary-read": 1597.896,
+        "blosc-write": 32132.935,
+        "blosc-read": 24481.772
+      },
+      "after": {
+        "small-write": 144845.149,
+        "small-read": 24510.634,
+        "boundary-write": 8038.401,
+        "boundary-read": 2806.775,
+        "blosc-write": 64904.244,
+        "blosc-read": 50491.854
+      }
+    },
+    {
+      "after": {
+        "small-write": 72870.794,
+        "small-read": 26060.761,
+        "boundary-write": 12736.137,
+        "boundary-read": 7838.565,
+        "blosc-write": 79481.898,
+        "blosc-read": 60688.698
+      },
+      "base": {
+        "small-write": 115198.494,
+        "small-read": 98384.279,
+        "boundary-write": 6259.116,
+        "boundary-read": 1856.169,
+        "blosc-write": 41193.318,
+        "blosc-read": 27628.638
+      }
+    },
+    {
+      "base": {
+        "small-write": 41817.842,
+        "small-read": 37974.739,
+        "boundary-write": 9947.552,
+        "boundary-read": 5301.355,
+        "blosc-write": 39610.634,
+        "blosc-read": 29379.113
+      },
+      "after": {
+        "small-write": 44717.269,
+        "small-read": 20277.03,
+        "boundary-write": 7782.963,
+        "boundary-read": 1684.828,
+        "blosc-write": 50088.809,
+        "blosc-read": 34779.113
+      }
+    },
+    {
+      "after": {
+        "small-write": 90888.96,
+        "small-read": 26752.563,
+        "boundary-write": 6080.342,
+        "boundary-read": 2699.945,
+        "blosc-write": 54059.767,
+        "blosc-read": 46543.607
+      },
+      "base": {
+        "small-write": 71708.209,
+        "small-read": 31257.438,
+        "boundary-write": 8870.312,
+        "boundary-read": 2795.203,
+        "blosc-write": 56219.24,
+        "blosc-read": 40918.925
+      }
+    }
+  ],
+  "summary": {
+    "small-write": {
+      "base": 47258.345,
+      "after": 58794.0315,
+      "ratio": 0.9421720918592138,
+      "min": 0.5936347018003795,
+      "max": 3.373233033909382,
+      "higher": 3
+    },
+    "small-read": {
+      "base": 29475.597999999998,
+      "after": 22393.832,
+      "ratio": 0.6005424801041546,
+      "min": 0.26488745219142174,
+      "max": 1.0409794688143614,
+      "higher": 1
+    },
+    "boundary-write": {
+      "base": 7286.4005,
+      "after": 6931.6525,
+      "ratio": 0.8720538575688939,
+      "min": 0.5289503992513549,
+      "max": 2.034814021660567,
+      "higher": 2
+    },
+    "boundary-read": {
+      "base": 2457.4719999999998,
+      "after": 2236.8900000000003,
+      "ratio": 0.9013688786569274,
+      "min": 0.31781082383654746,
+      "max": 4.222980235097127,
+      "higher": 2
+    },
+    "blosc-write": {
+      "base": 40401.975999999995,
+      "after": 52074.288,
+      "ratio": 1.140129421847416,
+      "min": 0.8735273956051962,
+      "max": 2.019866657060738,
+      "higher": 4
+    },
+    "blosc-read": {
+      "base": 29006.870000000003,
+      "after": 40661.36,
+      "ratio": 1.160631617272322,
+      "min": 0.7899714920818036,
+      "max": 2.196586672133458,
+      "higher": 4
+    }
+  }
+}

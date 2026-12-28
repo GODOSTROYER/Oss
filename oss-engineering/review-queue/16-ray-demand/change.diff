@@ -1,0 +1,276 @@
+diff --git a/python/ray/autoscaler/_private/resource_demand_scheduler.py b/python/ray/autoscaler/_private/resource_demand_scheduler.py
+index c31b21e..21cf1c0 100644
+--- a/python/ray/autoscaler/_private/resource_demand_scheduler.py
++++ b/python/ray/autoscaler/_private/resource_demand_scheduler.py
+@@ -10,6 +10,7 @@ return a list of node types that can satisfy the demands given constraints
+ import collections
+ import copy
+ import logging
++import math
+ import os
+ from abc import abstractmethod
+ from functools import partial
+@@ -726,6 +727,21 @@ def _add_min_workers_nodes(
+     return node_resources, node_type_counts, total_nodes_to_add_dict
+ 
+ 
++def _can_batch_resource_demands(resources: ResourceDemands) -> bool:
++    """Check that repeated bundles have the same effect on a node."""
++    if len(resources) < 2 or resources[0] != resources[-1]:
++        return False
++    first = resources[0]
++    if not all(v >= 0 for v in first.values()):
++        return False
++    # Equal ints and floats can round differently when subtracted from a
++    # large integer capacity.
++    return all(
++        demand == first and all(type(v) is type(first[k]) for k, v in demand.items())
++        for demand in resources
++    )
++
++
+ def get_nodes_for(
+     node_types: Dict[NodeType, NodeTypeConfigDict],
+     existing_nodes: Dict[NodeType, int],
+@@ -758,17 +774,26 @@ def get_nodes_for(
+     """
+     nodes_to_add: Dict[NodeType, int] = collections.defaultdict(int)
+ 
+-    while resources and sum(nodes_to_add.values()) < max_to_add:
++    # Custom scorers can depend on the length of the entire demand vector.
++    can_batch = (
++        not strict_spread
++        and max_to_add > 1
++        and type(utilization_scorer) is partial
++        and utilization_scorer.func is _default_utilization_scorer
++    )
++    while resources and max_to_add > 0:
+         utilization_scores = []
+         for node_type in node_types:
+             max_workers_of_node_type = node_types[node_type].get("max_workers", 0)
+             if head_node_type == node_type:
+                 # Add 1 to account for head node.
+                 max_workers_of_node_type = max_workers_of_node_type + 1
+-            if (
+-                existing_nodes.get(node_type, 0) + nodes_to_add.get(node_type, 0)
+-                >= max_workers_of_node_type
+-            ):
++            available = (
++                max_workers_of_node_type
++                - existing_nodes.get(node_type, 0)
++                - nodes_to_add.get(node_type, 0)
++            )
++            if available <= 0:
+                 continue
+             node_resources = node_types[node_type]["resources"]
+             if strict_spread:
+@@ -778,7 +803,7 @@ def get_nodes_for(
+             else:
+                 score = utilization_scorer(node_resources, resources, node_type)
+             if score is not None:
+-                utilization_scores.append((score, node_type))
++                utilization_scores.append((score, node_type, available))
+ 
+         # Give up, no feasible node.
+         if not utilization_scores:
+@@ -795,15 +820,28 @@ def get_nodes_for(
+             break
+ 
+         utilization_scores = sorted(utilization_scores, reverse=True)
+-        best_node_type = utilization_scores[0][1]
+-        nodes_to_add[best_node_type] += 1
++        _, best_node_type, available = utilization_scores[0]
++        count = 1
+         if strict_spread:
+             resources = resources[1:]
+         else:
+             allocated_resource = node_types[best_node_type]["resources"]
+             residual, _ = get_bin_pack_residual([allocated_resource], resources)
+             assert len(residual) < len(resources), (resources, residual)
++            # A mixed queue can become homogeneous after its first launches.
++            if can_batch and residual and _can_batch_resource_demands(resources):
++                # Batch full nodes as proposed by dentiny in #63812. With
++                # identical bundles, the winning score stays fixed while a
++                # full node fits, and fewer bundles cannot improve a rival's
++                # utilization. Re-score any partial node in the next round.
++                per_node = len(resources) - len(residual)
++                full_nodes = len(resources) // per_node
++                # Worker limits may be represented by integral floats.
++                count = math.ceil(min(full_nodes, available, max_to_add))
++                residual = residual[(count - 1) * per_node :]
+             resources = residual
++        nodes_to_add[best_node_type] += count
++        max_to_add -= count
+ 
+     return nodes_to_add, resources
+ 
+@@ -908,6 +946,8 @@ def get_bin_pack_residual(
+     nodes = copy.deepcopy(node_resources)
+     # List of nodes that cannot be used again due to strict spread.
+     used = set()
++    previous_demand = None
++    first_candidate = 0
+     # We order the resource demands in the following way:
+     # More complex demands first.
+     # Break ties: heavier demands first.
+@@ -921,21 +961,24 @@ def get_bin_pack_residual(
+         ),
+         reverse=True,
+     ):
+-        found = False
+-        node = None
+-        for i in range(len(nodes)):
++        # Within a run of identical bundles, previously rejected nodes
++        # cannot become eligible. A different shape must start at the front.
++        if demand != previous_demand:
++            first_candidate = 0
++            previous_demand = demand
++        for i in range(first_candidate, len(nodes)):
+             if i in used:
+                 continue
+             node = nodes[i]
+             if _fits(node, demand):
+-                found = True
++                _inplace_subtract(node, demand)
++                first_candidate = i
+                 # In the strict_spread case, we can't reuse nodes.
+                 if strict_spread:
+                     used.add(i)
+                 break
+-        if found:
+-            _inplace_subtract(node, demand)
+         else:
++            first_candidate = len(nodes)
+             unfulfilled.append(demand)
+ 
+     return unfulfilled, nodes
+diff --git a/python/ray/tests/test_resource_demand_scheduler.py b/python/ray/tests/test_resource_demand_scheduler.py
+index b1f5251..cdc6565 100644
+--- a/python/ray/tests/test_resource_demand_scheduler.py
++++ b/python/ray/tests/test_resource_demand_scheduler.py
+@@ -36,6 +36,7 @@ from ray.autoscaler._private.resource_demand_scheduler import (
+     ResourceDemandScheduler,
+     _add_min_workers_nodes,
+     _default_utilization_scorer,
++    _fits,
+     _resource_based_utilization_scorer,
+     get_bin_pack_residual,
+     get_nodes_for as _get,
+@@ -233,6 +234,117 @@ def test_bin_pack():
+     assert get_bin_pack_residual([{}], [{}], strict_spread=True) == ([], [{}])
+ 
+ 
++def test_bin_pack_revisits_skipped_nodes_for_new_demands():
++    # GPU bundles sort first. The CPU node must still be available after a
++    # GPU bundle fails to fit anywhere.
++    nodes = [{"CPU": 1}, {"GPU": 4}]
++    demands = [{"CPU": 1}] + [{"GPU": 2}] * 3
++    assert get_bin_pack_residual(nodes, demands) == (
++        [{"GPU": 2}],
++        [{"CPU": 0}, {"GPU": 0}],
++    )
++    assert get_bin_pack_residual(nodes, demands, strict_spread=True) == (
++        [{"GPU": 2}] * 2,
++        [{"CPU": 0}, {"GPU": 2}],
++    )
++
++
++def test_repeated_demand_fit_checks():
++    n = 64
++    busy = [{"CPU": 0} for _ in range(n)]
++    demands = [{"CPU": 1} for _ in range(n)]
++    types = {"worker": {"resources": {"CPU": 1}, "max_workers": n}}
++    with mock.patch(
++        "ray.autoscaler._private.resource_demand_scheduler._fits", wraps=_fits
++    ) as fits:
++        for strict_spread in (False, True):
++            result = get_bin_pack_residual(busy, demands, strict_spread)
++            assert result == (demands, busy)
++        assert _get(types, {}, "head", n, demands, utilization_scorer) == (
++            {"worker": n},
++            [],
++        )
++    # Allow several passes, but no full rescan per bundle or per launch.
++    assert fits.call_count <= 8 * n
++
++
++def test_batch_after_mixed_demands():
++    n = 64
++    types = {
++        "cpu": {"resources": {"CPU": 1}, "max_workers": n},
++        "tpu": {"resources": {"TPU": 1}, "max_workers": 1},
++    }
++    demands = [{"TPU": 1}] + [{"CPU": 1}] * n
++    with mock.patch(
++        "ray.autoscaler._private.resource_demand_scheduler._fits", wraps=_fits
++    ) as fits:
++        assert _get(types, {}, "head", n + 1, demands, utilization_scorer) == (
++            {"cpu": n, "tpu": 1},
++            [],
++        )
++    assert fits.call_count <= 8 * n
++
++
++def test_repeated_demand_node_selection():
++    types = {
++        "large": {"resources": {"CPU": 4}, "max_workers": 5},
++        "small": {"resources": {"CPU": 2}, "max_workers": 10},
++    }
++    demands = [{"CPU": 1}] * 15
++    # With three bundles left, a small node scores better than a large one.
++    assert _get(types, {}, "head", 8, demands, utilization_scorer) == (
++        {"large": 3, "small": 2},
++        [],
++    )
++    # Including the head, only two more large nodes can be added. The global
++    # limit then allows two small nodes.
++    assert _get(types, {"large": 4}, "large", 4, demands, utilization_scorer) == (
++        {"large": 2, "small": 2},
++        demands[12:],
++    )
++    assert _get(
++        types, {}, "head", 2, demands, utilization_scorer, strict_spread=True
++    ) == (
++        {"small": 2},
++        demands[2:],
++    )
++
++
++def test_repeated_demand_custom_scorer():
++    def scorer(node_resources, resources, node_type, *, min_pending):
++        if len(resources) >= min_pending:
++            return utilization_scorer(node_resources, resources, node_type)
++        return None
++
++    types = {"worker": {"resources": {"CPU": 2}, "max_workers": 3}}
++    demands = [{"CPU": 1}] * 6
++    custom = partial(scorer, min_pending=3)
++    assert _get(types, {}, "head", 3, demands, custom) == ({"worker": 2}, demands[4:])
++
++
++def test_repeated_demand_fractional_resources():
++    # Repeated subtraction fits only 19 of these bundles per node.
++    types = {"worker": {"resources": {"CPU": 2, "GPU": 1}, "max_workers": 2}}
++    demands = [{"CPU": 0.1, "GPU": 0.05}] * 40
++    assert _get(types, {}, "head", 2, demands, utilization_scorer) == (
++        {"worker": 2},
++        demands[38:],
++    )
++
++
++def test_equal_integer_and_float_demands():
++    # The first float subtraction rounds down the capacity, so only two
++    # float bundles fit per node even though the demand dicts compare equal.
++    capacity = 2**53 + 1
++    amount = capacity // 3
++    types = {"worker": {"resources": {"CPU": capacity}, "max_workers": 3}}
++    demands = [{"CPU": amount}] * 3 + [{"CPU": float(amount)}] * 3
++    assert _get(types, {}, "head", 3, demands, utilization_scorer) == (
++        {"worker": 3},
++        [],
++    )
++
++
+ def test_get_nodes_packing_heuristic():
+     assert get_nodes_for(TYPES_A, {}, "empty_node", 9999, [{"GPU": 8}]) == {
+         "p2.8xlarge": 1

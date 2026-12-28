@@ -1,0 +1,98 @@
+diff --git a/core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableConvention.java b/core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableConvention.java
+index cdcba81..43711be 100644
+--- a/core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableConvention.java
++++ b/core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableConvention.java
+@@ -20,6 +20,7 @@
+ import org.apache.calcite.plan.Convention;
+ import org.apache.calcite.plan.ConventionTraitDef;
+ import org.apache.calcite.plan.RelOptPlanner;
++import org.apache.calcite.plan.RelOptRule;
+ import org.apache.calcite.plan.RelTrait;
+ import org.apache.calcite.plan.RelTraitDef;
+ import org.apache.calcite.plan.RelTraitSet;
+@@ -66,6 +67,12 @@ public enum EnumerableConvention implements Convention {
+     }
+     RelCollation collation = required.getCollation();
+     if (collation != null && collation != RelCollations.EMPTY) {
++      // EnumerableSort does not make use of an existing order of its input. So
++      // sort the unordered subset, which contains every rel of the set, rather
++      // than create one sort per ordered subset.
++      rel =
++          RelOptRule.convert(rel,
++              rel.getTraitSet().replace(RelCollations.EMPTY));
+       rel = EnumerableSort.create(rel, collation, null, null);
+     }
+     return rel;
+diff --git a/core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableLimitRule.java b/core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableLimitRule.java
+index 7cea657..be53d6c 100644
+--- a/core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableLimitRule.java
++++ b/core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableLimitRule.java
+@@ -67,7 +67,9 @@ protected EnumerableLimitRule(Config config) {
+   @Value.Immutable
+   public interface Config extends RelRule.Config {
+     Config DEFAULT = ImmutableEnumerableLimitRule.Config.of()
+-        .withOperandSupplier(b -> b.operand(Sort.class).anyInputs());
++        .withOperandSupplier(b -> b.operand(Sort.class)
++            .predicate(sort -> sort.offset != null || sort.fetch != null)
++            .anyInputs());
+ 
+     @Override default EnumerableLimitRule toRule() {
+       return new EnumerableLimitRule(this);
+diff --git a/core/src/test/java/org/apache/calcite/rel/rules/EnumerableLimitRuleTest.java b/core/src/test/java/org/apache/calcite/rel/rules/EnumerableLimitRuleTest.java
+index 3068daf..90904ff 100644
+--- a/core/src/test/java/org/apache/calcite/rel/rules/EnumerableLimitRuleTest.java
++++ b/core/src/test/java/org/apache/calcite/rel/rules/EnumerableLimitRuleTest.java
+@@ -18,11 +18,15 @@
+ import org.apache.calcite.adapter.enumerable.EnumerableConvention;
+ import org.apache.calcite.adapter.enumerable.EnumerableRules;
+ import org.apache.calcite.plan.ConventionTraitDef;
++import org.apache.calcite.plan.RelOptRuleOperand;
+ import org.apache.calcite.plan.RelTraitSet;
+ import org.apache.calcite.rel.RelCollation;
+ import org.apache.calcite.rel.RelCollationTraitDef;
++import org.apache.calcite.rel.RelCollations;
+ import org.apache.calcite.rel.RelFieldCollation;
+ import org.apache.calcite.rel.RelNode;
++import org.apache.calcite.rel.logical.LogicalSort;
++import org.apache.calcite.rex.RexNode;
+ import org.apache.calcite.schema.SchemaPlus;
+ import org.apache.calcite.schemas.HrClusteredSchema;
+ import org.apache.calcite.sql.parser.SqlParser;
+@@ -50,6 +54,37 @@
+  */
+ class EnumerableLimitRuleTest {
+ 
++  /** A pure sort has no work for the limit rule (CALCITE-7903). */
++  @Test void matchOnlySortsWithLimits() {
++    final RelBuilder builder = RelBuilder.create(Frameworks.newConfigBuilder().build());
++    final RelNode input = builder.values(new String[] {"k"}, 2, 1).build();
++    final RelCollation order = RelCollations.of(0);
++    final RexNode one = builder.literal(1);
++    final RelOptRuleOperand operand = EnumerableRules.ENUMERABLE_LIMIT_RULE.getOperand();
++    assertThat(operand.matches(LogicalSort.create(input, order, null, null)), is(false));
++    assertThat(operand.matches(LogicalSort.create(input, order, one, null)), is(true));
++    assertThat(operand.matches(LogicalSort.create(input, order, null, one)), is(true));
++    assertThat(operand.matches(LogicalSort.create(input, RelCollations.EMPTY, one, one)), is(true));
++  }
++
++  /** Sort enforcers with different input orders share the same input subset. */
++  @Test void enforceSortFromUnorderedSubset() {
++    final FrameworkConfig config = Frameworks.newConfigBuilder()
++        .traitDefs(ConventionTraitDef.INSTANCE, RelCollationTraitDef.INSTANCE)
++        .build();
++    final RelNode values = RelBuilder.create(config)
++        .values(new String[] {"k", "v"}, 2, 3, 1, 4).build();
++    final RelTraitSet enumerable = values.getTraitSet().replace(EnumerableConvention.INSTANCE);
++    final RelNode ordered = values.getCluster().getPlanner()
++        .changeTraits(values, enumerable.replace(RelCollations.of(0)));
++    final RelCollation target = RelCollations.of(1);
++    final RelNode enforced = EnumerableConvention.INSTANCE
++        .enforce(ordered, enumerable.replace(target));
++    assertThat(enforced.getTraitSet().getCollation(), is(target));
++    assertThat(enforced.getInput(0).getTraitSet().getCollation(), is(RelCollations.EMPTY));
++    assertThat(enforced.getInput(0).getConvention(), is(EnumerableConvention.INSTANCE));
++  }
++
+   /** Test case for
+    * <a href="https://issues.apache.org/jira/browse/CALCITE-2941">[CALCITE-2941]
+    * EnumerableLimitRule on Sort with no collation creates EnumerableLimit with

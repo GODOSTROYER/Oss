@@ -1,0 +1,152 @@
+diff --git a/arrow-data/src/transform/run.rs b/arrow-data/src/transform/run.rs
+index 7beeb0a..b009f88 100644
+--- a/arrow-data/src/transform/run.rs
++++ b/arrow-data/src/transform/run.rs
+@@ -74,71 +74,33 @@ type ExtendArrays = (Vec<u8>, Option<(usize, usize)>);
+ /// Build run ends bytes and values range directly for batch processing
+ fn build_extend_arrays<T: ArrowNativeType + std::ops::Add<Output = T> + CheckedAdd>(
+     typed_slice: &[T],
+-    length: usize,
+     start: usize,
+     len: usize,
+     dest_last_run_end: T,
+ ) -> Result<ExtendArrays, ArrowError> {
+-    let mut run_ends_bytes = Vec::new();
+-    let mut values_range: Option<(usize, usize)> = None;
++    // Run ends are strictly increasing and exclusive. Each extend may start
++    // at an arbitrary logical offset, including inside a run of a sliced array.
+     let end = start + len;
+-    let mut prev_end = 0;
+-    let mut current_run_end = dest_last_run_end;
+-
+-    for i in 0..length {
+-        if i < typed_slice.len() {
+-            let run_end = typed_slice[i].to_usize().unwrap();
+-
+-            if prev_end <= start && run_end > start {
+-                let start_offset = start - prev_end;
+-                let end_offset = if run_end >= end {
+-                    end - prev_end
+-                } else {
+-                    run_end - prev_end
+-                };
+-                current_run_end = current_run_end
+-                    .checked_add(&T::usize_as(end_offset - start_offset))
+-                    .ok_or(ArrowError::RunEndIndexOverflowError)?;
+-                run_ends_bytes.extend_from_slice(current_run_end.to_byte_slice());
+-
+-                // Start the range
+-                values_range = Some((i, i + 1));
+-            } else if prev_end >= start && run_end <= end {
+-                current_run_end = current_run_end
+-                    .checked_add(&T::usize_as(run_end - prev_end))
+-                    .ok_or(ArrowError::RunEndIndexOverflowError)?;
+-                run_ends_bytes.extend_from_slice(current_run_end.to_byte_slice());
+-
+-                // Extend the range
+-                values_range = Some((values_range.expect("Unreachable: values_range cannot be None when prev_end >= start && run_end <= end. \
+-                           If prev_end >= start and run_end > prev_end (required for valid runs), then run_end > start, \
+-                           which means the first condition (prev_end <= start && run_end > start) would have been true \
+-                           and already set values_range to Some.").0, i + 1));
+-            } else if prev_end < end && run_end >= end {
+-                current_run_end = current_run_end
+-                    .checked_add(&T::usize_as(end - prev_end))
+-                    .ok_or(ArrowError::RunEndIndexOverflowError)?;
+-                run_ends_bytes.extend_from_slice(current_run_end.to_byte_slice());
+-
+-                // Extend the range and break
+-                values_range = Some((values_range.expect("Unreachable: values_range cannot be None when prev_end < end && run_end >= end. \
+-                           Due to sequential processing and monotonic prev_end advancement, if we reach a run \
+-                           that spans beyond the slice end (run_end >= end), at least one previous condition \
+-                           must have matched first to set values_range. Either the first condition matched when \
+-                           the slice started (prev_end <= start && run_end > start), or the second condition \
+-                           matched for runs within the slice (prev_end >= start && run_end <= end).").0, i + 1));
+-                break;
+-            }
+-
+-            prev_end = run_end;
+-            if prev_end >= end {
+-                break;
+-            }
+-        } else {
++    let first = if start == 0 {
++        0
++    } else {
++        typed_slice.partition_point(|r| r.as_usize() <= start)
++    };
++    let mut run_ends_bytes = Vec::new();
++    let mut stop = first;
++    for run in &typed_slice[first..] {
++        let run_end = run.as_usize();
++        let copied = run_end.min(end) - start;
++        let new_end = dest_last_run_end
++            .checked_add(&T::usize_as(copied))
++            .ok_or(ArrowError::RunEndIndexOverflowError)?;
++        run_ends_bytes.extend_from_slice(new_end.to_byte_slice());
++        stop += 1;
++        if run_end >= end {
+             break;
+         }
+     }
+-    Ok((run_ends_bytes, values_range))
++    Ok((run_ends_bytes, (first != stop).then_some((first, stop))))
+ }
+ 
+ /// Process extends using batch operations
+@@ -198,7 +160,6 @@ pub fn build_extend(array: &ArrayData) -> Extend<'_> {
+                         get_last_run_end::<$run_end_type>(&mutable.child_data[0]);
+                     let (run_ends_bytes, values_range) = build_extend_arrays::<$run_end_type>(
+                         source_buffer,
+-                        source_run_ends.len(),
+                         start + array.offset(),
+                         len,
+                         dest_last_run_end,
+@@ -413,6 +374,39 @@ mod tests {
+         assert_eq!(result.child_data()[0].len(), result.child_data()[1].len()); // run_ends and values should have same length
+     }
+ 
++    #[test]
++    fn test_extend_arbitrary_ranges_of_slice() {
++        let values = create_int32_array_data(vec![3, 7, 11, 13, 17]);
++        let runs = create_run_array_data(vec![2_i32, 5, 6, 10, 14], values, DataType::Int32);
++        // Test every pair of endpoints, including empty ranges and exact run boundaries.
++        for offset in 0..14 {
++            let slice = runs.slice(offset, 14 - offset);
++            for start in 0..=slice.len() {
++                for end in start..=slice.len() {
++                    let mut out = MutableArrayData::new(vec![&slice], false, end - start);
++                    out.try_extend(0, start, end).unwrap();
++                    let result = out.freeze();
++                    result.validate_full().unwrap();
++                    assert_eq!(result, slice.slice(start, end - start));
++                }
++            }
++        }
++        let mut out = MutableArrayData::new(vec![&runs], false, 6);
++        for (start, end) in [(9, 11), (2, 5), (0, 1)] {
++            out.try_extend(0, start, end).unwrap();
++        }
++        let result = out.freeze();
++        result.validate_full().unwrap();
++        assert_eq!(
++            result.child_data()[0].buffers()[0].typed_data::<i32>(),
++            &[1, 2, 5, 6]
++        );
++        assert_eq!(
++            result.child_data()[1].buffers()[0].typed_data::<i32>(),
++            &[13, 17, 7, 3]
++        );
++    }
++
+     #[test]
+     fn test_extend_empty() {
+         let values = create_int32_array_data(vec![]);
+@@ -438,7 +432,7 @@ mod tests {
+     {
+         let buffer = Buffer::from_vec(run_ends.to_vec());
+         let (run_ends_bytes, values_range) =
+-            build_extend_arrays::<T>(buffer.typed_data(), 3, 2, 4, dest_last_run_end).unwrap();
++            build_extend_arrays::<T>(buffer.typed_data(), 2, 4, dest_last_run_end).unwrap();
+ 
+         // Logical array: [A, A, A, B, B, C, C, C]
+         // Requesting indices 2-6 should give us:

@@ -1,5 +1,7 @@
 # Contribution log
 
+**Local checkpoint, 28 December 2026.** See [the handoff](../review-queue/HANDOFF.md) for the latest engineering state of all 24 ranks. The six prepared reviews and 18 unfinished checkpoints are local work. The earlier selection notes below retain their historical context.
+
 The single record of what has and has not been done. Update a row on the day its status changes. Every CV line, profile text or application answer takes its status word from here.
 
 **State on 2026-12-28 UTC.** No upstream issue, comment, pull request, review, vote or merge is recorded for this workspace. GitHub lists the research repository as public. This log does not establish the owner's activity outside the workspace.

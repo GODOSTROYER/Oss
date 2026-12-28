@@ -1,0 +1,988 @@
+[
+  {
+    "repo": "apache/calcite",
+    "revision": "190f1ef14c2f22218f84f03a0dedbe9ecf9dd414",
+    "source_key": "calcite",
+    "folder": "02-calcite",
+    "checks": {
+      "02-native.log": [
+        "BUILD SUCCESSFUL"
+      ],
+      "02-base-tests.log": [
+        "2 tests failed"
+      ],
+      "02-after-tests.log": [
+        "3 tests successful"
+      ],
+      "02-base-chain.log": [
+        "rels=80812"
+      ],
+      "02-after-chain.log": [
+        "rels=23714"
+      ],
+      "02-base-matrix.log": [
+        "corrNotIn"
+      ],
+      "02-after-matrix.log": [
+        "corrNotIn"
+      ],
+      "02-base-shared.log": [
+        "memoSorts=3"
+      ],
+      "02-after-shared.log": [
+        "memoSorts=1"
+      ]
+    },
+    "patches": {
+      "change.diff": {
+        "before": {
+          "core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableConvention.java": "967b3e5ca98777f068adc60f50cfa9f31ffb08647d29e6215a5fb8787fa9020b",
+          "core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableLimitRule.java": "97cc2ffe9dbfdf625b6618f16642ac7fc5811644feb2dd6f54a2cb031309a819",
+          "core/src/test/java/org/apache/calcite/rel/rules/EnumerableLimitRuleTest.java": "b473313176d74eb15731dd1568fb5fe1eeffbeee7a61ea8ae97fae957cc35207"
+        },
+        "after": {
+          "core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableConvention.java": "f87a82cec49a862482a0e0f7698d2ecd23919d94f90a614c6671c8c355cbe0fd",
+          "core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableLimitRule.java": "f941fecff8d83d94095f854a4a64ddbd763ba627fa3c42214e0efe1dc043273a",
+          "core/src/test/java/org/apache/calcite/rel/rules/EnumerableLimitRuleTest.java": "3cb16a02721dcea7def48324f7a3fb1523081189ce6e0585ae6c8ddd771a6a7b"
+        }
+      }
+    },
+    "files": {
+      "README.md": "fe2fc42ed563e2db69dc3ff6f6c726997f17763a9852f79b00ec17ae148133aa",
+      "SharedEnforcerTest.java": "26042c533c9de38969528774c56ef50f6b66e486e68ce376a0dee8aa5da88c0c",
+      "change.diff": "37420c78c3d16c67cdbf516c5f2788fb7fb8c365848e8f1ace6065be1eb6a212",
+      "checks.zip": "910a22c88bc01b66e90d96de5ab2b0f646281d1cbf60e1e42b26341fbd35bc53",
+      "compare.py": "42618844968c2e82444ba29e047aa0541db7aa2f9469d1aab3124ff86c776ccd",
+      "dependencies.xml": "2a7dada870ef0eb9dea71fa2ff0ecb4ddc548c5d43ab3ca06a358e16ef939cab",
+      "replay.sh": "1c119719275a41adf0a4bf9d9932e3afc94ec56afd4cd7999aef61f3d6383c5c"
+    }
+  },
+  {
+    "repo": "huggingface/datasets",
+    "revision": "adb6f8cb62607f6f13440a474a4b02877f81fc72",
+    "source_key": "hf",
+    "folder": "03-datasets",
+    "checks": {
+      "03-tests.log": [
+        "34 passed, 29 skipped",
+        "8 passed, 2 skipped",
+        "218 passed, 36 skipped",
+        "All checks passed!",
+        "8 files already formatted"
+      ],
+      "03-tf-tests.log": [
+        "51 passed, 12 skipped"
+      ],
+      "03-jax-equivalence.log": [
+        "jax cases 163 differences 0"
+      ],
+      "03-jax64-equivalence.log": [
+        "jax64 cases 163 differences 0"
+      ],
+      "03-numpy-equivalence.log": [
+        "numpy cases 199 differences 0"
+      ],
+      "03-tf-equivalence.log": [
+        "tf cases 151 differences 0"
+      ]
+    },
+    "patches": {
+      "change.diff": {
+        "before": {
+          "src/datasets/formatting/formatting.py": "eea0485fd19c4e6206c1b2608f9d234a0c881ce8fe78394be56967d1f0ad2c67",
+          "src/datasets/formatting/jax_formatter.py": "1ddd8b825f786e491ae0b373f7f438e5520a495d8a5a448ba770d15f2f656a26",
+          "src/datasets/formatting/np_formatter.py": "e37754139bd347eb0b1691de7fa1d4dc5110cd26b621fec1ba406c7c5ac781b1",
+          "src/datasets/formatting/tf_formatter.py": "291b46d323336d54394f30365986b75a564a6e52e88e4a87cdb34c29763981ea",
+          "src/datasets/formatting/torch_formatter.py": "6391931080ba4d90bf67cd682d3d282d3d41a03718949de39304456694c2180d",
+          "tests/test_formatting.py": "db78bafbde026cdee1536e019a8acaa54351479e68833f7c2c61a03829acfd40"
+        },
+        "after": {
+          "src/datasets/formatting/formatting.py": "ed23f12821874a77c6ee8dc1d148c068b83254ab2bed4c3f3489d9d659c1184e",
+          "src/datasets/formatting/jax_formatter.py": "49450e5dbb7e5255e04f8c2bcfc7897cf3547168d6cb58e241c2669188a782a2",
+          "src/datasets/formatting/np_formatter.py": "72eb742bfb9434ed1bfdd56d6fc8607e78a58d71f3cc7e6eab88246a590018a5",
+          "src/datasets/formatting/tf_formatter.py": "c6f2f01fa7549e592774bd3f0db6006561815024aa4cf9c67cd481b21a889024",
+          "src/datasets/formatting/torch_formatter.py": "184d7feff97df20c5db8cfa3ccb92bf7c00256a53cd5e7b6449205f32bf1d466",
+          "tests/test_formatting.py": "c0b7b509f8d87efb73f96e0a8e0237e7e8a4617a096e045fdec96ee142d1aab3"
+        }
+      }
+    },
+    "files": {
+      "README.md": "17638c6f81eb5b9540acdbf85f4a82472e6a601dcd2ff5f3cd9fc5814362d14e",
+      "change.diff": "83f8993c2d072fd9d27690052c4d6b862d001178906d78684f0b7126c7c151a9",
+      "checks.zip": "d44fbc13b9782f9d4fdd4cc8f58fed3df841f5f2447ccc09e69fdb723664213f",
+      "equivalence.py": "272c67e85c9f6ea3d1c627e34c1520d796be5b1aa1c2d7134895071fc3200fce",
+      "measurements.json": "d770f17c20faa05c5c8ae5616193e61f816d10aa226e347928786480c666f05e",
+      "probe.py": "d251e3a7f91437d4cdcc997c8644da4d0197eb4cfd81977bfa68ec172760011d",
+      "tf-measurements.json": "24a73eeb13491af226dc175cefba228d665858fdb57cffc37934a59f9c1123e8"
+    }
+  },
+  {
+    "repo": "pola-rs/polars",
+    "revision": "b520bc63e5d199b9944e0d9465483e35805faed5",
+    "source_key": "polars",
+    "folder": "04-polars",
+    "checks": {
+      "04-compat.log": [
+        "all compatibility checks passed"
+      ],
+      "04-plan.log": [
+        "66 passed; 0 failed"
+      ],
+      "04-utils.log": [
+        "43 passed; 0 failed"
+      ],
+      "04-override-1.log": [
+        "4 passed; 0 failed"
+      ],
+      "04-override-19.log": [
+        "4 passed; 0 failed"
+      ],
+      "04-override-256.log": [
+        "4 passed; 0 failed"
+      ]
+    },
+    "patches": {
+      "change.diff": {
+        "before": {
+          "crates/polars-plan/src/dsl/serializable_plan.rs": "584d90e1b589025b04bfd15ccaba2780416cd3330b03aa7b596493ac6dd0583a",
+          "crates/polars-utils/src/chunked_bytes_cursor.rs": "5e65e285d78a4b8d36252939cad8085c5eb8f7681a190bcfe5963a6a9edcef64"
+        },
+        "after": {
+          "crates/polars-plan/src/dsl/serializable_plan.rs": "efae6a4da417ac09bb67fff90ca95ed6c7db0786afe3419b87045d9e4ac93e9f",
+          "crates/polars-utils/src/chunked_bytes_cursor.rs": "1a2e6ec6cbb77d026b3bdc6ed41c71b18b240e5cbeb9dd69a8bddd2f4c6f9ff0"
+        }
+      }
+    },
+    "files": {
+      "README.md": "b73a7064d28db600bb87517f3bd9971683e8dbf5443a855bc39e9d2aaa36c645",
+      "change.diff": "22a10f353bc898fbd820fadbb6e0fb85963e100fca5978404caf18ed0bd0700c",
+      "checks.zip": "d7b8751b80fb333c580ea5a3f5878c3ce4caba85232c6c2a9edafbefc364f2b7",
+      "compat/README.md": "280b01c03cb79d2f164c66e56d70ef7686e985f9d761b0109633e06adf9f550e",
+      "compat/checks.rs": "2aff072eb876c172830a900cf02ee191165f92d1caf5a30d75fe16b61a22d619",
+      "compat/replay.py": "614aa660df4d49e55ccffdc0664c95e69b1c37a9bb2847c44df1a415d0541dde",
+      "probe.rs": "98c9d57ada3dae03cb95c29e5d9e6bbe3c93dc494d8a97d0cdbdd3b3b93aa3d7"
+    }
+  },
+  {
+    "repo": "vortex-data/vortex",
+    "revision": "dbb05aa271ab9a0039d73f29cf0e5c204e2f35a1",
+    "source_key": "vortex",
+    "folder": "05-vortex",
+    "checks": {
+      "05-tests.log": [
+        "237 passed; 0 failed",
+        "5341 passed; 0 failed",
+        "1251 passed; 0 failed",
+        "50 passed; 0 failed"
+      ]
+    },
+    "patches": {
+      "change.diff": {
+        "before": {
+          "encodings/alp/src/alp/compute/take.rs": "364813dce8aab842e18060b478d524da47e824d034dd4c8e9f057df0d03c2e1b",
+          "encodings/alp/src/alp_rd/compute/take.rs": "c736bb21ba3717d61c0fc0c8de3460479619d7f91d4e5148b7416ece6f04d965",
+          "encodings/fastlanes/src/for_/compute/mod.rs": "4a6fd50cc691f5c620e93ac7a88e922695fd983d150b74f3ce8ee171011c79f5",
+          "encodings/zigzag/src/compute/mod.rs": "1bbbbae9f9b6864d2e06f850c02c704140788ea1074a95c97db18a26ac7ce48e",
+          "vortex-array/src/arrays/dict/take.rs": "c0b755e073eb5ebef0e1b4a080d837e53a03f64ddbf6ab20db4735d82cfc0cd5",
+          "vortex-array/src/arrays/widen/tests/compute.rs": "054d9cbbee0f41f1ba6b4e48276b06c6324db285502af1b2204fb7e08023bbfe"
+        },
+        "after": {
+          "encodings/alp/src/alp/compute/take.rs": "fa020b845b3e88e611b13d645377bf990a018a7e5cfdf5eed1946b236d5ee032",
+          "encodings/alp/src/alp_rd/compute/take.rs": "b087ccd787ebb75e63732c1233c367decb53ed1fe19ad5d116d7d7f98e0eeab3",
+          "encodings/fastlanes/src/for_/compute/mod.rs": "ef89a04a2000ebe1c12058bd453334f7614867ed148f4743385b1c1b2df0aed1",
+          "encodings/zigzag/src/compute/mod.rs": "6b56afe6f5c020b20b8d7be6fba18bac06121b730e7ad3f908d96f8668e00425",
+          "vortex-array/src/arrays/dict/take.rs": "5951a646ea0ee445068d1d6791f776d0d1a9120607e766a639f17d5b592665cb",
+          "vortex-array/src/arrays/widen/tests/compute.rs": "4e6ba1fa4d9f8d210332956246ccf377ca3c51274806d6eed6e0a68c1dd583af"
+        }
+      }
+    },
+    "files": {
+      "Cargo.toml": "14c057e1414ab438f7e4e4dbea4a91d3a03f18e66cb56a3eacf016ac476047b0",
+      "README.md": "6cf17f63fdb955768dc311b8685ad7f792d6107aa994cfa287c488af35752388",
+      "change.diff": "d97f3c7a982833745ef492a43eb5b4f2aad0afbb7fd6e452ca8227c6a1318877",
+      "checks.zip": "495060f5f520c5334203e0f3fe335f6f23efe3f57fd241022d6545dc1a9719d3",
+      "probe.rs": "3b86d5c6b87718cbd6a0022cfc80a3af2feb86d0e3f444d34153645af9b67c58"
+    }
+  },
+  {
+    "repo": "dagster-io/dagster",
+    "revision": "b1e8728e8b179686b32b94b3b5850f93ae5891bc",
+    "source_key": "dagster-full",
+    "folder": "06-dagster",
+    "checks": {
+      "06-dagster-full-tests.log": [
+        "6 failed, 27 passed",
+        "test_cron_policy_interval_without_sampling"
+      ],
+      "06-dag06-tests.log": [
+        "33 passed"
+      ],
+      "06-cron-tests.log": [
+        "262 passed"
+      ],
+      "06-ruff.log": [
+        "All checks passed!",
+        "3 files already formatted"
+      ]
+    },
+    "patches": {
+      "change.diff": {
+        "before": {
+          "python_modules/dagster/dagster/_core/definitions/freshness.py": "15822b9f4ad21349cd414ab2317a2d159b888cac911e0400f84c282c0c63bd87",
+          "python_modules/dagster/dagster/_utils/schedules.py": "9d47536aa6f7aabf373a5205dc2b3f0ed95dc66d8efc68bc71d362b3cd31bca9",
+          "python_modules/dagster/dagster_tests/freshness_tests/test_internal_freshness.py": "b240a40927dd44cf484af1e6798b23ee44897b80494945cbec7bdae519bfc153"
+        },
+        "after": {
+          "python_modules/dagster/dagster/_core/definitions/freshness.py": "3e0f11fc3219d1a7fe3d5a6392fd57a7fed8239f2fcb4acd11a16183fbc3044c",
+          "python_modules/dagster/dagster/_utils/schedules.py": "b68b434a3a03ef2fdc8b5f18d7ecf2abb6721e16ac9471463c6ce40aea2c2b47",
+          "python_modules/dagster/dagster_tests/freshness_tests/test_internal_freshness.py": "150f32941b9468df22ee060c3adcb44c685d9dcf6026c56aa11a47dec9aa6c08"
+        }
+      }
+    },
+    "files": {
+      "README.md": "5f62b3e3255f262950f7bf570d6ddc1efb1b80785fae47c7563f33b87c9c9346",
+      "change.diff": "21b00e3a9efb96a33341145ce2b692c8993f5ad9e16a32712e764f85a6dbe8bf",
+      "checks.zip": "0fd8373cd9c81f751593d80b0259efa2c3f123b1d792da8a6b06647f06ba5efd",
+      "measurements.json": "86a336a53fb96f2d342b251ec1ec68710dca4388a84dac0e5f1a7b0b9b5a46b5",
+      "probe.py": "15aeee520c08a630fbd6d2f0915cebb6543543ad604ce34d05dd4a0a8179172d"
+    }
+  },
+  {
+    "repo": "apache/pinot",
+    "revision": "ae3b30a9dc0403e57ba2055628687b74ad3a6e04",
+    "source_key": "pinot",
+    "folder": "07-pinot",
+    "checks": {
+      "07-before.log": [
+        "99, Passes: 96, Failures: 3",
+        "FAILED: org.apache.pinot.core.operator.filter.AndFilterOperatorTest.testNullableScanWithOnlyNullCandidates",
+        "testNullableScanWithIndex(OFF, true)",
+        "testNullableScanWithIndex(OFF, false)"
+      ],
+      "07-tests.log": [
+        "99, Passes: 99, Failures: 0, Skips: 0"
+      ]
+    },
+    "patches": {
+      "change.diff": {
+        "before": {
+          "pinot-core/src/main/java/org/apache/pinot/core/operator/dociditerators/ScanBasedDocIdIterator.java": "f435716599799da773e71a30211fb0e7f9655deb1bd8394e78b83678d8810db3",
+          "pinot-core/src/main/java/org/apache/pinot/core/operator/docidsets/AndDocIdSet.java": "b62056e3aa24252d08bfb5bcd1c7d615566331f539a3f0d898ceb54c9519062b",
+          "pinot-core/src/test/java/org/apache/pinot/core/operator/filter/AndFilterOperatorTest.java": "fd6c1357ea7187e5296ea6aa039fb084ee5c44bdb6eef3e657fbb11d44e7eeb5"
+        },
+        "after": {
+          "pinot-core/src/main/java/org/apache/pinot/core/operator/dociditerators/ScanBasedDocIdIterator.java": "3691515fdc653b003b6a3ef53d775fd382ca7057c9d17963715e172557f7d1d9",
+          "pinot-core/src/main/java/org/apache/pinot/core/operator/docidsets/AndDocIdSet.java": "9d2bbd66a9958558e94eff3a0c7184d0a397a2b55f30304e3e8afff312821112",
+          "pinot-core/src/test/java/org/apache/pinot/core/operator/filter/AndFilterOperatorTest.java": "22bf0299b2317ae2d500ee2582ec7d75614c49204bec0d5cc9d1c0cc4b6a0e64"
+        }
+      }
+    },
+    "files": {
+      "Probe.java": "b1cf947992e09227370e40c897e65e05b0ef2bba4fce401749a12afa20ee9dbf",
+      "README.md": "f33c3391dc87bde525df5b1bae4bb574487cdf5c3f7e06d0a7c7c4fa552ea534",
+      "change.diff": "99e1964ba42d7d89ebddeb9ff37064db758a807fda6245ea9e76056224235d38",
+      "checks.zip": "ed74aad007adf0bd274aa1bd811e4a3dbf8e080737daee95904af26bbf040a93",
+      "dependencies.xml": "192e573b50f3f7c1b308446544cd35ed61cbd40a5c96857cd19ffbb42e58e1f0",
+      "measurements.json": "aa203a4ce9a091b14789a72851f607cb9514556be8e5541a2212acb7c76f7897",
+      "replay.sh": "3fc50e51369d9f88d37de0146e7c54bc954e8e47237575c90c2296f882a2c6c1"
+    }
+  },
+  {
+    "repo": "huggingface/tokenizers",
+    "revision": "cf454e3fe7a72d5605b421c119a9ad437417284c",
+    "source_key": "tokenizers",
+    "folder": "08-tokenizers",
+    "checks": {
+      "08-all.log": [
+        "297 passed; 0 failed"
+      ],
+      "08-default.log": [
+        "234 passed; 0 failed"
+      ],
+      "08-minimal.log": [
+        "234 passed; 0 failed"
+      ],
+      "08-clippy.log": [
+        "Finished"
+      ]
+    },
+    "patches": {
+      "change.diff": {
+        "before": {
+          "tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs": "db6f40162e77a2d84ce72c6aa7c7a0673009481c66eccac9118f37f50c6a04a9",
+          "tokenizers/tk-encode/src/models/bpe/model.rs": "bc62fd574d683b1fad104b4e24728296c6c45147aae63764c2a8df1d47600615",
+          "tokenizers/tk-encode/src/tokenizer/pipeline/pre_tokenizer.rs": "28edccd4cbbacbe74207b645a791ab916d01e3de3489c5afae4e03c79a59212d",
+          "tokenizers/tk-encode/src/tokenizer/pipeline/scratch_pool.rs": "754cddf192a09c26e5e799ee05a7280e3bb8d502821e856ee349dee1ae902892",
+          "tokenizers/tk-encode/src/utils/mod.rs": "8bf5a8289cac70467c8b1470bebfab86485203d7f73d503b55c312724feed23a",
+          "tokenizers/tk-encode/src/utils/word_cache.rs": "d2c669a562c9b62e36bbca0cbfa63b99a4534d60563fb8d2e47c28060e080b57"
+        },
+        "after": {
+          "tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs": "99e8f20da36f767ac1ba73c13fc95b972a2250c1630b8d2a9d7b4c1556701275",
+          "tokenizers/tk-encode/src/models/bpe/model.rs": "f82cccee82b044a3a9c2c4b4d8bfc40f7f55008654fadd01a147c4e8baa0abe9",
+          "tokenizers/tk-encode/src/tokenizer/pipeline/pre_tokenizer.rs": "7f6e9940520d3b6094eff8e98b0a305c75b047dfb487af0ebbc839f6e73460be",
+          "tokenizers/tk-encode/src/tokenizer/pipeline/scratch_pool.rs": "5bf4f156e81563d0227397b4c2e063d6ca53d20cf0bc1a9cb0cac2931a0be86e",
+          "tokenizers/tk-encode/src/utils/mod.rs": "e5977d584a9b876a58d49b2bd3a30ce694c1846b3bf8551ac9f1652e356809f4",
+          "tokenizers/tk-encode/src/utils/word_cache.rs": "9c5b368b06cc69fdb4032c585bf95068de67b3dcd21dbd4bcf24c60a5d60d8d5"
+        }
+      }
+    },
+    "files": {
+      "README.md": "8864863eec7c98e45af4e65ea46e199c2370a638979260167b4eb42603437666",
+      "change.diff": "a17469b081dab07cdb237833af93a436a7a700e1043321f203d7ba616f7008b1",
+      "checks.zip": "3c647c0944f638ee20f74de97c571270cb8147e7e7ac53adca495f5dacbe1661",
+      "measurements.json": "2fae7585eb03594db80459cc36a3b9827b522a3bca561c20031e209a94f8cf68",
+      "prepare.sh": "61c96f95db83b3e28c35338dcdcb999e1c8b5121b7f14e3f541cf56ff142d3a1",
+      "probe.lock": "b53fdb4ec8f122d3099829e3b2c6ec757ed024a9eaae4f328abe7288a36daf60",
+      "probe.rs": "8dca06156416adb2674d3dd17ba40495ea5e29f15792609dedded366c373622b"
+    }
+  },
+  {
+    "repo": "zarr-developers/zarr-python",
+    "revision": "57ba26fc3193c6fc3e6e0d6b58860f4d0e31ca84",
+    "source_key": "zarr",
+    "folder": "09-zarr",
+    "checks": {
+      "09-before.log": [
+        "8 failed, 5 passed"
+      ],
+      "09-tests.log": [
+        "2768 passed, 33 skipped, 2 xfailed"
+      ],
+      "09-edges.log": [
+        "on loop False"
+      ]
+    },
+    "patches": {
+      "change.diff": {
+        "before": {
+          "changes/4293.misc.md": null,
+          "src/zarr/codecs/_v2.py": "ff555d85bbabcd1f9902a52153dd526bbe1c188d55f709e9656286c694b41202",
+          "tests/test_codecs/test_v2_threading.py": null
+        },
+        "after": {
+          "changes/4293.misc.md": "9fa059e18a344812f0b546ef69091a127f9e9f93aec24518376db0e06c928700",
+          "src/zarr/codecs/_v2.py": "8f611a7a9ea08a3e569746dc57fe28e7c419234f7a76421266ce4c05f34c9999",
+          "tests/test_codecs/test_v2_threading.py": "6cd7610b95767fbc5b550f7b4d829fbaa5a89f23619df36e3320a88ef1dbd75b"
+        }
+      }
+    },
+    "files": {
+      "README.md": "e4bec0b24412e1ff54bc74efe7739076c10cdbef1d905f362aa0383b48c266b3",
+      "change.diff": "6adc4ac432a92c491bc05b488f3c38098816592dcdab542e93e11425a653a27d",
+      "checks.zip": "dc0460012309634d73428fe9f35a10003c405e1cf1d15c8c1ccf9031500dede8",
+      "compat.py": "d017c579c26aff28f5911875e1e896aa6c38b885d157f65023e119d4189cca46",
+      "earlier-measurements.json": "f97c1651be17bd7947cf39f5efef2f4efbe84543a0648fd9ab55639e3a153c4f",
+      "measurements.json": "2c2476db060c1e30716ef47d1ae504614177dbfca34b32f92c780a3fb3082a43",
+      "probe.py": "c4c9cdb7f95cc664e416240f7938282ef8c29d41b918968eb75387248f7d8f5b",
+      "responsiveness.py": "e7cc89f8a0a6ca2111389e3b8c98f78d1af864e28e719cfd16a57c8b33b8514a"
+    }
+  },
+  {
+    "repo": "apache/spark",
+    "revision": "957429001bb47df5b160c3791abd44db3d840f07",
+    "source_key": "spark-full",
+    "folder": "10-spark",
+    "checks": {
+      "10-previous-after-tests.log": [
+        "succeeded 386, failed 0"
+      ],
+      "10-previous-base-tests.log": [
+        "succeeded 383, failed 3"
+      ],
+      "10-previous-base-Boundary.log": [
+        "CHECK true 1 0 [null,null]"
+      ],
+      "10-previous-after-Boundary.log": [
+        "CHECK true 1 0 ERR"
+      ],
+      "10-previous-base-SanityCheck.log": [
+        "R "
+      ],
+      "10-previous-after-SanityCheck.log": [
+        "R "
+      ],
+      "10-previous-base-GrowthTrace.log": [
+        "stacked CASE"
+      ],
+      "10-previous-after-GrowthTrace.log": [
+        "stacked CASE"
+      ],
+      "10-interrupted.log": [
+        "Compiled after"
+      ]
+    },
+    "patches": {
+      "change.diff": {
+        "before": {
+          "sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/Optimizer.scala": "d599ac804f6f75d0b1d721f655820f6188ad4b13b26be7b58ef4807bf6e9952c",
+          "sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpression.scala": "088bcb68efe23dfcea02a77c7214e6aa3133845cc3bdf9a89302c57f023bde8f",
+          "sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/CollapseProjectSuite.scala": "e4cd3cea26eae2786a0da5e7152ba0df7d0030095cf1dfc86022160b9bd2b51e",
+          "sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpressionSuite.scala": "1f7dd368b73a51ce47a099b75c31e015079ec3a149309f205333bb0a30d1228a"
+        },
+        "after": {
+          "sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/Optimizer.scala": "ce57826f86ee4e94f28eedd77e120f16118803df6f6758533ab36db70b815382",
+          "sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpression.scala": "cd16a573a483e0ed185bd43091ca6e05bbaf123aed30a56f11b13baf7cd1d156",
+          "sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/CollapseProjectSuite.scala": "24c2228387843be35a5450918fbea05c5088d4c79c8363d24425e34d2ce57dae",
+          "sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpressionSuite.scala": "c1e18a69c1a53ec3427fbfa39e05742027f77497f3070ef584a6a6d7516cbabc"
+        }
+      }
+    },
+    "files": {
+      "Boundary.scala": "ee128cac981d70b114591bf70bf7adc4521a9429fe68a98c04bbf3fd083af30d",
+      "README.md": "fcaed4713f13de7bc0b628d78624bba2e138e6c1f13db90bcf3e099a194315e1",
+      "build.sh": "f64a01673fd7732f4a84b75ddca516c3d0aa92257ba86d508128fb3ff8ecf2ec",
+      "change.diff": "86d5836a00502a2878b70c93b4537a8550a0dbcbfc4e8177c1f99deb8c7b00f9",
+      "checks.zip": "ea5c3e88db0a6f3a74f748fbd46202fc296b1c6fc365d17568e570352fd91883",
+      "dependencies.xml": "ee1a16832a2390412953ef6853c06d78af16c8c39992b87d50902339be9c06f5",
+      "run.sh": "55168f64eb0aa1d702c48bb4540d4360d6ee0b64968ea38df99bbb95c9cebb63"
+    }
+  },
+  {
+    "repo": "apache/arrow-rs",
+    "revision": "39b2dd79476c45c1500820fcf873ecce716c9dcd",
+    "source_key": "arrow",
+    "folder": "11-parquet",
+    "checks": {
+      "11-tests.log": [
+        "2064 passed; 0 failed",
+        "163 passed; 0 failed",
+        "125 passed; 0 failed",
+        "86 passed; 0 failed"
+      ],
+      "11-clippy.log": [
+        "Finished"
+      ]
+    },
+    "patches": {
+      "change.diff": {
+        "before": {
+          "parquet/src/arrow/array_reader/byte_array.rs": "e241021ca249f696c0826930b3f6cc12850e57282608191630e0fa0c56eafbef"
+        },
+        "after": {
+          "parquet/src/arrow/array_reader/byte_array.rs": "e1aadc456d53fe9791bdf6b51447a152da0febe0300913b169bbc9571cf21548"
+        }
+      }
+    },
+    "files": {
+      "README.md": "203f1bd4fa4df81cee32fa78368ace00b683f69c68ccda6f9b4836bee8bdab1d",
+      "change.diff": "701cbb9c7cb32fb14197ee8256d2aaa219e8c2696b33f4916bd624a66576d81b",
+      "checks.zip": "bcbcf98f8f30c826834812e2bb3a30d89080f0d79071f4d0412f41ada22b4878",
+      "measurements.json": "f95726686968e74dafac424322863b707ec8600f10f313248ceadd89f3e7ce67",
+      "probe.rs": "20ba516c7eff2a2e08e1da24555ff494229e3354fcd48af7b612c1a4a65ef20e"
+    }
+  },
+  {
+    "repo": "delta-io/delta-kernel-rs",
+    "revision": "bfa35448832c3a2abc28e0b7d4ade4a26caee4e7",
+    "source_key": "delta",
+    "folder": "12-delta",
+    "checks": {
+      "12-prep.log": [
+        "Executable unittests"
+      ],
+      "12-tests.log": [
+        "Compiling delta_kernel"
+      ]
+    },
+    "patches": {
+      "change.diff": {
+        "before": {
+          "kernel/src/incremental_scan/mod.rs": "e4ee5a053a5808cca42125f216681f95a5b5f389fd828c9159790b7d2efb8109",
+          "kernel/src/log_replay/mod.rs": "d0877126c0eb564a42b1ef6cca5cab4f6cbd910dc6f055fd202c98d69304ac7c",
+          "kernel/tests/incremental_scan.rs": "d8eca1cad6e8df9a380a5eba0c943e56571dd28cd9cf60ad620a5e56388ae60d"
+        },
+        "after": {
+          "kernel/src/incremental_scan/mod.rs": "b60a6a506d2e48c08421d2f1b042229aa78a8054f850b0803e689acefc78a684",
+          "kernel/src/log_replay/mod.rs": "7a7d3d760711dd25f6dd05690f1f23fd05bf11e6bd2c7cb8396de17d78b3452b",
+          "kernel/tests/incremental_scan.rs": "e971381ea8f20481dd0c6a4c4f2c2fe729c3647a2e578058151c3e8b46341218"
+        }
+      }
+    },
+    "files": {
+      "README.md": "2c5fdd8644308bf0f1ba75ba63d16b19c68a49810f59113d8d3b259a292764ec",
+      "change.diff": "13daa7e2472044371017bb41c4a2803ad0e2fe35aef72e26074e0e1b8725857a",
+      "checks.zip": "22c808416f000a53767ac355112d305c1ac60c250fd941f1c62a24910ee23e1a",
+      "heap/README.md": "37fb445046f207e5e68f6f136ceb855a88d91f6640fd00ad3580d8d9ad607132",
+      "heap/build.sh": "69a32b6350d3d376f7bb648da6f910cd9dae3a6e859ec38269162a4966965493",
+      "heap/fixtures.py": "070504ac1df1d8e2d15e327f2ebdd8a21f91ced09707f7b818c22f0a904af33c",
+      "heap/prepare.sh": "cdf06f3f3973dd6d3fab83a08f137746bdc8adf47beb59cef6c84ab3983f056c",
+      "heap/probe.rs": "f4506a9ee620f8a14ab13c0720ad5630f54b1351e827c85216e273552c021773",
+      "heap/sample.sh": "566e5982436cbac450c1f12edbe0d9264b8c8e57578c7b7cca879a28a2347c55"
+    }
+  },
+  {
+    "repo": "kubernetes-sigs/karpenter",
+    "revision": "9b8f1e89dd5e2505439158b4ba3bc00261c2d554",
+    "source_key": "karpenter",
+    "folder": "13-karpenter",
+    "checks": {
+      "13-build.log": [
+        "go build -mod=readonly ./... passed"
+      ],
+      "13-vet.log": [
+        "go vet of both controllers and nodeclaim utilities passed"
+      ],
+      "13-controllers.log": [
+        "32 Passed",
+        "87 Passed",
+        "0 Failed",
+        "sigs.k8s.io/karpenter/pkg/controllers/nodeclaim/lifecycle"
+      ],
+      "13-nodeclaim.log": [
+        "4 Passed",
+        "0 Failed",
+        "--- PASS: TestInstanceTerminationPollInterval",
+        "sigs.k8s.io/karpenter/pkg/utils/nodeclaim"
+      ],
+      "13-replay.log": [
+        "Verified 60 paired scenarios across both controller paths."
+      ]
+    },
+    "patches": {
+      "change.diff": {
+        "before": {
+          "pkg/controllers/node/termination/controller.go": "89ffc2ee0ea37735143af567f257941cbbcfe82dd726b38265940de67c90debd",
+          "pkg/controllers/nodeclaim/lifecycle/controller.go": "01079236e11eadd00a001c3ec3118b7031040f122adc09b890aaeb85718e1524",
+          "pkg/utils/nodeclaim/nodeclaim.go": "ded1b0bb916e9a7ce84342ebd4a3726a3ea8429ef0350aa25beb87f2276128ac",
+          "pkg/utils/nodeclaim/suite_test.go": "d173022667dc036b6aa5c4e99b54efb1a08fef9bb15509d41930db7150cf7755"
+        },
+        "after": {
+          "pkg/controllers/node/termination/controller.go": "ab3c8e9228d5ffbc6fdaf0b8ec944b2692510d17efda50a13e94a8718c4e20ae",
+          "pkg/controllers/nodeclaim/lifecycle/controller.go": "ceb11a8b788d43090ca7db2f265bbb8e48e932ee22ecb78976c57edd84b2814a",
+          "pkg/utils/nodeclaim/nodeclaim.go": "1466460a015a394f544f5c4b4f67b86b57cddcbbf7707884bf5ea7820cd8adab",
+          "pkg/utils/nodeclaim/suite_test.go": "b8a8144111a2cc20a429d1265d08c3d8a6e963a411e4ce31311570e6274b256c"
+        }
+      }
+    },
+    "files": {
+      "README.md": "25cbbff0614e32a51193031b592a2cb3c57a3245258f276559c941cb654ba099",
+      "change.diff": "65893990148f92bb2a7c1362f807b99bccf19c6ee4644bf78faca25efa2dbcf1",
+      "checks.zip": "007aed213de627d351aa7adb333d468a32e1a3613e3632cc1db268cf23bcace4",
+      "counts.json": "218902b4606fbde0be10e40a8d23b8b1d4cc793efcd67bc4f04674b90a7c3c37",
+      "probe_test.go": "f95d099cc730db55aa32568db28f5c4057604adefc136e40509db6dca577b096",
+      "replay.py": "3e5d51d45a84ae49e285794fe9039cec4f5e8b845e1cafd8b4770933f18bc39a"
+    }
+  },
+  {
+    "repo": "apache/airflow",
+    "revision": "b7dc9ed9d73d7f36bbb2cd683ccaf8bf602712a1",
+    "source_key": "airflow-full",
+    "folder": "14-airflow-reader",
+    "checks": {
+      "14-airflow-full-tests.log": [
+        "1 failed, 10 passed",
+        "33593350 == (6 + 65536)"
+      ],
+      "14-pair14-tests.log": [
+        "11 passed"
+      ],
+      "14-equivalence.log": [
+        "22500 reader traces matched, seed 66158"
+      ]
+    },
+    "patches": {
+      "change.diff": {
+        "before": {
+          "task-sdk/src/airflow/sdk/execution_time/supervisor.py": "b7c60a5b07189b53e4de4ed7340180b9e2d40c5701742af81c4bb7c71b015d43",
+          "task-sdk/tests/task_sdk/execution_time/test_supervisor.py": "62c76938623a8753d0653e7a7f5dea3f4123e8cca4c318c6be0c7bfd1757ef95"
+        },
+        "after": {
+          "task-sdk/src/airflow/sdk/execution_time/supervisor.py": "ad2227afe90fffd71315e65522453a3cb13773a5bde3304085d0cc277b7acaba",
+          "task-sdk/tests/task_sdk/execution_time/test_supervisor.py": "18d1c3aef5f311dc6db821c8ef1eae7151910e9ea53338abe7b324e3e8e08a09"
+        }
+      }
+    },
+    "files": {
+      "README.md": "f5975aac390c0d548fb19ae4c1a8bd06981d7a4cbd17217e3220eac52df6e563",
+      "change.diff": "6a0da9f3cdfa471bd5f42b9aaf7daf68ef8ebcd969d11943172cf6c62fc78303",
+      "checks.zip": "1539bdb77a32af282af6d532cfe4acaedeb27b0d1d83f3aa52d857cec17137b0",
+      "equivalence.py": "60634a681e9a26921b17bf515ea07596f2934379c0603cd3c739c9d6bc85ae09",
+      "measurements.json": "74e25f0e4e1874ad31502ab06731710f577bbd5c4932ef99897758098e3439ed",
+      "probe.py": "840c3a25e525aaa164d649f4d2e91fc4cf10508b07cc33b1f8c63e8ed2d07298"
+    }
+  },
+  {
+    "repo": "apache/datafusion-ballista",
+    "revision": "1cbfa362ad19687112d5c57f682ffda30b5c555f",
+    "source_key": "ballista",
+    "folder": "15-ballista",
+    "checks": {
+      "15-interrupted.log": [
+        "Compiling arrow-string"
+      ]
+    },
+    "patches": {
+      "change.diff": {
+        "before": {
+          "ballista/core/src/execution_plans/pipelined/tests.rs": "ec88b1301476007c4b531c6dba9b72bd002811aaed175ecf1ade847f49b78365",
+          "benchmarks/src/bin/shuffle_bench.rs": "b80a5ab2f9f00b8f02abc5c7e8860f1dfb45701daecbb1c01ce7aae03a31e50f"
+        },
+        "after": {
+          "ballista/core/src/execution_plans/pipelined/tests.rs": "f0edcf29c2be1f4ff0d48186ada237632f187e7d14096aff59a63dc3d55d0954",
+          "benchmarks/src/bin/shuffle_bench.rs": "3ddc862aff2658c5f509ce3ec661b73230127d8e753c93b84c39f0b72f3f783c"
+        }
+      }
+    },
+    "files": {
+      "README.md": "b92bcda8452ee26017c9ba9ca65fcf17840fa17f222fca47b55cd129ef64d117",
+      "change.diff": "6e4621fced302e72ab8ff2337abb98fb61a12a039d5b2796f8f82186f0aaeb89",
+      "checks.zip": "fb85b5daac333ac8c3575b73bcf9014989d7db2e165e2e30e8a4b66e2f6f115e",
+      "fixtures.py": "0f2c85d5cd661c659c4d7a27b32dc938725bd1add016cbd780589dbc531cfbad"
+    }
+  },
+  {
+    "repo": "ray-project/ray",
+    "revision": "b0190aefc5fe90096a76fa2a5ed05464aab42206",
+    "source_key": "ray-full",
+    "folder": "16-ray-demand",
+    "checks": {
+      "16-after-summary.log": [
+        "67 passed, 322 warnings"
+      ],
+      "16-stock-summary.log": [
+        "60 passed, 322 warnings"
+      ],
+      "16-diff.log": [
+        "matched cases=10009"
+      ],
+      "16-ray-full-focused.log": [
+        "2 failed, 5 passed"
+      ],
+      "16-p16-focused.log": [
+        "7 passed, 60 deselected"
+      ]
+    },
+    "patches": {
+      "change.diff": {
+        "before": {
+          "python/ray/autoscaler/_private/resource_demand_scheduler.py": "c16f9197f5e54b88778c464203c2b84cf3947d38c85ffcf69b3a4d382f859c90",
+          "python/ray/tests/test_resource_demand_scheduler.py": "3656176d6b98f64c307029913f66f73938675447d6ce8c7129456c17f390dadc"
+        },
+        "after": {
+          "python/ray/autoscaler/_private/resource_demand_scheduler.py": "b95b5d4a1916fff9b7821c85a7dab0a0dd54400db1bd7342dcd30dd9404eb7e0",
+          "python/ray/tests/test_resource_demand_scheduler.py": "c982c5343685edbc5addc45ce93dfd77ad7e9a99ae69d73e28829eb17325019c"
+        }
+      }
+    },
+    "files": {
+      "README.md": "1da462377de007ca9f599c76731b905467fd0d421035a7ba5d14215a6e16e9db",
+      "change.diff": "619b3f55a19bc8f0977638a75d9a44aaa41664ec917bfc963a42c57ae223b920",
+      "checks.zip": "04206065676b8f9a25c7caf2f0feb5baad5f33af3a42b64400d784b6b55d5869",
+      "differential.py": "9c6f488110094c729a8c120430ef0aedf81172e08410cf11bd06ab0ad1379f7b",
+      "measurements.json": "f5816c14ea7e5723323a477dd38de2e57ddd7f175df767edaa227df16d1fd1d9",
+      "workload.py": "c871e6f415994bfe1cc3cabe010911fadffe9669dad8339e70a0d3446e4eddb6"
+    }
+  },
+  {
+    "repo": "apache/arrow-rs",
+    "revision": "39b2dd79476c45c1500820fcf873ecce716c9dcd",
+    "source_key": "arrow",
+    "folder": "17-base64",
+    "checks": {
+      "17-tests.log": [
+        "91 passed; 0 failed",
+        "381 passed; 0 failed",
+        "18 passed; 0 failed"
+      ],
+      "17-clippy.log": [
+        "Finished"
+      ]
+    },
+    "patches": {
+      "change.diff": {
+        "before": {
+          "arrow-cast/src/base64.rs": "da93beee25773bb03b8b6ba46c50cadd3693f792dc436e7c802ace55445bcb95"
+        },
+        "after": {
+          "arrow-cast/src/base64.rs": "91a273066635fbceb61221417ec274b7e35b6a4df92357117801075a737ae601"
+        }
+      }
+    },
+    "files": {
+      "README.md": "59eaa76d49be2b36687aa3f0525725009042fb00a9532da3d58fc45506f90187",
+      "change.diff": "487c02ddb73127c4fcc111bca999f4ca0dafd1c38aa5ba766cef6abb446855e0",
+      "checks.zip": "24d051897b3e46edb7528863a8f1a1c841e915cc5c66d6a9160be2d5b6efb3d6",
+      "measurements.json": "ce381f8292c9a8e1d255c5d3a00e44c809a2d70284db0925f5ba2f60741fbab0",
+      "probe.rs": "67d884612a8457c9c5bb92dee661b4a07de60c76a56f4d86d0de37a8bd3dc6ec",
+      "proposals/extra-tests.rs": "479208e7a22b477f268ae838ee0bbcbf0acf17496fdf55aec5b83f5c5236938b"
+    }
+  },
+  {
+    "repo": "apache/arrow-rs",
+    "revision": "39b2dd79476c45c1500820fcf873ecce716c9dcd",
+    "source_key": "arrow",
+    "folder": "18-listview",
+    "checks": {
+      "18-tests.log": [
+        "629 passed; 0 failed",
+        "21 passed; 0 failed"
+      ],
+      "18-clippy.log": [
+        "Finished"
+      ]
+    },
+    "patches": {
+      "change.diff": {
+        "before": {
+          "arrow-select/src/concat.rs": "18be20918a3224576a08defbd4667c85f4be150b5dfd57383348978623f6a2fe"
+        },
+        "after": {
+          "arrow-select/src/concat.rs": "2de4cc95eaeaecfa6427369ce50262acb62e7f837f4830385947eae47307c179"
+        }
+      }
+    },
+    "files": {
+      "README.md": "73bdde91f0267e825d6bf6d9a74e9756d8cb792dca69063fd3a5895fcbd2199b",
+      "change.diff": "e65dca2588e9ef93ca7e74475e2a9ceda4f890a2bcc35c4d5fdc61f065b3534e",
+      "checks.zip": "c0e8c90332ea3413a4f01f37ab42b2c4dc821c78951318c77ad30b4c78f7fc1d",
+      "measurements.json": "c2433d0dc11ff78fbc26ee493722b009349f95e64b0281406fd823f56363ca36",
+      "probe.rs": "0d2f5b5db55782fa78639c2b181f2a6c522529cfd76583de0d8957efdc64eaa5",
+      "proposals/controls.rs": "e0d7ac58f74b06408d2cf632d6a4e6993a970326f64cde75a32dbd898233f62c",
+      "proposals/extra-tests.rs": "7c2ea59c590d348630a424909fdf5a8b7f765112a36791b3fd8f35a4fffe23dc"
+    }
+  },
+  {
+    "repo": "apache/arrow-rs",
+    "revision": "39b2dd79476c45c1500820fcf873ecce716c9dcd",
+    "source_key": "arrow",
+    "folder": "19-run-ends",
+    "checks": {
+      "19-tests.log": [
+        "100 passed; 0 failed",
+        "13 passed; 0 failed"
+      ],
+      "19-clippy.log": [
+        "Finished"
+      ]
+    },
+    "patches": {
+      "change.diff": {
+        "before": {
+          "arrow-data/src/transform/run.rs": "fe76479a10c4b7fda2e31d9485bfa38fe7fea35100d98694f324686a844e36b3"
+        },
+        "after": {
+          "arrow-data/src/transform/run.rs": "d3a0c58f3ff88e236c5078c37976c1ca3ed730658a5c110521441085ca8f2c5c"
+        }
+      }
+    },
+    "files": {
+      "README.md": "0c517b410982dffedc9f2d100c4755d1117c60d43688b58051214a6a61ae6058",
+      "change.diff": "16c23f10de33738da1709b8a3dec6120a6f9d841967aa11790a9e38724431892",
+      "checks.zip": "60bc6c51c7132569eef347a1ce283e5e9a48885c34a0cbc9052915b21992d857",
+      "measurements.json": "ffbdeb54ebf32125bca625e482d94745d5f613d625c39ebfb3e703a8cebe72da",
+      "probe.rs": "f68e96468f8d3c247c92b3d90ac9c8fac29e1f925de50866cf618c4a324fa23f"
+    }
+  },
+  {
+    "repo": "apache/arrow-rs",
+    "revision": "39b2dd79476c45c1500820fcf873ecce716c9dcd",
+    "source_key": "arrow",
+    "folder": "20-union",
+    "checks": {
+      "20-tests.log": [
+        "130 passed; 0 failed",
+        "8 passed; 0 failed"
+      ],
+      "20-clippy.log": [
+        "Finished"
+      ]
+    },
+    "patches": {
+      "change.diff": {
+        "before": {
+          "arrow-row/src/lib.rs": "c68fc5f179c6ba5526259fb8b29be404a1c86933cec43951506fb2082cfe01e2"
+        },
+        "after": {
+          "arrow-row/src/lib.rs": "07f23ba4afad796e6f38cb1f53fb69a5099252028d4a01173d29900fcc3eb0fb"
+        }
+      }
+    },
+    "files": {
+      "README.md": "7ac83bc1f15a42e67cbdae0cad5fa23f5c5c52f94e058c72f216d35ea9d78cb9",
+      "change.diff": "369144915ddde0eca54f7ce942f56e935ae9c92162c34dc68800250ca512065f",
+      "checks.zip": "faeba2b9c9df48fba8def07ff12b106e36ce06a2db18bb439eff7f167c7c71c1",
+      "measurements.json": "4e64902b917d7a43632c30dee1e5ebaf43fc9831b6723dd328e5a87dfc2e927a",
+      "probe.rs": "67ac73036fc7c4bbd57afa7e41392a783794b4cae27cf5a6f54d1dde492789aa"
+    }
+  },
+  {
+    "repo": "apache/arrow-rs",
+    "revision": "39b2dd79476c45c1500820fcf873ecce716c9dcd",
+    "source_key": "arrow",
+    "folder": "21-dictionary",
+    "checks": {
+      "21-tests.log": [
+        "279 passed; 0 failed",
+        "540 passed; 0 failed",
+        "7 passed; 0 failed",
+        "10 passed; 0 failed"
+      ],
+      "21-clippy.log": [
+        "Finished"
+      ]
+    },
+    "patches": {
+      "change.diff": {
+        "before": {
+          "arrow-ord/src/cmp.rs": "551e2e4de22616ea7924eebfa10e48d07a745cd6f7b61bd7b5ae37c4b18d210e",
+          "arrow-string/src/like.rs": "2be2a0e090b94d0b5938d55dfd26328b706442f45504be38dad27b93b0319722"
+        },
+        "after": {
+          "arrow-ord/src/cmp.rs": "b74a6c42890d8822e6581583d7b5d47495790cfbb0ac10d720f856fe358910bf",
+          "arrow-string/src/like.rs": "7ae8b48f9f53052526d331ff8f852af0f9e752e960a4ac4ca1859fa1159073d6"
+        }
+      }
+    },
+    "files": {
+      "README.md": "ac8b80b05362c2240088d6f41d155331b84cb549d931eca1d5061bf6a9997ff2",
+      "change.diff": "b9b259fb820bd9a79a24bb2e63006e7ed33ddbef4084531c729905c928e2236d",
+      "checks.zip": "87fa61f9dfe958a185b2f23de409d9da3876fd6074c06f74354013761d7af1b6",
+      "probe.rs": "71730d82b1e9379e360cd4782c7de1160d6a58b33d607e9a1d560458ed9f7fd3"
+    }
+  },
+  {
+    "repo": "apache/arrow-rs",
+    "revision": "39b2dd79476c45c1500820fcf873ecce716c9dcd",
+    "source_key": "arrow",
+    "folder": "22-casts",
+    "checks": {
+      "22-tests.log": [
+        "90 passed; 0 failed",
+        "383 passed; 0 failed",
+        "18 passed; 0 failed"
+      ],
+      "22-clippy.log": [
+        "Finished"
+      ]
+    },
+    "patches": {
+      "change.diff": {
+        "before": {
+          "arrow-cast/src/cast/binary.rs": "a5975b62503bfdf60965b75543e55b488f44606e6f94aa09717a3782e0006645",
+          "arrow-cast/src/cast/mod.rs": "f3500ace9d02057446ececd423145aef5584e9cdcdddbd7c11ce2848a36a2e51",
+          "arrow-cast/tests/cast/binary.rs": "d8e8bfeeedbb135b593e4eacad76ba3b2ae29cf1bb103d302fe5f28426b2dc24"
+        },
+        "after": {
+          "arrow-cast/src/cast/binary.rs": "bd4a5c89dd4376768e9c88b416f30689b85fed08cbd22506ea7ec2a3ebd57af6",
+          "arrow-cast/src/cast/mod.rs": "bc7b5914496329f7801d7d6f4b6ee5ed1e47630d1ce3281a9f7a0a120e0c5bf6",
+          "arrow-cast/tests/cast/binary.rs": "6805287367c2ed7953de891f048b7056242bb599e5bd72c62e6bc588bb44324b"
+        }
+      }
+    },
+    "files": {
+      "README.md": "3e1decc7d4320a4780e2a83471a82392d670e2d0184df8f7b7b1ead4b3e47e5b",
+      "change.diff": "02c01806898b97c25c0dfb40cfbf3361f0c3c4ea1e80c9fd45a07f824c599af1",
+      "checks.zip": "0c3a866c82f20d023243390d51107250f4d9202c1b9943c53f6c53fb70c7667b",
+      "measurements.json": "81db31db49831185fe57ae6931695eab66e86a31409807e8b99e6e541d231525",
+      "probe.rs": "36cd1f53b990f758c70338aa1345c08337f59a31056680d2d50b62a66e6ca115"
+    }
+  },
+  {
+    "repo": "ray-project/ray",
+    "revision": "b0190aefc5fe90096a76fa2a5ed05464aab42206",
+    "source_key": "ray-full",
+    "folder": "23-ray-groups",
+    "checks": {
+      "23-after.log": [
+        "633 passed"
+      ],
+      "23-before.log": [
+        "1 failed, 632 passed"
+      ],
+      "23-p23.log": [
+        "cases=1006 groups=3036"
+      ],
+      "23-ray-full.log": [
+        "cases=1006 groups=3036"
+      ]
+    },
+    "patches": {
+      "change.diff": {
+        "before": {
+          "python/ray/autoscaler/v2/_gang_search.py": "82a333e35449a36855877acef95d4f5d677bc15d284e581f1e051786e22c9caa",
+          "python/ray/autoscaler/v2/scheduler.py": "abdc770201b9ad982695aeff7d6ec3511f42cf2fb641ecc8fa32b7072db2eb13",
+          "python/ray/autoscaler/v2/tests/test_gang_search.py": "9b7c77ac52e79a4992a8f52c17d953e8c2064033ef3172e1cfc8fb5d1450ee62",
+          "python/ray/autoscaler/v2/tests/test_scheduler.py": "599f6aecfd8f54c6b4cdad3b4907ed149b03e2a000b3bfbd8ad79dc44c13b68a"
+        },
+        "after": {
+          "python/ray/autoscaler/v2/_gang_search.py": "d38cfef3c5bfb86d249abcd24be064468e91d53f64ece046f076a3067602f0af",
+          "python/ray/autoscaler/v2/scheduler.py": "da9de8aa3ebcb7a41d27da4d4bd7188ee93f6a9a89a9db45020d0b5592f0d509",
+          "python/ray/autoscaler/v2/tests/test_gang_search.py": "a13e8798f1b88ae0a89799d00ec2c7f030e846aabb677e10aa79fb7605560535",
+          "python/ray/autoscaler/v2/tests/test_scheduler.py": "a9ee2b4cc22257446f9eb639541c96ac52e079db8b9b6b070192a1df63971112"
+        }
+      }
+    },
+    "files": {
+      "README.md": "b2e830d4bbc12b24d9866a0cc6269532e2453c3482795629c8ce7ee507f95f78",
+      "change.diff": "8b21502616b03db5f5580529805994dc08976af6d6a40e79241e1aa42e2ddd0f",
+      "checks.zip": "790bb3345c80a982f165feb4e24fba097b1c6cf3710e898ed02f87c60a79e7ed",
+      "differential.py": "2da2bcf620aa3b92dc83c79b7b795ccd5c489369ba57fb2dc05b50c5807d6398",
+      "measurements.json": "e4ca3f6f2816c3e88a7c83d61e5fee91ca3fa377e60bef56f8d42737e0028ae9",
+      "workload.py": "38a3b4cf42032fde2d76c560b0a35584c6ab0acce45e3f0ade61412b3b22d662"
+    }
+  },
+  {
+    "repo": "apache/airflow",
+    "revision": "b7dc9ed9d73d7f36bbb2cd683ccaf8bf602712a1",
+    "source_key": "airflow-full",
+    "folder": "24-airflow-cache",
+    "checks": {
+      "24-base.log": [
+        "7 failed",
+        "Called 2 times"
+      ],
+      "24-dag.log": [
+        "76 passed",
+        "test_read_only_latest_ignores_stale_decoded_data PASSED"
+      ],
+      "24-compressed.log": [
+        "47 passed"
+      ],
+      "24-masking.log": [
+        "222 passed, 1 xfailed",
+        "118000 across 2000 config changes",
+        "missing lines [] missing branches []"
+      ]
+    },
+    "patches": {
+      "log-fields.diff": {
+        "before": {
+          "shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py": "ac0d1f90d86db0621bdf15cc4eee7de40f0870e4f8c4db8b4cf46a7c36c1c8dd",
+          "shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py": "dec629e281a15eca6c9500891e68815e8503aa4397c6e1731ce7076738cbb79a"
+        },
+        "after": {
+          "shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py": "818bef7638ef265493a92b922bfa11d744b9bf28c8afea68f815c05c132b8713",
+          "shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py": "52a0003b1363a8d5674f4c78eced96c8fbdd5f6bca36f79264f987c91bf4dda5"
+        }
+      },
+      "task-reads.diff": {
+        "before": {
+          "airflow-core/src/airflow/api_fastapi/common/dagbag.py": "4045adb8443b43d5dbcae4341430279b17e0cc19f8eafa6bd8ba5dfebbcb2413",
+          "airflow-core/src/airflow/api_fastapi/core_api/datamodels/tasks.py": "cb07865ba19ffceb7367801a4af2433a5069c02c0e44b9675483e5dd5f77ee81",
+          "airflow-core/src/airflow/api_fastapi/core_api/routes/public/tasks.py": "1f80acaed3dd10d5571c73c21a01b86992048d92d182d9ae5ce53eaa75f048b9",
+          "airflow-core/src/airflow/models/dagbag.py": "f76601361f085feb9fc78bab800428529ebe0772b854f7757f37e06022a991ef",
+          "airflow-core/tests/unit/api_fastapi/core_api/routes/public/test_tasks.py": "3d529e630401c9434bb7e4eaa817a2b0e0b8e80783e7b99a7a404b8111630f92",
+          "airflow-core/tests/unit/models/test_dagbag.py": "03f63557fcd94cfcef9dd399db3107b39ae6033fe6f1935342407e01b033b82c"
+        },
+        "after": {
+          "airflow-core/src/airflow/api_fastapi/common/dagbag.py": "26d40bb81c4a4648ed274ca3d1d5c20186f8b3c3798bb32b708951f4e9ae12ff",
+          "airflow-core/src/airflow/api_fastapi/core_api/datamodels/tasks.py": "025386efd9fdfdcac0b96182224f47808d77d75f951552c967aaa59a1089c46c",
+          "airflow-core/src/airflow/api_fastapi/core_api/routes/public/tasks.py": "8d7c087777d6940a07197372ae070780331770beebb62995d0edf5ab0651390f",
+          "airflow-core/src/airflow/models/dagbag.py": "590c16cd42cf67d3c15a38565e1ccda17ec9487a75c67a15b2d7ce8e98d8d432",
+          "airflow-core/tests/unit/api_fastapi/core_api/routes/public/test_tasks.py": "6fb50c483d9ed9a99464273997e71652c108dfdc4a69225bcad75596d23d1fcb",
+          "airflow-core/tests/unit/models/test_dagbag.py": "59fbf413ca5096a15d3d411259b4562b0ebfd298fc121218997e750355176fb6"
+        }
+      }
+    },
+    "files": {
+      "README.md": "91fea3cdd22a6ca6adb1ae8025893eba6eaf4d89f7dd8b12ce07986eb6c18c9d",
+      "check.sh": "c853d11d35182410a397f49a5aa8fa1ef088a2553020bb5398bbd3efc5c55375",
+      "checks.zip": "572781e264bdf6b21b70424715b118c8412ee5576372f0c02c2063654a6dbb48",
+      "log-fields.diff": "f8a453b18b67866f3b8dc30da24f708a9f36adfeddd65ca099d941b9b89b59b9",
+      "mask_equivalence.py": "860b598e9b4a61c4b770e085a2e2e0f2b92b56d71da5a2ef14abb23f8a3d1285",
+      "measurements.json": "8ec1b5774fb44021781f8c99f98d0f10979ec1568c722c68d8995750515bf7ec",
+      "probe.py": "9cd2b1d45afd6971eef8852ca24c2b3947d71f1e318797ca27821ff740767d01",
+      "task-reads.diff": "c735bca51a4bf032969e660bf9cb0f6624f9548c2edf3a164d9b7654b48f9160"
+    }
+  }
+]

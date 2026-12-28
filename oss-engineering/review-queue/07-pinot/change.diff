@@ -1,0 +1,280 @@
+diff --git a/pinot-core/src/main/java/org/apache/pinot/core/operator/dociditerators/ScanBasedDocIdIterator.java b/pinot-core/src/main/java/org/apache/pinot/core/operator/dociditerators/ScanBasedDocIdIterator.java
+index 762b0ba..282c9db 100644
+--- a/pinot-core/src/main/java/org/apache/pinot/core/operator/dociditerators/ScanBasedDocIdIterator.java
++++ b/pinot-core/src/main/java/org/apache/pinot/core/operator/dociditerators/ScanBasedDocIdIterator.java
+@@ -41,6 +41,7 @@ public interface ScanBasedDocIdIterator extends BlockDocIdIterator {
+   /// method is expected to be called only once, as resources are released after the first call.
+   default MutableRoaringBitmap applyAnd(ImmutableRoaringBitmap docIds) {
+     if (docIds.isEmpty()) {
++      close();
+       return new MutableRoaringBitmap();
+     }
+     return applyAnd(docIds.getBatchIterator(), OptionalInt.of(docIds.first()), OptionalInt.of(docIds.last()));
+diff --git a/pinot-core/src/main/java/org/apache/pinot/core/operator/docidsets/AndDocIdSet.java b/pinot-core/src/main/java/org/apache/pinot/core/operator/docidsets/AndDocIdSet.java
+index 73748b4..7da4d23 100644
+--- a/pinot-core/src/main/java/org/apache/pinot/core/operator/docidsets/AndDocIdSet.java
++++ b/pinot-core/src/main/java/org/apache/pinot/core/operator/docidsets/AndDocIdSet.java
+@@ -89,9 +89,61 @@ public final class AndDocIdSet implements BlockDocIdSet {
+   public BlockDocIdIterator iterator() {
+     List<BlockDocIdSet> docIdSets = _docIdSets;
+     Preconditions.checkState(docIdSets != null, "iterator() called on an already consumed AndDocIdSet");
++    if (!_restrictionPushdown.isEnabled()) {
++      docIdSets = flattenSelectiveScans(docIdSets);
++    }
+     return buildIterator(docIdSets, true);
+   }
+ 
++  /// A nullable single-value scan is an AND of the scan with its non-null bitmap. If a sibling already has
++  /// fewer candidates, intersect the two bitmaps before reading the values. Leave a dense index alone to
++  /// avoid allocating a large intersection when the scan itself might only produce a few matches.
++  private static List<BlockDocIdSet> flattenSelectiveScans(List<BlockDocIdSet> children) {
++    int size = children.size();
++    int first = 0;
++    while (first < size && !(children.get(first) instanceof AndDocIdSet)) {
++      first++;
++    }
++    if (first == size) {
++      return children;
++    }
++    int candidates = Integer.MAX_VALUE;
++    for (int i = 0; i < size; i++) {
++      if (children.get(i) instanceof BitmapDocIdSet bitmap) {
++        candidates = Math.min(candidates, bitmap.iterator().getDocIds().getCardinality());
++      }
++    }
++    if (candidates == Integer.MAX_VALUE) {
++      return children;
++    }
++
++    List<BlockDocIdSet> result = null;
++    for (int i = first; i < size; i++) {
++      BlockDocIdSet child = children.get(i);
++      if (child instanceof AndDocIdSet and && !and._restrictionPushdown.isEnabled()) {
++        List<BlockDocIdSet> pair = and._docIdSets;
++        if (pair != null && pair.size() == 2 && pair.get(0) instanceof SVScanDocIdSet
++            && pair.get(1) instanceof BitmapDocIdSet mask
++            && candidates < mask.iterator().getDocIds().getCardinality()) {
++          if (result == null) {
++            result = new ArrayList<>(children.size() + 1);
++            result.addAll(children.subList(0, i));
++          }
++          result.addAll(pair);
++          // The parent now owns the iterators. Keep the child's accounting visible after consumption.
++          and._numEntriesScannedInFilter = mask.getNumEntriesScannedInFilter();
++          and._scanBasedDocIdSets.set(List.of(pair.get(0)));
++          and._docIdSets = null;
++          continue;
++        }
++      }
++      if (result != null) {
++        result.add(child);
++      }
++    }
++    return result != null ? result : children;
++  }
++
+   /// Builds the iterator over the given children and consumes this DocIdSet. [#applyAnd] and [#restrictedIterator]
+   /// pass the children with the candidate set prepended, which is why they are not read from `_docIdSets` here.
+   ///
+diff --git a/pinot-core/src/test/java/org/apache/pinot/core/operator/filter/AndFilterOperatorTest.java b/pinot-core/src/test/java/org/apache/pinot/core/operator/filter/AndFilterOperatorTest.java
+index e49ff53..2995977 100644
+--- a/pinot-core/src/test/java/org/apache/pinot/core/operator/filter/AndFilterOperatorTest.java
++++ b/pinot-core/src/test/java/org/apache/pinot/core/operator/filter/AndFilterOperatorTest.java
+@@ -20,13 +20,35 @@ package org.apache.pinot.core.operator.filter;
+ 
+ import java.util.ArrayList;
+ import java.util.List;
++import org.apache.pinot.common.request.context.ExpressionContext;
++import org.apache.pinot.common.request.context.predicate.EqPredicate;
+ import org.apache.pinot.core.common.BlockDocIdIterator;
++import org.apache.pinot.core.common.BlockDocIdSet;
++import org.apache.pinot.core.operator.docidsets.AndRestrictionPushdown;
+ import org.apache.pinot.core.operator.docidsets.EmptyDocIdSet;
+ import org.apache.pinot.core.operator.docidsets.MatchAllDocIdSet;
++import org.apache.pinot.core.operator.filter.predicate.EqualsPredicateEvaluatorFactory;
++import org.apache.pinot.core.query.request.context.QueryContext;
+ import org.apache.pinot.segment.spi.Constants;
++import org.apache.pinot.segment.spi.datasource.DataSource;
++import org.apache.pinot.segment.spi.datasource.DataSourceMetadata;
++import org.apache.pinot.segment.spi.index.reader.ForwardIndexReader;
++import org.apache.pinot.segment.spi.index.reader.ForwardIndexReaderContext;
++import org.apache.pinot.segment.spi.index.reader.NullValueVectorReader;
++import org.apache.pinot.spi.data.DimensionFieldSpec;
++import org.apache.pinot.spi.data.FieldSpec.DataType;
+ import org.roaringbitmap.buffer.MutableRoaringBitmap;
++import org.testng.annotations.DataProvider;
+ import org.testng.annotations.Test;
+ 
++import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.ArgumentMatchers.anyInt;
++import static org.mockito.Mockito.CALLS_REAL_METHODS;
++import static org.mockito.Mockito.doAnswer;
++import static org.mockito.Mockito.doReturn;
++import static org.mockito.Mockito.mock;
++import static org.mockito.Mockito.verify;
++import static org.mockito.Mockito.when;
+ import static org.testng.Assert.assertEquals;
+ import static org.testng.Assert.assertFalse;
+ import static org.testng.Assert.assertNull;
+@@ -34,6 +56,7 @@ import static org.testng.Assert.assertTrue;
+ 
+ 
+ public class AndFilterOperatorTest {
++  private static final int SCAN_NUM_DOCS = 10;
+ 
+   @Test
+   public void testIntersectionForTwoLists() {
+@@ -436,6 +459,153 @@ public class AndFilterOperatorTest {
+     assertEquals(bitmaps.getNullBitmap().toArray(), new int[]{5, 6});
+   }
+ 
++  @DataProvider
++  public Object[][] nullableScanModes() {
++    return new Object[][]{
++        {AndRestrictionPushdown.OFF, false},
++        {AndRestrictionPushdown.OFF, true},
++        {AndRestrictionPushdown.EAGER, false},
++        {AndRestrictionPushdown.streaming(1), false}
++    };
++  }
++
++  @Test(dataProvider = "nullableScanModes")
++  public void testNullableScanWithIndex(AndRestrictionPushdown pushdown, boolean scanFirst) {
++    NullableScan scan = new NullableScan(pushdown, true, 2, 8);
++    BitmapBasedFilterOperator index = bitmapOp(SCAN_NUM_DOCS, false, 1, 2, 4, 6, 7, 8, 9);
++    List<BaseFilterOperator> children = scanFirst ? List.of(scan._operator, index) : List.of(index, scan._operator);
++    BlockDocIdSet matches = new AndFilterOperator(children, null, SCAN_NUM_DOCS, true, pushdown).getTrues();
++
++    BlockDocIdIterator iterator = matches.iterator();
++    if (pushdown.getStrategy() == AndRestrictionPushdown.Strategy.STREAMING) {
++      assertTrue(scan._reads.isEmpty());
++    }
++    assertEquals(iterator.next(), 4);
++    assertEquals(iterator.advance(5), 6);
++    assertEquals(iterator.next(), Constants.EOF);
++    // Count the non-matching candidates too, but neither the nulls nor the rows ruled out by the index.
++    assertEquals(scan._reads, List.of(1, 4, 6, 7, 9));
++    assertEquals(matches.getNumEntriesScannedInFilter(), 5L);
++    verify(scan._nulls).getNullBitmap(SCAN_NUM_DOCS);
++    verify(scan._context).close();
++  }
++
++  @Test
++  public void testDenseIndexKeepsNullableScanIndependent() {
++    NullableScan scan = new NullableScan(AndRestrictionPushdown.OFF, true, 2, 8);
++    BlockDocIdSet matches = new AndFilterOperator(
++        List.of(bitmapOp(SCAN_NUM_DOCS, true, 0), scan._operator), null, SCAN_NUM_DOCS, true).getTrues();
++
++    assertEquals(TestUtils.getDocIds(matches), List.of(4, 6));
++    assertEquals(matches.getNumEntriesScannedInFilter(), 8L);
++    verify(scan._context).close();
++  }
++
++  @Test
++  public void testNullableScanWithOnlyNullCandidates() {
++    assertOnlyNullCandidates(2, 8);
++    assertOnlyNullCandidates(0, 1, 2, 3, 4, 5, 6, 7, 8, 9);
++  }
++
++  private static void assertOnlyNullCandidates(int... nullDocIds) {
++    NullableScan scan = new NullableScan(AndRestrictionPushdown.OFF, true, nullDocIds);
++    BlockDocIdSet matches = new AndFilterOperator(
++        List.of(bitmapOp(SCAN_NUM_DOCS, false, 2, 8), scan._operator), null, SCAN_NUM_DOCS, true).getTrues();
++
++    assertEquals(TestUtils.getDocIds(matches), List.of());
++    assertTrue(scan._reads.isEmpty());
++    assertEquals(matches.getNumEntriesScannedInFilter(), 0L);
++    verify(scan._context).close();
++  }
++
++  @Test
++  public void testNullableScanWithNullHandlingDisabled() {
++    NullableScan scan = new NullableScan(AndRestrictionPushdown.OFF, false, 2, 8);
++    BlockDocIdSet matches = new AndFilterOperator(
++        List.of(bitmapOp(SCAN_NUM_DOCS, false, 2, 3, 8), scan._operator), null, SCAN_NUM_DOCS, false).getTrues();
++
++    assertEquals(TestUtils.getDocIds(matches), List.of(2, 8));
++    assertEquals(scan._reads, List.of(2, 3, 8));
++    assertEquals(matches.getNumEntriesScannedInFilter(), 3L);
++  }
++
++  @Test
++  public void testNullableScanStandalone() {
++    NullableScan scan = new NullableScan(AndRestrictionPushdown.OFF, true, 2, 8);
++    BlockDocIdSet standalone = scan._operator.getTrues();
++    assertEquals(TestUtils.getDocIds(standalone), List.of(0, 4, 6));
++    assertEquals(standalone.getNumEntriesScannedInFilter(), 8L);
++  }
++
++  @Test
++  public void testNullableScansWithoutIndex() {
++    NullableScan first = new NullableScan(AndRestrictionPushdown.OFF, true, 2, 8);
++    NullableScan second = new NullableScan(AndRestrictionPushdown.OFF, true, 0, 4);
++    BlockDocIdSet matches = new AndFilterOperator(
++        List.of(first._operator, second._operator), null, SCAN_NUM_DOCS, true).getTrues();
++
++    assertEquals(TestUtils.getDocIds(matches), List.of(6));
++    // Neither column's non-null bitmap should be mistaken for an index driving the other scan.
++    assertEquals(matches.getNumEntriesScannedInFilter(), 16L);
++  }
++
++  @Test
++  public void testNullableScanUnderOr() {
++    // With push-down off, the outer AND cannot restrict a scan inside an OR. The other branch makes row 2 true.
++    NullableScan scan = new NullableScan(AndRestrictionPushdown.OFF, true, 2, 8);
++    OrFilterOperator or = new OrFilterOperator(
++        List.of(scan._operator, bitmapOp(SCAN_NUM_DOCS, false, 2)), null, SCAN_NUM_DOCS, true);
++    BlockDocIdSet matches = new AndFilterOperator(
++        List.of(bitmapOp(SCAN_NUM_DOCS, false, 2, 4, 8), or), null, SCAN_NUM_DOCS, true).getTrues();
++    assertEquals(TestUtils.getDocIds(matches), List.of(2, 4));
++    assertEquals(matches.getNumEntriesScannedInFilter(), 8L);
++  }
++
++  @Test
++  public void testNullableScanUnderNot() {
++    // The stored values on the null rows fail the equality. Its negation must still exclude those rows.
++    NullableScan scan = new NullableScan(AndRestrictionPushdown.OFF, true, 3, 7);
++    NotFilterOperator not = new NotFilterOperator(scan._operator, SCAN_NUM_DOCS, true);
++    BlockDocIdSet matches = new AndFilterOperator(
++        List.of(bitmapOp(SCAN_NUM_DOCS, false, 1, 2, 3, 5, 7), not), null, SCAN_NUM_DOCS, true).getTrues();
++    assertEquals(TestUtils.getDocIds(matches), List.of(1, 5));
++  }
++
++  /// A single-threaded raw INT scan of `value = 0`. The forward index stores the document id modulo two and
++  /// records each value read, including reads made by the default batch implementation.
++  private static final class NullableScan {
++    private final List<Integer> _reads = new ArrayList<>();
++    private final ForwardIndexReaderContext _context = mock(ForwardIndexReaderContext.class);
++    private final NullValueVectorReader _nulls = mock(NullValueVectorReader.class);
++    private final ScanBasedFilterOperator _operator;
++
++    @SuppressWarnings("unchecked")
++    private NullableScan(AndRestrictionPushdown pushdown, boolean nullHandlingEnabled, int... nullDocIds) {
++      QueryContext query = mock(QueryContext.class);
++      when(query.isNullHandlingEnabled()).thenReturn(nullHandlingEnabled);
++      when(query.getAndRestrictionPushdown()).thenReturn(pushdown);
++      ForwardIndexReader<ForwardIndexReaderContext> reader = mock(ForwardIndexReader.class, CALLS_REAL_METHODS);
++      when(reader.getStoredType()).thenReturn(DataType.INT);
++      when(reader.createContext()).thenReturn(_context);
++      doAnswer(invocation -> {
++        int docId = invocation.getArgument(0);
++        _reads.add(docId);
++        return docId % 2;
++      }).when(reader).getInt(anyInt(), any());
++      DataSourceMetadata metadata = mock(DataSourceMetadata.class);
++      when(metadata.isSingleValue()).thenReturn(true);
++      when(metadata.getFieldSpec()).thenReturn(new DimensionFieldSpec("value", DataType.INT, true));
++      when(_nulls.getNullBitmap(SCAN_NUM_DOCS)).thenReturn(MutableRoaringBitmap.bitmapOf(nullDocIds));
++      DataSource source = mock(DataSource.class);
++      when(source.getDataSourceMetadata()).thenReturn(metadata);
++      when(source.getNullValueVector()).thenReturn(_nulls);
++      doReturn(reader).when(source).getForwardIndex();
++      EqPredicate predicate = new EqPredicate(ExpressionContext.forIdentifier("value"), "0");
++      _operator = new ScanBasedFilterOperator(query,
++          EqualsPredicateEvaluatorFactory.newRawValueBasedEvaluator(predicate, DataType.INT), source, SCAN_NUM_DOCS, 2);
++    }
++  }
++
+   private static BitmapBasedFilterOperator bitmapOp(int numDocs, boolean exclusive, int... docIds) {
+     MutableRoaringBitmap bitmap = new MutableRoaringBitmap();
+     bitmap.add(docIds);

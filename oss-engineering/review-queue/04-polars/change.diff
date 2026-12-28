@@ -1,0 +1,167 @@
+diff --git a/crates/polars-plan/src/dsl/serializable_plan.rs b/crates/polars-plan/src/dsl/serializable_plan.rs
+index a8c59eb..f692b3c 100644
+--- a/crates/polars-plan/src/dsl/serializable_plan.rs
++++ b/crates/polars-plan/src/dsl/serializable_plan.rs
+@@ -783,8 +783,10 @@ pub(crate) struct DataFrameSerdeWrap(Arc<DataFrame>);
+ 
+ #[cfg(feature = "serde")]
+ mod _serde_impl {
++    use std::num::NonZeroU32;
+     use std::sync::Arc;
+ 
++    use bytes::Bytes;
+     use polars_core::frame::DataFrame;
+     use polars_utils::chunked_bytes_cursor::FixedSizeChunkedBytesCursor;
+     use serde::de::Error;
+@@ -792,13 +794,12 @@ mod _serde_impl {
+ 
+     use super::DataFrameSerdeWrap;
+ 
+-    fn max_byte_slice_len() -> usize {
+-        std::env::var("POLARS_SERIALIZE_LAZYFRAME_MAX_BYTE_SLICE_LEN")
+-            .as_deref()
+-            .map_or(
+-                usize::try_from(u32::MAX).unwrap(), // Limit for rmp_serde
+-                |x| x.parse().unwrap(),
+-            )
++    fn max_byte_slice_len() -> Result<usize, std::num::ParseIntError> {
++        // MessagePack binary lengths fit in a u32. Limit the reader's
++        // temporary buffer even for frames much smaller than 4 GiB.
++        std::env::var("POLARS_SERIALIZE_LAZYFRAME_MAX_BYTE_SLICE_LEN").map_or(Ok(16 << 20), |s| {
++            s.parse::<NonZeroU32>().map(|n| n.get() as usize)
++        })
+     }
+ 
+     impl Serialize for DataFrameSerdeWrap {
+@@ -808,6 +809,7 @@ mod _serde_impl {
+         {
+             use serde::ser::Error;
+ 
++            let chunk_size = max_byte_slice_len().map_err(S::Error::custom)?;
+             let mut bytes: Vec<u8> = vec![];
+             self.0
+                 .as_ref()
+@@ -815,7 +817,13 @@ mod _serde_impl {
+                 .serialize_into_writer(&mut bytes)
+                 .map_err(S::Error::custom)?;
+ 
+-            serializer.collect_seq(bytes.chunks(max_byte_slice_len()))
++            // A &[u8] serializes as a sequence of integers. Bytes instead
++            // calls serialize_bytes on each chunk without copying the IPC data.
++            let bytes = Bytes::from(bytes);
++            let chunks = bytes.chunks(chunk_size);
++            // The outer MessagePack array length must also fit in a u32.
++            u32::try_from(chunks.len()).map_err(S::Error::custom)?;
++            serializer.collect_seq(chunks.map(|chunk| bytes.slice_ref(chunk)))
+         }
+     }
+ 
+@@ -824,12 +832,15 @@ mod _serde_impl {
+         where
+             D: serde::Deserializer<'de>,
+         {
+-            let bytes: Vec<Vec<u8>> = Vec::deserialize(deserializer)?;
++            // Bytes accepts both binary chunks and the previous integer sequences.
++            let bytes: Vec<Bytes> = Vec::deserialize(deserializer)?;
+ 
+             let result = match bytes.as_slice() {
+-                [v] => DataFrame::deserialize_from_reader(&mut std::io::Cursor::new(v.as_slice())),
++                [v] => DataFrame::deserialize_from_reader(&mut std::io::Cursor::new(v.as_ref())),
+                 _ => DataFrame::deserialize_from_reader(
+-                    &mut FixedSizeChunkedBytesCursor::try_new(bytes.as_slice()).unwrap(),
++                    &mut FixedSizeChunkedBytesCursor::try_new(bytes.as_slice()).map_err(|e| {
++                        D::Error::custom(format!("invalid DataFrame chunks: {e:?}"))
++                    })?,
+                 ),
+             };
+ 
+@@ -842,8 +853,74 @@ mod _serde_impl {
+ 
+ #[cfg(test)]
+ mod tests {
++    use bytes::Bytes;
++    use polars_utils::pl_serialize::{deserialize_dsl, serialize_to_bytes};
++
+     use super::*;
+ 
++    #[test]
++    fn test_dataframe_serde_binary_chunks() {
++        // Each 0xff would need two bytes as a MessagePack integer.
++        let mut df = df!("a" => [-1i64; 128]).unwrap();
++        let mut ipc = vec![];
++        df.serialize_into_writer(&mut ipc).unwrap();
++        let wrapped = DataFrameSerdeWrap(Arc::new(df));
++        let encoded = serialize_to_bytes::<_, true>(&wrapped).unwrap();
++
++        // The old reader expects a sequence of integer sequences.
++        let chunks: Vec<Vec<u8>> = deserialize_dsl(&mut encoded.as_slice()).unwrap();
++        assert_eq!(chunks.concat(), ipc);
++
++        // Check each bin8/bin16 without assuming a particular chunk size or array header.
++        let mut wire = encoded.as_slice();
++        for chunk in chunks.iter().rev() {
++            let [hi, lo] = u16::try_from(chunk.len()).unwrap().to_be_bytes();
++            let header: &[u8] = if hi == 0 {
++                &[0xc4, lo]
++            } else {
++                &[0xc5, hi, lo]
++            };
++            wire = wire
++                .strip_suffix(chunk.as_slice())
++                .expect("verbatim IPC bytes");
++            wire = wire
++                .strip_suffix(header)
++                .expect("MessagePack binary header");
++        }
++
++        let json = serde_json::to_vec(&wrapped).unwrap();
++        assert_eq!(json, serde_json::to_vec(&chunks).unwrap());
++        let decoded: DataFrameSerdeWrap = serde_json::from_slice(&json).unwrap();
++        assert_eq!(decoded.0, wrapped.0);
++    }
++
++    #[test]
++    fn test_dataframe_serde_read_chunked() {
++        let mut df = df!("a" => [Some(-1i64), None, Some(128)]).unwrap();
++        let mut ipc = vec![];
++        df.serialize_into_writer(&mut ipc).unwrap();
++
++        let chunks: Vec<_> = ipc.chunks(7).collect();
++        let legacy = serialize_to_bytes::<_, true>(&chunks).unwrap();
++        let binary: Vec<_> = chunks.into_iter().map(Bytes::copy_from_slice).collect();
++        let binary = serialize_to_bytes::<_, true>(&binary).unwrap();
++        for encoded in [legacy, binary] {
++            let decoded: DataFrameSerdeWrap = deserialize_dsl(&mut encoded.as_slice()).unwrap();
++            assert!(decoded.0.equals_missing(&df));
++        }
++    }
++
++    #[test]
++    fn test_dataframe_serde_invalid_chunks() {
++        for json in ["[]", "[[],[1]]", "[[1,2],[3],[4]]", "[[1],[2,3]]"] {
++            let err = serde_json::from_str::<DataFrameSerdeWrap>(json).unwrap_err();
++            assert!(
++                err.to_string().contains("invalid DataFrame chunks"),
++                "{err}"
++            );
++        }
++    }
++
+     #[test]
+     fn test_dsl_plan_serialization() {
+         let name = || "a".into();
+diff --git a/crates/polars-utils/src/chunked_bytes_cursor.rs b/crates/polars-utils/src/chunked_bytes_cursor.rs
+index 2370bbb..cb03e40 100644
+--- a/crates/polars-utils/src/chunked_bytes_cursor.rs
++++ b/crates/polars-utils/src/chunked_bytes_cursor.rs
+@@ -37,7 +37,9 @@ where
+         for (i, bytes) in chunked_bytes.iter().enumerate() {
+             let bytes = bytes.as_ref();
+ 
+-            if bytes.len() != chunk_size.get() && chunked_bytes.len() - i > 1 {
++            if bytes.len() > chunk_size.get()
++                || (bytes.len() < chunk_size.get() && chunked_bytes.len() - i > 1)
++            {
+                 return Err(E::ChunkLengthMismatch { index: i });
+             }
+ 

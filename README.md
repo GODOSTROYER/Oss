@@ -1,5 +1,7 @@
 # Oss
 
+**[All 24 contributions and the paused handoff](oss-engineering/review-queue/HANDOFF.md)** · Six packages were ready for owner review at the pause. The other 18 include working patches, saved evidence and remaining checks.
+
 Open-source performance investigations, measurements and contribution drafts.
 
 The active proposal reduces how much data Apache Arrow Rust ranks when sorting

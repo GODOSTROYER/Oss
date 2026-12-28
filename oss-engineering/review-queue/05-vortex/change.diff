@@ -1,0 +1,308 @@
+diff --git a/encodings/alp/src/alp/compute/take.rs b/encodings/alp/src/alp/compute/take.rs
+index d713ccd..bc7f1d0 100644
+--- a/encodings/alp/src/alp/compute/take.rs
++++ b/encodings/alp/src/alp/compute/take.rs
+@@ -13,6 +13,8 @@ use crate::ALPArrayExt;
+ use crate::ALPArraySlotsExt;
+ 
+ impl TakeExecute for ALP {
++    const DECODE_BEFORE_EXPANDING_TAKE: bool = true;
++
+     fn take(
+         array: ArrayView<'_, Self>,
+         indices: &ArrayRef,
+@@ -38,10 +40,16 @@ mod test {
+     use vortex_array::IntoArray;
+     use vortex_array::VortexSessionExecute;
+     use vortex_array::arrays::PrimitiveArray;
++    use vortex_array::assert_arrays_eq;
+     use vortex_array::compute::conformance::take::test_take_conformance;
+     use vortex_buffer::buffer;
++    use vortex_error::VortexResult;
+     use vortex_session::VortexSession;
+ 
++    use crate::ALPArrayExt;
++    use crate::ALPRDArrayExt;
++    use crate::RDEncoder;
++    use crate::RDEncoderExt;
+     use crate::alp_encode;
+ 
+     static SESSION: LazyLock<VortexSession> = LazyLock::new(|| {
+@@ -62,6 +70,30 @@ mod test {
+         test_take_conformance(&alp.into_array(), &mut ctx);
+     }
+ 
++    #[test]
++    fn expanding_take_repeats_patches_and_preserves_nulls() -> VortexResult<()> {
++        let mut ctx = SESSION.create_execution_ctx();
++        let values = PrimitiveArray::from_option_iter([Some(1.25f64), None, Some(3e100)]);
++        let alp = alp_encode(values.as_view(), None, &mut ctx)?;
++        let rd = RDEncoder::new(&[1.25f64]).encode(values.as_view());
++        assert!(alp.patches().is_some());
++        assert!(rd.left_parts_patches().is_some());
++
++        let codes = PrimitiveArray::from_option_iter([Some(2u8), None, Some(0), Some(1), Some(2)]);
++        let expected =
++            PrimitiveArray::from_option_iter([Some(3e100f64), None, Some(1.25), None, Some(3e100)]);
++        for encoded in [alp.into_array(), rd.into_array()] {
++            let taken = encoded.take(codes.clone().into_array())?;
++            assert!(
++                ctx.try_execute_parent(&taken)?.is_none(),
++                "{}",
++                encoded.encoding_id()
++            );
++            assert_arrays_eq!(taken, expected, &mut ctx);
++        }
++        Ok(())
++    }
++
+     /// A take of rows of a chunked fixed-size list of ALP elements with patches gives the
+     /// rows of the decoded array, for long runs that read little of each chunk and for short
+     /// runs.
+@@ -71,12 +103,9 @@ mod test {
+     fn test_take_chunked_fsl_of_alp_with_patches(#[case] list_size: u32, #[case] rows: &[u32]) {
+         use vortex_array::arrays::ChunkedArray;
+         use vortex_array::arrays::FixedSizeListArray;
+-        use vortex_array::assert_arrays_eq;
+         use vortex_array::validity::Validity;
+         use vortex_buffer::Buffer;
+ 
+-        use crate::ALPArrayExt;
+-
+         let mut ctx = SESSION.create_execution_ctx();
+         let chunk_rows = 16_384 / list_size;
+         let chunk_len = chunk_rows * list_size;
+diff --git a/encodings/alp/src/alp_rd/compute/take.rs b/encodings/alp/src/alp_rd/compute/take.rs
+index 4a3e490..d50f4bd 100644
+--- a/encodings/alp/src/alp_rd/compute/take.rs
++++ b/encodings/alp/src/alp_rd/compute/take.rs
+@@ -15,6 +15,8 @@ use crate::ALPRDArrayExt;
+ use crate::ALPRDArraySlotsExt;
+ 
+ impl TakeExecute for ALPRD {
++    const DECODE_BEFORE_EXPANDING_TAKE: bool = true;
++
+     fn take(
+         array: ArrayView<'_, Self>,
+         indices: &ArrayRef,
+diff --git a/encodings/fastlanes/src/for_/compute/mod.rs b/encodings/fastlanes/src/for_/compute/mod.rs
+index 45276bd..f5bbe02 100644
+--- a/encodings/fastlanes/src/for_/compute/mod.rs
++++ b/encodings/fastlanes/src/for_/compute/mod.rs
+@@ -22,6 +22,8 @@ use crate::for_::array::FoRArrayExt;
+ use crate::for_::array::FoRArraySlotsExt;
+ 
+ impl TakeExecute for FoR {
++    const DECODE_BEFORE_EXPANDING_TAKE: bool = true;
++
+     fn take(
+         array: ArrayView<'_, Self>,
+         indices: &ArrayRef,
+@@ -56,12 +58,17 @@ mod test {
+     use vortex_array::ArrayRef;
+     use vortex_array::IntoArray;
+     use vortex_array::VortexSessionExecute;
++    use vortex_array::arrays::Dict;
++    use vortex_array::arrays::Primitive;
+     use vortex_array::arrays::PrimitiveArray;
++    use vortex_array::arrays::dict::DictArraySlotsExt;
++    use vortex_array::assert_arrays_eq;
+     use vortex_array::compute::conformance::filter::test_filter_conformance;
+     use vortex_array::compute::conformance::take::test_take_conformance;
+     use vortex_array::scalar::Scalar;
+     use vortex_buffer::buffer;
+     use vortex_error::VortexExpect;
++    use vortex_error::VortexResult;
+     use vortex_session::VortexSession;
+ 
+     use crate::FoR;
+@@ -110,6 +117,33 @@ mod test {
+     fn test_take_for_conformance(#[case] for_array: FoRArray) {
+         test_take_conformance(&for_array.into_array(), &mut SESSION.create_execution_ctx());
+     }
++
++    #[test]
++    fn test_take_decodes_before_gather_only_when_expanding() -> VortexResult<()> {
++        let mut ctx = SESSION.create_execution_ctx();
++        let values = fa(buffer![0u32, 2, 5].into_array(), Scalar::from(10u32));
++
++        for codes in [buffer![2u8, 0], buffer![2u8, 0, 2]] {
++            let taken = values
++                .take(codes.into_array())?
++                .execute::<ArrayRef>(&mut ctx)?;
++            assert!(taken.is::<FoR>());
++        }
++
++        let expanded = values
++            .take(buffer![2u8, 0, 2, 1].into_array())?
++            .execute::<ArrayRef>(&mut ctx)?;
++        let dict = expanded.as_::<Dict>();
++        let decoded = dict.values();
++        assert!(decoded.is::<Primitive>());
++        assert_eq!(decoded.len(), values.len());
++        assert_arrays_eq!(
++            expanded,
++            PrimitiveArray::from_iter([15u32, 10, 15, 12]),
++            &mut ctx
++        );
++        Ok(())
++    }
+ }
+ 
+ #[cfg(test)]
+diff --git a/encodings/zigzag/src/compute/mod.rs b/encodings/zigzag/src/compute/mod.rs
+index b047a32..9bdee6b 100644
+--- a/encodings/zigzag/src/compute/mod.rs
++++ b/encodings/zigzag/src/compute/mod.rs
+@@ -26,6 +26,8 @@ impl FilterReduce for ZigZag {
+ }
+ 
+ impl TakeExecute for ZigZag {
++    const DECODE_BEFORE_EXPANDING_TAKE: bool = true;
++
+     fn take(
+         array: ArrayView<'_, Self>,
+         indices: &ArrayRef,
+@@ -73,18 +75,23 @@ mod tests {
+     use vortex_array::VortexSessionExecute;
+     use vortex_array::arrays::PrimitiveArray;
+     use vortex_array::assert_arrays_eq;
++    use vortex_array::builtins::ArrayBuiltins;
+     use vortex_array::compute::conformance::binary_numeric::test_binary_numeric_array;
+     use vortex_array::compute::conformance::consistency::test_array_consistency;
+     use vortex_array::dtype::DType;
+     use vortex_array::dtype::Nullability;
+     use vortex_array::dtype::PType;
+     use vortex_array::scalar::Scalar;
++    use vortex_array::stats::Precision;
++    use vortex_array::stats::Stat;
++    use vortex_array::stats::StatsProviderExt;
+     use vortex_array::validity::Validity;
+     use vortex_buffer::BitBuffer;
+     use vortex_buffer::buffer;
+     use vortex_error::VortexResult;
+     use vortex_session::VortexSession;
+ 
++    use crate::ZigZag;
+     use crate::ZigZagArray;
+     use crate::zigzag_encode;
+ 
+@@ -124,6 +131,58 @@ mod tests {
+         Ok(())
+     }
+ 
++    #[test]
++    fn expanding_take_preserves_bounds_with_null_codes() -> VortexResult<()> {
++        let mut ctx = SESSION.create_execution_ctx();
++        let values = zigzag_encode(PrimitiveArray::from_iter([-3i32, 0, 12, 6]).as_view())?;
++        values.statistics().set(Stat::Min, Precision::exact(-3i32));
++        values.statistics().set(Stat::Max, Precision::exact(12i32));
++        let codes = PrimitiveArray::from_option_iter([Some(1u8), None, Some(3), Some(1), Some(3)]);
++        let taken = values.take(codes.into_array())?;
++        assert!(ctx.try_execute_parent(&taken)?.is_none());
++
++        let result = taken.execute::<PrimitiveArray>(&mut ctx)?;
++        assert_eq!(
++            result.statistics().get_as::<i32>(Stat::Min),
++            Precision::Inexact(-3)
++        );
++        assert_eq!(
++            result.statistics().get_as::<i32>(Stat::Max),
++            Precision::Inexact(12)
++        );
++        let expected =
++            PrimitiveArray::from_option_iter([Some(0i32), None, Some(6), Some(0), Some(6)]);
++        assert_arrays_eq!(result, expected, &mut ctx);
++        Ok(())
++    }
++
++    #[test]
++    fn expanding_take_defers_fallible_codes_to_dict() -> VortexResult<()> {
++        let mut ctx = SESSION.create_execution_ctx();
++        let values = zigzag_encode(PrimitiveArray::from_iter([-2i32, 3]).as_view())?;
++        let codes = buffer![0u32, 256, 1].into_array().cast(PType::U8.into())?;
++        let taken = values.take(codes)?;
++
++        // A kernel that declines the take must leave evaluation of the codes to Dict.
++        assert!(ctx.try_execute_parent(&taken)?.is_none());
++        assert!(taken.execute::<PrimitiveArray>(&mut ctx).is_err());
++        Ok(())
++    }
++
++    #[test]
++    fn expanding_take_skips_unreferenced_cast_overflow() -> VortexResult<()> {
++        let mut ctx = SESSION.create_execution_ctx();
++        let encoded = buffer![2u32, 256].into_array().cast(PType::U8.into())?;
++        let values = ZigZag::try_new(encoded)?;
++
++        let selected = values.take(buffer![0u8, 0, 0].into_array())?;
++        assert_arrays_eq!(selected, PrimitiveArray::from_iter([1i8, 1, 1]), &mut ctx);
++
++        let overflow = values.take(buffer![0u8, 1, 0].into_array())?;
++        assert!(overflow.execute::<PrimitiveArray>(&mut ctx).is_err());
++        Ok(())
++    }
++
+     #[test]
+     fn filter_zigzag() -> VortexResult<()> {
+         let zigzag = zigzag_encode(
+diff --git a/vortex-array/src/arrays/dict/take.rs b/vortex-array/src/arrays/dict/take.rs
+index 10bbfc5..202f32b 100644
+--- a/vortex-array/src/arrays/dict/take.rs
++++ b/vortex-array/src/arrays/dict/take.rs
+@@ -45,6 +45,13 @@ pub trait TakeReduce: VTable {
+ }
+ 
+ pub trait TakeExecute: VTable {
++    /// Whether [`TakeExecuteAdaptor`] should prefer decoding the values before a take with
++    /// more indices than values.
++    ///
++    /// Opt in when [`take`](Self::take) preserves a per-element encoding and would repeat
++    /// its decoding work for every occurrence of the same code.
++    const DECODE_BEFORE_EXPANDING_TAKE: bool = false;
++
+     /// Take elements from an array at the given indices, potentially reading buffers.
+     ///
+     /// Unlike [`TakeReduce`], this trait is for take implementations that may need to read
+@@ -203,6 +210,15 @@ where
+         if has_fallible_scalar_fn(array.array()) {
+             return Ok(None);
+         }
++        // Let Dict decode each value once and evaluate the codes itself. Keep pushing the
++        // take through fallible children so that unreferenced values cannot fail.
++        if V::DECODE_BEFORE_EXPANDING_TAKE
++            && parent.len() > array.len()
++            && !array.is_empty()
++            && !contains_fallible_scalar_fn(array.array())
++        {
++            return Ok(None);
++        }
+         let codes = evaluate_fallible_codes(array.is_empty(), parent.codes(), ctx)?;
+         if let Some(result) = short_circuit::<V>(array, &codes) {
+             return Ok(Some(result));
+diff --git a/vortex-array/src/arrays/widen/tests/compute.rs b/vortex-array/src/arrays/widen/tests/compute.rs
+index 42b8543..86b112a 100644
+--- a/vortex-array/src/arrays/widen/tests/compute.rs
++++ b/vortex-array/src/arrays/widen/tests/compute.rs
+@@ -99,12 +99,17 @@ fn test_take_executes_values_under_dict() -> VortexResult<()> {
+ 
+ /// The take kernel of `Widen` executes the gather of the values to `Columnar`, so a gather of
+ /// constant values stays a constant.
+-#[test]
+-fn test_take_keeps_constant_values() -> VortexResult<()> {
++#[rstest]
++#[case::shorter(4, buffer![3u32, 0, 2].into_array())]
++#[case::expanding(2, buffer![1u32, 0, 1].into_array())]
++fn test_take_keeps_constant_values(
++    #[case] len: usize,
++    #[case] codes: ArrayRef,
++) -> VortexResult<()> {
+     let mut ctx = SESSION.create_execution_ctx();
+-    let selected = widen(ConstantArray::new(5i8, 4), PType::I64)
++    let selected = widen(ConstantArray::new(5i8, len), PType::I64)
+         .into_array()
+-        .take(buffer![3u32, 0, 2].into_array())?;
++        .take(codes)?;
+     assert!(selected.is::<Dict>());
+ 
+     let taken = selected.clone().execute::<ArrayRef>(&mut ctx)?;

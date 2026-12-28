@@ -1,0 +1,39 @@
+# Arrow Rust · share values in binary and string casts
+
+**Paused handoff · rank 22 · 28 December 2026**
+
+[Queue status](../HANDOFF.md) · [Candidate patch](change.diff) · [Saved logs](checks.zip) · [Measurements](measurements.json)
+
+Upstream base [39b2dd79476c45c1500820fcf873ecce716c9dcd](https://github.com/apache/arrow-rs/tree/39b2dd79476c45c1500820fcf873ecce716c9dcd).
+
+## Evidence at the pause
+
+491 package tests passed, including doc tests. Focused Clippy passed. Non-null fixed-width inputs showed reduced time for Binary and LargeBinary targets. For 8-byte fixed-width values the BinaryView paired ratio was 1.08. The nullable 128-byte BinaryView control was 1.05.
+
+## Remaining work
+
+Recheck the short and nullable controls, buffer lifetime and memory retention of tiny slices from a large parent. Check both offset widths, empty arrays and view-size limits. Independent implementation, test and benchmark reviews remain outstanding.
+
+## Resume
+
+Use the [checkout instructions](../README.md#replay) first. Use [the shared Arrow prerequisites](../HANDOFF.md#arrow-rust-replays). The probe is a local Cargo example and stays outside the patch.
+
+```bash
+(
+  cd "$AFTER"
+  cargo test --locked -p arrow-cast
+  cargo clippy --locked -p arrow-cast --lib --tests -- -D warnings
+)
+export CARGO_PROFILE_RELEASE_OPT_LEVEL=2 CARGO_PROFILE_RELEASE_CODEGEN_UNITS=64
+for side in base after; do
+  tree="$OUT/$side"
+  mkdir -p "$tree/arrow-cast/examples"
+  cp "$CASE/probe.rs" "$tree/arrow-cast/examples/queue_22.rs"
+  (cd "$tree" && CARGO_TARGET_DIR="$OUT/$side-target" cargo build --locked --release -p arrow-cast --example queue_22)
+done
+python3 "$CASE/../paired.py" "$OUT/measurements.json" "$OUT/base-target/release/examples/queue_22" "$OUT/after-target/release/examples/queue_22" --cpu 3
+```
+
+## Draft status
+
+This is an AI-assisted working copy for owner review. No upstream submission was made.

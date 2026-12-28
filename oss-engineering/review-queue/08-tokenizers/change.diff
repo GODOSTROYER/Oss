@@ -1,0 +1,432 @@
+diff --git a/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs b/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs
+index d4c380b..5bfc05c 100644
+--- a/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs
++++ b/tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs
+@@ -20,6 +20,7 @@
+ //! and skipped because their rank half no longer matches the entry's current rank. When the queue
+ //! runs dry, the merged word is read back by walking the links from the leftmost live entry.
+ use crate::models::bpe::tables::{BpeTables, ID_MASK, RANK_MASK};
++use crate::utils::release_oversized;
+ 
+ /// Rank of an [`Entry`] that will not be merged, either because its pair has no merge at all or
+ /// because its merge was applied already.
+@@ -85,6 +86,14 @@ pub struct QueueScratch {
+     pub(crate) queue: MergeQueue,
+ }
+ 
++impl QueueScratch {
++    pub(super) fn release_oversized(&mut self, max_bytes: usize) {
++        release_oversized(&mut self.entries, max_bytes);
++        release_oversized(&mut self.queue.cold, max_bytes);
++        release_oversized(&mut self.queue.hot, max_bytes);
++    }
++}
++
+ /// The two-tier priority queue over pair keys: a sorted vector for the pairs the word starts with,
+ /// a binary min-heap for the pairs merges create. The module docs say why.
+ #[derive(Default)]
+diff --git a/tokenizers/tk-encode/src/models/bpe/model.rs b/tokenizers/tk-encode/src/models/bpe/model.rs
+index 5507c7f..e564470 100644
+--- a/tokenizers/tk-encode/src/models/bpe/model.rs
++++ b/tokenizers/tk-encode/src/models/bpe/model.rs
+@@ -10,6 +10,7 @@ use crate::models::bpe::tables::BpeTables;
+ use crate::pipeline::{self, PreTokens, Token};
+ use crate::tokenizer::Result;
+ use crate::utils::byte_level::{BYTES_CHAR_LOOKUP, char_to_byte};
++use crate::utils::release_oversized;
+ use crate::utils::word_cache::{Lookup, MAX_INLINE_IDS, ProbeEmit, WordCache};
+ use crate::vocab::bucket_vocab_store::{BucketVocabStore, key_and_hash, key_and_hash_readable};
+ 
+@@ -205,8 +206,8 @@ impl BPE {
+     }
+ }
+ 
+-/// Per-thread scratch for BPE. Every buffer here is cleared, never reallocated, so tokenizing a
+-/// sequence does not allocate.
++/// Per-thread scratch for BPE. The pool keeps ordinary buffers for reuse and
++/// releases oversized work buffers when the scratch is returned.
+ // The `Tokenize::Scratch` of `BPE`, public with `Tokenize`.
+ #[doc(hidden)]
+ pub struct BpeScratch {
+@@ -219,6 +220,13 @@ pub struct BpeScratch {
+     pub(crate) word_cache: Option<WordCache>,
+ }
+ 
++impl BpeScratch {
++    pub(crate) fn release_oversized(&mut self, max_bytes: usize) {
++        release_oversized(&mut self.symbols, max_bytes);
++        self.queue.release_oversized(max_bytes);
++    }
++}
++
+ impl pipeline::Tokenize for BPE {
+     type Scratch = BpeScratch;
+ 
+diff --git a/tokenizers/tk-encode/src/tokenizer/pipeline/pre_tokenizer.rs b/tokenizers/tk-encode/src/tokenizer/pipeline/pre_tokenizer.rs
+index 3055d74..78ac1a0 100644
+--- a/tokenizers/tk-encode/src/tokenizer/pipeline/pre_tokenizer.rs
++++ b/tokenizers/tk-encode/src/tokenizer/pipeline/pre_tokenizer.rs
+@@ -13,6 +13,7 @@ use crate::pre_tokenizers::{
+     whitespace::{Whitespace, WhitespaceSplit},
+ };
+ use crate::tokenizer::{Result, SplitDelimiterBehavior};
++use crate::utils::release_oversized;
+ use bitcannon::Span;
+ use bitcannon::classify::classify;
+ 
+@@ -170,6 +171,21 @@ impl PreTokenizerScratch {
+         unsafe { out.set_len(base + k) };
+     }
+ 
++    pub(super) fn release_oversized(&mut self, max_bytes: usize) {
++        let [first, second] = &mut self.pair;
++        for spans in [&mut self.spans, first, second] {
++            release_oversized(spans, max_bytes);
++        }
++        // `split_on_bits` checks the length of `starts` alone and grows the three together, so they
++        // are freed together. `later` is the largest.
++        if self.later.capacity() * size_of::<u64>() > max_bytes {
++            self.starts = Vec::new();
++            self.flags = Vec::new();
++            self.later = Vec::new();
++        }
++        release_oversized(&mut self.tags, max_bytes);
++    }
++
+     /// Take the sequence's two buffers, leaving empty ones behind.
+     pub(crate) fn take_pair(&mut self) -> [Vec<Span>; 2] {
+         std::mem::take(&mut self.pair)
+@@ -484,6 +500,30 @@ mod tests {
+     use crate::pre_tokenizers::split::SplitPattern;
+     use bitcannon::regexes::GPT2 as GPT2_REGEX_STR;
+ 
++    #[test]
++    fn splitting_still_works_after_releasing_the_larger_bitmap() {
++        let tokenizer = PreTokenizer::Whitespace(Whitespace);
++        let mut scratch = PreTokenizerScratch::default();
++        let mut spans = Vec::new();
++        tokenizer
++            .pre_tokens(&"a ".repeat(256), &mut scratch, &mut spans)
++            .unwrap();
++
++        // Only `later` exceeds the limit among the three bitmaps. The next split needs all three.
++        let limit = scratch.starts.capacity() * size_of::<u64>();
++        assert!(scratch.later.capacity() * size_of::<u64>() > limit);
++        scratch.release_oversized(limit);
++        assert!(scratch.later.capacity() * size_of::<u64>() <= limit);
++        assert!(scratch.tags.capacity() <= limit);
++        let words = tokenizer
++            .pre_tokens("a bb", &mut scratch, &mut spans)
++            .unwrap();
++        assert_eq!(
++            words.iter().map(|(_, word)| word).collect::<Vec<_>>(),
++            ["a", "bb"]
++        );
++    }
++
+     fn variant_name(pre_tokenizer: &PreTokenizer) -> &'static str {
+         match pre_tokenizer {
+             PreTokenizer::Bert(_) => "Bert",
+diff --git a/tokenizers/tk-encode/src/tokenizer/pipeline/scratch_pool.rs b/tokenizers/tk-encode/src/tokenizer/pipeline/scratch_pool.rs
+index a52fe0f..9507c99 100644
+--- a/tokenizers/tk-encode/src/tokenizer/pipeline/scratch_pool.rs
++++ b/tokenizers/tk-encode/src/tokenizer/pipeline/scratch_pool.rs
+@@ -8,6 +8,7 @@ use std::{
+ use bitcannon::Span;
+ 
+ use crate::pipeline::{Model, ModelScratch, PreTokenizerScratch, Tokenize};
++use crate::utils::release_oversized;
+ 
+ const SCRATCH_POOL_SIZE: usize = 256;
+ 
+@@ -36,6 +37,24 @@ pub(crate) struct EncodeScratch {
+     pub(crate) normalized_piece: String,
+ }
+ 
++/// The most bytes one buffer keeps while its scratch sits in the pool.
++const MAX_POOLED_BUFFER_BYTES: usize = 1 << 20;
++
++impl EncodeScratch {
++    /// Frees the buffers an unusually long input grew. The word cache has its own budget and stays.
++    fn release_oversized(&mut self) {
++        let max = MAX_POOLED_BUFFER_BYTES;
++        if let ModelScratch::BPE(bpe) = &mut self.model {
++            bpe.release_oversized(max);
++        }
++        self.split.release_oversized(max);
++        release_oversized(&mut self.pre_tokens, max);
++        if self.normalized_piece.capacity() > max {
++            self.normalized_piece = String::new();
++        }
++    }
++}
++
+ /// Bounded, lock-free pool of [`EncodeScratch`] buffers
+ ///
+ /// Retains at most `N` [`EncodeScratch`] buffers even under contention and oversubscription,
+@@ -136,7 +155,8 @@ pub(super) struct ScratchGuard<'a, const N: usize = SCRATCH_POOL_SIZE> {
+ impl<const N: usize> Drop for ScratchGuard<'_, N> {
+     fn drop(&mut self) {
+         // SAFETY: `Drop::drop` runs at most once, and `self.scratch` is never read again.
+-        let scratch = unsafe { ManuallyDrop::take(&mut self.scratch) };
++        let mut scratch = unsafe { ManuallyDrop::take(&mut self.scratch) };
++        scratch.release_oversized();
+         self.pool.put(self.slot, scratch);
+     }
+ }
+@@ -602,6 +622,62 @@ mod tests {
+         );
+     }
+ 
++    #[test]
++    fn returning_a_scratch_releases_only_oversized_buffers() {
++        fn oversized<T>() -> Vec<T> {
++            Vec::with_capacity(MAX_POOLED_BUFFER_BYTES / size_of::<T>() + 1)
++        }
++
++        fn bytes<T>(v: &Vec<T>) -> usize {
++            v.capacity() * size_of::<T>()
++        }
++
++        let pipeline = hello_pipeline_sequence();
++        let get = || pipeline.inner.scratch_pool.get(&pipeline.inner.model);
++        let encode = |text: &str| {
++            pipeline
++                .encode(text, &EncodeOptions::no_specials())
++                .wait()
++                .unwrap()[0]
++                .ids()
++                .to_vec()
++        };
++        assert_eq!(encode("helo hello"), [5, 3, 7]);
++        let warm = pooled_buffers(&pipeline);
++
++        // One oversized allocation must not cost the other buffers their reuse.
++        get().normalized_piece.reserve(MAX_POOLED_BUFFER_BYTES + 1);
++        assert!(get().normalized_piece.capacity() <= MAX_POOLED_BUFFER_BYTES);
++        assert_eq!(pooled_buffers(&pipeline), warm);
++
++        // Reserve just past the limit without having to encode a multi-megabyte word.
++        {
++            let mut scratch = get();
++            scratch.pre_tokens = oversized();
++            scratch.split.pair = [oversized(), oversized()];
++            let ModelScratch::BPE(bpe) = &mut scratch.model else {
++                unreachable!()
++            };
++            bpe.symbols = oversized();
++            bpe.queue.entries = oversized();
++        }
++        {
++            let scratch = get();
++            let [first, second] = &scratch.split.pair;
++            for spans in [&scratch.pre_tokens, first, second] {
++                assert!(bytes(spans) <= MAX_POOLED_BUFFER_BYTES);
++            }
++            let ModelScratch::BPE(bpe) = &scratch.model else {
++                unreachable!()
++            };
++            assert!(bytes(&bpe.symbols) <= MAX_POOLED_BUFFER_BYTES);
++            assert!(bytes(&bpe.queue.entries) <= MAX_POOLED_BUFFER_BYTES);
++            let cache = bpe.word_cache.as_ref().unwrap();
++            assert_eq!(cache.lookup(b"helo").hit(), Some(&[5, 3][..]));
++        }
++        assert_eq!(encode("oleh helo"), [3, 2, 1, 0, 5, 3]);
++    }
++
+     // "helo" and not "hello": only words reaching the merge engine land in the word cache.
+     #[test]
+     fn the_word_cache_outlives_the_encode_call() {
+diff --git a/tokenizers/tk-encode/src/utils/mod.rs b/tokenizers/tk-encode/src/utils/mod.rs
+index 68992fd..b433251 100644
+--- a/tokenizers/tk-encode/src/utils/mod.rs
++++ b/tokenizers/tk-encode/src/utils/mod.rs
+@@ -3,6 +3,14 @@ use std::sync::atomic::{AtomicUsize, Ordering};
+ pub(crate) mod cache;
+ pub(crate) mod word_cache;
+ 
++/// Frees `buffer` when it grew past `max_bytes`, so that a pooled scratch does not hold on to the
++/// memory one unusually long input needed.
++pub(crate) fn release_oversized<T>(buffer: &mut Vec<T>, max_bytes: usize) {
++    if buffer.capacity() * size_of::<T>() > max_bytes {
++        *buffer = Vec::new();
++    }
++}
++
+ pub(crate) mod regex;
+ pub use regex::SysRegex;
+ 
+diff --git a/tokenizers/tk-encode/src/utils/word_cache.rs b/tokenizers/tk-encode/src/utils/word_cache.rs
+index 7c085ef..0d7e117 100644
+--- a/tokenizers/tk-encode/src/utils/word_cache.rs
++++ b/tokenizers/tk-encode/src/utils/word_cache.rs
+@@ -210,7 +210,11 @@ impl<'a> WordCache {
+         let word = if len <= MAX_INLINE_IDS {
+             WordCacheSlot::new_self_contained(key, ids)
+         } else {
+-            if self.spilled_buffer.len() + len > self.spilled_budget {
++            // A single oversized word would evict the other entries and still exceed the budget.
++            if len > self.spilled_budget {
++                return;
++            }
++            if len > self.spilled_budget - self.spilled_buffer.len() {
+                 debug!(
+                     "WordCache: spilled-ids budget ({} ids) exhausted; evicting {} spilled ids",
+                     self.spilled_budget,
+@@ -227,6 +231,12 @@ impl<'a> WordCache {
+                 }
+             }
+             let start = self.spilled_buffer.len();
++            let capacity = self.spilled_buffer.capacity();
++            if start + len > capacity {
++                // Vec's geometric growth can exceed the spill budget even when the ids fit.
++                let target = (capacity * 2).max(start + len).min(self.spilled_budget);
++                self.spilled_buffer.reserve_exact(target - start);
++            }
+             self.spilled_buffer.extend(ids);
+             WordCacheSlot::new_spilled(key, (start, start + len), self.spilled_generation)
+         };
+@@ -537,8 +547,6 @@ impl Iterator for SlotSet {
+ mod tests {
+     use super::*;
+ 
+-    const SPILLED_BUDGET: usize = 1 << 16;
+-
+     impl<'a> Lookup<'a> {
+         pub fn hit(self) -> Option<&'a [u32]> {
+             match self {
+@@ -815,6 +823,11 @@ mod tests {
+         }
+     }
+ 
++    fn fill_spilled_buffer(cache: &mut WordCache) {
++        let ids = vec![9; cache.spilled_budget];
++        store(cache, b"the-filler-word", &ids);
++    }
++
+     /// The filler word brings a whole budget of ids on its own, so caching it
+     /// evicts whatever the buffer holds. The evicted word's slot keeps its tag
+     /// and key, but its ids are gone from the buffer: looking the word up
+@@ -823,7 +836,7 @@ mod tests {
+     fn a_spilled_word_misses_after_an_evict() {
+         let mut cache = WordCache::new(1 << 6);
+         store(&mut cache, b"a-spilled-word", &[1, 2, 3, 4]);
+-        store(&mut cache, b"the-filler-word", &vec![9; SPILLED_BUDGET]);
++        fill_spilled_buffer(&mut cache);
+         assert_eq!(cache.lookup(b"a-spilled-word").hit(), None);
+     }
+ 
+@@ -835,7 +848,7 @@ mod tests {
+     fn an_evicted_word_round_trips_once_re_inserted() {
+         let mut cache = WordCache::new(1 << 6);
+         store(&mut cache, b"a-spilled-word", &[1, 2, 3, 4]);
+-        store(&mut cache, b"the-filler-word", &vec![9; SPILLED_BUDGET]);
++        fill_spilled_buffer(&mut cache);
+         store(&mut cache, b"a-spilled-word", &[5, 6, 7, 8]);
+         assert_eq!(
+             cache.lookup(b"a-spilled-word").hit(),
+@@ -855,7 +868,7 @@ mod tests {
+             Lookup::Hit(_) => panic!("the cache is empty, this must be a miss"),
+         };
+         store(&mut cache, b"a-spilled-word", &[1, 2, 3, 4]);
+-        store(&mut cache, b"the-filler-word", &vec![9; SPILLED_BUDGET]);
++        fill_spilled_buffer(&mut cache);
+         match cache.lookup(b"a-spilled-word") {
+             Lookup::Miss(at) => assert_eq!(at.index, slot),
+             Lookup::Hit(_) => panic!("the ids were evicted, this must be a miss"),
+@@ -870,7 +883,7 @@ mod tests {
+         let mut cache = WordCache::new(1 << 6);
+         for round in 0..5u32 {
+             store(&mut cache, b"a-spilled-word", &[round; 4]);
+-            store(&mut cache, b"the-filler-word", &vec![9; SPILLED_BUDGET]);
++            fill_spilled_buffer(&mut cache);
+         }
+         let key = make_lookup_key(b"a-spilled-word", cache.placement_mask).key;
+         let copies = cache
+@@ -888,7 +901,7 @@ mod tests {
+     fn a_self_contained_word_still_hits_after_an_evict() {
+         let mut cache = WordCache::new(1 << 6);
+         store(&mut cache, b"short", &[1, 2]);
+-        store(&mut cache, b"the-filler-word", &vec![9; SPILLED_BUDGET]);
++        fill_spilled_buffer(&mut cache);
+         store(&mut cache, b"one-more-word", &[3, 4, 5, 6]);
+         assert_eq!(cache.lookup(b"short").hit(), Some(&[1, 2][..]));
+     }
+@@ -899,7 +912,7 @@ mod tests {
+     #[test]
+     fn the_evicting_insert_caches_its_own_word() {
+         let mut cache = WordCache::new(1 << 6);
+-        store(&mut cache, b"the-filler-word", &vec![9; SPILLED_BUDGET]);
++        fill_spilled_buffer(&mut cache);
+         store(&mut cache, b"a-spilled-word", &[1, 2, 3, 4]);
+         assert_eq!(
+             cache.lookup(b"a-spilled-word").hit(),
+@@ -917,12 +930,12 @@ mod tests {
+         cache.spilled_generation = u32::MAX;
+         store(&mut cache, b"short", &[1, 2]);
+         store(&mut cache, b"a-spilled-word", &[1, 2, 3, 4]);
+-        store(&mut cache, b"the-filler-word", &vec![9; SPILLED_BUDGET]);
++        fill_spilled_buffer(&mut cache);
+         assert_eq!(cache.lookup(b"short").hit(), None);
+         assert_eq!(cache.lookup(b"a-spilled-word").hit(), None);
+         assert_eq!(
+             cache.lookup(b"the-filler-word").hit(),
+-            Some(&vec![9; SPILLED_BUDGET][..])
++            Some(&vec![9; cache.spilled_budget][..])
+         );
+     }
+ 
+@@ -932,7 +945,7 @@ mod tests {
+         let mut cache = WordCache::new(1 << 6);
+         let InsertPlacement { key, tag, .. } =
+             make_lookup_key(b"a-word-past-fifteen-bytes", cache.placement_mask);
+-        for i in 0..3 * (SPILLED_BUDGET / 8) {
++        for i in 0..3 * (cache.spilled_budget / 8) {
+             let at = InsertPlacement {
+                 index: 0,
+                 home: 0,
+@@ -942,11 +955,41 @@ mod tests {
+             cache.insert(at, [i as u32; 8].into_iter());
+         }
+         assert!(
+-            cache.spilled_buffer.len() <= SPILLED_BUDGET,
++            cache.spilled_buffer.capacity() <= cache.spilled_budget,
+             "the buffer reached {} of a {} budget",
+-            cache.spilled_buffer.len(),
+-            SPILLED_BUDGET
++            cache.spilled_buffer.capacity(),
++            cache.spilled_budget
++        );
++    }
++
++    /// The two words fit exactly, but doubling the first allocation would exceed the budget.
++    #[test]
++    fn spills_that_fill_the_budget_keep_both_words() {
++        let mut cache = WordCache::new(1 << 6);
++        let first = vec![1; 3 * cache.spilled_budget / 4];
++        let second = vec![2; cache.spilled_budget - first.len()];
++        store(&mut cache, b"first", &first);
++        store(&mut cache, b"second", &second);
++
++        assert_eq!(cache.lookup(b"first").hit(), Some(first.as_slice()));
++        assert_eq!(cache.lookup(b"second").hit(), Some(second.as_slice()));
++        assert!(cache.spilled_buffer.capacity() <= cache.spilled_budget);
++    }
++
++    #[test]
++    fn a_word_over_the_whole_budget_is_not_cached() {
++        let mut cache = WordCache::new(1 << 6);
++        store(&mut cache, b"a-spilled-word", &[1, 2, 3, 4]);
++        let capacity = cache.spilled_buffer.capacity();
++        let oversized = vec![9; cache.spilled_budget + 1];
++        store(&mut cache, b"oversized", &oversized);
++
++        assert_eq!(cache.lookup(b"oversized").hit(), None);
++        assert_eq!(
++            cache.lookup(b"a-spilled-word").hit(),
++            Some(&[1, 2, 3, 4][..])
+         );
++        assert_eq!(cache.spilled_buffer.capacity(), capacity);
+     }
+ 
+     /// Churn a table far too small for its input, mixing every key and slot shape,

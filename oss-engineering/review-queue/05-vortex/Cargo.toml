@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: Copyright the Vortex contributors
+
+# For each side make a fresh parent with sibling paths probe/ and vortex/.
+# Link vortex to that checkout. Copy this file, probe.rs and vortex/Cargo.lock
+# into probe/, then run cargo build --release --offline there. The first build
+# prunes the workspace lock for this standalone crate. Rebuild with --frozen.
+[workspace]
+
+[package]
+name = "probe12071"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "probe12071"
+path = "probe.rs"
+
+[dependencies]
+mimalloc = "=0.1.52"
+vortex-alp = { path = "../vortex/encodings/alp" }
+vortex-array = { path = "../vortex/vortex-array" }
+vortex-buffer = { path = "../vortex/vortex-buffer" }
+vortex-error = { path = "../vortex/vortex-error" }
+vortex-fastlanes = { path = "../vortex/encodings/fastlanes" }
+vortex-session = { path = "../vortex/vortex-session" }
+vortex-zigzag = { path = "../vortex/encodings/zigzag" }
+
+[profile.release]
+codegen-units = 16
+lto = false

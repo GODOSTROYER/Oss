@@ -1,0 +1,117 @@
+diff --git a/arrow-cast/src/base64.rs b/arrow-cast/src/base64.rs
+index 0bd847b..833a5de 100644
+--- a/arrow-cast/src/base64.rs
++++ b/arrow-cast/src/base64.rs
+@@ -25,20 +25,32 @@ pub fn b64_encode<E: Engine, O: OffsetSizeTrait>(
+     engine: &E,
+     array: &GenericBinaryArray<O>,
+ ) -> GenericStringArray<O> {
+-    let lengths = array.offsets().windows(2).map(|w| {
+-        let len = w[1].as_usize() - w[0].as_usize();
+-        encoded_len(len, engine.config().encode_padding()).unwrap()
++    // A null can span non-empty bytes. Give it a zero-width output slot.
++    let lengths = array.offsets().windows(2).enumerate().map(|(i, w)| {
++        if array.is_null(i) {
++            return 0;
++        }
++        encoded_len(
++            w[1].as_usize() - w[0].as_usize(),
++            engine.config().encode_padding(),
++        )
++        .unwrap()
+     });
+     let offsets = OffsetBuffer::<O>::from_lengths(lengths);
+     let buffer_len = offsets.last().as_usize();
+     let mut buffer = vec![0_u8; buffer_len];
+     let mut offset = 0;
+ 
+-    for i in 0..array.len() {
++    let mut encode = |i| {
+         let len = engine
+             .encode_slice(array.value(i), &mut buffer[offset..])
+             .unwrap();
+         offset += len;
++    };
++    if let Some(nulls) = array.nulls().filter(|n| n.null_count() != 0) {
++        nulls.valid_indices().for_each(&mut encode);
++    } else {
++        (0..array.len()).for_each(&mut encode);
+     }
+     assert_eq!(offset, buffer_len);
+ 
+@@ -56,7 +68,16 @@ pub fn b64_decode<E: Engine, O: OffsetSizeTrait>(
+     engine: &E,
+     array: &GenericBinaryArray<O>,
+ ) -> Result<GenericBinaryArray<O>, ArrowError> {
+-    let estimated_len = array.values().len(); // This is an overestimate
++    // The encoded length bounds the decoded length. Exclude bytes outside
++    // this slice and any bytes retained under null slots.
++    let input = array.offsets();
++    let estimated_len = match array.nulls() {
++        Some(nulls) if nulls.null_count() != 0 => nulls
++            .valid_slices()
++            .map(|(start, end)| input[end].as_usize() - input[start].as_usize())
++            .sum(),
++        _ => input.last().as_usize() - input.first().as_usize(),
++    };
+     let mut buffer = vec![0; estimated_len];
+ 
+     let mut offsets = Vec::with_capacity(array.len() + 1);
+@@ -79,6 +100,7 @@ pub fn b64_decode<E: Engine, O: OffsetSizeTrait>(
+     // Safety: offsets monotonically increasing by construction
+     let offsets = unsafe { OffsetBuffer::new_unchecked(offsets.into()) };
+ 
++    buffer.truncate(offset);
+     GenericBinaryArray::try_new(offsets, Buffer::from_vec(buffer), array.nulls().cloned())
+ }
+ 
+@@ -115,6 +137,49 @@ mod tests {
+         test_engine(&BASE64_STANDARD_NO_PAD, &data);
+     }
+ 
++    #[test]
++    fn test_b64_sliced_and_hidden_payloads() {
++        fn check<O: OffsetSizeTrait>() {
++            let data = GenericBinaryArray::<O>::new(
++                OffsetBuffer::from_lengths([3, 4, 4, 0, 4, 3]),
++                Buffer::from(&b"pre!!!!eA==????end"[..]),
++                Some(vec![true, false, true, true, false, true].into()),
++            );
++            let sliced = data.slice(1, 4);
++            for engine in [&BASE64_STANDARD, &BASE64_STANDARD_NO_PAD] {
++                let encoded = b64_encode(engine, &sliced);
++                assert_eq!(encoded.value_data(), engine.encode(b"eA==").as_bytes());
++                assert_eq!(encoded.value_offsets()[0], encoded.value_offsets()[1]);
++                let decoded = b64_decode(engine, &encoded.into()).unwrap();
++                assert_eq!(decoded, sliced);
++                assert_eq!(decoded.value_data(), b"eA==");
++                decoded.to_data().validate_full().unwrap();
++            }
++
++            // Invalid bytes are hidden. Only one byte is visible after decoding.
++            let decoded = b64_decode(&BASE64_STANDARD, &sliced).unwrap();
++            assert_eq!(decoded.value_data(), b"x");
++            assert!(decoded.values().capacity() <= 4);
++            assert_eq!(decoded.nulls(), sliced.nulls());
++            for len in [0, 1] {
++                let hidden = sliced.slice(0, len);
++                assert!(
++                    b64_encode(&BASE64_STANDARD, &hidden)
++                        .value_data()
++                        .is_empty()
++                );
++                assert!(
++                    b64_decode(&BASE64_STANDARD, &hidden)
++                        .unwrap()
++                        .value_data()
++                        .is_empty()
++                );
++            }
++        }
++        check::<i32>();
++        check::<i64>();
++    }
++
+     #[test]
+     fn test_b64_decode_invalid_input() {
+         let data: BinaryArray = vec![Some(b"!!!not base64!!!".to_vec())]

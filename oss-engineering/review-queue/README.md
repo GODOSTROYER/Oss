@@ -1,5 +1,7 @@
 # Owner review packages
 
+**[Paused handoff for all 24 contributions](HANDOFF.md)** · The six previously prepared reviews are listed below. The handoff tracks 18 additional working copies, their saved evidence, open findings and exact next steps. Use [the integrity verifier](HANDOFF.md#checking-the-handoff-itself) to audit the checkpoint without running the upstream suites.
+
 The numbers follow the [ranked opportunities](../research/ranked-opportunities.md).
 The [List and LargeList sorting proposal](../pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md)
 has its own review package at rank 1.

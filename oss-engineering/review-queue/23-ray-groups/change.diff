@@ -1,0 +1,251 @@
+diff --git a/python/ray/autoscaler/v2/_gang_search.py b/python/ray/autoscaler/v2/_gang_search.py
+index 8c3382e..bc1a0b1 100644
+--- a/python/ray/autoscaler/v2/_gang_search.py
++++ b/python/ray/autoscaler/v2/_gang_search.py
+@@ -435,6 +435,13 @@ def _domain_fits_resource_totals(
+     return False
+ 
+ 
++def _copy_for_label_update(node: SchedulingNode) -> SchedulingNode:
++    """Give a trial its own labels even if the node still belongs to the context."""
++    trial = copy.copy(node)
++    trial.labels = node.labels.copy()
++    return trial
++
++
+ def _count_pending_usage(nodes: Iterable[SchedulingNode]) -> Tuple[int, int]:
+     """Return `(total_pending_requests, used_pending_nodes)` across non-running nodes."""
+     reqs = 0
+@@ -588,7 +595,7 @@ class _GangSearch:
+         locality_label: str,
+         domain_val: str,
+     ) -> List[SchedulingNode]:
+-        siblings = copy.deepcopy(pending_siblings)
++        siblings = [_copy_for_label_update(n) for n in pending_siblings]
+         for sib in siblings:
+             sib.labels[_TRIAL_SIBLING_KEY] = ""
+             sib.labels[locality_label] = domain_val
+@@ -604,13 +611,15 @@ class _GangSearch:
+             if n.replica_id is not None
+             and n.get_sched_requests(ResourceRequestSource.PENDING_DEMAND)
+         }
+-        for n in scheduled:
+-            if n.labels.pop(_TRIAL_SIBLING_KEY, None) is None:
++        for i, n in enumerate(scheduled):
++            if _TRIAL_SIBLING_KEY not in n.labels:
+                 continue
++            scheduled[i] = _copy_for_label_update(n)
++            del scheduled[i].labels[_TRIAL_SIBLING_KEY]
+             if not n.get_sched_requests(ResourceRequestSource.PENDING_DEMAND) and (
+                 n.replica_id is None or (n.node_type, n.replica_id) not in used_replicas
+             ):
+-                n.labels.pop(locality_label, None)
++                scheduled[i].labels.pop(locality_label, None)
+ 
+     def schedule_in_domain(
+         self,
+@@ -854,12 +863,14 @@ class _GangSearch:
+             if n.replica_id is not None
+             and n.get_sched_requests(ResourceRequestSource.PENDING_DEMAND)
+         }
+-        for n in scheduled:
++        for i, n in enumerate(scheduled):
+             if (
+                 n.get_sched_requests(ResourceRequestSource.PENDING_DEMAND)
+                 or n.replica_id in sched_rids
+             ):
+-                n.labels[self.locality_label] = pending_domain
++                # An unused sibling may still be shared with other domain trials.
++                scheduled[i] = _copy_for_label_update(n)
++                scheduled[i].labels[self.locality_label] = pending_domain
+         self._consider(pending_domain, added=scheduled, replaced=pool)
+ 
+ 
+diff --git a/python/ray/autoscaler/v2/scheduler.py b/python/ray/autoscaler/v2/scheduler.py
+index bdcb7c2..2ac30ea 100644
+--- a/python/ray/autoscaler/v2/scheduler.py
++++ b/python/ray/autoscaler/v2/scheduler.py
+@@ -2395,8 +2395,8 @@ class ResourceDemandScheduler(IResourceScheduler):
+                 constraints.
+ 
+         Returns:
+-            - List of scheduled nodes to that have part or all of the requests
+-                scheduled.
++            - List of nodes after scheduling. Unchanged nodes may be shared with
++                the context and must be copied before mutation.
+             - List of infeasible requests remained that cannot be scheduled.
+         """
+         # First sort the requests.
+@@ -2453,7 +2453,9 @@ class ResourceDemandScheduler(IResourceScheduler):
+         # feasibility pre-checks (AND within each shape, OR across shapes).
+         resource_shapes = _collect_unique_resource_shapes(requests_to_sched)
+ 
+-        existing_nodes = ctx.get_nodes()
++        # _sched_best_node already copies each node it simulates. Borrow the
++        # others until we need to change their capacity for an IPPR trial.
++        existing_nodes = ctx.peek_nodes()
+         node_type_available = ctx.get_node_type_available()
+ 
+         # A list of nodes that are either:
+@@ -2461,17 +2463,17 @@ class ResourceDemandScheduler(IResourceScheduler):
+         #   2. new nodes that are launched to satisfy the resource requests.
+         target_nodes = []
+ 
+-        for node in existing_nodes:
+-            if node.ippr_status is not None:
+-                if node.ippr_status.is_in_progress():
+-                    # While a resize is ongoing or just completed, use desired values
+-                    # as the node's capacity so binpacking can consider the change.
+-                    node.update_total_resources(
+-                        {
+-                            "CPU": node.ippr_status.desired_cpu,
+-                            "memory": node.ippr_status.desired_memory,
+-                        }
+-                    )
++        for i, node in enumerate(existing_nodes):
++            if node.ippr_status is not None and node.ippr_status.is_in_progress():
++                # While a resize is ongoing or just completed, use desired values
++                # as the node's capacity so binpacking can consider the change.
++                existing_nodes[i] = copy.deepcopy(node)
++                existing_nodes[i].update_total_resources(
++                    {
++                        "CPU": node.ippr_status.desired_cpu,
++                        "memory": node.ippr_status.desired_memory,
++                    }
++                )
+ 
+         # Collect committed replicas before filtering exhausted nodes so full running
+         # hosts still prefer remaining siblings via `preferred_node_ids`.
+@@ -2582,10 +2584,11 @@ class ResourceDemandScheduler(IResourceScheduler):
+             else:
+                 target_nodes.append(node)
+ 
++        # Keep the originals untouched in case the trial or the whole gang fails.
+         original_ippr_candidates = {
+-            node.ippr_status.cloud_instance_id: copy.deepcopy(node)
+-            for node in unresized_ippr
++            node.ippr_status.cloud_instance_id: node for node in unresized_ippr
+         }
++        unresized_ippr = [copy.deepcopy(node) for node in unresized_ippr]
+         for node in unresized_ippr:
+             # Expose per-node maximums so binpacking can evaluate placing more work
+             # by upsizing in-place rather than launching new nodes.
+diff --git a/python/ray/autoscaler/v2/tests/test_gang_search.py b/python/ray/autoscaler/v2/tests/test_gang_search.py
+index 2a4e311..478d311 100644
+--- a/python/ray/autoscaler/v2/tests/test_gang_search.py
++++ b/python/ray/autoscaler/v2/tests/test_gang_search.py
+@@ -850,6 +850,20 @@ def test_unlabeled_scale_from_zero_fallback_and_single_host_tpu():
+     _up(cfgs, [], {"v6e-4": 1}, [_gang(_SLICE, [_mk_req({"CPU": 2})])])
+ 
+ 
++def test_gang_trial_isolates_pending_replica_labels():
++    """A pending domain belongs to the entire replica, but only in the trial."""
++    cfgs = {"gpu": _nt("gpu", _G4R, sz=2, mx=2)}
++    ctx = _mk_ctx(cfgs, _pbatch("gpu", "p", 2, rep="rep-1"))
++    before = ctx.get_nodes()
++
++    nodes, infeasible = _try_sched_gang(ctx, _gang(_CK, [_mk_req(_GPU4)]))
++
++    assert not infeasible
++    assert sorted(len(n.get_sched_requests(_PD)) for n in nodes) == [0, 1]
++    assert nodes[0].labels[_CK] == nodes[1].labels[_CK]
++    assert ctx.peek_nodes() == before
++
++
+ def test_unused_sibling_trial_locality_label_cleanup():
+     """schedule_in_domain pops trial locality labels from unused unlabeled pending
+     siblings while preserving static labels and clearing `_TRIAL_SIBLING_KEY`."""
+diff --git a/python/ray/autoscaler/v2/tests/test_scheduler.py b/python/ray/autoscaler/v2/tests/test_scheduler.py
+index 163d936..5f83386 100644
+--- a/python/ray/autoscaler/v2/tests/test_scheduler.py
++++ b/python/ray/autoscaler/v2/tests/test_scheduler.py
+@@ -5262,6 +5262,89 @@ def test_label_selector_empty_and_operator_semantics():
+         )
+ 
+ 
++def test_gang_trial_reuses_exhausted_nodes():
++    """Only the successful placement should consume capacity and add a label."""
++    ctx = ResourceDemandScheduler.ScheduleContext.from_schedule_request(
++        sched_request(
++            _nts(("busy", 2), ("free", 2)),
++            max_num_nodes=2,
++            instances=[
++                _make_running_instance("busy", avail=0),
++                _make_running_instance("free"),
++            ],
++        )
++    )
++    busy, free = ctx.peek_nodes()
++    before = ctx.get_nodes()
++    bundle = _req(1, constraints=[(_ANTI, "_PG_SPREAD", "v1")])
++    spread = GangResourceRequest(requests=[bundle, bundle])
++    schedule_gangs = ResourceDemandScheduler._sched_gang_resource_requests
++    assert schedule_gangs(ctx, [spread]) == [spread]
++    assert ctx.peek_nodes() == before
++
++    assert not schedule_gangs(ctx, [GangResourceRequest(requests=[bundle])])
++    nodes = {n.node_type: n for n in ctx.peek_nodes()}
++    # A full-context deepcopy would also copy the exhausted node on every gang.
++    assert nodes["busy"] is busy
++    assert free == before[1]
++    src = ResourceRequestSource.PENDING_DEMAND
++    assert nodes["free"].get_available_resources(src)["CPU"] == 1
++    assert nodes["free"].get_sched_requests(src) == [bundle]
++    assert nodes["free"].labels["_PG_SPREAD"] == "v1"
++
++
++@pytest.mark.parametrize("in_progress", [False, True])
++def test_gang_trial_isolates_ippr_capacity(in_progress):
++    """Retry a failed gang using either an in-flight resize or a new one."""
++    spec = IPPRGroupSpec(
++        min_cpu=1, max_cpu=4, min_memory=1024, max_memory=4096, resize_timeout=60
++    )
++    resources = {"CPU": 1, "memory": 1024}
++    statuses = {
++        pod: IPPRStatus(
++            cloud_instance_id=pod,
++            spec=spec,
++            current_cpu=1,
++            current_memory=1024,
++            desired_cpu=1,
++            desired_memory=1024,
++        )
++        for pod in ("pod-1", "pod-2")
++    }
++    if in_progress:
++        statuses["pod-1"].resizing_at = 100
++        statuses["pod-1"].desired_cpu = 2
++        statuses["pod-1"].k8s_resize_status = "inprogress"
++    ctx = ResourceDemandScheduler.ScheduleContext.from_schedule_request(
++        sched_request(
++            {"cpu": _nt("cpu", resources, max_workers=2)},
++            instances=[
++                _make_running_instance(pod, "cpu", resources, cloud_id=pod)
++                for pod in statuses
++            ],
++            ippr_specs=IPPRSpecs(groups={"cpu": spec}),
++            ippr_statuses=statuses,
++        )
++    )
++    before = ctx.get_nodes()
++    schedule_gangs = ResourceDemandScheduler._sched_gang_resource_requests
++    bundle = _req(2)
++    failed = GangResourceRequest(requests=[bundle, _req(8)])
++    assert schedule_gangs(ctx, [failed]) == [failed]
++    assert ctx.peek_nodes() == before
++
++    assert not schedule_gangs(ctx, [GangResourceRequest(requests=[bundle])])
++    nodes = {n.ippr_status.cloud_instance_id: n for n in ctx.peek_nodes()}
++    assert nodes["pod-2"] == before[1]
++    assert nodes["pod-1"].total_resources["CPU"] == (2 if in_progress else 4)
++    assert nodes["pod-1"].get_sched_requests(ResourceRequestSource.PENDING_DEMAND) == [
++        bundle
++    ]
++    assert [(s.cloud_instance_id, s.desired_cpu) for s in ctx.get_ippr_requests()] == (
++        [] if in_progress else [("pod-1", 4)]
++    )
++
++
+ def test_label_selector_spread_anti_affinity_depletion():
+     """Verify STRICT_SPREAD anti-affinity depletion on multi-GPU primary nodes advances
+     active_selectors to fallback nodes, paired with pre-blocked counter-cases."""

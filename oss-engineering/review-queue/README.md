@@ -8,6 +8,7 @@ has its own review package at rank 1.
 |---|---|---|---|
 | 3 | [Datasets formatters](03-datasets/) | 676 comparisons matched across three backends | Consider splitting the backends |
 | 6 | [Dagster freshness](06-dagster/) | 295 tests passed and repeated cron sampling fell | Review the UTC lower bound |
+| 13 | [Karpenter termination polling](13-karpenter/) | 123 Kubernetes test specs, 13 interval cases and 60 simulated comparisons | Agree on the acceptable delay before cleanup |
 | 14 | [Airflow socket reader](14-airflow-reader/) | 11 tests and 22,500 equivalent reader traces | Keep separate from trigger finalization |
 | 24 | [Airflow task reads and masking](24-airflow-cache/) | Five reads decoded once. Six fields reused sensitivity decisions | Review the two patches separately |
 

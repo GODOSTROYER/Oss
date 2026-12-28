@@ -1,0 +1,153 @@
+diff --git a/pkg/controllers/node/termination/controller.go b/pkg/controllers/node/termination/controller.go
+index 3ca83b1..190617b 100644
+--- a/pkg/controllers/node/termination/controller.go
++++ b/pkg/controllers/node/termination/controller.go
+@@ -52,6 +52,7 @@ import (
+ 	"sigs.k8s.io/karpenter/pkg/metrics"
+ 	utilscontroller "sigs.k8s.io/karpenter/pkg/utils/controller"
+ 	nodeutils "sigs.k8s.io/karpenter/pkg/utils/node"
++	nodeclaimutils "sigs.k8s.io/karpenter/pkg/utils/nodeclaim"
+ 	"sigs.k8s.io/karpenter/pkg/utils/pod"
+ 	volumeutil "sigs.k8s.io/karpenter/pkg/utils/volume"
+ )
+@@ -291,7 +292,7 @@ func (c *Controller) awaitInstanceTermination(
+ 	}
+ 	nodeClaim.StatusConditions(status.WithClock(c.clock)).SetTrue(v1.ConditionTypeInstanceTerminating)
+ 	if !cloudprovider.IsNodeClaimNotFoundError(deleteErr) {
+-		return reconcile.Result{RequeueAfter: 5 * time.Second}, nil
++		return reconcile.Result{RequeueAfter: nodeclaimutils.InstanceTerminationPollInterval(nodeClaim, c.clock)}, nil
+ 	}
+ 	return reconcile.Result{}, nil
+ }
+diff --git a/pkg/controllers/nodeclaim/lifecycle/controller.go b/pkg/controllers/nodeclaim/lifecycle/controller.go
+index df66d9f..ea2de28 100644
+--- a/pkg/controllers/nodeclaim/lifecycle/controller.go
++++ b/pkg/controllers/nodeclaim/lifecycle/controller.go
+@@ -251,7 +251,7 @@ func (c *Controller) finalize(ctx context.Context, nodeClaim *v1.NodeClaim) (rec
+ 			}
+ 		}
+ 		if !cloudprovider.IsNodeClaimNotFoundError(deleteErr) {
+-			return reconcile.Result{RequeueAfter: 5 * time.Second}, nil
++			return reconcile.Result{RequeueAfter: nodeclaimutils.InstanceTerminationPollInterval(nodeClaim, c.clock)}, nil
+ 		}
+ 		InstanceTerminationDurationSeconds.Observe(time.Since(nodeClaim.StatusConditions().Get(v1.ConditionTypeInstanceTerminating).LastTransitionTime.Time).Seconds(), map[string]string{
+ 			metrics.NodePoolLabel: nodeClaim.Labels[v1.NodePoolLabelKey],
+diff --git a/pkg/utils/nodeclaim/nodeclaim.go b/pkg/utils/nodeclaim/nodeclaim.go
+index 39230c1..e7288af 100644
+--- a/pkg/utils/nodeclaim/nodeclaim.go
++++ b/pkg/utils/nodeclaim/nodeclaim.go
+@@ -29,6 +29,7 @@ import (
+ 	resourcev1 "k8s.io/api/resource/v1"
+ 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+ 	"k8s.io/apimachinery/pkg/types"
++	"k8s.io/utils/clock"
+ 	"sigs.k8s.io/controller-runtime/pkg/client"
+ 	"sigs.k8s.io/controller-runtime/pkg/handler"
+ 	"sigs.k8s.io/controller-runtime/pkg/predicate"
+@@ -57,6 +58,22 @@ func DisruptionTerminationMode(nodeClaim *v1.NodeClaim) string {
+ 	return metrics.TerminationModeEventual
+ }
+ 
++// InstanceTerminationPollInterval returns the delay before checking a successful Delete again.
++// Use the first InstanceTerminating transition so time spent draining doesn't slow the first polls
++// and the delay survives controller restarts.
++func InstanceTerminationPollInterval(nodeClaim *v1.NodeClaim, clk clock.PassiveClock) time.Duration {
++	const minInterval = 5 * time.Second
++	if nodeClaim == nil {
++		return minInterval
++	}
++	condition := nodeClaim.StatusConditions(status.WithObservedOnly()).Get(v1.ConditionTypeInstanceTerminating)
++	if !condition.IsTrue() || condition.LastTransitionTime.IsZero() {
++		return minInterval
++	}
++	// Poll at a quarter of the elapsed time, capping the wait to detect completion.
++	return min(max(clk.Since(condition.LastTransitionTime.Time)/4, minInterval), 30*time.Second)
++}
++
+ // PatchTerminationTimestampAnnotation sets the termination timestamp annotation using optimistic locking.
+ func PatchTerminationTimestampAnnotation(ctx context.Context, kubeClient client.Client, nodeClaim *v1.NodeClaim, terminationTime time.Time) error {
+ 	stored := nodeClaim.DeepCopy()
+diff --git a/pkg/utils/nodeclaim/suite_test.go b/pkg/utils/nodeclaim/suite_test.go
+index c466a62..28f07f8 100644
+--- a/pkg/utils/nodeclaim/suite_test.go
++++ b/pkg/utils/nodeclaim/suite_test.go
+@@ -19,8 +19,11 @@ package nodeclaim_test
+ import (
+ 	"context"
+ 	"fmt"
++	"reflect"
+ 	"testing"
++	"time"
+ 
++	"github.com/awslabs/operatorpkg/status"
+ 	. "github.com/onsi/ginkgo/v2"
+ 	. "github.com/onsi/gomega"
+ 	"github.com/samber/lo"
+@@ -28,6 +31,7 @@ import (
+ 	"k8s.io/apimachinery/pkg/api/resource"
+ 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+ 	"k8s.io/client-go/kubernetes/scheme"
++	clock "k8s.io/utils/clock/testing"
+ 	"sigs.k8s.io/controller-runtime/pkg/client/apiutil"
+ 
+ 	"sigs.k8s.io/karpenter/pkg/apis"
+@@ -53,6 +57,59 @@ func TestAPIs(t *testing.T) {
+ 	RunSpecs(t, "NodeClaimUtils")
+ }
+ 
++func TestInstanceTerminationPollInterval(t *testing.T) {
++	now := time.Unix(1700000000, 0).UTC()
++	clk := clock.NewFakePassiveClock(now)
++	// Deletion and draining can both start well before the provider accepts Delete.
++	deleted := metav1.NewTime(now.Add(-2 * time.Hour))
++	drained := &v1.NodeClaim{}
++	drained.DeletionTimestamp = &deleted
++	drained.Status.Conditions = []status.Condition{{
++		Type:               v1.ConditionTypeDrained,
++		Status:             metav1.ConditionTrue,
++		LastTransitionTime: metav1.NewTime(now.Add(-time.Hour)),
++	}}
++	withTermination := func(state metav1.ConditionStatus, at time.Time) *v1.NodeClaim {
++		claim := drained.DeepCopy()
++		claim.Status.Conditions = append(claim.Status.Conditions, status.Condition{
++			Type:               v1.ConditionTypeInstanceTerminating,
++			Status:             state,
++			LastTransitionTime: metav1.NewTime(at),
++		})
++		return claim
++	}
++
++	for _, tc := range []struct {
++		name  string
++		claim *v1.NodeClaim
++		want  time.Duration
++	}{
++		{"nil claim", nil, 5 * time.Second},
++		{"no conditions", &v1.NodeClaim{}, 5 * time.Second},
++		{"only drained", drained, 5 * time.Second},
++		{"false", withTermination(metav1.ConditionFalse, now.Add(-time.Minute)), 5 * time.Second},
++		{"unknown", withTermination(metav1.ConditionUnknown, now.Add(-time.Minute)), 5 * time.Second},
++		{"missing timestamp", withTermination(metav1.ConditionTrue, time.Time{}), 5 * time.Second},
++		{"clock skew", withTermination(metav1.ConditionTrue, now.Add(time.Minute)), 5 * time.Second},
++		{"first poll after long drain", withTermination(metav1.ConditionTrue, now), 5 * time.Second},
++		{"at floor", withTermination(metav1.ConditionTrue, now.Add(-20*time.Second)), 5 * time.Second},
++		{"above floor", withTermination(metav1.ConditionTrue, now.Add(-21*time.Second)), 5250 * time.Millisecond},
++		{"below cap", withTermination(metav1.ConditionTrue, now.Add(-119*time.Second)), 29750 * time.Millisecond},
++		{"at cap", withTermination(metav1.ConditionTrue, now.Add(-2*time.Minute)), 30 * time.Second},
++		{"long termination", withTermination(metav1.ConditionTrue, now.Add(-10*time.Minute)), 30 * time.Second},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			before := tc.claim.DeepCopy()
++			if got := nodeclaimutils.InstanceTerminationPollInterval(tc.claim, clk); got != tc.want {
++				t.Errorf("got poll interval %v, want %v", got, tc.want)
++			}
++			if !reflect.DeepEqual(before, tc.claim) {
++				t.Error("computing the poll interval modified the NodeClaim")
++			}
++		})
++	}
++}
++
+ var _ = BeforeSuite(func() {
+ 	env = test.NewEnvironment(test.WithCRDs(apis.CRDs...), test.WithCRDs(v1alpha1.CRDs...), test.WithFieldIndexers(test.NodeClaimProviderIDFieldIndexer(ctx)))
+ 	cloudProvider = fake.NewCloudProvider()

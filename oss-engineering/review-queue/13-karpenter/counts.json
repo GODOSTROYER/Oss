@@ -1,0 +1,1084 @@
+{
+  "rows": [
+    {
+      "path": "registered",
+      "duration_ms": 0,
+      "base": {
+        "delete": 2,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 8,
+        "lag_ns": 0
+      },
+      "candidate": {
+        "delete": 2,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 8,
+        "lag_ns": 0
+      }
+    },
+    {
+      "path": "registered",
+      "duration_ms": 2000,
+      "base": {
+        "delete": 3,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 9,
+        "lag_ns": 3000000000
+      },
+      "candidate": {
+        "delete": 3,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 9,
+        "lag_ns": 3000000000
+      }
+    },
+    {
+      "path": "registered",
+      "duration_ms": 5000,
+      "base": {
+        "delete": 3,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 9,
+        "lag_ns": 0
+      },
+      "candidate": {
+        "delete": 3,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 9,
+        "lag_ns": 0
+      }
+    },
+    {
+      "path": "registered",
+      "duration_ms": 5001,
+      "base": {
+        "delete": 4,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 10,
+        "lag_ns": 4999000000
+      },
+      "candidate": {
+        "delete": 4,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 10,
+        "lag_ns": 4999000000
+      }
+    },
+    {
+      "path": "registered",
+      "duration_ms": 25000,
+      "base": {
+        "delete": 7,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 13,
+        "lag_ns": 0
+      },
+      "candidate": {
+        "delete": 7,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 13,
+        "lag_ns": 0
+      }
+    },
+    {
+      "path": "registered",
+      "duration_ms": 25001,
+      "base": {
+        "delete": 8,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 14,
+        "lag_ns": 4999000000
+      },
+      "candidate": {
+        "delete": 8,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 14,
+        "lag_ns": 6249000000
+      }
+    },
+    {
+      "path": "registered",
+      "duration_ms": 30000,
+      "base": {
+        "delete": 8,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 14,
+        "lag_ns": 0
+      },
+      "candidate": {
+        "delete": 8,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 14,
+        "lag_ns": 1250000000
+      }
+    },
+    {
+      "path": "registered",
+      "duration_ms": 31249,
+      "base": {
+        "delete": 9,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 15,
+        "lag_ns": 3751000000
+      },
+      "candidate": {
+        "delete": 8,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 14,
+        "lag_ns": 1000000
+      }
+    },
+    {
+      "path": "registered",
+      "duration_ms": 31250,
+      "base": {
+        "delete": 9,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 15,
+        "lag_ns": 3750000000
+      },
+      "candidate": {
+        "delete": 8,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 14,
+        "lag_ns": 0
+      }
+    },
+    {
+      "path": "registered",
+      "duration_ms": 31251,
+      "base": {
+        "delete": 9,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 15,
+        "lag_ns": 3749000000
+      },
+      "candidate": {
+        "delete": 9,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 15,
+        "lag_ns": 7811500000
+      }
+    },
+    {
+      "path": "registered",
+      "duration_ms": 32000,
+      "base": {
+        "delete": 9,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 15,
+        "lag_ns": 3000000000
+      },
+      "candidate": {
+        "delete": 9,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 15,
+        "lag_ns": 7062500000
+      }
+    },
+    {
+      "path": "registered",
+      "duration_ms": 49000,
+      "base": {
+        "delete": 12,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 18,
+        "lag_ns": 1000000000
+      },
+      "candidate": {
+        "delete": 11,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 17,
+        "lag_ns": 12035156250
+      }
+    },
+    {
+      "path": "registered",
+      "duration_ms": 61035,
+      "base": {
+        "delete": 15,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 21,
+        "lag_ns": 3965000000
+      },
+      "candidate": {
+        "delete": 11,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 17,
+        "lag_ns": 156250
+      }
+    },
+    {
+      "path": "registered",
+      "duration_ms": 61036,
+      "base": {
+        "delete": 15,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 21,
+        "lag_ns": 3964000000
+      },
+      "candidate": {
+        "delete": 12,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 18,
+        "lag_ns": 15257945312
+      }
+    },
+    {
+      "path": "registered",
+      "duration_ms": 62000,
+      "base": {
+        "delete": 15,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 21,
+        "lag_ns": 3000000000
+      },
+      "candidate": {
+        "delete": 12,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 18,
+        "lag_ns": 14293945312
+      }
+    },
+    {
+      "path": "registered",
+      "duration_ms": 122000,
+      "base": {
+        "delete": 27,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 33,
+        "lag_ns": 3000000000
+      },
+      "candidate": {
+        "delete": 15,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 21,
+        "lag_ns": 27011611937
+      }
+    },
+    {
+      "path": "registered",
+      "duration_ms": 149011,
+      "base": {
+        "delete": 32,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 38,
+        "lag_ns": 989000000
+      },
+      "candidate": {
+        "delete": 15,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 21,
+        "lag_ns": 611937
+      }
+    },
+    {
+      "path": "registered",
+      "duration_ms": 149012,
+      "base": {
+        "delete": 32,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 38,
+        "lag_ns": 988000000
+      },
+      "candidate": {
+        "delete": 16,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 22,
+        "lag_ns": 29999611937
+      }
+    },
+    {
+      "path": "registered",
+      "duration_ms": 302000,
+      "base": {
+        "delete": 63,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 69,
+        "lag_ns": 3000000000
+      },
+      "candidate": {
+        "delete": 21,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 27,
+        "lag_ns": 27011611937
+      }
+    },
+    {
+      "path": "registered",
+      "duration_ms": 602000,
+      "base": {
+        "delete": 123,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 129,
+        "lag_ns": 3000000000
+      },
+      "candidate": {
+        "delete": 31,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 37,
+        "lag_ns": 27011611937
+      }
+    },
+    {
+      "path": "unknown-after-50s",
+      "duration_ms": 0,
+      "base": {
+        "delete": 2,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 8,
+        "lag_ns": 0
+      },
+      "candidate": {
+        "delete": 2,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 8,
+        "lag_ns": 0
+      }
+    },
+    {
+      "path": "unknown-after-50s",
+      "duration_ms": 2000,
+      "base": {
+        "delete": 3,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 9,
+        "lag_ns": 3000000000
+      },
+      "candidate": {
+        "delete": 3,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 9,
+        "lag_ns": 3000000000
+      }
+    },
+    {
+      "path": "unknown-after-50s",
+      "duration_ms": 5000,
+      "base": {
+        "delete": 3,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 9,
+        "lag_ns": 0
+      },
+      "candidate": {
+        "delete": 3,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 9,
+        "lag_ns": 0
+      }
+    },
+    {
+      "path": "unknown-after-50s",
+      "duration_ms": 5001,
+      "base": {
+        "delete": 4,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 10,
+        "lag_ns": 4999000000
+      },
+      "candidate": {
+        "delete": 4,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 10,
+        "lag_ns": 4999000000
+      }
+    },
+    {
+      "path": "unknown-after-50s",
+      "duration_ms": 25000,
+      "base": {
+        "delete": 7,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 13,
+        "lag_ns": 0
+      },
+      "candidate": {
+        "delete": 7,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 13,
+        "lag_ns": 0
+      }
+    },
+    {
+      "path": "unknown-after-50s",
+      "duration_ms": 25001,
+      "base": {
+        "delete": 8,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 14,
+        "lag_ns": 4999000000
+      },
+      "candidate": {
+        "delete": 8,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 14,
+        "lag_ns": 6249000000
+      }
+    },
+    {
+      "path": "unknown-after-50s",
+      "duration_ms": 30000,
+      "base": {
+        "delete": 8,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 14,
+        "lag_ns": 0
+      },
+      "candidate": {
+        "delete": 8,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 14,
+        "lag_ns": 1250000000
+      }
+    },
+    {
+      "path": "unknown-after-50s",
+      "duration_ms": 31249,
+      "base": {
+        "delete": 9,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 15,
+        "lag_ns": 3751000000
+      },
+      "candidate": {
+        "delete": 8,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 14,
+        "lag_ns": 1000000
+      }
+    },
+    {
+      "path": "unknown-after-50s",
+      "duration_ms": 31250,
+      "base": {
+        "delete": 9,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 15,
+        "lag_ns": 3750000000
+      },
+      "candidate": {
+        "delete": 8,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 14,
+        "lag_ns": 0
+      }
+    },
+    {
+      "path": "unknown-after-50s",
+      "duration_ms": 31251,
+      "base": {
+        "delete": 9,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 15,
+        "lag_ns": 3749000000
+      },
+      "candidate": {
+        "delete": 9,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 15,
+        "lag_ns": 7811500000
+      }
+    },
+    {
+      "path": "unknown-after-50s",
+      "duration_ms": 32000,
+      "base": {
+        "delete": 9,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 15,
+        "lag_ns": 3000000000
+      },
+      "candidate": {
+        "delete": 9,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 15,
+        "lag_ns": 7062500000
+      }
+    },
+    {
+      "path": "unknown-after-50s",
+      "duration_ms": 49000,
+      "base": {
+        "delete": 12,
+        "get": 0,
+        "delete_not_found": 2,
+        "reconciles": 18,
+        "lag_ns": 1000000000
+      },
+      "candidate": {
+        "delete": 10,
+        "get": 1,
+        "delete_not_found": 1,
+        "reconciles": 17,
+        "lag_ns": 12035156250
+      }
+    },
+    {
+      "path": "unknown-after-50s",
+      "duration_ms": 61035,
+      "base": {
+        "delete": 14,
+        "get": 3,
+        "delete_not_found": 1,
+        "reconciles": 21,
+        "lag_ns": 3965000000
+      },
+      "candidate": {
+        "delete": 10,
+        "get": 1,
+        "delete_not_found": 1,
+        "reconciles": 17,
+        "lag_ns": 156250
+      }
+    },
+    {
+      "path": "unknown-after-50s",
+      "duration_ms": 61036,
+      "base": {
+        "delete": 14,
+        "get": 3,
+        "delete_not_found": 1,
+        "reconciles": 21,
+        "lag_ns": 3964000000
+      },
+      "candidate": {
+        "delete": 11,
+        "get": 2,
+        "delete_not_found": 1,
+        "reconciles": 18,
+        "lag_ns": 15257945312
+      }
+    },
+    {
+      "path": "unknown-after-50s",
+      "duration_ms": 62000,
+      "base": {
+        "delete": 14,
+        "get": 3,
+        "delete_not_found": 1,
+        "reconciles": 21,
+        "lag_ns": 3000000000
+      },
+      "candidate": {
+        "delete": 11,
+        "get": 2,
+        "delete_not_found": 1,
+        "reconciles": 18,
+        "lag_ns": 14293945312
+      }
+    },
+    {
+      "path": "unknown-after-50s",
+      "duration_ms": 122000,
+      "base": {
+        "delete": 26,
+        "get": 15,
+        "delete_not_found": 1,
+        "reconciles": 33,
+        "lag_ns": 3000000000
+      },
+      "candidate": {
+        "delete": 14,
+        "get": 5,
+        "delete_not_found": 1,
+        "reconciles": 21,
+        "lag_ns": 27011611937
+      }
+    },
+    {
+      "path": "unknown-after-50s",
+      "duration_ms": 149011,
+      "base": {
+        "delete": 31,
+        "get": 20,
+        "delete_not_found": 1,
+        "reconciles": 38,
+        "lag_ns": 989000000
+      },
+      "candidate": {
+        "delete": 14,
+        "get": 5,
+        "delete_not_found": 1,
+        "reconciles": 21,
+        "lag_ns": 611937
+      }
+    },
+    {
+      "path": "unknown-after-50s",
+      "duration_ms": 149012,
+      "base": {
+        "delete": 31,
+        "get": 20,
+        "delete_not_found": 1,
+        "reconciles": 38,
+        "lag_ns": 988000000
+      },
+      "candidate": {
+        "delete": 15,
+        "get": 6,
+        "delete_not_found": 1,
+        "reconciles": 22,
+        "lag_ns": 29999611937
+      }
+    },
+    {
+      "path": "unknown-after-50s",
+      "duration_ms": 302000,
+      "base": {
+        "delete": 62,
+        "get": 51,
+        "delete_not_found": 1,
+        "reconciles": 69,
+        "lag_ns": 3000000000
+      },
+      "candidate": {
+        "delete": 20,
+        "get": 11,
+        "delete_not_found": 1,
+        "reconciles": 27,
+        "lag_ns": 27011611937
+      }
+    },
+    {
+      "path": "unknown-after-50s",
+      "duration_ms": 602000,
+      "base": {
+        "delete": 122,
+        "get": 111,
+        "delete_not_found": 1,
+        "reconciles": 129,
+        "lag_ns": 3000000000
+      },
+      "candidate": {
+        "delete": 30,
+        "get": 21,
+        "delete_not_found": 1,
+        "reconciles": 37,
+        "lag_ns": 27011611937
+      }
+    },
+    {
+      "path": "unregistered",
+      "duration_ms": 0,
+      "base": {
+        "delete": 1,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 1,
+        "lag_ns": 0
+      },
+      "candidate": {
+        "delete": 1,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 1,
+        "lag_ns": 0
+      }
+    },
+    {
+      "path": "unregistered",
+      "duration_ms": 2000,
+      "base": {
+        "delete": 2,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 2,
+        "lag_ns": 3000000000
+      },
+      "candidate": {
+        "delete": 2,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 2,
+        "lag_ns": 3000000000
+      }
+    },
+    {
+      "path": "unregistered",
+      "duration_ms": 5000,
+      "base": {
+        "delete": 2,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 2,
+        "lag_ns": 0
+      },
+      "candidate": {
+        "delete": 2,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 2,
+        "lag_ns": 0
+      }
+    },
+    {
+      "path": "unregistered",
+      "duration_ms": 5001,
+      "base": {
+        "delete": 3,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 3,
+        "lag_ns": 4999000000
+      },
+      "candidate": {
+        "delete": 3,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 3,
+        "lag_ns": 4999000000
+      }
+    },
+    {
+      "path": "unregistered",
+      "duration_ms": 25000,
+      "base": {
+        "delete": 6,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 6,
+        "lag_ns": 0
+      },
+      "candidate": {
+        "delete": 6,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 6,
+        "lag_ns": 0
+      }
+    },
+    {
+      "path": "unregistered",
+      "duration_ms": 25001,
+      "base": {
+        "delete": 7,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 7,
+        "lag_ns": 4999000000
+      },
+      "candidate": {
+        "delete": 7,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 7,
+        "lag_ns": 6249000000
+      }
+    },
+    {
+      "path": "unregistered",
+      "duration_ms": 30000,
+      "base": {
+        "delete": 7,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 7,
+        "lag_ns": 0
+      },
+      "candidate": {
+        "delete": 7,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 7,
+        "lag_ns": 1250000000
+      }
+    },
+    {
+      "path": "unregistered",
+      "duration_ms": 31249,
+      "base": {
+        "delete": 8,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 8,
+        "lag_ns": 3751000000
+      },
+      "candidate": {
+        "delete": 7,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 7,
+        "lag_ns": 1000000
+      }
+    },
+    {
+      "path": "unregistered",
+      "duration_ms": 31250,
+      "base": {
+        "delete": 8,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 8,
+        "lag_ns": 3750000000
+      },
+      "candidate": {
+        "delete": 7,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 7,
+        "lag_ns": 0
+      }
+    },
+    {
+      "path": "unregistered",
+      "duration_ms": 31251,
+      "base": {
+        "delete": 8,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 8,
+        "lag_ns": 3749000000
+      },
+      "candidate": {
+        "delete": 8,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 8,
+        "lag_ns": 7811500000
+      }
+    },
+    {
+      "path": "unregistered",
+      "duration_ms": 32000,
+      "base": {
+        "delete": 8,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 8,
+        "lag_ns": 3000000000
+      },
+      "candidate": {
+        "delete": 8,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 8,
+        "lag_ns": 7062500000
+      }
+    },
+    {
+      "path": "unregistered",
+      "duration_ms": 49000,
+      "base": {
+        "delete": 11,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 11,
+        "lag_ns": 1000000000
+      },
+      "candidate": {
+        "delete": 10,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 10,
+        "lag_ns": 12035156250
+      }
+    },
+    {
+      "path": "unregistered",
+      "duration_ms": 61035,
+      "base": {
+        "delete": 14,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 14,
+        "lag_ns": 3965000000
+      },
+      "candidate": {
+        "delete": 10,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 10,
+        "lag_ns": 156250
+      }
+    },
+    {
+      "path": "unregistered",
+      "duration_ms": 61036,
+      "base": {
+        "delete": 14,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 14,
+        "lag_ns": 3964000000
+      },
+      "candidate": {
+        "delete": 11,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 11,
+        "lag_ns": 15257945312
+      }
+    },
+    {
+      "path": "unregistered",
+      "duration_ms": 62000,
+      "base": {
+        "delete": 14,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 14,
+        "lag_ns": 3000000000
+      },
+      "candidate": {
+        "delete": 11,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 11,
+        "lag_ns": 14293945312
+      }
+    },
+    {
+      "path": "unregistered",
+      "duration_ms": 122000,
+      "base": {
+        "delete": 26,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 26,
+        "lag_ns": 3000000000
+      },
+      "candidate": {
+        "delete": 14,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 14,
+        "lag_ns": 27011611937
+      }
+    },
+    {
+      "path": "unregistered",
+      "duration_ms": 149011,
+      "base": {
+        "delete": 31,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 31,
+        "lag_ns": 989000000
+      },
+      "candidate": {
+        "delete": 14,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 14,
+        "lag_ns": 611937
+      }
+    },
+    {
+      "path": "unregistered",
+      "duration_ms": 149012,
+      "base": {
+        "delete": 31,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 31,
+        "lag_ns": 988000000
+      },
+      "candidate": {
+        "delete": 15,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 15,
+        "lag_ns": 29999611937
+      }
+    },
+    {
+      "path": "unregistered",
+      "duration_ms": 302000,
+      "base": {
+        "delete": 62,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 62,
+        "lag_ns": 3000000000
+      },
+      "candidate": {
+        "delete": 20,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 20,
+        "lag_ns": 27011611937
+      }
+    },
+    {
+      "path": "unregistered",
+      "duration_ms": 602000,
+      "base": {
+        "delete": 122,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 122,
+        "lag_ns": 3000000000
+      },
+      "candidate": {
+        "delete": 30,
+        "get": 0,
+        "delete_not_found": 1,
+        "reconciles": 30,
+        "lag_ns": 27011611937
+      }
+    }
+  ]
+}

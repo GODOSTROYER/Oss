@@ -1,0 +1,251 @@
+diff --git a/src/datasets/formatting/formatting.py b/src/datasets/formatting/formatting.py
+index 495fc4a..85925fb 100644
+--- a/src/datasets/formatting/formatting.py
++++ b/src/datasets/formatting/formatting.py
+@@ -441,6 +441,44 @@ class Formatter(Generic[RowFormat, ColumnFormat, BatchFormat]):
+ 
+ 
+ class TensorFormatter(Formatter[RowFormat, ColumnFormat, BatchFormat]):
++    @classmethod
++    def _get_uniform_primitive_spec(cls, data_struct, *, strict=False):
++        """Return (shape, leaf type) for nonempty rectangular lists or tuples.
++
++        In strict mode only accept built-in containers and values in the common
++        int32/float32 range. Larger values can promote a whole list differently
++        from its individual elements (e.g. [1, 2**63] becomes float64 in NumPy).
++        """
++        if strict and type(data_struct) not in (list, tuple):
++            return None
++        if not data_struct:
++            return None
++        first = data_struct[0]
++        first_type = type(first)
++        if first_type in (int, float, bool):
++            if strict and first_type is int:
++                uniform = all(type(x) is int and -(2**31) <= x < 2**31 for x in data_struct)
++            elif strict and first_type is float:
++                # TensorFlow's scalar conversion can treat signed zero and
++                # subnormals differently from whole-list conversion.
++                info = np.finfo(np.float32)
++                minimum, maximum = float(info.tiny), float(info.max)
++                uniform = all(type(x) is float and minimum <= abs(x) <= maximum for x in data_struct)
++            else:
++                uniform = all(type(x) is first_type for x in data_struct)
++            if uniform:
++                return ((len(data_struct),), first_type)
++            return None
++        if first_type in (list, tuple):
++            first_spec = cls._get_uniform_primitive_spec(first, strict=strict)
++            if first_spec is None:
++                return None
++            for item in data_struct[1:]:
++                if type(item) is not first_type or cls._get_uniform_primitive_spec(item, strict=strict) != first_spec:
++                    return None
++            return ((len(data_struct),) + first_spec[0], first_spec[1])
++        return None
++
+     def recursive_tensorize(self, data_struct: dict):
+         raise NotImplementedError
+ 
+diff --git a/src/datasets/formatting/jax_formatter.py b/src/datasets/formatting/jax_formatter.py
+index 8d0cad4..d0bf854 100644
+--- a/src/datasets/formatting/jax_formatter.py
++++ b/src/datasets/formatting/jax_formatter.py
+@@ -13,6 +13,7 @@
+ # limitations under the License.
+ 
+ # Lint as: python3
++import math
+ import sys
+ from collections.abc import Mapping
+ from typing import TYPE_CHECKING, Optional
+@@ -147,6 +148,16 @@ class JaxFormatter(TensorFormatter[Mapping, "jax.Array", Mapping]):
+             if data_struct.dtype == object:  # jax arrays cannot be instantied from an array of objects
+                 return self._consolidate([self.recursive_tensorize(substruct) for substruct in data_struct])
+         elif isinstance(data_struct, (list, tuple)):
++            if not self.jnp_array_kwargs:
++                spec = self._get_uniform_primitive_spec(data_struct, strict=True)
++                # For small inputs the cost of vmap outweighs the savings from avoiding scalar conversions.
++                if spec is not None and math.prod(spec[0]) >= 16:
++                    shape, leaf_type = spec
++                    array = self._tensorize(data_struct)
++                    # jnp.array(list) loses the weak typing of stacked Python scalars.
++                    # Vectorize full_like with a Python scalar as the dtype template.
++                    cast = jax.vmap(jax.lax.full_like, in_axes=(None, 0))
++                    return cast(leaf_type(), array.ravel()).reshape(shape)
+             return self._consolidate([self.recursive_tensorize(substruct) for substruct in data_struct])
+         return self._tensorize(data_struct)
+ 
+diff --git a/src/datasets/formatting/np_formatter.py b/src/datasets/formatting/np_formatter.py
+index 36c82de..4205dfe 100644
+--- a/src/datasets/formatting/np_formatter.py
++++ b/src/datasets/formatting/np_formatter.py
+@@ -96,6 +96,8 @@ class NumpyFormatter(TensorFormatter[Mapping, np.ndarray, Mapping]):
+             if data_struct.dtype == object:
+                 return self._consolidate([self.recursive_tensorize(substruct) for substruct in data_struct])
+         if isinstance(data_struct, (list, tuple)):
++            if not self.np_array_kwargs and self._get_uniform_primitive_spec(data_struct, strict=True) is not None:
++                return self._tensorize(data_struct)
+             return self._consolidate([self.recursive_tensorize(substruct) for substruct in data_struct])
+         return self._tensorize(data_struct)
+ 
+diff --git a/src/datasets/formatting/tf_formatter.py b/src/datasets/formatting/tf_formatter.py
+index 028b998..65d0162 100644
+--- a/src/datasets/formatting/tf_formatter.py
++++ b/src/datasets/formatting/tf_formatter.py
+@@ -102,6 +102,8 @@ class TFFormatter(TensorFormatter[Mapping, "tf.Tensor", Mapping]):
+             if data_struct.dtype == object:  # tf tensors cannot be instantied from an array of objects
+                 return self._consolidate([self.recursive_tensorize(substruct) for substruct in data_struct])
+         elif isinstance(data_struct, (list, tuple)):
++            if not self.tf_tensor_kwargs and self._get_uniform_primitive_spec(data_struct, strict=True) is not None:
++                return self._tensorize(data_struct)
+             return self._consolidate([self.recursive_tensorize(substruct) for substruct in data_struct])
+         return self._tensorize(data_struct)
+ 
+diff --git a/src/datasets/formatting/torch_formatter.py b/src/datasets/formatting/torch_formatter.py
+index 31fe702..d90049c 100644
+--- a/src/datasets/formatting/torch_formatter.py
++++ b/src/datasets/formatting/torch_formatter.py
+@@ -92,26 +92,6 @@ class TorchFormatter(TensorFormatter[Mapping, "torch.Tensor", Mapping]):
+ 
+         return torch.tensor(value, **{**default_dtype, **self.torch_tensor_kwargs})
+ 
+-    @classmethod
+-    def _get_uniform_primitive_spec(cls, data_struct):
+-        if not data_struct:
+-            return None
+-        first = data_struct[0]
+-        first_type = type(first)
+-        if first_type in (int, float, bool):
+-            if all(type(x) is first_type for x in data_struct):
+-                return ((len(data_struct),), first_type)
+-            return None
+-        if first_type in (list, tuple):
+-            first_spec = cls._get_uniform_primitive_spec(first)
+-            if first_spec is None:
+-                return None
+-            for item in data_struct[1:]:
+-                if type(item) is not first_type or cls._get_uniform_primitive_spec(item) != first_spec:
+-                    return None
+-            return ((len(data_struct),) + first_spec[0], first_spec[1])
+-        return None
+-
+     def _recursive_tensorize(self, data_struct):
+         import torch
+ 
+diff --git a/tests/test_formatting.py b/tests/test_formatting.py
+index 65f64f6..f2907f0 100644
+--- a/tests/test_formatting.py
++++ b/tests/test_formatting.py
+@@ -1,14 +1,15 @@
+ import datetime
+ from pathlib import Path
+ from unittest import TestCase
++from unittest.mock import patch
+ 
+ import numpy as np
+ import pandas as pd
+ import pyarrow as pa
+ import pytest
+ 
+-from datasets import Audio, Features, Image, IterableDataset
+-from datasets.formatting import NumpyFormatter, PandasFormatter, PythonFormatter, query_table
++from datasets import Audio, Features, Image, IterableDataset, config
++from datasets.formatting import NumpyFormatter, PandasFormatter, PythonFormatter, get_formatter, query_table
+ from datasets.formatting.formatting import (
+     LazyBatch,
+     LazyRow,
+@@ -1076,6 +1077,93 @@ def test_iterable_dataset_of_arrays_format_to_jax(any_arrays_dataset: IterableDa
+     assert all(isinstance(example["array"], jnp.ndarray) for example in formatted)
+ 
+ 
++@pytest.mark.parametrize(
++    "format_type",
++    [
++        "numpy",
++        pytest.param("jax", marks=pytest.mark.skipif(not config.JAX_AVAILABLE, reason="test requires JAX")),
++        pytest.param("tf", marks=pytest.mark.skipif(not config.TF_AVAILABLE, reason="test requires TensorFlow")),
++    ],
++)
++def test_iterable_dataset_map_nested_python_lists_single_tensor_call(format_type):
++    ids = list(range(16))
++    scores = [[i + 0.5, i + 1.0] for i in range(8)]
++    mask = (True, True, False, False) * 4
++
++    def gen():
++        yield {"ids": ids}
++
++    dataset = IterableDataset.from_generator(gen).map(lambda row: {"scores": scores, "mask": mask})
++    formatter = get_formatter(format_type)
++    cls = type(formatter)
++    with patch.object(cls, "_tensorize", autospec=True, side_effect=cls._tensorize) as tensorize:
++        row = next(iter(dataset.with_format(format_type)))
++    assert tensorize.call_count == 3  # one conversion per field
++    scalars = formatter.recursive_tensorize({"ids": 1, "scores": 0.5, "mask": True})
++    for name, values in {"ids": ids, "scores": scores, "mask": mask}.items():
++        assert isinstance(row[name], type(scalars[name]))
++        assert row[name].dtype == scalars[name].dtype
++        if format_type == "jax":
++            assert row[name].weak_type == scalars[name].weak_type
++        np.testing.assert_array_equal(row[name], values)
++
++
++def test_numpy_formatter_nested_python_lists_edge_cases():
++    out = NumpyFormatter().recursive_tensorize(
++        {"wide": [1, 2**63 + 1], "mixed": [True, 1], "ragged": [[1, 2], [3]], "empty": [[]], "nullable": [1, None]}
++    )
++    # A single np.asarray call would promote the signed and unsigned integers to float64.
++    assert out["wide"].dtype == object
++    assert out["wide"][1].dtype == np.uint64 and out["wide"][1].item() == 2**63 + 1
++    assert out["mixed"].dtype == object and out["mixed"][0].dtype == np.bool_
++    assert out["ragged"].dtype == object and [a.tolist() for a in out["ragged"]] == [[1, 2], [3]]
++    assert out["empty"].dtype == object and out["empty"].shape == (1, 0)
++    assert out["nullable"][1] is None
++
++    strings = NumpyFormatter(dtype=str).recursive_tensorize({"ids": [1, 20]})["ids"]
++    assert strings.dtype == object and [a.item() for a in strings] == ["1", "20"]
++
++
++@require_jax
++def test_jax_formatter_nested_python_lists_edge_cases():
++    import jax.numpy as jnp
++
++    from datasets.formatting import JaxFormatter
++
++    formatter = JaxFormatter()
++    out = formatter.recursive_tensorize(
++        {"ids": [1, 2], "scores": [[0.5, 1.0]], "mixed": [1, 2.5], "ragged": [[1, 2], [3]]}
++    )
++    assert out["ids"].weak_type and out["scores"].weak_type
++    assert isinstance(out["mixed"], list) and out["mixed"][0].dtype != out["mixed"][1].dtype
++    assert isinstance(out["ragged"], list) and [a.tolist() for a in out["ragged"]] == [[1, 2], [3]]
++    with pytest.raises(OverflowError):
++        formatter.recursive_tensorize({"ids": [1, 2**63]})
++
++    ids = JaxFormatter(dtype=jnp.float16, ndmin=1).recursive_tensorize({"ids": [1, 2]})["ids"]
++    assert ids.dtype == jnp.float16 and ids.shape == (2, 1) and not ids.weak_type
++
++
++@require_tf
++def test_tf_formatter_nested_python_lists_edge_cases():
++    import tensorflow as tf
++
++    from datasets.formatting import TFFormatter
++
++    out = TFFormatter().recursive_tensorize({"wide": [1, 2**40], "mixed": [1, 2.5], "ragged": [[1, 2], [3]]})
++    assert isinstance(out["wide"], list) and [t.dtype for t in out["wide"]] == [tf.int32, tf.int64]
++    assert isinstance(out["mixed"], list) and [t.dtype for t in out["mixed"]] == [tf.int32, tf.float32]
++    assert isinstance(out["ragged"], tf.RaggedTensor) and out["ragged"].to_list() == [[1, 2], [3]]
++
++    floats = [-0.0, 0.0, 1e-40, -1e-39]
++    expected = tf.stack([tf.convert_to_tensor(x) for x in floats])
++    actual = TFFormatter().recursive_tensorize({"floats": floats})["floats"]
++    np.testing.assert_array_equal(actual.numpy().view("uint32"), expected.numpy().view("uint32"))
++
++    ids = TFFormatter(dtype=tf.int64).recursive_tensorize({"ids": [1, 2**40]})["ids"]
++    tf.debugging.assert_equal(ids, tf.constant([1, 2**40], dtype=tf.int64))
++
++
+ @require_torch
+ def test_torch_formatter_nested_python_lists_single_tensor_call(monkeypatch):
+     import torch

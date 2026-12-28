@@ -1,0 +1,162 @@
+{
+  "rows": [
+    {
+      "base": {
+        "short20k-cpu-ms": 20.047659,
+        "short20k-find-bytes": 4093696.0,
+        "line1MiB-cpu-ms": 3.428762,
+        "line1MiB-find-bytes": 134742016.0,
+        "line8MiB-cpu-ms": 272.468303,
+        "line8MiB-find-bytes": 8594128896.0
+      },
+      "after": {
+        "short20k-cpu-ms": 55.421002,
+        "short20k-find-bytes": 4000000.0,
+        "line1MiB-cpu-ms": 0.809832,
+        "line1MiB-find-bytes": 1048576.0,
+        "line8MiB-cpu-ms": 13.824531,
+        "line8MiB-find-bytes": 8388608.0
+      }
+    },
+    {
+      "after": {
+        "short20k-cpu-ms": 14.761119,
+        "short20k-find-bytes": 4000000.0,
+        "line1MiB-cpu-ms": 0.749349,
+        "line1MiB-find-bytes": 1048576.0,
+        "line8MiB-cpu-ms": 17.739149,
+        "line8MiB-find-bytes": 8388608.0
+      },
+      "base": {
+        "short20k-cpu-ms": 82.467367,
+        "short20k-find-bytes": 4093696.0,
+        "line1MiB-cpu-ms": 3.602376,
+        "line1MiB-find-bytes": 134742016.0,
+        "line8MiB-cpu-ms": 178.861756,
+        "line8MiB-find-bytes": 8594128896.0
+      }
+    },
+    {
+      "base": {
+        "short20k-cpu-ms": 11.118127,
+        "short20k-find-bytes": 4093696.0,
+        "line1MiB-cpu-ms": 3.10159,
+        "line1MiB-find-bytes": 134742016.0,
+        "line8MiB-cpu-ms": 186.493917,
+        "line8MiB-find-bytes": 8594128896.0
+      },
+      "after": {
+        "short20k-cpu-ms": 18.919112,
+        "short20k-find-bytes": 4000000.0,
+        "line1MiB-cpu-ms": 0.826283,
+        "line1MiB-find-bytes": 1048576.0,
+        "line8MiB-cpu-ms": 26.12748,
+        "line8MiB-find-bytes": 8388608.0
+      }
+    },
+    {
+      "after": {
+        "short20k-cpu-ms": 16.875379,
+        "short20k-find-bytes": 4000000.0,
+        "line1MiB-cpu-ms": 0.813388,
+        "line1MiB-find-bytes": 1048576.0,
+        "line8MiB-cpu-ms": 30.776699,
+        "line8MiB-find-bytes": 8388608.0
+      },
+      "base": {
+        "short20k-cpu-ms": 18.141576,
+        "short20k-find-bytes": 4093696.0,
+        "line1MiB-cpu-ms": 3.568623,
+        "line1MiB-find-bytes": 134742016.0,
+        "line8MiB-cpu-ms": 212.159088,
+        "line8MiB-find-bytes": 8594128896.0
+      }
+    },
+    {
+      "base": {
+        "short20k-cpu-ms": 17.692152,
+        "short20k-find-bytes": 4093696.0,
+        "line1MiB-cpu-ms": 3.295864,
+        "line1MiB-find-bytes": 134742016.0,
+        "line8MiB-cpu-ms": 209.988544,
+        "line8MiB-find-bytes": 8594128896.0
+      },
+      "after": {
+        "short20k-cpu-ms": 9.503804,
+        "short20k-find-bytes": 4000000.0,
+        "line1MiB-cpu-ms": 0.660263,
+        "line1MiB-find-bytes": 1048576.0,
+        "line8MiB-cpu-ms": 14.330806,
+        "line8MiB-find-bytes": 8388608.0
+      }
+    },
+    {
+      "after": {
+        "short20k-cpu-ms": 23.562825,
+        "short20k-find-bytes": 4000000.0,
+        "line1MiB-cpu-ms": 0.609017,
+        "line1MiB-find-bytes": 1048576.0,
+        "line8MiB-cpu-ms": 16.559867,
+        "line8MiB-find-bytes": 8388608.0
+      },
+      "base": {
+        "short20k-cpu-ms": 23.943526,
+        "short20k-find-bytes": 4093696.0,
+        "line1MiB-cpu-ms": 5.146188,
+        "line1MiB-find-bytes": 134742016.0,
+        "line8MiB-cpu-ms": 649.831847,
+        "line8MiB-find-bytes": 8594128896.0
+      }
+    }
+  ],
+  "summary": {
+    "short20k-cpu-ms": {
+      "base": 19.0946175,
+      "after": 17.897245499999997,
+      "ratio": 0.9571523650238248,
+      "min": 0.17899345567805022,
+      "max": 2.764462524028367,
+      "higher": 2
+    },
+    "short20k-find-bytes": {
+      "base": 4093696.0,
+      "after": 4000000.0,
+      "ratio": 0.9771121255706334,
+      "min": 0.9771121255706334,
+      "max": 0.9771121255706334,
+      "higher": 0
+    },
+    "line1MiB-cpu-ms": {
+      "base": 3.4986924999999998,
+      "after": 0.7795905000000001,
+      "ratio": 0.21797145041913535,
+      "min": 0.11834332519527074,
+      "max": 0.2664062625943468,
+      "higher": 0
+    },
+    "line1MiB-find-bytes": {
+      "base": 134742016.0,
+      "after": 1048576.0,
+      "ratio": 0.007782101167315175,
+      "min": 0.007782101167315175,
+      "max": 0.007782101167315175,
+      "higher": 0
+    },
+    "line8MiB-cpu-ms": {
+      "base": 211.073816,
+      "after": 17.149508,
+      "ratio": 0.08371182189596166,
+      "min": 0.025483310915662156,
+      "max": 0.14506425008765123,
+      "higher": 0
+    },
+    "line8MiB-find-bytes": {
+      "base": 8594128896.0,
+      "after": 8388608.0,
+      "ratio": 0.0009760858955588092,
+      "min": 0.0009760858955588092,
+      "max": 0.0009760858955588092,
+      "higher": 0
+    }
+  }
+}

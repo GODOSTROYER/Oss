@@ -1,0 +1,154 @@
+diff --git a/shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py b/shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py
+index f69fb92..f4a9e0c 100644
+--- a/shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py
++++ b/shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py
+@@ -110,6 +110,22 @@ _CAMEL_LOWER_UPPER_RE = re.compile(r"([a-z0-9])([A-Z])")
+ _CAMEL_ACRONYM_RE = re.compile(r"([A-Z]+)([A-Z][a-z])")
+ _NON_WORD_RE = re.compile(r"\W+")
+ 
++# Restrict caching to the default structured log fields. Variable names and arbitrary
++# dictionary keys can themselves contain secrets and must not be retained.
++_DEFAULT_LOG_FIELDS = frozenset({"event", "filename", "level", "lineno", "logger", "timestamp"})
++
++
++def _is_sensitive_field(name: str, sensitive_fields: Iterable[str]) -> bool:
++    name = name.strip()
++    normalized = _NON_WORD_RE.sub("_", name.lower())
++    split = _CAMEL_ACRONYM_RE.sub(r"\1_\2", _CAMEL_LOWER_UPPER_RE.sub(r"\1_\2", name))
++    split = _NON_WORD_RE.sub("_", split.lower())
++    if any(form.rsplit("__", 1)[-1] in DEFAULT_SENSITIVE_FIELD_NAMES for form in (normalized, split)):
++        return True
++    # Check both forms so fields configured without separators (e.g. ``mysensitivekey``)
++    # keep matching camelCase keys such as ``mySensitiveKey``.
++    return any(s in normalized or s in split for s in sensitive_fields)
++
+ 
+ def should_hide_value_for_key(name):
+     """
+@@ -236,6 +252,7 @@ class SecretsMasker(logging.Filter):
+         self.patterns = set()
+         self.sensitive_variables_fields = []
+         self.hide_sensitive_var_conn_fields = True
++        self._log_field_cache: tuple[list[str], dict[str, bool]] = ([], {})
+ 
+     @classmethod
+     def __init_subclass__(cls, **kwargs):
+@@ -617,17 +634,20 @@ class SecretsMasker(logging.Filter):
+ 
+         Name might be a Variable name, or key in conn.extra_dejson, for example.
+         """
+-        if isinstance(name, str) and self.hide_sensitive_var_conn_fields:
+-            name = name.strip()
+-            normalized = _NON_WORD_RE.sub("_", name.lower())
+-            split = _CAMEL_ACRONYM_RE.sub(r"\1_\2", _CAMEL_LOWER_UPPER_RE.sub(r"\1_\2", name))
+-            split = _NON_WORD_RE.sub("_", split.lower())
+-            if any(form.rsplit("__", 1)[-1] in DEFAULT_SENSITIVE_FIELD_NAMES for form in (normalized, split)):
+-                return True
+-            # Check both forms so fields configured without separators (e.g. ``mysensitivekey``)
+-            # keep matching camelCase keys such as ``mySensitiveKey``.
+-            return any(s in normalized or s in split for s in self.sensitive_variables_fields)
+-        return False
++        if not isinstance(name, str) or not self.hide_sensitive_var_conn_fields:
++            return False
++        if type(name) is not str or name not in _DEFAULT_LOG_FIELDS:
++            return _is_sensitive_field(name, self.sensitive_variables_fields)
++
++        # Keep the decisions with the snapshot they were computed against, including
++        # when the configured list is edited in place.
++        fields, decisions = self._log_field_cache
++        if fields != self.sensitive_variables_fields:
++            fields, decisions = list(self.sensitive_variables_fields), {}
++            self._log_field_cache = fields, decisions
++        if name not in decisions:
++            decisions[name] = _is_sensitive_field(name, fields)
++        return decisions[name]
+ 
+     def add_mask(self, secret: JsonValue, name: str | None = None):
+         """Add a new secret to be masked to this filter instance."""
+@@ -675,9 +695,10 @@ class SecretsMasker(logging.Filter):
+                 self.add_mask(v, name)
+ 
+     def reset_masker(self):
+-        """Reset the patterns and the replacer in the masker instance."""
++        """Reset secret patterns, the replacer and cached log field decisions."""
+         self.patterns = set()
+         self.replacer = None
++        self._log_field_cache = ([], {})
+ 
+ 
+ class RedactedIO(TextIO):
+diff --git a/shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py b/shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py
+index cf4d026..a70e69c 100644
+--- a/shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py
++++ b/shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py
+@@ -29,6 +29,7 @@ from unittest.mock import patch
+ 
+ import pytest
+ 
++from airflow_shared.secrets_masker import secrets_masker
+ from airflow_shared.secrets_masker.secrets_masker import (
+     DEFAULT_SENSITIVE_FIELDS,
+     RedactedIO,
+@@ -836,6 +837,62 @@ class TestSecretsMasker:
+ 
+ 
+ class TestShouldHideValueForKey:
++    @patch.object(secrets_masker, "_NON_WORD_RE", spec=True, wraps=secrets_masker._NON_WORD_RE)
++    def test_reuses_log_field_decisions_but_still_redacts_values(self, normalizer):
++        masker = SecretsMasker()
++        configure_secrets_masker_for_test(masker)
++        record = {
++            "timestamp": "2026-01-01",
++            "level": "info",
++            "logger": "airflow.task",
++            "filename": "task.py",
++            "lineno": 42,
++            "event": "started",
++        }
++        assert masker.redact(record) == record
++        normalizer.reset_mock()
++
++        masker.add_mask("registered-value")
++        assert masker.redact({**record, "event": "registered-value"}) == {**record, "event": "***"}
++        normalizer.sub.assert_not_called()
++
++        masker.reset_masker()
++        assert masker.redact(record) == record
++        normalizer.sub.assert_called()
++
++    @patch.object(secrets_masker, "_NON_WORD_RE", spec=True, wraps=secrets_masker._NON_WORD_RE)
++    def test_log_field_cache_tracks_config_changes(self, normalizer):
++        masker = SecretsMasker()
++        record = {"event": "started", "logger": "airflow.task"}
++        masker.sensitive_variables_fields = ["event"]
++        assert masker.redact(record) == {**record, "event": "***"}
++
++        masker.sensitive_variables_fields[0] = "log"
++        assert masker.redact(record) == {**record, "logger": "***"}
++        normalizer.reset_mock()
++        masker.hide_sensitive_var_conn_fields = False
++        assert masker.redact(record) == record
++        masker.hide_sensitive_var_conn_fields = True
++        assert masker.redact(record) == {**record, "logger": "***"}
++        normalizer.sub.assert_not_called()
++
++        masker.sensitive_variables_fields = []
++        assert masker.redact(record) == record
++
++    def test_log_field_cache_excludes_arbitrary_keys(self):
++        class UnhashableKey(str):
++            __hash__ = None
++
++        masker = SecretsMasker()
++        configure_secrets_masker_for_test(masker)
++        assert not masker.should_hide_value_for_key("event")
++        assert not masker.should_hide_value_for_key(["event"])
++        assert not masker.should_hide_value_for_key(UnhashableKey("logger"))
++        assert masker.should_hide_value_for_key(UnhashableKey("privateKey"))
++        assert masker.should_hide_value_for_key("extra__kubernetes__kubeConfig")
++        assert not masker.should_hide_value_for_key("extra__kubernetes__kubeConfigPath")
++        assert masker._log_field_cache[1] == {"event": False}
++
+     @pytest.mark.parametrize(
+         ("key", "expected_result"),
+         [

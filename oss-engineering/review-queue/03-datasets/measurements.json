@@ -1,0 +1,342 @@
+{
+  "rows": [
+    {
+      "base": {
+        "python-stream-row-us": 26.24983333333333,
+        "numpy-stream-row-us": 2048.9203333333335,
+        "numpy-tokens512-us": 5821.860333333333,
+        "numpy-grid16x16-us": 1335.3293999999999,
+        "numpy-short4-us": 76.27158333333333,
+        "numpy-ragged-us": 463.10475,
+        "numpy-mixed-us": 558.5193333333334,
+        "numpy-strings-us": 237.77546153846154,
+        "jax-stream-row-us": 102556.45091666667,
+        "jax-tokens512-us": 67986.522,
+        "jax-grid16x16-us": 33252.994,
+        "jax-short4-us": 942.7136666666667,
+        "jax-ragged-us": 10977.114,
+        "jax-mixed-us": 12601.596,
+        "jax-strings-us": 519.7284000000001
+      },
+      "after": {
+        "python-stream-row-us": 14.40275,
+        "numpy-stream-row-us": 305.2981666666667,
+        "numpy-tokens512-us": 212.88075,
+        "numpy-grid16x16-us": 154.46930434782607,
+        "numpy-short4-us": 53.1132,
+        "numpy-ragged-us": 112.75210526315789,
+        "numpy-mixed-us": 601.0425,
+        "numpy-strings-us": 4808.5515625,
+        "jax-stream-row-us": 4744.7091666666665,
+        "jax-tokens512-us": 2524.5985,
+        "jax-grid16x16-us": 3520.518,
+        "jax-short4-us": 662.3238571428572,
+        "jax-ragged-us": 5871.653,
+        "jax-mixed-us": 14418.949,
+        "jax-strings-us": 580.6238333333333
+      }
+    },
+    {
+      "after": {
+        "python-stream-row-us": 44.77191666666666,
+        "numpy-stream-row-us": 225.75158333333334,
+        "numpy-tokens512-us": 157.6921851851852,
+        "numpy-grid16x16-us": 128.29390625,
+        "numpy-short4-us": 36.18828985507246,
+        "numpy-ragged-us": 102.57796428571429,
+        "numpy-mixed-us": 532.3825714285715,
+        "numpy-strings-us": 206.35888,
+        "jax-stream-row-us": 3529.4000833333334,
+        "jax-tokens512-us": 2944.5325,
+        "jax-grid16x16-us": 2429.6655,
+        "jax-short4-us": 670.187,
+        "jax-ragged-us": 7900.53,
+        "jax-mixed-us": 10149.769,
+        "jax-strings-us": 489.1744444444444
+      },
+      "base": {
+        "python-stream-row-us": 22.71075,
+        "numpy-stream-row-us": 2263.8090833333335,
+        "numpy-tokens512-us": 2646.2366666666667,
+        "numpy-grid16x16-us": 1197.89625,
+        "numpy-short4-us": 76.61696721311475,
+        "numpy-ragged-us": 649.9178888888889,
+        "numpy-mixed-us": 521.5316,
+        "numpy-strings-us": 214.78263157894736,
+        "jax-stream-row-us": 46694.73,
+        "jax-tokens512-us": 55058.528,
+        "jax-grid16x16-us": 24778.219,
+        "jax-short4-us": 543.0473333333334,
+        "jax-ragged-us": 15819.826,
+        "jax-mixed-us": 9946.491,
+        "jax-strings-us": 437.1081
+      }
+    },
+    {
+      "base": {
+        "python-stream-row-us": 38.523583333333335,
+        "numpy-stream-row-us": 2468.72575,
+        "numpy-tokens512-us": 2322.897,
+        "numpy-grid16x16-us": 1356.174,
+        "numpy-short4-us": 70.10764705882353,
+        "numpy-ragged-us": 673.0432222222222,
+        "numpy-mixed-us": 888.448875,
+        "numpy-strings-us": 216.61061904761905,
+        "jax-stream-row-us": 76511.09808333333,
+        "jax-tokens512-us": 38432.342,
+        "jax-grid16x16-us": 28769.51,
+        "jax-short4-us": 535.264375,
+        "jax-ragged-us": 12618.18,
+        "jax-mixed-us": 9563.874,
+        "jax-strings-us": 640.0862222222222
+      },
+      "after": {
+        "python-stream-row-us": 43.50875,
+        "numpy-stream-row-us": 167.43683333333334,
+        "numpy-tokens512-us": 191.05333333333334,
+        "numpy-grid16x16-us": 139.66289285714288,
+        "numpy-short4-us": 35.79423188405797,
+        "numpy-ragged-us": 70.780875,
+        "numpy-mixed-us": 477.23990000000003,
+        "numpy-strings-us": 169.287,
+        "jax-stream-row-us": 4532.944166666667,
+        "jax-tokens512-us": 3004.3785,
+        "jax-grid16x16-us": 2276.6005,
+        "jax-short4-us": 715.4973333333334,
+        "jax-ragged-us": 12210.145,
+        "jax-mixed-us": 18578.065,
+        "jax-strings-us": 495.2948
+      }
+    },
+    {
+      "after": {
+        "python-stream-row-us": 37.586166666666664,
+        "numpy-stream-row-us": 240.24541666666667,
+        "numpy-tokens512-us": 165.95816666666667,
+        "numpy-grid16x16-us": 136.18952380952382,
+        "numpy-short4-us": 38.90519607843137,
+        "numpy-ragged-us": 137.8454814814815,
+        "numpy-mixed-us": 1064.793125,
+        "numpy-strings-us": 284.41395,
+        "jax-stream-row-us": 4305.1925,
+        "jax-tokens512-us": 3174.452,
+        "jax-grid16x16-us": 2216.628,
+        "jax-short4-us": 642.6278000000001,
+        "jax-ragged-us": 6627.153,
+        "jax-mixed-us": 13584.733,
+        "jax-strings-us": 433.3389
+      },
+      "base": {
+        "python-stream-row-us": 35.782666666666664,
+        "numpy-stream-row-us": 2483.7475,
+        "numpy-tokens512-us": 2289.9123333333337,
+        "numpy-grid16x16-us": 1321.041,
+        "numpy-short4-us": 63.799875,
+        "numpy-ragged-us": 579.157,
+        "numpy-mixed-us": 548.0845,
+        "numpy-strings-us": 223.21676923076922,
+        "jax-stream-row-us": 63245.466916666664,
+        "jax-tokens512-us": 78120.002,
+        "jax-grid16x16-us": 35429.278,
+        "jax-short4-us": 633.4095,
+        "jax-ragged-us": 14149.338,
+        "jax-mixed-us": 11327.74,
+        "jax-strings-us": 444.036
+      }
+    },
+    {
+      "base": {
+        "python-stream-row-us": 46.40391666666667,
+        "numpy-stream-row-us": 2598.6501666666663,
+        "numpy-tokens512-us": 7430.363,
+        "numpy-grid16x16-us": 1498.8835,
+        "numpy-short4-us": 105.28747727272727,
+        "numpy-ragged-us": 672.866,
+        "numpy-mixed-us": 556.503,
+        "numpy-strings-us": 300.7234,
+        "jax-stream-row-us": 61012.877583333335,
+        "jax-tokens512-us": 71149.597,
+        "jax-grid16x16-us": 51321.128,
+        "jax-short4-us": 914.1453333333334,
+        "jax-ragged-us": 15652.794,
+        "jax-mixed-us": 16149.801,
+        "jax-strings-us": 518.6433333333333
+      },
+      "after": {
+        "python-stream-row-us": 25.663,
+        "numpy-stream-row-us": 217.1705,
+        "numpy-tokens512-us": 150.47226666666666,
+        "numpy-grid16x16-us": 128.4298,
+        "numpy-short4-us": 27.429785714285714,
+        "numpy-ragged-us": 113.78022222222222,
+        "numpy-mixed-us": 420.086,
+        "numpy-strings-us": 166.80509090909092,
+        "jax-stream-row-us": 10000.05525,
+        "jax-tokens512-us": 5719.383,
+        "jax-grid16x16-us": 2405.6913333333337,
+        "jax-short4-us": 539.9894285714286,
+        "jax-ragged-us": 5690.333,
+        "jax-mixed-us": 7286.303,
+        "jax-strings-us": 344.6284375
+      }
+    },
+    {
+      "after": {
+        "python-stream-row-us": 19.528916666666667,
+        "numpy-stream-row-us": 325.6296666666667,
+        "numpy-tokens512-us": 120.28723529411765,
+        "numpy-grid16x16-us": 165.37146666666666,
+        "numpy-short4-us": 35.81228813559322,
+        "numpy-ragged-us": 132.91420000000002,
+        "numpy-mixed-us": 483.07033333333334,
+        "numpy-strings-us": 236.6853448275862,
+        "jax-stream-row-us": 4768.298333333333,
+        "jax-tokens512-us": 2824.423,
+        "jax-grid16x16-us": 2340.7673333333337,
+        "jax-short4-us": 729.8841666666666,
+        "jax-ragged-us": 8658.836,
+        "jax-mixed-us": 13444.741,
+        "jax-strings-us": 476.82590000000005
+      },
+      "base": {
+        "python-stream-row-us": 36.63758333333334,
+        "numpy-stream-row-us": 3138.6396666666665,
+        "numpy-tokens512-us": 2192.744,
+        "numpy-grid16x16-us": 1272.03475,
+        "numpy-short4-us": 71.55061702127661,
+        "numpy-ragged-us": 536.7895333333333,
+        "numpy-mixed-us": 492.2772727272727,
+        "numpy-strings-us": 141.24135294117647,
+        "jax-stream-row-us": 53170.30183333334,
+        "jax-tokens512-us": 47931.221,
+        "jax-grid16x16-us": 21837.872,
+        "jax-short4-us": 469.65971428571424,
+        "jax-ragged-us": 11910.799,
+        "jax-mixed-us": 28091.055,
+        "jax-strings-us": 246.9242105263158
+      }
+    }
+  ],
+  "summary": {
+    "python-stream-row-us": {
+      "base": 36.210125000000005,
+      "after": 31.624583333333334,
+      "ratio": 0.8017183561363516,
+      "min": 0.5330296075750993,
+      "max": 1.9713975393444365,
+      "higher": 3
+    },
+    "numpy-stream-row-us": {
+      "base": 2476.236625,
+      "after": 232.9985,
+      "ratio": 0.09822449748610132,
+      "min": 0.0678231809804444,
+      "max": 0.14900441061560715,
+      "higher": 0
+    },
+    "numpy-tokens512-us": {
+      "base": 2484.5668333333333,
+      "after": 161.82517592592592,
+      "ratio": 0.05722402803445514,
+      "min": 0.020250998055770176,
+      "max": 0.08224787122861382,
+      "higher": 0
+    },
+    "numpy-grid16x16-us": {
+      "base": 1328.1852,
+      "after": 137.92620833333336,
+      "ratio": 0.10509596310084653,
+      "min": 0.08568364385891232,
+      "max": 0.13000546303209615,
+      "higher": 0
+    },
+    "numpy-short4-us": {
+      "base": 73.91110017730497,
+      "after": 36.00028899533284,
+      "ratio": 0.5055389264909477,
+      "min": 0.26052277464331347,
+      "max": 0.6963694429664172,
+      "higher": 0
+    },
+    "numpy-ragged-us": {
+      "base": 614.5374444444444,
+      "after": 113.26616374269005,
+      "ratio": 0.2035542256581273,
+      "min": 0.10516542275888176,
+      "max": 0.24760952244101136,
+      "higher": 0
+    },
+    "numpy-mixed-us": {
+      "base": 552.29375,
+      "after": 507.7264523809524,
+      "ratio": 1.0010516099386,
+      "min": 0.5371607904844271,
+      "max": 1.9427535808803202,
+      "higher": 3
+    },
+    "numpy-strings-us": {
+      "base": 219.91369413919415,
+      "after": 221.52211241379308,
+      "ratio": 1.1174702138297357,
+      "min": 0.5546794526434954,
+      "max": 20.223077399945197,
+      "higher": 3
+    },
+    "jax-stream-row-us": {
+      "base": 62129.17225,
+      "after": 4638.826666666667,
+      "ratio": 0.07182785583765552,
+      "min": 0.04626436586151007,
+      "max": 0.1639007312241847,
+      "higher": 0
+    },
+    "jax-tokens512-us": {
+      "base": 61522.524999999994,
+      "after": 2974.4555,
+      "ratio": 0.05620331274307057,
+      "min": 0.03713380866872407,
+      "max": 0.08038531827523915,
+      "higher": 0
+    },
+    "jax-grid16x16-us": {
+      "base": 31011.252,
+      "after": 2373.2293333333337,
+      "ratio": 0.08859445358985779,
+      "min": 0.04687526223767595,
+      "max": 0.10718843545439471,
+      "higher": 0
+    },
+    "jax-short4-us": {
+      "base": 588.2284166666667,
+      "after": 666.2554285714286,
+      "ratio": 1.1243380421686613,
+      "min": 0.590704135197425,
+      "max": 1.5540702011811185,
+      "higher": 4
+    },
+    "jax-ragged-us": {
+      "base": 13383.759,
+      "after": 7263.8415,
+      "ratio": 0.5171532013079523,
+      "min": 0.36353465074669733,
+      "max": 0.9676629276171366,
+      "higher": 0
+    },
+    "jax-mixed-us": {
+      "base": 11964.668,
+      "after": 13514.737000000001,
+      "ratio": 1.0823266274456835,
+      "min": 0.45116983175210645,
+      "max": 1.9425250688162556,
+      "higher": 4
+    },
+    "jax-strings-us": {
+      "base": 481.33966666666663,
+      "after": 483.0001722222222,
+      "ratio": 1.0465385929664617,
+      "min": 0.664480608060774,
+      "max": 1.9310617577095894,
+      "higher": 3
+    }
+  }
+}

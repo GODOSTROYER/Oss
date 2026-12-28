@@ -1,0 +1,262 @@
+{
+  "rows": [
+    {
+      "base": {
+        "dag-task-3-cpu-ms": 5.008891,
+        "dag-535-json-bytes": 305305.0,
+        "dag-task-535-cpu-ms": 69.814446,
+        "dag-list-535-cpu-ms": 344.72183,
+        "dag-cold-535-cpu-ms": 57.502198,
+        "dag-5-reads-decodes": 5.0,
+        "dag-5-reads-selects": 5.0,
+        "mask-32-lines-nonword-subs": 384.0,
+        "mask-short-cpu-us": 86.06971142578125,
+        "mask-nested-cpu-us": 147.62422338867188,
+        "mask-distinct-key-cpu-us": 8.365663940429688
+      },
+      "after": {
+        "dag-task-3-cpu-ms": 2.487574,
+        "dag-535-json-bytes": 305305.0,
+        "dag-task-535-cpu-ms": 2.575699,
+        "dag-list-535-cpu-ms": 298.261965,
+        "dag-cold-535-cpu-ms": 56.578216,
+        "dag-5-reads-decodes": 1.0,
+        "dag-5-reads-selects": 5.0,
+        "mask-32-lines-nonword-subs": 12.0,
+        "mask-short-cpu-us": 40.03800805664063,
+        "mask-nested-cpu-us": 81.78337963867187,
+        "mask-distinct-key-cpu-us": 7.884730590820313
+      }
+    },
+    {
+      "after": {
+        "dag-task-3-cpu-ms": 1.686027,
+        "dag-535-json-bytes": 305305.0,
+        "dag-task-535-cpu-ms": 1.700274,
+        "dag-list-535-cpu-ms": 352.231617,
+        "dag-cold-535-cpu-ms": 122.339013,
+        "dag-5-reads-decodes": 1.0,
+        "dag-5-reads-selects": 5.0,
+        "mask-32-lines-nonword-subs": 12.0,
+        "mask-short-cpu-us": 50.198701904296875,
+        "mask-nested-cpu-us": 140.2671767578125,
+        "mask-distinct-key-cpu-us": 8.04702490234375
+      },
+      "base": {
+        "dag-task-3-cpu-ms": 2.027927,
+        "dag-535-json-bytes": 305305.0,
+        "dag-task-535-cpu-ms": 84.679416,
+        "dag-list-535-cpu-ms": 436.497289,
+        "dag-cold-535-cpu-ms": 55.705342,
+        "dag-5-reads-decodes": 5.0,
+        "dag-5-reads-selects": 5.0,
+        "mask-32-lines-nonword-subs": 384.0,
+        "mask-short-cpu-us": 112.33052172851562,
+        "mask-nested-cpu-us": 186.000021484375,
+        "mask-distinct-key-cpu-us": 7.65831640625
+      }
+    },
+    {
+      "base": {
+        "dag-task-3-cpu-ms": 2.819493,
+        "dag-535-json-bytes": 305305.0,
+        "dag-task-535-cpu-ms": 67.889722,
+        "dag-list-535-cpu-ms": 330.827755,
+        "dag-cold-535-cpu-ms": 157.398475,
+        "dag-5-reads-decodes": 5.0,
+        "dag-5-reads-selects": 5.0,
+        "mask-32-lines-nonword-subs": 384.0,
+        "mask-short-cpu-us": 78.58575830078125,
+        "mask-nested-cpu-us": 130.7298078613281,
+        "mask-distinct-key-cpu-us": 5.264205810546875
+      },
+      "after": {
+        "dag-task-3-cpu-ms": 2.900335,
+        "dag-535-json-bytes": 305305.0,
+        "dag-task-535-cpu-ms": 1.517513,
+        "dag-list-535-cpu-ms": 354.009595,
+        "dag-cold-535-cpu-ms": 47.345597,
+        "dag-5-reads-decodes": 1.0,
+        "dag-5-reads-selects": 5.0,
+        "mask-32-lines-nonword-subs": 12.0,
+        "mask-short-cpu-us": 38.03265283203125,
+        "mask-nested-cpu-us": 95.062037109375,
+        "mask-distinct-key-cpu-us": 7.056837524414062
+      }
+    },
+    {
+      "after": {
+        "dag-task-3-cpu-ms": 1.834324,
+        "dag-535-json-bytes": 305305.0,
+        "dag-task-535-cpu-ms": 1.917179,
+        "dag-list-535-cpu-ms": 345.741616,
+        "dag-cold-535-cpu-ms": 55.502807,
+        "dag-5-reads-decodes": 1.0,
+        "dag-5-reads-selects": 5.0,
+        "mask-32-lines-nonword-subs": 12.0,
+        "mask-short-cpu-us": 43.2473349609375,
+        "mask-nested-cpu-us": 98.6652900390625,
+        "mask-distinct-key-cpu-us": 10.523714233398438
+      },
+      "base": {
+        "dag-task-3-cpu-ms": 3.198421,
+        "dag-535-json-bytes": 305305.0,
+        "dag-task-535-cpu-ms": 66.527449,
+        "dag-list-535-cpu-ms": 401.65911,
+        "dag-cold-535-cpu-ms": 89.56222,
+        "dag-5-reads-decodes": 5.0,
+        "dag-5-reads-selects": 5.0,
+        "mask-32-lines-nonword-subs": 384.0,
+        "mask-short-cpu-us": 183.58254663085938,
+        "mask-nested-cpu-us": 205.71598779296875,
+        "mask-distinct-key-cpu-us": 22.063978881835936
+      }
+    },
+    {
+      "base": {
+        "dag-task-3-cpu-ms": 4.205541,
+        "dag-535-json-bytes": 305305.0,
+        "dag-task-535-cpu-ms": 91.050296,
+        "dag-list-535-cpu-ms": 349.358094,
+        "dag-cold-535-cpu-ms": 69.098843,
+        "dag-5-reads-decodes": 5.0,
+        "dag-5-reads-selects": 5.0,
+        "mask-32-lines-nonword-subs": 384.0,
+        "mask-short-cpu-us": 115.34778686523437,
+        "mask-nested-cpu-us": 183.01600439453125,
+        "mask-distinct-key-cpu-us": 11.884646606445312
+      },
+      "after": {
+        "dag-task-3-cpu-ms": 3.017434,
+        "dag-535-json-bytes": 305305.0,
+        "dag-task-535-cpu-ms": 2.206239,
+        "dag-list-535-cpu-ms": 381.878416,
+        "dag-cold-535-cpu-ms": 76.897599,
+        "dag-5-reads-decodes": 1.0,
+        "dag-5-reads-selects": 5.0,
+        "mask-32-lines-nonword-subs": 12.0,
+        "mask-short-cpu-us": 53.881591064453126,
+        "mask-nested-cpu-us": 121.08830541992188,
+        "mask-distinct-key-cpu-us": 9.4472763671875
+      }
+    },
+    {
+      "after": {
+        "dag-task-3-cpu-ms": 2.661359,
+        "dag-535-json-bytes": 305305.0,
+        "dag-task-535-cpu-ms": 2.482556,
+        "dag-list-535-cpu-ms": 301.839957,
+        "dag-cold-535-cpu-ms": 53.478894,
+        "dag-5-reads-decodes": 1.0,
+        "dag-5-reads-selects": 5.0,
+        "mask-32-lines-nonword-subs": 12.0,
+        "mask-short-cpu-us": 42.5124794921875,
+        "mask-nested-cpu-us": 87.116716796875,
+        "mask-distinct-key-cpu-us": 8.8310654296875
+      },
+      "base": {
+        "dag-task-3-cpu-ms": 3.767904,
+        "dag-535-json-bytes": 305305.0,
+        "dag-task-535-cpu-ms": 82.127135,
+        "dag-list-535-cpu-ms": 509.998441,
+        "dag-cold-535-cpu-ms": 63.768872,
+        "dag-5-reads-decodes": 5.0,
+        "dag-5-reads-selects": 5.0,
+        "mask-32-lines-nonword-subs": 384.0,
+        "mask-short-cpu-us": 106.16296557617187,
+        "mask-nested-cpu-us": 166.84867065429688,
+        "mask-distinct-key-cpu-us": 11.571171752929688
+      }
+    }
+  ],
+  "summary": {
+    "dag-task-3-cpu-ms": {
+      "base": 3.4831625,
+      "after": 2.5744664999999998,
+      "ratio": 0.7119067774156813,
+      "min": 0.4966316895296783,
+      "max": 1.0286725308415379,
+      "higher": 1
+    },
+    "dag-535-json-bytes": {
+      "base": 305305.0,
+      "after": 305305.0,
+      "ratio": 1.0,
+      "min": 1.0,
+      "max": 1.0,
+      "higher": 0
+    },
+    "dag-task-535-cpu-ms": {
+      "base": 75.97079049999999,
+      "after": 2.061709,
+      "ratio": 0.026524428201828966,
+      "min": 0.020078952835480113,
+      "max": 0.03689349622569518,
+      "higher": 0
+    },
+    "dag-list-535-cpu-ms": {
+      "base": 375.508602,
+      "after": 348.9866165,
+      "ratio": 0.8630043799225985,
+      "min": 0.5918448621296865,
+      "max": 1.093085926899979,
+      "higher": 2
+    },
+    "dag-cold-535-cpu-ms": {
+      "base": 66.4338575,
+      "after": 56.040511499999994,
+      "ratio": 0.9112838555812257,
+      "min": 0.30080086227010777,
+      "max": 2.196180987453591,
+      "higher": 2
+    },
+    "dag-5-reads-decodes": {
+      "base": 5.0,
+      "after": 1.0,
+      "ratio": 0.2,
+      "min": 0.2,
+      "max": 0.2,
+      "higher": 0
+    },
+    "dag-5-reads-selects": {
+      "base": 5.0,
+      "after": 5.0,
+      "ratio": 1.0,
+      "min": 1.0,
+      "max": 1.0,
+      "higher": 0
+    },
+    "mask-32-lines-nonword-subs": {
+      "base": 384.0,
+      "after": 12.0,
+      "ratio": 0.03125,
+      "min": 0.03125,
+      "max": 0.03125,
+      "higher": 0
+    },
+    "mask-short-cpu-us": {
+      "base": 109.24674365234375,
+      "after": 42.8799072265625,
+      "ratio": 0.4560325303366414,
+      "min": 0.23557432748711976,
+      "max": 0.4839636806259991,
+      "higher": 0
+    },
+    "mask-nested-cpu-us": {
+      "base": 174.93233752441407,
+      "after": 96.86366357421875,
+      "ratio": 0.6078119423401627,
+      "min": 0.47961896932560544,
+      "max": 0.7541245191178416,
+      "higher": 0
+    },
+    "mask-distinct-key-cpu-us": {
+      "base": 9.968417846679689,
+      "after": 8.439045166015624,
+      "ratio": 0.868712703097686,
+      "min": 0.4769635744195728,
+      "max": 1.3405322243054472,
+      "higher": 2
+    }
+  }
+}

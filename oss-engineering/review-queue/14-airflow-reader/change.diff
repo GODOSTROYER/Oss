@@ -1,0 +1,124 @@
+diff --git a/task-sdk/src/airflow/sdk/execution_time/supervisor.py b/task-sdk/src/airflow/sdk/execution_time/supervisor.py
+index 10d7c67..d270e80 100644
+--- a/task-sdk/src/airflow/sdk/execution_time/supervisor.py
++++ b/task-sdk/src/airflow/sdk/execution_time/supervisor.py
+@@ -2941,16 +2941,23 @@ def make_buffered_socket_reader(
+ ):
+     buffer = bytearray(data)  # This will hold our accumulated binary data
+     read_buffer = bytearray(buffer_size)  # Temporary buffer for each read
++    search_from = 0
+ 
+     # We need to start up the generator to get it to the point it's at waiting on the yield
+     next(gen)
+ 
+     def process(buffer: bytearray) -> bytearray:
+-        # We could have read multiple lines in one go, yield them all
+-        while (newline_pos := buffer.find(b"\n")) != -1:
+-            line = buffer[: newline_pos + 1]
+-            gen.send(line)
+-            buffer = buffer[newline_pos + 1 :]  # Update the buffer with remaining data
++        nonlocal search_from
++        # Yield complete lines, copying the remaining tail only once per read.
++        start = 0
++        scan = search_from
++        while (newline_pos := buffer.find(b"\n", scan)) != -1:
++            gen.send(buffer[start : newline_pos + 1])
++            start = scan = newline_pos + 1
++        if start:
++            buffer = buffer[start:]
++        # The partial line has no newline. Only search newly appended bytes next time.
++        search_from = len(buffer)
+         return buffer
+ 
+     # Flush any complete lines that arrived before the selector was running.
+@@ -2958,7 +2965,7 @@ def make_buffered_socket_reader(
+         buffer = process(buffer)
+ 
+     def cb(sock: socket):
+-        nonlocal buffer, read_buffer
++        nonlocal buffer, read_buffer, search_from
+         # Read up to `buffer_size` bytes of data from the socket
+         n_received = sock.recv_into(read_buffer)
+ 
+@@ -2969,6 +2976,7 @@ def make_buffered_socket_reader(
+                     gen.send(buffer)
+                 # EOF can be seen again (e.g. by a select taken before the socket was drained).
+                 buffer = bytearray()
++                search_from = 0
+             return False
+ 
+         buffer.extend(read_buffer[:n_received])
+diff --git a/task-sdk/tests/task_sdk/execution_time/test_supervisor.py b/task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+index 68844ee..8bfbb0f 100644
+--- a/task-sdk/tests/task_sdk/execution_time/test_supervisor.py
++++ b/task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+@@ -32,6 +32,7 @@ import time
+ from contextlib import nullcontext
+ from dataclasses import dataclass, field
+ from datetime import UTC, datetime
++from io import BytesIO
+ from operator import attrgetter
+ from random import randint
+ from textwrap import dedent
+@@ -7194,6 +7195,61 @@ class TestMakeBufferedSocketReader:
+         finally:
+             r.close()
+ 
++    def test_fragmented_line_is_searched_once(self, monkeypatch):
++        searched = 0
++
++        class CountingBuffer(bytearray):
++            def find(self, sub, start=0, end=None):
++                nonlocal searched
++                # The only newline is the last byte, so every search reaches the end.
++                searched += len(self) - start
++                return super().find(sub, start, end)
++
++        monkeypatch.setattr(supervisor, "bytearray", CountingBuffer, raising=False)
++        received: list[bytes] = []
++        seed = b"prefix"
++        chunk_size = 64
++        payload = b"x" * (64 * 1024 - 1) + b"\n"
++        sock = MagicMock(spec=socket.socket, recv_into=BytesIO(payload).readinto)
++        cb, _ = make_buffered_socket_reader(
++            self._collecting_gen(received), data=seed, on_close=MagicMock(), buffer_size=chunk_size
++        )
++
++        for _ in range(0, len(payload), chunk_size):
++            assert cb(sock) is True
++        assert received == [seed + payload]
++        assert searched == len(seed) + len(payload)
++
++    def test_multiple_lines_and_tail_after_fragmented_read(self):
++        received: list[bytes] = []
++        sock = MagicMock(spec=socket.socket, recv_into=BytesIO(b"\nnext\nabc\n\ntail").readinto)
++        cb, _ = make_buffered_socket_reader(
++            self._collecting_gen(received), data=b"partial", on_close=MagicMock(), buffer_size=8
++        )
++
++        assert cb(sock) is True
++        assert received == [b"partial\n", b"next\n"]
++        with patch.object(sock, "recv_into", side_effect=BlockingIOError), pytest.raises(BlockingIOError):
++            cb(sock)
++        assert cb(sock) is True
++        assert received == [b"partial\n", b"next\n", b"abc\n", b"\n"]
++        assert cb(sock) is False
++        assert cb(sock) is False
++        assert received == [b"partial\n", b"next\n", b"abc\n", b"\n", b"tail"]
++
++    def test_consumer_stops_during_pre_seeding(self):
++        received: list[bytes] = []
++
++        def consume_one():
++            line = yield
++            received.append(bytes(line))
++
++        cb, _ = make_buffered_socket_reader(consume_one(), data=b"first\n", on_close=MagicMock())
++        assert received == [b"first\n"]
++        # The next read must stop even if no new newline has arrived.
++        sock = MagicMock(spec=socket.socket, recv_into=BytesIO(b"partial").readinto)
++        assert cb(sock) is False
++
+ 
+ class TestLengthPrefixedFrameReader:
+     def test_recovers_from_short_read_on_header(self):

@@ -1,0 +1,202 @@
+{
+  "rows": [
+    {
+      "base": {
+        "python-stream-row-us": 25.5795,
+        "tensorflow-stream-row-us": 11572.19525,
+        "tensorflow-tokens512-us": 11568.079,
+        "tensorflow-grid16x16-us": 7971.001,
+        "tensorflow-short4-us": 292.4245,
+        "tensorflow-ragged-us": 4667.76,
+        "tensorflow-mixed-us": 2681.2896666666666,
+        "tensorflow-strings-us": 7795.544
+      },
+      "after": {
+        "python-stream-row-us": 18.295,
+        "tensorflow-stream-row-us": 1636.5004166666668,
+        "tensorflow-tokens512-us": 461.4776,
+        "tensorflow-grid16x16-us": 345.3301818181818,
+        "tensorflow-short4-us": 165.2805,
+        "tensorflow-ragged-us": 3216.345,
+        "tensorflow-mixed-us": 3672.266,
+        "tensorflow-strings-us": 9961.348
+      }
+    },
+    {
+      "after": {
+        "python-stream-row-us": 29.52433333333333,
+        "tensorflow-stream-row-us": 592.8944166666666,
+        "tensorflow-tokens512-us": 380.643125,
+        "tensorflow-grid16x16-us": 304.4695,
+        "tensorflow-short4-us": 162.25451999999999,
+        "tensorflow-ragged-us": 3585.3935,
+        "tensorflow-mixed-us": 3002.4555,
+        "tensorflow-strings-us": 8781.956
+      },
+      "base": {
+        "python-stream-row-us": 29.2095,
+        "tensorflow-stream-row-us": 12498.327083333334,
+        "tensorflow-tokens512-us": 8336.194,
+        "tensorflow-grid16x16-us": 7313.474,
+        "tensorflow-short4-us": 379.4978823529412,
+        "tensorflow-ragged-us": 7070.922,
+        "tensorflow-mixed-us": 3094.8635,
+        "tensorflow-strings-us": 8599.766
+      }
+    },
+    {
+      "base": {
+        "python-stream-row-us": 21.30225,
+        "tensorflow-stream-row-us": 19103.408333333333,
+        "tensorflow-tokens512-us": 12082.238,
+        "tensorflow-grid16x16-us": 9191.751,
+        "tensorflow-short4-us": 276.2114285714286,
+        "tensorflow-ragged-us": 6417.14,
+        "tensorflow-mixed-us": 3863.0975,
+        "tensorflow-strings-us": 10566.919
+      },
+      "after": {
+        "python-stream-row-us": 24.644333333333332,
+        "tensorflow-stream-row-us": 635.7954166666666,
+        "tensorflow-tokens512-us": 421.3824285714286,
+        "tensorflow-grid16x16-us": 318.2181,
+        "tensorflow-short4-us": 182.3071875,
+        "tensorflow-ragged-us": 3611.633,
+        "tensorflow-mixed-us": 3157.931,
+        "tensorflow-strings-us": 9476.933
+      }
+    },
+    {
+      "after": {
+        "python-stream-row-us": 26.105416666666667,
+        "tensorflow-stream-row-us": 447.63325,
+        "tensorflow-tokens512-us": 308.376,
+        "tensorflow-grid16x16-us": 306.7680588235294,
+        "tensorflow-short4-us": 151.77303333333333,
+        "tensorflow-ragged-us": 3281.2515,
+        "tensorflow-mixed-us": 3191.854,
+        "tensorflow-strings-us": 7222.595
+      },
+      "base": {
+        "python-stream-row-us": 21.177833333333332,
+        "tensorflow-stream-row-us": 14899.413,
+        "tensorflow-tokens512-us": 21120.554,
+        "tensorflow-grid16x16-us": 8111.495,
+        "tensorflow-short4-us": 307.9521818181818,
+        "tensorflow-ragged-us": 11420.436,
+        "tensorflow-mixed-us": 3090.6455,
+        "tensorflow-strings-us": 10280.584
+      }
+    },
+    {
+      "base": {
+        "python-stream-row-us": 23.8245,
+        "tensorflow-stream-row-us": 13053.472583333334,
+        "tensorflow-tokens512-us": 11074.065,
+        "tensorflow-grid16x16-us": 6866.841,
+        "tensorflow-short4-us": 335.85405,
+        "tensorflow-ragged-us": 7735.833,
+        "tensorflow-mixed-us": 3008.036,
+        "tensorflow-strings-us": 10648.411
+      },
+      "after": {
+        "python-stream-row-us": 36.200916666666664,
+        "tensorflow-stream-row-us": 545.9159166666666,
+        "tensorflow-tokens512-us": 390.8254285714286,
+        "tensorflow-grid16x16-us": 315.5372727272727,
+        "tensorflow-short4-us": 179.29683333333335,
+        "tensorflow-ragged-us": 4495.243,
+        "tensorflow-mixed-us": 2954.346,
+        "tensorflow-strings-us": 7250.837
+      }
+    },
+    {
+      "after": {
+        "python-stream-row-us": 31.33516666666667,
+        "tensorflow-stream-row-us": 701.1381666666666,
+        "tensorflow-tokens512-us": 394.29471428571424,
+        "tensorflow-grid16x16-us": 352.53971428571424,
+        "tensorflow-short4-us": 127.71774074074075,
+        "tensorflow-ragged-us": 4733.196,
+        "tensorflow-mixed-us": 3061.1155,
+        "tensorflow-strings-us": 6772.594
+      },
+      "base": {
+        "python-stream-row-us": 25.122666666666667,
+        "tensorflow-stream-row-us": 11008.494166666665,
+        "tensorflow-tokens512-us": 8395.885,
+        "tensorflow-grid16x16-us": 7308.846,
+        "tensorflow-short4-us": 242.30236363636365,
+        "tensorflow-ragged-us": 7858.151,
+        "tensorflow-mixed-us": 3213.4345,
+        "tensorflow-strings-us": 10166.571
+      }
+    }
+  ],
+  "summary": {
+    "python-stream-row-us": {
+      "base": 24.473583333333334,
+      "after": 27.814875,
+      "ratio": 1.1947826050413333,
+      "min": 0.7152211732051057,
+      "max": 1.5194827453531727,
+      "higher": 5
+    },
+    "tensorflow-stream-row-us": {
+      "base": 12775.899833333333,
+      "after": 614.3449166666667,
+      "ratio": 0.04462970538217241,
+      "min": 0.030043683600152568,
+      "max": 0.1414165922119804,
+      "higher": 0
+    },
+    "tensorflow-tokens512-us": {
+      "base": 11321.072,
+      "after": 392.5600714285714,
+      "ratio": 0.03759214254763794,
+      "min": 0.01460075337038981,
+      "max": 0.046962853146001196,
+      "higher": 0
+    },
+    "tensorflow-grid16x16-us": {
+      "base": 7642.2375,
+      "after": 316.87768636363637,
+      "ratio": 0.04247731193952139,
+      "min": 0.034619965227517584,
+      "max": 0.04823466170797883,
+      "higher": 0
+    },
+    "tensorflow-short4-us": {
+      "base": 300.1883409090909,
+      "after": 163.76751,
+      "ratio": 0.5304770503899419,
+      "min": 0.4275505280661877,
+      "max": 0.6600276767796925,
+      "higher": 0
+    },
+    "tensorflow-ragged-us": {
+      "base": 7403.3775,
+      "after": 3598.51325,
+      "ratio": 0.5719519868151359,
+      "min": 0.2873140307427842,
+      "max": 0.6890553498894544,
+      "higher": 0
+    },
+    "tensorflow-mixed-us": {
+      "base": 3092.7545,
+      "after": 3109.52325,
+      "ratio": 0.9761463192958701,
+      "min": 0.8174608588056606,
+      "max": 1.3695894351337647,
+      "higher": 2
+    },
+    "tensorflow-strings-us": {
+      "base": 10223.5775,
+      "after": 8016.396500000001,
+      "ratio": 0.799698182530154,
+      "min": 0.6661630553703899,
+      "max": 1.2778258964351943,
+      "higher": 2
+    }
+  }
+}

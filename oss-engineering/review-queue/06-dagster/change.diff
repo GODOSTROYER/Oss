@@ -1,0 +1,182 @@
+diff --git a/python_modules/dagster/dagster/_core/definitions/freshness.py b/python_modules/dagster/dagster/_core/definitions/freshness.py
+index 8ed9316..d8ac2a9 100644
+--- a/python_modules/dagster/dagster/_core/definitions/freshness.py
++++ b/python_modules/dagster/dagster/_core/definitions/freshness.py
+@@ -13,7 +13,11 @@
+ from dagster._symbol_annotations.public import public
+ from dagster._time import datetime_from_timestamp, get_timezone
+ from dagster._utils import check
+-from dagster._utils.schedules import get_smallest_cron_interval, is_valid_cron_string
++from dagster._utils.schedules import (
++    get_cron_interval_lower_bound_utc,
++    get_smallest_cron_interval,
++    is_valid_cron_string,
++)
+ 
+ if TYPE_CHECKING:
+     from dagster._core.events.log import EventLogEntry
+@@ -206,11 +210,15 @@ def __new__(
+             actual_lower_bound_delta >= timedelta(minutes=1),
+             f"lower_bound_delta must be greater than or equal to 1 minute, was {actual_lower_bound_delta.total_seconds()} seconds",
+         )
+-        smallest_cron_interval = get_smallest_cron_interval(deadline_cron)
+-        check.invariant(
+-            actual_lower_bound_delta <= smallest_cron_interval,
+-            f"lower_bound_delta must be less than or equal to the smallest cron interval of ({smallest_cron_interval.total_seconds()} seconds for deadline_cron {deadline_cron}). Provided lower_bound_delta is {actual_lower_bound_delta.total_seconds()} seconds",
+-        )
++        # This also runs on every workspace refresh. Only sample ticks when the UTC
++        # lower bound cannot establish that the policy fits between deadlines.
++        interval_lower_bound = get_cron_interval_lower_bound_utc(deadline_cron)
++        if interval_lower_bound is None or actual_lower_bound_delta > interval_lower_bound:
++            smallest_cron_interval = get_smallest_cron_interval(deadline_cron)
++            check.invariant(
++                actual_lower_bound_delta <= smallest_cron_interval,
++                f"lower_bound_delta must be less than or equal to the smallest cron interval of ({smallest_cron_interval.total_seconds()} seconds for deadline_cron {deadline_cron}). Provided lower_bound_delta is {actual_lower_bound_delta.total_seconds()} seconds",
++            )
+ 
+         try:
+             get_timezone(timezone)
+diff --git a/python_modules/dagster/dagster/_utils/schedules.py b/python_modules/dagster/dagster/_utils/schedules.py
+index 237c25b..086cac2 100644
+--- a/python_modules/dagster/dagster/_utils/schedules.py
++++ b/python_modules/dagster/dagster/_utils/schedules.py
+@@ -4,6 +4,7 @@
+ import math
+ import re
+ from collections.abc import Iterator, Sequence
++from itertools import pairwise
+ from typing import TYPE_CHECKING
+ 
+ import dagster._check as check
+@@ -916,6 +917,36 @@ def get_next_cron_tick(
+     return next(cron_iter)
+ 
+ 
++def get_cron_interval_lower_bound_utc(cron_string: str) -> datetime.timedelta | None:
++    """Bound the gap between ticks of a valid five-field cron in UTC without sampling."""
++    # Random fields can expand differently when the iterator is created.
++    if any(field.lower().startswith("r") for field in cron_string.split()):
++        return None
++
++    parts, nth_weekday_of_month, *_ = CroniterShim.expand(cron_string)
++    minutes, hours, days, months, _ = parts
++    # Leave special forms and potentially impossible dates to the iterator.
++    if (
++        nth_weekday_of_month
++        or months != ["*"]
++        or any(field != ["*"] and not all(isinstance(n, int) for n in field) for field in parts)
++        or (days != ["*"] and days[-1] > MAX_DAY_OF_MONTH_WITH_GUARANTEED_MONTHLY_INTERVAL)
++    ):
++        return None
++
++    # Pretend every day is active. Removing days can only increase the minimum gap.
++    # Croniter expands each field into sorted, distinct values. Include the wrap from
++    # the last hour to the next day, then from the last minute to the next active hour.
++    gap = 1
++    for field, units in ((hours, 24), (minutes, 60)):
++        if field == ["*"]:
++            gap = 1
++        else:
++            next_start = field[0] + gap * units
++            gap = min(end - start for start, end in pairwise([*field, next_start]))
++    return datetime.timedelta(minutes=gap)
++
++
+ def get_smallest_cron_interval(
+     cron_string: str,
+     execution_timezone: str | None = None,
+diff --git a/python_modules/dagster/dagster_tests/freshness_tests/test_internal_freshness.py b/python_modules/dagster/dagster_tests/freshness_tests/test_internal_freshness.py
+index 3bd6f98..2b07893 100644
+--- a/python_modules/dagster/dagster_tests/freshness_tests/test_internal_freshness.py
++++ b/python_modules/dagster/dagster_tests/freshness_tests/test_internal_freshness.py
+@@ -1,4 +1,5 @@
+ from datetime import timedelta
++from unittest.mock import patch
+ 
+ import dagster as dg
+ import pytest
+@@ -11,6 +12,8 @@
+     FreshnessPolicy,
+     TimeWindowFreshnessPolicy,
+ )
++from dagster._record import copy, replace
++from dagster._utils import schedules
+ from dagster_shared.serdes.utils import SerializableTimeDelta
+ 
+ from dagster_tests.core_tests.host_representation_tests.test_external_data import (
+@@ -336,6 +339,75 @@ def test_cron_freshness_policy_serdes(self) -> None:
+         assert deserialized.lower_bound_delta == timedelta(hours=1)
+         assert deserialized.timezone == "America/New_York"
+ 
++    @pytest.mark.parametrize(
++        "deadline_cron, interval",
++        [
++            ("0 10 * * *", timedelta(days=1)),
++            ("0 6,12 * * *", timedelta(hours=6)),
++            ("* * * * *", timedelta(minutes=1)),
++            ("*/15 7-18 * * 1-5", timedelta(minutes=15)),
++            ("*/7 * * * *", timedelta(minutes=4)),  # :56 to :00
++            ("0,59 0,23 * * *", timedelta(minutes=1)),  # 23:59 to midnight
++        ],
++    )
++    def test_cron_policy_interval_without_sampling(
++        self, deadline_cron: str, interval: timedelta
++    ) -> None:
++        with patch.object(
++            schedules,
++            "schedule_execution_time_iterator",
++            wraps=schedules.schedule_execution_time_iterator,
++        ) as iterator:
++            policy = FreshnessPolicy.cron(deadline_cron=deadline_cron, lower_bound_delta=interval)
++            assert dg.deserialize_value(dg.serialize_value(policy)) == policy
++            iterator.assert_not_called()
++
++        with pytest.raises(CheckError, match="smallest cron interval"):
++            FreshnessPolicy.cron(
++                deadline_cron=deadline_cron, lower_bound_delta=interval + timedelta(seconds=1)
++            )
++
++    def test_cron_policy_with_weekly_interval(self) -> None:
++        policy = FreshnessPolicy.cron(
++            deadline_cron="0 10 * * 1", lower_bound_delta=timedelta(days=7)
++        )
++        assert dg.deserialize_value(dg.serialize_value(policy)) == policy
++
++    def test_cron_policy_with_unreachable_date(self) -> None:
++        # April 31 passes the cron syntax check but has no matching ticks.
++        with pytest.raises(ValueError, match="failed to find"):
++            FreshnessPolicy.cron(deadline_cron="0 12 31 4 *", lower_bound_delta=timedelta(hours=1))
++
++    def test_copy_cron_policy_validates_new_schedule(self) -> None:
++        policy = FreshnessPolicy.cron(
++            deadline_cron="0 10 * * *", lower_bound_delta=timedelta(hours=2)
++        )
++        with pytest.raises(CheckError, match="smallest cron interval"):
++            copy(policy, deadline_cron="0 * * * *")
++
++    @pytest.mark.parametrize(
++        "overrides, message",
++        [
++            ({"deadline_cron": "invalid"}, "Invalid cron string"),
++            ({"timezone": "Invalid/Timezone"}, "Invalid IANA timezone"),
++            ({"deadline_cron": "0 * * * *"}, "smallest cron interval"),
++            (
++                {"serializable_lower_bound_delta": SerializableTimeDelta(0, 59, 0)},
++                "greater than or equal to 1 minute",
++            ),
++        ],
++    )
++    def test_deserialize_invalid_cron_policy(
++        self, overrides: dict[str, object], message: str
++    ) -> None:
++        policy = FreshnessPolicy.cron(
++            deadline_cron="0 10 * * *", lower_bound_delta=timedelta(hours=2)
++        )
++        # Bypass the constructor to simulate invalid data in a stored policy.
++        serialized = dg.serialize_value(replace(policy, **overrides))
++        with pytest.raises(CheckError, match=message):
++            dg.deserialize_value(serialized)
++
+     def test_cron_freshness_policy_apply_to_asset(self) -> None:
+         @asset(
+             freshness_policy=FreshnessPolicy.cron(

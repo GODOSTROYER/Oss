@@ -1,0 +1,282 @@
+{
+  "rows": [
+    {
+      "base": {
+        "window-create-us": 1.7541807228915662,
+        "window-load-us": 37.25774,
+        "repo6-window-load-us": 690.603,
+        "weekly-load-us": 14884.949,
+        "daily-create-us": 4920.266,
+        "daily-load-us": 5613.49,
+        "repo6-daily-same-load-us": 34061.051,
+        "repo6-daily-distinct-load-us": 36814.575,
+        "twice-daily-create-us": 98147.965,
+        "twice-daily-load-us": 102302.654,
+        "repo6-twice-daily-same-load-us": 684613.832,
+        "repo6-twice-daily-distinct-load-us": 713530.443
+      },
+      "after": {
+        "window-create-us": 3.5220394736842104,
+        "window-load-us": 46.36116,
+        "repo6-window-load-us": 861.4616666666667,
+        "weekly-load-us": 32459.085,
+        "daily-create-us": 28.570615384615383,
+        "daily-load-us": 88.60423529411764,
+        "repo6-daily-same-load-us": 4030.4395,
+        "repo6-daily-distinct-load-us": 9878.2,
+        "twice-daily-create-us": 10.594042553191489,
+        "twice-daily-load-us": 91.40025,
+        "repo6-twice-daily-same-load-us": 2382.6313333333333,
+        "repo6-twice-daily-distinct-load-us": 1641.164
+      }
+    },
+    {
+      "after": {
+        "window-create-us": 3.217582677165354,
+        "window-load-us": 42.551116666666665,
+        "repo6-window-load-us": 662.2415,
+        "weekly-load-us": 14499.903,
+        "daily-create-us": 16.90213953488372,
+        "daily-load-us": 68.32871428571428,
+        "repo6-daily-same-load-us": 1151.56,
+        "repo6-daily-distinct-load-us": 913.956,
+        "twice-daily-create-us": 15.076242774566474,
+        "twice-daily-load-us": 69.75183870967741,
+        "repo6-twice-daily-same-load-us": 850.0095,
+        "repo6-twice-daily-distinct-load-us": 846.617
+      },
+      "base": {
+        "window-create-us": 3.4332802197802197,
+        "window-load-us": 46.72179411764706,
+        "repo6-window-load-us": 664.766,
+        "weekly-load-us": 55392.439,
+        "daily-create-us": 6659.744,
+        "daily-load-us": 6326.171,
+        "repo6-daily-same-load-us": 54933.889,
+        "repo6-daily-distinct-load-us": 67068.825,
+        "twice-daily-create-us": 96833.63,
+        "twice-daily-load-us": 159905.681,
+        "repo6-twice-daily-same-load-us": 867265.098,
+        "repo6-twice-daily-distinct-load-us": 648967.67
+      }
+    },
+    {
+      "base": {
+        "window-create-us": 1.6052885572139304,
+        "window-load-us": 23.224212765957446,
+        "repo6-window-load-us": 349.56685714285715,
+        "weekly-load-us": 10633.753,
+        "daily-create-us": 3611.513,
+        "daily-load-us": 4368.717,
+        "repo6-daily-same-load-us": 34545.778,
+        "repo6-daily-distinct-load-us": 36666.937,
+        "twice-daily-create-us": 93439.812,
+        "twice-daily-load-us": 151191.245,
+        "repo6-twice-daily-same-load-us": 759447.222,
+        "repo6-twice-daily-distinct-load-us": 749039.013
+      },
+      "after": {
+        "window-create-us": 3.656761006289308,
+        "window-load-us": 34.15981132075472,
+        "repo6-window-load-us": 604.61375,
+        "weekly-load-us": 15383.231,
+        "daily-create-us": 18.593653846153845,
+        "daily-load-us": 61.43636111111111,
+        "repo6-daily-same-load-us": 771.9085,
+        "repo6-daily-distinct-load-us": 864.6595,
+        "twice-daily-create-us": 18.71483962264151,
+        "twice-daily-load-us": 60.32368421052632,
+        "repo6-twice-daily-same-load-us": 790.1086666666666,
+        "repo6-twice-daily-distinct-load-us": 848.18325
+      }
+    },
+    {
+      "after": {
+        "window-create-us": 1.7906822916666667,
+        "window-load-us": 44.32606666666667,
+        "repo6-window-load-us": 550.9947,
+        "weekly-load-us": 11958.316,
+        "daily-create-us": 22.099837662337663,
+        "daily-load-us": 112.40744827586207,
+        "repo6-daily-same-load-us": 1015.09525,
+        "repo6-daily-distinct-load-us": 815.8932,
+        "twice-daily-create-us": 16.271038095238094,
+        "twice-daily-load-us": 60.98795454545454,
+        "repo6-twice-daily-same-load-us": 820.93525,
+        "repo6-twice-daily-distinct-load-us": 848.47425
+      },
+      "base": {
+        "window-create-us": 3.0594895104895103,
+        "window-load-us": 44.16264,
+        "repo6-window-load-us": 1260.1265,
+        "weekly-load-us": 14434.87,
+        "daily-create-us": 5372.36,
+        "daily-load-us": 6550.53,
+        "repo6-daily-same-load-us": 42349.546,
+        "repo6-daily-distinct-load-us": 26608.208,
+        "twice-daily-create-us": 102665.237,
+        "twice-daily-load-us": 113610.597,
+        "repo6-twice-daily-same-load-us": 640191.547,
+        "repo6-twice-daily-distinct-load-us": 652972.554
+      }
+    },
+    {
+      "base": {
+        "window-create-us": 3.7975724137931035,
+        "window-load-us": 36.65172131147541,
+        "repo6-window-load-us": 647.9252,
+        "weekly-load-us": 14968.547,
+        "daily-create-us": 7392.7,
+        "daily-load-us": 12701.123,
+        "repo6-daily-same-load-us": 59962.168,
+        "repo6-daily-distinct-load-us": 39929.95,
+        "twice-daily-create-us": 94994.946,
+        "twice-daily-load-us": 113500.035,
+        "repo6-twice-daily-same-load-us": 646524.776,
+        "repo6-twice-daily-distinct-load-us": 649597.004
+      },
+      "after": {
+        "window-create-us": 2.7476285714285713,
+        "window-load-us": 24.056929292929293,
+        "repo6-window-load-us": 510.1022,
+        "weekly-load-us": 15175.923,
+        "daily-create-us": 16.78541975308642,
+        "daily-load-us": 77.37946666666667,
+        "repo6-daily-same-load-us": 726.29,
+        "repo6-daily-distinct-load-us": 828.5028,
+        "twice-daily-create-us": 15.667773913043478,
+        "twice-daily-load-us": 77.35957142857143,
+        "repo6-twice-daily-same-load-us": 828.3465,
+        "repo6-twice-daily-distinct-load-us": 834.5113333333334
+      }
+    },
+    {
+      "after": {
+        "window-create-us": 3.5584504504504504,
+        "window-load-us": 33.68039705882353,
+        "repo6-window-load-us": 539.8713333333334,
+        "weekly-load-us": 11447.712,
+        "daily-create-us": 13.563356060606061,
+        "daily-load-us": 73.97197222222222,
+        "repo6-daily-same-load-us": 822.125,
+        "repo6-daily-distinct-load-us": 989.50475,
+        "twice-daily-create-us": 18.8237,
+        "twice-daily-load-us": 71.02072972972972,
+        "repo6-twice-daily-same-load-us": 1185.3363333333334,
+        "repo6-twice-daily-distinct-load-us": 1113.2886666666666
+      },
+      "base": {
+        "window-create-us": 3.6189856115107912,
+        "window-load-us": 39.144740740740744,
+        "repo6-window-load-us": 595.7664,
+        "weekly-load-us": 14663.166,
+        "daily-create-us": 5444.685,
+        "daily-load-us": 9497.2,
+        "repo6-daily-same-load-us": 51927.915,
+        "repo6-daily-distinct-load-us": 38384.324,
+        "twice-daily-create-us": 137756.114,
+        "twice-daily-load-us": 94592.38,
+        "repo6-twice-daily-same-load-us": 950326.125,
+        "repo6-twice-daily-distinct-load-us": 819002.612
+      }
+    }
+  ],
+  "summary": {
+    "window-create-us": {
+      "base": 3.246384865134865,
+      "after": 3.3698110754247823,
+      "ratio": 0.9602236968502529,
+      "min": 0.5852879330121195,
+      "max": 2.277946223348047,
+      "higher": 2
+    },
+    "window-load-us": {
+      "base": 38.20124037037037,
+      "after": 38.35546399371069,
+      "ratio": 0.9572171772644892,
+      "min": 0.656365606637886,
+      "max": 1.4708705808459914,
+      "higher": 3
+    },
+    "repo6-window-load-us": {
+      "base": 656.3456,
+      "after": 577.804225,
+      "ratio": 0.951190990814379,
+      "min": 0.43725348209088527,
+      "max": 1.7296083357036136,
+      "higher": 2
+    },
+    "weekly-load-us": {
+      "base": 14774.057499999999,
+      "after": 14837.913,
+      "ratio": 0.921143327804607,
+      "min": 0.2617668270573896,
+      "max": 2.1806648447367873,
+      "higher": 3
+    },
+    "daily-create-us": {
+      "base": 5408.5225,
+      "after": 17.747896690518782,
+      "ratio": 0.0033257872524484772,
+      "min": 0.0022705398234861983,
+      "max": 0.005806721706634435,
+      "higher": 0
+    },
+    "daily-load-us": {
+      "base": 6438.3505000000005,
+      "after": 75.67571944444444,
+      "ratio": 0.012431875855730908,
+      "min": 0.006092332675360019,
+      "max": 0.017160053961414127,
+      "higher": 0
+    },
+    "repo6-daily-same-load-us": {
+      "base": 47138.730500000005,
+      "after": 918.6101249999999,
+      "ratio": 0.02165358127800048,
+      "min": 0.01211247064982707,
+      "max": 0.1183298630450364,
+      "higher": 0
+    },
+    "repo6-daily-distinct-load-us": {
+      "base": 37599.4495,
+      "after": 889.3077499999999,
+      "ratio": 0.024680162710779028,
+      "min": 0.013627136005439189,
+      "max": 0.26832307584699816,
+      "higher": 0
+    },
+    "twice-daily-create-us": {
+      "base": 97490.7975,
+      "after": 15.969406004140787,
+      "ratio": 0.0001570892818702754,
+      "min": 0.00010793950290453286,
+      "max": 0.0002002876420881659,
+      "higher": 0
+    },
+    "twice-daily-load-us": {
+      "base": 113555.31599999999,
+      "after": 70.38628421970357,
+      "ratio": 0.0006091988189883696,
+      "min": 0.0003989892682643517,
+      "max": 0.0008934299006553633,
+      "higher": 0
+    },
+    "repo6-twice-daily-same-load-us": {
+      "base": 722030.527,
+      "after": 839.178,
+      "ratio": 0.0012642617972552896,
+      "min": 0.0009801034331488802,
+      "max": 0.0034802559077324238,
+      "higher": 0
+    },
+    "repo6-twice-daily-distinct-load-us": {
+      "base": 683251.4985,
+      "after": 848.32875,
+      "ratio": 0.0013019811088755768,
+      "min": 0.0011323619134374781,
+      "max": 0.0023000616387155327,
+      "higher": 0
+    }
+  }
+}

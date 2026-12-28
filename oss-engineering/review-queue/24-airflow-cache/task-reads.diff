@@ -1,0 +1,337 @@
+diff --git a/airflow-core/src/airflow/api_fastapi/common/dagbag.py b/airflow-core/src/airflow/api_fastapi/common/dagbag.py
+index b96e6f6..7e288bc 100644
+--- a/airflow-core/src/airflow/api_fastapi/common/dagbag.py
++++ b/airflow-core/src/airflow/api_fastapi/common/dagbag.py
+@@ -58,9 +58,9 @@ def dag_bag_from_app(request: Request) -> DBDagBag:
+ 
+ 
+ def get_latest_version_of_dag(
+-    dag_bag: DBDagBag, dag_id: str, session: Session, include_reason: bool = False
++    dag_bag: DBDagBag, dag_id: str, session: Session, include_reason: bool = False, *, read_only: bool = False
+ ) -> SerializedDAG:
+-    dag = dag_bag.get_latest_version_of_dag(dag_id, session=session)
++    dag = dag_bag.get_latest_version_of_dag(dag_id, session=session, read_only=read_only)
+     if not dag:
+         if include_reason:
+             raise HTTPException(
+diff --git a/airflow-core/src/airflow/api_fastapi/core_api/datamodels/tasks.py b/airflow-core/src/airflow/api_fastapi/core_api/datamodels/tasks.py
+index 777f97f..987570d 100644
+--- a/airflow-core/src/airflow/api_fastapi/core_api/datamodels/tasks.py
++++ b/airflow-core/src/airflow/api_fastapi/core_api/datamodels/tasks.py
+@@ -17,6 +17,7 @@
+ 
+ from __future__ import annotations
+ 
++import copy
+ import inspect
+ from collections import abc
+ from datetime import datetime
+@@ -85,6 +86,8 @@ class TaskResponse(BaseModel):
+     @model_validator(mode="before")
+     @classmethod
+     def validate_model(cls, task: Any) -> Any:
++        # Response-only fields must not be written onto a shared Dag's task.
++        task = copy.copy(task)
+         task.__dict__.update({"class_ref": _get_class_ref(task), "is_mapped": task.is_mapped})
+         return task
+ 
+@@ -108,7 +111,8 @@ class TaskResponse(BaseModel):
+         """Convert params attribute to dict representation."""
+         if params is None:
+             return None
+-        return {k: v.dump() for k, v in params.items()}
++        # SerializedParam.dump() can retain nested values and schema dictionaries from the Dag.
++        return copy.deepcopy({k: v.dump() for k, v in params.items()})
+ 
+     # Mypy issue https://github.com/python/mypy/issues/1362
+     @computed_field  # type: ignore[prop-decorator]
+diff --git a/airflow-core/src/airflow/api_fastapi/core_api/routes/public/tasks.py b/airflow-core/src/airflow/api_fastapi/core_api/routes/public/tasks.py
+index 753b8cb..7c12bc5 100644
+--- a/airflow-core/src/airflow/api_fastapi/core_api/routes/public/tasks.py
++++ b/airflow-core/src/airflow/api_fastapi/core_api/routes/public/tasks.py
+@@ -74,7 +74,7 @@ def get_tasks(
+     order_by: str = "task_id",
+ ) -> TaskCollectionResponse:
+     """Get tasks for Dag."""
+-    dag = get_latest_version_of_dag(dag_bag, dag_id, session)
++    dag = get_latest_version_of_dag(dag_bag, dag_id, session, read_only=True)
+     lstripped_order_by = order_by.lstrip("-")
+     if lstripped_order_by not in _SORTABLE_TASK_FIELDS:
+         raise HTTPException(
+@@ -118,7 +118,7 @@ def get_task(
+     version of the Dag does not exist.
+     """
+     if version_number is None:
+-        dag = get_latest_version_of_dag(dag_bag, dag_id, session)
++        dag = get_latest_version_of_dag(dag_bag, dag_id, session, read_only=True)
+     else:
+         dag_version = DagVersion.get_version(dag_id, version_number, session=session)
+         versioned_dag = None if dag_version is None else dag_bag.get_dag(dag_version.id, session=session)
+@@ -132,4 +132,4 @@ def get_task(
+         task = dag.get_task(task_id=task_id)
+     except TaskNotFound:
+         raise HTTPException(status.HTTP_404_NOT_FOUND, f"Task with id {task_id} was not found")
+-    return cast("TaskResponse", task)
++    return TaskResponse.model_validate(task)
+diff --git a/airflow-core/src/airflow/models/dagbag.py b/airflow-core/src/airflow/models/dagbag.py
+index 7fb5c5b..ff5c560 100644
+--- a/airflow-core/src/airflow/models/dagbag.py
++++ b/airflow-core/src/airflow/models/dagbag.py
+@@ -37,6 +37,7 @@ from airflow.models.dag_version import DagVersion
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Generator
++    from datetime import datetime
+ 
+     from sqlalchemy.orm import Session
+ 
+@@ -54,6 +55,7 @@ class _CacheEntry(NamedTuple):
+     # DB. Entries validated within [core] min_serialized_dag_update_interval are served without a
+     # DB round-trip, so a version rewritten in place is served stale for at most that interval.
+     last_validated: float
++    last_updated: datetime | None = None
+ 
+ 
+ class DBDagBag:
+@@ -73,7 +75,9 @@ class DBDagBag:
+         :param load_op_links: Should the extra operator link be loaded when de-serializing the DAG?
+         """
+         self.load_op_links = load_op_links
+-        self._dags: MutableMapping[UUID | str, _CacheEntry] = {}
++        # Read-only latest lookups share the eviction budget, but never an object returned to
++        # version-based callers, which may have mutated it.
++        self._dags: MutableMapping[UUID | str | tuple[str, bool], _CacheEntry] = {}
+         self._revalidation_interval = conf.getint("core", "min_serialized_dag_update_interval")
+         self._lock: RLock | nullcontext = nullcontext()
+ 
+@@ -89,14 +93,20 @@ class DBDagBag:
+     def _on_cache_size(self, *, rate: float = 1.0) -> None:
+         """Handle a change in the Dag cache size."""
+ 
+-    def _read_dag(self, serdag: SerializedDagModel) -> SerializedDAG | None:
++    def _read_dag(self, serdag: SerializedDagModel, *, read_only: bool = False) -> SerializedDAG | None:
+         """Read and cache a SerializedDAG (with its ``dag_hash`` for staleness detection)."""
+         serdag.load_op_links = self.load_op_links
+         dag = serdag.dag
+         if not dag:
+             return None
++        key = (serdag.dag_id, serdag.load_op_links) if read_only else serdag.dag_version_id
++        entry = _CacheEntry(dag, serdag.dag_hash, time.monotonic(), serdag.last_updated)
+         with self._lock:
+-            self._dags[serdag.dag_version_id] = _CacheEntry(dag, serdag.dag_hash, time.monotonic())
++            # An explicit version lookup must not serve an older copy after we observed a rewrite.
++            if read_only and (previous := self._dags.get(serdag.dag_version_id)) is not None:
++                if previous.dag_hash != entry.dag_hash or previous.last_updated != entry.last_updated:
++                    self._dags.pop(serdag.dag_version_id, None)
++            self._dags[key] = entry
+         self._on_cache_size(rate=0.1)
+         return dag
+ 
+@@ -237,13 +247,45 @@ class DBDagBag:
+             if dag := sdm.dag:
+                 yield dag
+ 
+-    def get_latest_version_of_dag(self, dag_id: str, *, session: Session) -> SerializedDAG | None:
+-        """Get the latest version of a dag by its id."""
++    def get_latest_version_of_dag(
++        self, dag_id: str, *, session: Session, read_only: bool = False
++    ) -> SerializedDAG | None:
++        """
++        Get the latest version of a Dag by its id.
++
++        :param read_only: Allow reuse of a shared Dag. Callers must not modify it or its tasks.
++        """
+         from airflow.models.serialized_dag import SerializedDagModel
+ 
+-        if not (serdag := SerializedDagModel.get(dag_id, session=session)):
++        if not read_only:
++            if not (serdag := SerializedDagModel.get(dag_id, session=session)):
++                return None
++            return self._read_dag(serdag)
++
++        stmt = SerializedDagModel.latest_item_select_object(dag_id)
++        with self._lock:
++            cached = self._dags.get((dag_id, self.load_op_links))
++        if cached is not None:
++            # Always check the latest row, even within the version cache's revalidation
++            # window. A bundle move can rewrite fileloc in place without changing dag_hash.
++            metadata = stmt.with_only_columns(
++                SerializedDagModel.dag_version_id,
++                SerializedDagModel.dag_hash,
++                SerializedDagModel.last_updated,
++            )
++            latest = session.execute(metadata).one_or_none()
++            if latest is None:
++                return None
++            if latest == (cached.dag.dag_version_id, cached.dag_hash, cached.last_updated):
++                self._on_cache_hit()
++                return cached.dag
++
++        # Use a separate ORM identity. A model already held by the caller can retain decoded
++        # data from before an in-place update, even after its mapped columns are refreshed.
++        if not (serdag := session.scalar(stmt.execution_options(identity_token=object()))):
+             return None
+-        return self._read_dag(serdag)
++        self._on_cache_miss()
++        return self._read_dag(serdag, read_only=True)
+ 
+ 
+ class CachedDBDagBag(DBDagBag):
+diff --git a/airflow-core/tests/unit/api_fastapi/core_api/routes/public/test_tasks.py b/airflow-core/tests/unit/api_fastapi/core_api/routes/public/test_tasks.py
+index 3ba371c..2e49c6f 100644
+--- a/airflow-core/tests/unit/api_fastapi/core_api/routes/public/test_tasks.py
++++ b/airflow-core/tests/unit/api_fastapi/core_api/routes/public/test_tasks.py
+@@ -17,15 +17,18 @@
+ from __future__ import annotations
+ 
+ from datetime import datetime
++from unittest.mock import patch
+ 
+ import pytest
+ 
+ from airflow.api_fastapi.common.dagbag import dag_bag_from_app
++from airflow.api_fastapi.core_api.routes.public.tasks import get_task
+ from airflow.models.dag_version import DagVersion
+ from airflow.models.dagbag import DBDagBag
+ from airflow.providers.standard.operators.empty import EmptyOperator
+ from airflow.sdk import DAG
+ from airflow.sdk.definitions._internal.expandinput import EXPAND_INPUT_EMPTY
++from airflow.serialization.serialized_objects import DagSerialization
+ 
+ from tests_common.test_utils.asserts import assert_queries_count
+ from tests_common.test_utils.dag import sync_dag_to_db, sync_dags_to_db
+@@ -89,6 +92,24 @@ class TestTaskEndpoint:
+ 
+ 
+ class TestGetTask(TestTaskEndpoint):
++    @patch.object(DagSerialization, "from_dict", autospec=True, side_effect=DagSerialization.from_dict)
++    def test_task_endpoints_reuse_the_latest_dag_without_mutating_it(self, deserialize, test_client, session):
++        bag = DBDagBag()
++        test_client.app.dependency_overrides[dag_bag_from_app] = lambda: bag
++        url = f"{self.api_prefix}/{self.dag_id}/tasks"
++        tasks = test_client.get(url)
++        task = test_client.get(f"{url}/{self.task_id}")
++
++        assert tasks.status_code == task.status_code == 200
++        assert tasks.json()["tasks"][0] == task.json()
++        deserialize.assert_called_once()
++        response = get_task(self.dag_id, self.task_id, session=session, dag_bag=bag)
++        response.params["foo"]["schema"]["title"] = "request-specific"
++        dag = bag.get_latest_version_of_dag(self.dag_id, session=session, read_only=True)
++        cached_task = dag.get_task(self.task_id)
++        assert "class_ref" not in vars(cached_task)
++        assert cached_task.params.get_param("foo").schema == {}
++
+     def test_should_respond_200(self, test_client):
+         expected = {
+             "class_ref": {
+diff --git a/airflow-core/tests/unit/models/test_dagbag.py b/airflow-core/tests/unit/models/test_dagbag.py
+index e0e7aa6..4227dc9 100644
+--- a/airflow-core/tests/unit/models/test_dagbag.py
++++ b/airflow-core/tests/unit/models/test_dagbag.py
+@@ -20,7 +20,9 @@ import math
+ import re
+ import time
+ from concurrent.futures import ThreadPoolExecutor
++from datetime import UTC, datetime
+ from unittest.mock import MagicMock, patch
++from uuid import uuid4
+ 
+ import pytest
+ import time_machine
+@@ -39,6 +41,7 @@ from airflow.utils.session import create_session
+ 
+ from tests_common.test_utils import db
+ from tests_common.test_utils.config import conf_vars
++from tests_common.test_utils.dag import sync_dag_to_db
+ 
+ pytestmark = pytest.mark.db_test
+ 
+@@ -206,6 +209,87 @@ class TestDBDagBag:
+ 
+         assert result is None
+ 
++    @pytest.mark.parametrize("change", ["dag_version_id", "dag_hash", "last_updated", "deleted"])
++    def test_read_only_latest_validates_every_lookup(self, change):
++        with DAG("latest", schedule=None) as dag:
++            EmptyOperator(task_id="a")
++        row = SerializedDagModel(LazyDeserializedDAG.from_dag(dag))
++        row.dag_version_id = uuid4()
++        row.last_updated = datetime(2025, 1, 1, tzinfo=UTC)
++        self.session.scalar.return_value = row
++        bag = self.db_dag_bag
++        first = bag.get_latest_version_of_dag(dag.dag_id, session=self.session, read_only=True)
++
++        # Change one field at a time. In particular a bundle move can preserve both version and hash.
++        if change == "dag_version_id":
++            row.dag_version_id = uuid4()
++        elif change == "dag_hash":
++            row.dag_hash = "different"
++        elif change == "last_updated":
++            row.last_updated = datetime(2025, 1, 2, tzinfo=UTC)
++        latest = None if change == "deleted" else (row.dag_version_id, row.dag_hash, row.last_updated)
++        self.session.execute.return_value.one_or_none.return_value = latest
++
++        result = bag.get_latest_version_of_dag(dag.dag_id, session=self.session, read_only=True)
++        if change == "deleted":
++            assert result is None
++        else:
++            assert result is not first
++            assert result.dag_version_id == row.dag_version_id
++            assert bag.get_latest_version_of_dag(dag.dag_id, session=self.session, read_only=True) is result
++
++    def test_read_only_latest_isolated_from_writable_dags_and_link_settings(self):
++        with DAG("latest", schedule=None) as dag:
++            EmptyOperator(task_id="a", owner="original")
++        row = SerializedDagModel(LazyDeserializedDAG.from_dag(dag))
++        row.dag_version_id = uuid4()
++        self.session.scalar.return_value = row
++        self.session.execute.return_value.one_or_none.return_value = (
++            row.dag_version_id,
++            row.dag_hash,
++            row.last_updated,
++        )
++        bag = _stub_dag_bag(cache_size=3)
++        writable = bag.get_latest_version_of_dag(dag.dag_id, session=self.session)
++        writable.get_task("a").owner = "changed"
++        shared = bag.get_latest_version_of_dag(dag.dag_id, session=self.session, read_only=True)
++        assert shared.get_task("a").owner == "original"
++        assert bag.get_dag(row.dag_version_id, session=self.session) is writable
++        assert bag.get_latest_version_of_dag(dag.dag_id, session=self.session) is not shared
++        assert bag.get_latest_version_of_dag(dag.dag_id, session=self.session, read_only=True) is shared
++        metadata_query = self.session.execute.call_args.args[0]
++        assert set(metadata_query.selected_columns.keys()) == {"dag_version_id", "dag_hash", "last_updated"}
++
++        bag.load_op_links = False
++        assert bag.get_latest_version_of_dag(dag.dag_id, session=self.session, read_only=True) is not shared
++        assert row.load_op_links is False
++        assert bag.clear_cache() == 3
++        self.session.scalar.return_value = None
++        assert bag.get_latest_version_of_dag(dag.dag_id, session=self.session, read_only=True) is None
++
++    def test_read_only_latest_ignores_stale_decoded_data(self, session):
++        with DAG("retained", schedule=None) as dag:
++            EmptyOperator(task_id="a")
++        sync_dag_to_db(dag, session=session)
++        row = SerializedDagModel.get(dag.dag_id, session=session)
++        assert row.dag.task_ids == ["a"]
++        bag = self.db_dag_bag
++        first = bag.get_latest_version_of_dag(dag.dag_id, session=session, read_only=True)
++        assert bag.get_dag(first.dag_version_id, session=session).task_ids == ["a"]
++
++        with DAG(dag.dag_id, schedule=None) as updated:
++            EmptyOperator(task_id="b")
++        sync_dag_to_db(updated, session=session)
++        # SQLAlchemy refreshes mapped columns, but the model also caches the decoded data.
++        session.expire(row)
++        assert row.dag_version_id == first.dag_version_id
++        latest = bag.get_latest_version_of_dag(dag.dag_id, session=session, read_only=True)
++        assert latest.task_ids == ["b"]
++        assert bag.get_latest_version_of_dag(dag.dag_id, session=session, read_only=True) is latest
++        # An explicit version request with a fresh identity map must see the rewrite too.
++        session.expunge_all()
++        assert bag.get_dag(first.dag_version_id, session=session).task_ids == ["b"]
++
+     @pytest.mark.parametrize(
+         ("bundle_version", "created_dag_version_id", "expected_version_id"),
+         [

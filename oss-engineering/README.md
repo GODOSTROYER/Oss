@@ -1,7 +1,11 @@
 # oss-engineering
 
-Private working area for open-source performance-engineering research and contributions.
-Nothing in this directory is intended for any upstream repository.
+Research and preparation for open-source performance contributions. Start with
+[the current status](STATUS.md) and the [Arrow review package](pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md).
+
+GitHub reported this repository as public on 2026-12-27. Historical references to a
+private workspace describe the original plan. Keep personal information and credentials
+out of this tree. Only the selected diffs and reviewed submission text belong upstream.
 
 | Path | Contents |
 |---|---|
@@ -13,8 +17,8 @@ Nothing in this directory is intended for any upstream repository.
 | `repositories/` | Pinned upstream commits and how to re-create the clones (clones themselves live outside this repo) |
 | `investigations/` | Root-cause reports and reproduction scripts per contribution |
 | `benchmarks/` | Benchmark scripts, environment description, raw results for baseline and candidate |
-| `implementation/` | Patches (`git format-patch` output) against pinned upstream commits |
-| `reviews/` | Independent adversarial review reports and their resolution |
+| `implementation/` | Plain Git diffs against pinned upstream commits and application instructions |
+| `reviews/` | Adversarial review reports, verification records and resolutions |
 | `pull-requests/` | Draft PR descriptions and commit messages (not submitted unless stated) |
 | `learning/` | Technical briefings and maintainer Q&A preparation |
 | `portfolio/` | Evidence-based contribution record and profile drafts |

@@ -1,0 +1,48 @@
+--- a/harness/src/bin/mixed.rs
++++ b/harness/src/bin/mixed.rs
+@@ -12,6 +12,8 @@
+ const INPUTS: usize = 64;
+
+ fn input(shape: &str, salt: u64) -> ListViewArray {
++    let rotated = shape.starts_with("rotated-");
++    let shape = shape.strip_prefix("rotated-").unwrap_or(shape);
+     let mut lengths = vec![1; ROWS];
+     match shape {
+         "full" => {}
+@@ -40,7 +42,23 @@
+     } else {
+         Child::Int
+     };
+-    ListViewArray::from(list_salted(ROWS, |i| lengths[i], child, false, salt))
++    let view = ListViewArray::from(list_salted(ROWS, |i| lengths[i], child, false, salt));
++    if !rotated {
++        return view;
++    }
++    let mut offsets = view.value_offsets().to_vec();
++    let mut sizes = view.value_sizes().to_vec();
++    // Rotate a quarter of the leading rows to the end. Every child element
++    // is still referenced, but the extremes are now inside the row sequence.
++    offsets.rotate_left(ROWS / 4);
++    sizes.rotate_left(ROWS / 4);
++    ListViewArray::new(
++        view.value_field().clone(),
++        offsets.into(),
++        sizes.into(),
++        view.values().clone(),
++        None,
++    )
+ }
+
+ fn main() {
+--- a/mixed.py
++++ b/mixed.py
+@@ -15,7 +15,8 @@
+ from pathlib import Path
+
+ CASES = ("full", "empty", "alternating", "shuffled", "shuffled-sorted",
+-         "uniform", "alternating-limit1", "shuffled-limit1", "uniform-limit1")
++         "uniform", "alternating-limit1", "shuffled-limit1", "uniform-limit1",
++         "rotated-shuffled", "rotated-shuffled-limit1", "rotated-full", "rotated-uniform")
+ SIDES = ("base", "cand")
+ CALLS = 64
+

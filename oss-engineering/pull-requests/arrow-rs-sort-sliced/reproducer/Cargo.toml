@@ -7,4 +7,4 @@ publish = false
 [workspace]
 
 [dependencies]
-arrow = "60"
+arrow = "=60.2.0"

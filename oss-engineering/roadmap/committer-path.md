@@ -1,6 +1,6 @@
 # How people become committers in Arrow and DataFusion
 
-Written 2026-12-25 (UTC). Private planning document. Nothing described here has been posted, filed or submitted.
+Written 2026-12-25 (UTC). This is a plan. See the [contribution log](../portfolio/contribution-log.md) for actual upstream activity.
 
 **Committership is by invitation.** The Project Management Committee (PMC) discusses and votes in private. Nobody can promise it, buy it with a number of pull requests, or put a date on it. This document describes what invited people had done. It does not describe a way to be invited.
 
@@ -125,7 +125,7 @@ If the owner is not a student and wants GSoC, settle eligibility before any "Nex
 
 **Next week**
 1. Subscribe to the lists by email: `dev-subscribe@arrow.apache.org` and `dev-subscribe@datafusion.apache.org`.
-2. The arrow-rs 60.3.0 vote reaches 72 hours on 2026-12-25 at about 16:37 UTC. The next planned release is 61.0.0 in January 2027 (arrow-rs README).
+2. The [60.3.0 release](https://github.com/apache/arrow-rs/issues/12244) was published on December 26. The [61.0.0 tracker](https://github.com/apache/arrow-rs/issues/10527) was open on December 27 with a January 2027 target.
 3. The [DataFusion 56.1.0 RC1 vote](https://lists.apache.org/thread/nnnm7ft97tk5jd0fn7bws0skkmq754h2) opened 2026-12-24 08:04 UTC and runs at least 72 hours. If it is still open, it is a real chance to practise.
 4. Read the script first, then run it in a throw-away container or virtual machine. It imports signing keys, installs a Rust toolchain in a temporary folder and runs the full test suite.
    - arrow-rs: `./dev/release/verify-release-candidate.sh <version>`

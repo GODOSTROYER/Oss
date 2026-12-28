@@ -6,24 +6,15 @@ paired ratio, and a bootstrap 95% interval for the median ratio (10,000 resample
 rounds, fixed seed). With few rounds the interval is rough; it is there to show whether
 a small difference is distinguishable from round-to-round variation, not as a formal test.
 
-Usage: rounds.py <results dir>
+Usage: rounds.py <results directory or Criterion zip>
 """
-import json
-import os
 import random
 import statistics
 import sys
 
-res = sys.argv[1]
-data = {}
-for rnd in sorted(d for d in os.listdir(res) if d.startswith("round")):
-    for side in ("base", "cand"):
-        root = os.path.join(res, rnd, side)
-        for dp, _dn, fn in os.walk(root):
-            if "estimates.json" in fn:
-                name = os.path.relpath(dp, root)
-                est = json.load(open(os.path.join(dp, "estimates.json")))
-                data.setdefault(name, {}).setdefault(side, {})[rnd] = est["median"]["point_estimate"]
+from report_data import read_comparison
+
+data, _ = read_comparison(sys.argv[1])
 
 rng = random.Random(12345)
 for name in sorted(data):

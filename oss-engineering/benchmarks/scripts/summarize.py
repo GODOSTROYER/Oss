@@ -5,24 +5,15 @@ For each benchmark: per-round criterion median point estimates for baseline and
 candidate, the median across rounds, the min-max range across rounds, and the ratio
 candidate/baseline computed per round (paired) and summarised.
 
-Usage: summarize.py <results dir> [--md]
+Usage: summarize.py <results directory or Criterion zip> [--md]
 """
-import json
-import os
 import statistics
 import sys
 
-res = sys.argv[1]
+from report_data import read_comparison
+
+data, _ = read_comparison(sys.argv[1])
 md = "--md" in sys.argv
-data = {}
-for rnd in sorted(d for d in os.listdir(res) if d.startswith("round")):
-    for side in ("base", "cand"):
-        root = os.path.join(res, rnd, side)
-        for dp, _dn, fn in os.walk(root):
-            if "estimates.json" in fn:
-                name = os.path.relpath(dp, root)
-                est = json.load(open(os.path.join(dp, "estimates.json")))
-                data.setdefault(name, {}).setdefault(side, {})[rnd] = est["median"]["point_estimate"]
 
 
 def fmt(ns):

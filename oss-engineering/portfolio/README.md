@@ -1,6 +1,6 @@
 # Portfolio
 
-**State on 2026-12-25: there is no public evidence yet.** Everything in this workspace is private preparation.
+**No upstream submission or merge is recorded.** The [Arrow sort package](../pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md) is ready for owner review. A public research branch does not establish upstream acceptance.
 
 | File | Use |
 |---|---|
@@ -32,4 +32,4 @@ Apache Arrow names reviewing pull requests and verifying releases among typical 
 
 Every status word used anywhere comes from [contribution-log.md](contribution-log.md), section 5. If the log says "In review", the CV says "in review". If an item is not in the log, do not claim it. When the log and another file disagree, check the public link, correct the log, then the other file.
 
-Checked on 2026-12-25 against the workspace sources.
+See the [contribution log](contribution-log.md) for the latest evidence.

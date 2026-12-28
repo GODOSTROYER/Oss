@@ -1,33 +1,23 @@
-# How steady the machine was during the final run
+# Timing noise in the December 25 run
 
-The final timing run (2026-12-25, 07:13 to about 08:30 UTC) came out much noisier than the run
-of three hours earlier on the same baseline binary. The same benchmark of the same binary gave
-440 us in nine of ten rounds earlier and between 345 and 700 us now, and a 2^18-row sort that
-took 54 to 58 ms earlier took 56 to 75 ms. The load average did not show anything: it stayed
-at 1, which is the benchmark itself.
+The version 4 run began at 07:13 UTC. The log shows a restart at 07:58 while the
+timing harness was running. The [final checkpoint](https://github.com/GODOSTROYER/Oss/commit/89374c8f5d8026847206374b0a07a552d59bb110)
+recorded the remaining output by 08:23 UTC. The exact end time of the harness was not
+recorded. The one-minute load readings were 0.76–1.19.
 
-To see what the machine was doing, a fixed workload was timed on its own, with the benchmarks
-stopped (`../../../scripts/canary/canary.c`: 150 million steps of an arithmetic loop that stays
-in registers, then 6 million random reads over 256 MiB; one line per repetition, milliseconds
-for each part):
+During the pause the [canary](../../../scripts/canary/canary.c) timed 150 million arithmetic
+steps, then six million pseudo-random reads over 256 MiB. Each TSV line gives milliseconds for
+the two parts in that order. The values below use every line of the archived files. An earlier
+note reported 217 readings for CPU 3.
 
-| File | When (UTC) | What it shows |
-|---|---|---|
-| `canary-unpinned.tsv` | about 07:53 | 220 repetitions, free to move between cores. The arithmetic loop takes about 225 ms for a few seconds, then about 290 ms for longer, sometimes 350 ms. Median 288, fastest 222 |
-| `canary-cpu3.tsv` | about 07:56 | The same pinned to core 3, 217 repetitions. Median 301, fastest 220. A 40-repetition run on core 3 two minutes earlier was steady at 284 (within 1%), so a core that looks quiet does not stay quiet |
+| File | CPU selection | Readings | Arithmetic minimum | Median | Maximum |
+|---|---|---:|---:|---:|---:|
+| [canary-unpinned.tsv](canary-unpinned.tsv) | Any | 220 | 222.2 ms | 287.5 ms | 351.3 ms |
+| [canary-cpu3.tsv](canary-cpu3.tsv) | CPU 3 | 316 | 220.1 ms | 292.15 ms | 343.2 ms |
 
-A loop that touches no memory cannot be slowed by this session's own processes on other
-cores. Its speed changing by 28% and more from one few-second stretch to the next means the
-physical cores were shared with something outside this virtual machine. Pinning to one core
-does not avoid it, and nothing inside the machine can.
-
-What follows from it for the measurements:
-
-- Medians of wall-clock times from this run are loose. They are reported as measured, with
-  their ranges.
-- The fastest time seen over many alternating runs is less affected, because the interference
-  only ever makes a run slower. It is reported next to the medians.
-- Bytes requested and instructions executed are not affected at all.
-- The run of three hours earlier (`../superseded/fix-v3/`) used the same baseline binary and
-  an earlier version of the fix on a steady machine. Its baseline figures are quoted where a
-  steady figure for the baseline is needed.
+The fixed workload varied even on one CPU. Host contention or frequency changes are
+possible explanations. The measurements do not identify a cause or a correction factor.
+The [report](../../../candidate/arrow-rs-sort-sliced.md) retains every paired round,
+shows ranges and treats the fastest medians as descriptive. Earlier timings from superseded
+patches are excluded. Allocation and instruction counts give separate evidence about the work
+performed by each binary.

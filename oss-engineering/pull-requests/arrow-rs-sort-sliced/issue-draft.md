@@ -1,16 +1,19 @@
-# Issue draft (not posted)
+# Version 4 issue draft for List and ListView
 
-Repository: apache/arrow-rs. Form: "Feature request" (the project files performance work as
-enhancements). Rewrite it in your own words and replace the numbers with the ones from your own
-run of the reproducer before you post it. Lines in *italics* are notes to you, not part of the issue.
+This is the broader option. See the [List-only draft](list-only-draft.md) and
+[review recommendation](CONTRIBUTION-REPORT.md) before choosing a scope.
+
+Use the [feature request form](https://github.com/apache/arrow-rs/issues/new?template=feature_request.yml).
+Rerun [the program](reproducer/) with `cargo run --release --locked`. Replace the sample
+output with your own, rewrite the text and keep the AI disclosure accurate.
 
 ---
 
-**Title:** `sort_to_indices` on a sliced list array ranks the whole child array of its parent
+**`sort_to_indices` ranks the entire child array when sorting a slice of a List or ListView**
 
 **Is your feature request related to a problem or challenge?**
 
-`sort_list` and `sort_list_view` in `arrow-ord/src/sort.rs` begin with
+`sort_list` and `sort_list_view` in `arrow-ord/src/sort.rs` both call
 
 ```rust
 let rank = child_rank(array.values().as_ref(), options)?;
@@ -18,10 +21,10 @@ let rank = child_rank(array.values().as_ref(), options)?;
 
 For a sliced `ListArray`, `LargeListArray`, `ListViewArray` or `LargeListViewArray`, `values()` is
 the child array of the array the slice was taken from. So each call ranks, and allocates for,
-every child value of the parent, however few rows the slice has. Passing a `limit` does not avoid
-it, because the child is ranked first.
+every child value of the parent, however few rows the slice has. The same happens with a positive
+`limit`. A zero limit returns early.
 
-Sorting an array in slices therefore costs one sort of the whole child per slice:
+For example, this program sorts one parent and then its 32 slices independently.
 
 ```rust
 use arrow::array::{Array, Int64Array, ListArray};
@@ -56,16 +59,16 @@ fn main() {
 }
 ```
 
-With arrow 60.2.0, release build:
+One release run with `arrow` and `arrow-ord` 60.2.0 on a virtual x86-64 machine gave
 
 ```
-whole array, 1 call: TBD-MRE-WHOLE
-same rows, 32 slices: TBD-MRE-SLICES
+whole array, 1 call: 65.141805ms
+same rows, 32 slices: 1.464395313s
 ```
 
-*Replace with your own output. The figures above are from the machine described in
-`benchmarks/environment/environment.md` (4 virtual x86-64 cores); five runs are in
-`benchmarks/raw-results/arrow-rs-sort-sliced/reproducer-arrow-60.2.0.txt`.*
+Across five runs the whole sort took 65–85 ms and the 32 calls took 1.41–1.74 s.
+The slices contain 32,768 child values each, but each call sees all 1,048,576 through
+`values()`. The two workloads produce different groups of sorted indices.
 
 `FixedSizeListArray` is not affected, because its `slice` slices the child.
 
@@ -75,7 +78,10 @@ Rank only the part of the child that the rows of the array use, and shift each r
 start of that part. For a list that part is `offsets().first()..offsets().last()`. For a list view it
 runs from the smallest offset to the largest end of the rows that are not empty.
 
-This is what #7996 did for the row format and #11359 for casts.
+This keeps gaps in the span and includes nonempty null rows. Scattered list views may still
+span the full child. On compact views with 2,048 empty rows shuffled among 2,048 singletons,
+the extra work made sorting 24.7% slower across ten paired runs at `aa1980e4`.
+Would a first change limited to List and LargeList be preferable?
 
 **Describe alternatives you've considered**
 
@@ -84,29 +90,16 @@ visible values, and every caller has to know that sorting a slice needs it.
 
 **Additional context**
 
-- Ranking the child came in with #4613 for lists and #9347 for list views.
-- Fixes for the same pattern in other kernels: #7996 (row format), #11270 (`concat`), #11359
-  (casts), #11360 (`take`).
-- `sort_dictionary` also ranks every dictionary value, used or not. That needs a different
-  approach, since keys can point anywhere, and I would keep it out of this change.
-- I have a patch with benchmarks and a test, and I would like to open a pull request for it.
-  *Say here how AI was involved, truthfully. For example: "I found this with the help of an AI
-  coding assistant and have reproduced it myself with the program above." Keep the second half
-  only if you have.*
-
-**Willingness to contribute:** I plan to contribute to this feature independently
-*(choose the matching option in the form's dropdown)*.
+Related work includes #7996 (row format), #11359 (casts) and #11360 (`take`).
+A local patch and benchmark cases exist. AI coding tools helped find and reproduce the
+issue and prepared the draft patch, tests, benchmarks and initial write-up.
 
 ---
 
-## Notes for you (not part of the issue)
+## Owner notes
 
-- Every pull request and issue number above was checked against GitHub on 2026-12-25
-  (`../../reviews/arrow-rs-sort-sliced/`). Open each link once more before posting.
-- No existing issue or pull request for this problem was found on 2026-12-25 (two independent
-  searches, 48 queries in total, plus a file-level check of every open pull request that has a merge
-  ref). Repeat the search on the day you post.
-- Do not mention or ping maintainers, and do not ask for assignment.
-- If you prefer, the benchmark figures from the pull request draft can replace the reproducer
-  output: a 4,096-row slice of a 262,144-row `List<Int64>` sorts in TBD-BASE-SLICED, the same rows
-  as their own array in TBD-BASE-COMPACT.
+- Select the form's willingness option that matches your intent. The independent option
+  signals ownership to other contributors.
+- The sample output is the first complete pair in [the five recorded runs](../../benchmarks/raw-results/arrow-rs-sort-sliced/reproducer-arrow-60.2.0.txt).
+  The resolution of the underlying sort crate matters. Use the checked-in lockfile.
+- Repeat the [duplicate check](README.md) when filing. No upstream action has been taken.

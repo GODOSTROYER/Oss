@@ -3,6 +3,22 @@
 Upstream: apache/arrow-rs, pinned at `11f2fdb645ef749c1ee5094d3f7cb4a668ccea9a` (main, 2026-12-25).
 File: `arrow-ord/src/sort.rs` (`sort_list`, `sort_list_view`, `sort_dictionary`, `child_rank`).
 
+## Status on December 27
+
+The original options below record the design before implementation. [Version 4](../../implementation/arrow-rs-sort-sliced/)
+uses the smallest span covering **all nonempty ListView rows**, including null rows
+with nonzero sizes. Empty rows contribute no offsets to the span.
+
+The [correctness checks](../../reviews/arrow-rs-sort-sliced/round2/verification.md)
+support requirements 1 and 3. **Version 4 fails the performance goal in requirement 2
+on some inputs.** On the newer Arrow revision, unsliced ListViews with 2,048 empty
+rows shuffled among 2,048 singletons took 24.7% longer at the median paired ratio.
+All ten pairs were slower. With a limit of one, the increase was 55.7%.
+[The follow-up](../../benchmarks/candidate/arrow-rs-sort-sliced-follow-up.md) separates
+the branch simulation, native timings and experiments. See the
+[contribution report](../../pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md)
+for the current recommendation.
+
 ## Problem (verified by reading the code at the pinned commit)
 
 `sort_list` and `sort_list_view` call `child_rank(array.values())`. `values()` of a
@@ -109,5 +125,6 @@ the row sort receives the same rows in the same order and the same answer to eve
 comparison, and the reproduction agent's 60,000-array check found identical index vectors,
 ties included. This is an observation, not a guarantee the kernel makes.
 
-**Dictionary** stays a separate change (`dict/`): compact with the existing
-`garbage_collect_dictionary` when the dictionary has at least four values per row.
+**Dictionary** stays a separate change. The [later review](../../reviews/arrow-rs-sort-sliced/dict.md)
+found that the initial compaction threshold was unsuitable for wide values. See
+[decision D14](../../DECISIONS.md) before considering that experiment.

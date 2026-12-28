@@ -81,3 +81,56 @@ Dated record of engineering and process decisions, newest last. Each entry state
 - **Decision (2026-12-25):** The claim about cost where the change cannot help rests on instructions executed (valgrind) and bytes allocated, reported for Cargo's default profile (what `cargo bench` uses in arrow-rs) and for one codegen unit. Wall-clock timings of small inputs are reported with their ranges as context only. The timing harness rotates through 64 inputs for small cases and runs each case in its own process.
 - **Why:** A first run showed a 4,096-row Boolean case twice as slow with the fix. The cause was not the fix: sorting one small input repeatedly is learned by the branch predictor, the benefit varies with code placement, and the slow mode also fell on the baseline (`investigations/arrow-rs-sort-sliced/predictor/README.md`). Per-row instruction counts also turned out to depend on the number of codegen units.
 - **Limit:** No hardware counters on the test machine, so mispredictions were not counted directly, and the cause of the slowest mode was not identified.
+
+## 2026-12-27
+
+### D18. Keep preparation local and distinguish it from submission
+
+GitHub reported [GODOSTROYER/Oss](https://github.com/GODOSTROYER/Oss) as public,
+contrary to the original assumption in D3. The default branch had only the project title.
+The work continued locally from [the last research checkpoint](https://github.com/GODOSTROYER/Oss/commit/89374c8f5d8026847206374b0a07a552d59bb110).
+No issue, comment, branch push or pull request was made in this pass. D15 still applies.
+Keep personal eligibility answers and any private notes outside the repository.
+
+### D19. Keep measurements tied to their inputs
+
+Use all ten original Criterion pairs, all eight original harness rounds and both instruction
+profiles. Preserve the [canary evidence](benchmarks/raw-results/arrow-rs-sort-sliced/machine-steadiness/)
+and report paired variation. File dates after checkout cannot establish when a run finished.
+Keep the [new measurements](benchmarks/candidate/arrow-rs-sort-sliced-follow-up.md) separate.
+The newer Arrow snapshot has the same two source files but a different Rust version and
+a changed `minify` kernel. The [verification record](reviews/arrow-rs-sort-sliced/round2/verification.md)
+identifies the revisions, comparison results and test scope.
+
+## 2026-12-28
+
+### D20. Review List and LargeList first, keep ListView separate
+
+**Recommendation for the owner.** Retain the exact [version 4 pair](implementation/arrow-rs-sort-sliced/)
+from D16 for review history. Start a new checkout with the
+[List and LargeList pair](implementation/arrow-rs-sort-sliced/list-only/) if proceeding.
+This is a local recommendation. There has been no request or approval from a maintainer.
+
+**Why revisit the scope.** Version 4 misses requirement 2 of the
+[original design](investigations/arrow-rs-sort-sliced/DESIGN.md#what-must-hold).
+Shuffling 2,048 empty rows among 2,048 singleton ListView rows slowed every one
+of 20 paired sorts across the two builds. Simply changing the conditional did
+little. A selection hint increased all-empty time by 67.5% relative to version 4.
+Checking the ends first helped when the rows were ordered. With the rows rotated
+and a limit of one, that experiment took 25.6% longer than upstream.
+Combining a selection hint with full-child reuse reduced this cost. It still
+slowed all ten pairs of a 4,096-row, all-empty view over two unused child values
+(median +42.5%). See the [controlled measurements](benchmarks/candidate/arrow-rs-sort-sliced-follow-up.md).
+
+**Why this implementation.** Ordinary List offsets are nondecreasing. Two offsets
+suffice to locate the child span. Borrowing the full child when possible keeps
+compact allocation totals unchanged. Capturing a borrowed slice of ranks in
+the closure reduces work in the default build. The two changes considered under
+D16 are confined to this smaller alternative. See the [measurements](benchmarks/candidate/arrow-rs-sort-sliced-list-only.md)
+and [verification](reviews/arrow-rs-sort-sliced/round2/list-only.md). The cost with
+one codegen unit can still reach 2.63% more instructions on presorted singletons.
+
+**Reconsider ListView** if a design preserves the gain on slices and addresses
+ordered and out-of-order mixed views, empty children, very small inputs and
+positive limits, or if a maintainer accepts a documented trade-off. D14 and D15
+still apply. No upstream submission is implied.

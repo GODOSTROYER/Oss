@@ -35,15 +35,50 @@ valgrind: valgrind-3.22.0
 - **Toolchain.** arrow-rs pins Rust in `rust-toolchain.toml` (1.100.1 at commit `11f2fdb6`). Cargo picks it up inside
   the repository. A Cargo project outside the repository that depends on the crates by path needs a copy of that
   file, or it builds with the machine default (1.97.0) and the two sides of a comparison are not built alike.
-- **Quiet runs.** Timing runs used for claims were made with no other build, test or agent running. Each run
-  records `/proc/loadavg` before it starts (the `.load` files next to the results). Timings taken while other
-  work was running are labelled indicative wherever they appear and are not used for claims.
+- **Timing noise.** The original version 4 run avoided concurrent builds, but a
+  [fixed workload](../raw-results/arrow-rs-sort-sliced/machine-steadiness/) varied even at
+  low load. Criterion records load per process in `meta.json`. The timing harness records
+  it at the start of each round. Small differences need additional evidence.
 - **Order.** Baseline and candidate binaries are built once and run alternately; who goes first swaps each round
-  (`scripts/interleaved.py`, and `investigations/arrow-rs-sort-sliced/final/harness/run.sh`).
+  (`scripts/interleaved.py`, and `investigations/arrow-rs-sort-sliced/final/harness/measure.sh`).
 - **Instruction counts.** `valgrind --tool=cachegrind --cache-sim=no <binary>` gives the same count on every run of
   the same binary and input. The harness runs the sort N times after building its input; the count for building
   the input alone (N = 0) is subtracted and the rest divided by N.
 - **Allocations.** A counting global allocator in the harness (`src/bin/alloc.rs`) reports bytes requested and the
   number of allocations for one call. Deterministic.
-- **Not available.** Hardware counters, aarch64, a second machine. Wall-clock results come from one virtual x86-64
-  host. `typos` is not installed system-wide; reviewers installed `typos-cli` from PyPI into a scratch virtualenv.
+- **Original run.** One virtual x86-64 host, without hardware counters or Arm measurements. Reviewers installed `typos-cli` using a scratch virtual environment.
+
+## Follow-up environment on December 27–28, 2026
+
+The [follow-up report](../candidate/arrow-rs-sort-sliced-follow-up.md) uses a second
+virtualized Linux host. The [narrower comparison](../candidate/arrow-rs-sort-sliced-list-only.md)
+uses the same second host. The original, repeat and narrower timings are separate series.
+
+| Component | Configuration |
+|---|---|
+| OS and kernel | Debian 13.7, Linux 6.18.64, x86-64 |
+| CPU | AMD EPYC 7763 reported by KVM, five logical CPUs available, four CPUs of cgroup quota |
+| Memory | 16 GiB cgroup limit |
+| Original revision | `11f2fdb6`, rustc 1.100.1 (`20ddd0171`), Cargo 1.100.1 |
+| Newer revision | `aa1980e4`, rustc 1.101.0 (`4fe83d837`), Cargo 1.101.0 |
+| Standalone reproducer | Released Arrow 60.2.0 and 60.3.0, rustc 1.100.1, [separate lockfiles](../../pull-requests/arrow-rs-sort-sliced/reproducer/) |
+| Tooling | Valgrind 3.28.1, GCC 14.2.0, Python 3.12.14, typos 1.53.0 |
+| Timing | Linux CPU 3 using `taskset` or process affinity. Default release and bench profiles. No native CPU flags. |
+| List and LargeList compatibility checks | Rust 1.88.0 for the two library checks. Rust 1.101.0 for the two WebAssembly targets. |
+| Local checks | Four Cargo build jobs for the main candidate. Incremental builds disabled, test and dev debug information disabled. |
+
+The standalone harnesses use the toolchain file from each worktree and the dependency
+locks captured for this follow-up. Archived December 25 builds may have resolved different
+external versions. See [tree IDs](../../repositories/pins.md) for the exact revisions.
+
+Only execution time measurements need a quiet CPU. The builds, tests, allocation counts
+and Cachegrind simulations overlapped. Timed programs ran sequentially after that work.
+Pinning reduces migration. It does not reserve a core on the physical host. The canary
+records short checks before and after the timing session and cannot rule out jitter in
+between. Cachegrind's `Bcm` is a simulated conditional branch miss count. No hardware
+counter or Arm result is claimed.
+
+The combined ListView experiment ran in a later session on December 28.
+The visible Linux kernel, CPU model, logical CPU count, quota, Rust toolchains
+and Valgrind version matched. The underlying physical host was not identified.
+Interpret each series against its own baseline.

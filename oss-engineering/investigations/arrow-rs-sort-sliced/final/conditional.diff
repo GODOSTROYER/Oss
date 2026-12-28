@@ -1,0 +1,35 @@
+diff --git a/arrow-ord/src/sort.rs b/arrow-ord/src/sort.rs
+index ca4a35bbe..5828f1e94 100644
+--- a/arrow-ord/src/sort.rs
++++ b/arrow-ord/src/sort.rs
+@@ -597,10 +597,13 @@ fn sort_list_view<O: OffsetSizeTrait>(
+     let mut max_end = 0;
+     for (offset, size) in offsets.iter().zip(sizes.iter()) {
+         let (offset, size) = (offset.as_usize(), size.as_usize());
+-        if size != 0 {
+-            min_offset = min_offset.min(offset);
+-            max_end = max_end.max(offset + size);
+-        }
++        let (start, end) = if size == 0 {
++            (usize::MAX, 0)
++        } else {
++            (offset, offset + size)
++        };
++        min_offset = min_offset.min(start);
++        max_end = max_end.max(end);
+     }
+     // 0..0 if all rows are empty
+     let min_offset = min_offset.min(max_end);
+@@ -610,10 +613,8 @@ fn sort_list_view<O: OffsetSizeTrait>(
+         .into_iter()
+         .map(|index| {
+             let size = sizes[index as usize].as_usize();
+-            if size == 0 {
+-                return (index, &[][..]);
+-            }
+-            let start = offsets[index as usize].as_usize() - min_offset;
++            let offset = offsets[index as usize].as_usize();
++            let start = if size == 0 { 0 } else { offset - min_offset };
+             let end = start + size;
+             (index, &rank[start..end])
+         })

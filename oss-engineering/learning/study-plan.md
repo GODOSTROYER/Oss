@@ -10,13 +10,13 @@ Written 2026-12-25 (UTC). For the owner. Nothing here needs any public action.
 
 | Item | Value |
 |---|---|
-| arrow-rs code for reading | `/home/user/upstream/arrow-rs-sort`, commit `11f2fdb645ef749c1ee5094d3f7cb4a668ccea9a` (main, 2026-12-25). Read-only. Paths below are relative to it. |
-| DataFusion code | `/home/user/apache/datafusion`, commit `3a99ec215857ed0657bd5ad551ca1e653a790785`. Read-only. |
-| Calcite code | `/home/user/upstream/apache__calcite`, commit `febe25f6ead891eb735466d10a4164e608762980`. Read-only. |
+| arrow-rs code for reading | [apache/arrow-rs](https://github.com/apache/arrow-rs), commit `11f2fdb645ef749c1ee5094d3f7cb4a668ccea9a` (main, 2026-12-25). Read-only. Paths below are relative to it. |
+| DataFusion code | [apache/datafusion](https://github.com/apache/datafusion), commit `3a99ec215857ed0657bd5ad551ca1e653a790785`. Read-only. |
+| Calcite code | [apache/calcite](https://github.com/apache/calcite), commit `febe25f6ead891eb735466d10a4164e608762980`. Read-only. |
 | Rust toolchain | 1.100.1, set by `rust-toolchain.toml` in arrow-rs |
 
 - Line numbers are correct only at these commits. If a line does not match, search for the function name.
-- Make your own copy for exercises: `git clone /home/user/upstream/arrow-rs-sort ~/arrow-lab`, then `git checkout 11f2fdb645ef749c1ee5094d3f7cb4a668ccea9a`.
+- For exercises, run `git clone https://github.com/apache/arrow-rs.git ~/arrow-lab` and `git -C ~/arrow-lab switch --detach 11f2fdb645ef749c1ee5094d3f7cb4a668ccea9a`. See [the pins](../repositories/pins.md) for both benchmark worktrees.
 - For small experiments, make a separate crate with path dependencies on `arrow-array`, `arrow-buffer`, `arrow-schema`, `arrow-select`, `arrow-ord` and `arrow-row` in that copy. It compiles much less than the whole workspace.
 
 **Labels.** Statements about code were read in the code at these commits (verified). Anything else is marked "inferred" or "assumption". Appendix A lists the exercise results that were actually run.
@@ -26,8 +26,8 @@ Written 2026-12-25 (UTC). For the owner. Nothing here needs any public action.
 | # | Topic | You need it for |
 |---|---|---|
 | 1 | Buffers | Everything else |
-| 2 | Array layout and slicing | The cause of the planned change |
-| 3 | Sort and rank | The planned change itself |
+| 2 | Array layout and slicing | The cause of redundant work |
+| 3 | Sort and rank | The two sort kernels |
 | 4 | Comparators, lexsort, row format | "Why not do it another way?" questions |
 | 5 | take, filter, concat, coalesce, minify | The follow-ups, and "call minify first" questions |
 | 6 | Benchmarks and project rules | Presenting any performance change |
@@ -120,11 +120,11 @@ This is the most important topic. Many performance bugs in this area have one ca
 
 Then read `arrow-ord/src/rank.rs`. `rank` gives each value its sort position; equal values get the same, highest, rank. `can_rank` accepts primitives, booleans, bytes and byte views only.
 
-**Why the planned change is correct.** It is still a local design, not a finished patch. Read `../investigations/arrow-rs-sort-sliced/DESIGN.md` (option A) next to the code. The argument has three steps. You must be able to give it from memory:
+**Why the change preserves ordering.** Compare [version 4](../implementation/arrow-rs-sort-sliced/0002-fix.diff) with the [design](../investigations/arrow-rs-sort-sliced/DESIGN.md) and [briefing](arrow-rs-sort-sliced-briefing.md). Work through these three steps.
 
 1. Today, line 571 ranks `array.values()`. For a slice that is the parent's whole child, so the cost depends on the parent and not on the slice.
 2. The comparison uses ranks only for "less, equal, greater". Ranking a subset gives different numbers but the same order and the same equalities.
-3. So it is enough to rank the visible range and subtract the start of the range from each offset.
+3. Rank the child span and rebase each nonempty row. A zero-size ListView row can point outside the span. Give it an empty rank slice directly.
 
 **What the change does not fix.** Say this before a reviewer does:
 
@@ -303,7 +303,13 @@ This is a reading topic only. The reporter of issue #11303 wrote "Happy to work 
 | `sorts/partial_sort.rs:832` | `sort_multiple_prefixes`: one `lexsort_to_indices` call per prefix group |
 | `topk/mod.rs:100` | `TopK` for `ORDER BY ... LIMIT` |
 
-**Why this matters for the arrow-rs change.** Do not say "this speeds up DataFusion's ORDER BY". It has not been measured. The effect on `SortExec` is inferred to be small, because it often concatenates first. `PartialSortExec` is the closer match, because it sorts many small groups of one input. The hunt imitated that pattern in arrow-rs alone and did not run DataFusion (`../research/raw/C-arrow-rs-hunt.md`).
+**Why this matters for the Arrow change.** The initial hunt modeled prefix groups in Arrow.
+A [later downstream experiment](../investigations/arrow-rs-sort-sliced/downstream/REPORT.md)
+ran DataFusion 56.0.0 with an instrumented Arrow build. It observed repeated child ranking
+for a single list key without a limit on large in-memory or IPC batches. `SortExec` sometimes
+concatenates first, removing the unused child values. `PartialSortExec` can sort many
+small slices per batch for unbounded inputs. Those observations establish a call path.
+The prevalence and overall query speedup remain unknown.
 
 **Questions**
 

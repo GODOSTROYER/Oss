@@ -1,0 +1,80 @@
+diff --git a/arrow-ord/src/sort.rs b/arrow-ord/src/sort.rs
+index ca4a35b..6bb1bb6 100644
+--- a/arrow-ord/src/sort.rs
++++ b/arrow-ord/src/sort.rs
+@@ -570,11 +570,17 @@ fn sort_list<O: OffsetSizeTrait>(
+ ) -> Result<UInt32Array, ArrowError> {
+     let first = array.offsets().first().as_usize();
+     let last = array.offsets().last().as_usize();
+-    let rank = child_rank(&array.values().slice(first, last - first), options)?;
++    let values = array.values();
++    let rank = if first == 0 && last == values.len() {
++        child_rank(values.as_ref(), options)?
++    } else {
++        child_rank(&values.slice(first, last - first), options)?
++    };
++    let rank = rank.as_slice();
+     let offsets = array.value_offsets();
+     let mut valids = value_indices
+         .into_iter()
+-        .map(|index| {
++        .map(move |index| {
+             let end = offsets[index as usize + 1].as_usize() - first;
+             let start = offsets[index as usize].as_usize() - first;
+             (index, &rank[start..end])
+@@ -590,30 +596,41 @@ fn sort_list_view<O: OffsetSizeTrait>(
+     options: SortOptions,
+     limit: Option<usize>,
+ ) -> Result<UInt32Array, ArrowError> {
++    use std::hint::select_unpredictable;
++
+     let offsets = array.value_offsets();
+     let sizes = array.value_sizes();
+-    // Empty rows are left out because their offsets can point anywhere in the child
+-    let mut min_offset = usize::MAX;
++    let values = array.values();
++    let child_len = values.len();
++    let mut min_offset = child_len;
+     let mut max_end = 0;
+-    for (offset, size) in offsets.iter().zip(sizes.iter()) {
+-        let (offset, size) = (offset.as_usize(), size.as_usize());
+-        if size != 0 {
+-            min_offset = min_offset.min(offset);
+-            max_end = max_end.max(offset + size);
++    if child_len != 0 {
++        // Empty rows can point anywhere. Keep them out of both reductions.
++        for (offset, size) in offsets.iter().zip(sizes) {
++            let (offset, size) = (offset.as_usize(), size.as_usize());
++            min_offset = min_offset.min(select_unpredictable(size == 0, usize::MAX, offset));
++            max_end = max_end.max(select_unpredictable(size == 0, 0, offset + size));
+         }
+     }
+     // 0..0 if all rows are empty
+     let min_offset = min_offset.min(max_end);
+-    let values = array.values().slice(min_offset, max_end - min_offset);
+-    let rank = child_rank(&values, options)?;
++    let full = min_offset == 0 && max_end == child_len;
++    let rank = if full {
++        child_rank(values.as_ref(), options)?
++    } else {
++        child_rank(&values.slice(min_offset, max_end - min_offset), options)?
++    };
++    let rank = rank.as_slice();
+     let mut valids = value_indices
+         .into_iter()
+-        .map(|index| {
++        .map(move |index| {
+             let size = sizes[index as usize].as_usize();
+-            if size == 0 {
+-                return (index, &[][..]);
+-            }
+-            let start = offsets[index as usize].as_usize() - min_offset;
++            let offset = offsets[index as usize].as_usize();
++            let start = if full {
++                offset
++            } else {
++                select_unpredictable(size == 0, min_offset, offset) - min_offset
++            };
+             let end = start + size;
+             (index, &rank[start..end])
+         })

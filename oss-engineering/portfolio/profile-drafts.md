@@ -1,6 +1,6 @@
 # Profile drafts
 
-Wording to adapt later, in the owner's own words. **On 2026-12-25 only draft A1 can become usable, because nothing has been submitted.**
+Wording to adapt later, in the owner's own words. **As of 2026-12-27, no submission or merge is recorded. Only draft A1 can be used if its personal condition is met.**
 
 How to use this file:
 
@@ -65,18 +65,18 @@ Working title: Why sorting a slice cost as much as sorting the whole array
 | 4. Similar earlier fixes | Issue and fix: `RowConverter` for lists (#7993, #7996) and for dictionaries (#11901, #12043), `concat` (#11885, #12008) | [landscape report](../investigations/arrow-rs-sort-sliced/landscape/REPORT.md), section 3; reread each link before citing |
 | 5. Options | Rank only the visible span; gather the used values; compare lists directly. Why the first was chosen | DESIGN.md; replace with what reviewers actually agreed |
 | 6. The fix | \<Short extract from the merged code> | the merged pull request |
-| 7. How it was checked | Same values in sorted order as before; empty, null and offset cases; unsliced input not slower | \<tests and benchmark in the merged pull request> |
+| 7. How it was checked | Same sorted values, empty and null rows, offset bounds, and measured overhead on unsliced input | \<tests and benchmark in the merged pull request> |
 | 8. Results | \<Table from the merged pull request, with machine, commands and noise> | the merged pull request |
 | 9. What it does not fix | See below | DESIGN.md and the profiling report |
 | 10. Credits | Reviewers by name if they agree; what AI tools did; what the owner did | the pull request thread |
 
 Limits that part 9 must state, unless the merged change differs:
 
-- A ListView whose rows point all over the child, for example after `take` or `filter`, gains nothing.
+- The [narrower proposal](../implementation/arrow-rs-sort-sliced/list-only/) leaves all ListViews unchanged. Version 4 has a measured slowdown on mixed empty rows and offers no benefit to a ListView whose rows span the whole child.
 - A sliced List whose null rows hide non-empty ranges still ranks those hidden elements.
 - Dictionary arrays are a separate problem and are not covered.
 - The order of equal rows may differ, because the sort is unstable.
-- No general speed-up for DataFusion `ORDER BY` was measured. The profiling report expects a much smaller effect there.
+- The [downstream study](../investigations/arrow-rs-sort-sliced/downstream/REPORT.md) found a narrow path to this sort in DataFusion 56. It gives no general speedup for SQL `ORDER BY`.
 
 Do not use as results: the "ms fixed" and "bytes fixed" columns of the profiling report. They come from compacting data outside the kernel, on a busy shared machine, not from a patch.
 
@@ -85,8 +85,8 @@ Do not use as results: the "ms fixed" and "bytes fixed" columns of the profiling
 | Never claim | Why | Say instead |
 |---|---|---|
 | Submitted, open or closed work as merged or accepted | It is false and one click disproves it | The status word from the log, with the link |
-| "Six performance bugs fixed in Arrow" or "16 issues solved" | They were found or studied privately. Nothing is fixed | Nothing, until there is a public item |
-| Research, dossiers or prototypes as contributions | No project received them | "Private study", or nothing |
+| "Six performance bugs fixed in Arrow" or "16 issues solved" | Research and local testing establish no upstream fix | Nothing, until there is a public item |
+| Research, dossiers or prototypes as contributions | No project received them | "Independent study", or nothing |
 | A number that was not measured, or was measured on something else | Example: 91.7x is the growth in **bytes requested** at 128 slices, not a speed-up | The number from the merged pull request, with benchmark and machine |
 | A lab number without its conditions | The gain exists only for some inputs | Number, input, machine and what got slower |
 | Figures that are out of date or that a later check corrected | Example: the "~170x" in the CALCITE-7903 title is the reporter's figure for 1.42.0. Main already used about 6x less CPU for that query in the [dossier](../research/dossiers/calcite-7903.md)'s runs | The figure in the `.verify.md` file where it has one, or none |

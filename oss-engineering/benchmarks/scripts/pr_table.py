@@ -6,27 +6,14 @@ Baseline and Proposed are the median across rounds of criterion's median estimat
 Change is the median of the per-round ratio proposed/baseline, written as a percentage.
 Variability is the min-max of that per-round ratio, as percentages.
 
-Usage: pr_table.py <results dir> [name order file]
+Usage: pr_table.py <results directory or Criterion zip>
 """
-import json
-import os
 import statistics
 import sys
 
-res = sys.argv[1]
-data = {}
-titles = {}
-for rnd in sorted(d for d in os.listdir(res) if d.startswith("round")):
-    for side in ("base", "cand"):
-        root = os.path.join(res, rnd, side)
-        for dp, _dn, fn in os.walk(root):
-            if "estimates.json" in fn:
-                name = os.path.relpath(dp, root)
-                est = json.load(open(os.path.join(dp, "estimates.json")))
-                data.setdefault(name, {}).setdefault(side, {})[rnd] = est["median"]["point_estimate"]
-                b = os.path.join(dp, "benchmark.json")
-                if os.path.exists(b):
-                    titles[name] = json.load(open(b)).get("title", name)
+from report_data import change as pct, read_comparison
+
+data, titles = read_comparison(sys.argv[1])
 
 
 def fmt(ns):
@@ -34,10 +21,6 @@ def fmt(ns):
         if ns >= f:
             return f"{ns / f:.3g} {unit}" if ns / f >= 100 else f"{ns / f:.2f} {unit}"
     return f"{ns:.0f} ns"
-
-
-def pct(r):
-    return f"{(r - 1) * 100:+.1f}%"
 
 
 def key(name):

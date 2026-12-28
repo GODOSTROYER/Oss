@@ -1,0 +1,10 @@
+whole array, 1 call: 116.119074ms
+same rows, 32 slices: 1.147068787s
+whole array, 1 call: 75.683866ms
+same rows, 32 slices: 1.299337076s
+whole array, 1 call: 67.263612ms
+same rows, 32 slices: 1.192485286s
+whole array, 1 call: 60.396386ms
+same rows, 32 slices: 1.368087514s
+whole array, 1 call: 87.159775ms
+same rows, 32 slices: 1.153479625s

@@ -2,7 +2,7 @@
 
 The single record of what has and has not been done. Update a row on the day its status changes. Every CV line, profile text or application answer takes its status word from here.
 
-**State on 2026-12-25 (UTC): nothing is public. No issue, comment, pull request, review or vote has been posted. Merged contributions: 0.**
+**State on 2026-12-28 UTC.** No upstream issue, comment, pull request, review, vote or merge is recorded for this workspace. GitHub lists the research repository as public. This log does not establish the owner's activity outside the workspace.
 
 Links in the tables below that point to an upstream issue point to **other people's** issues. They show the topic, not our work.
 
@@ -10,27 +10,34 @@ Links in the tables below that point to an upstream issue point to **other peopl
 
 | Project | Item | Link | Type | Status | Date | Evidence file | AI assistance disclosed |
 |---|---|---|---|---|---|---|---|
-| apache/arrow-rs | `sort_to_indices` ranks the whole child array for every sliced List / ListView array | none (no public item; no existing report found) | pull request (planned) | Root cause identified | 2026-12-25 | [profiling report, finding 1](../research/raw/C-arrow-rs-hunt.md), [raw results](../investigations/arrow-rs-hunt/results/sort.md), [design](../investigations/arrow-rs-sort-sliced/DESIGN.md), [experiment results](../investigations/arrow-rs-sort-sliced/downstream/slices-results.md), [search for existing reports](../investigations/arrow-rs-sort-sliced/landscape/REPORT.md) | not applicable |
+| apache/arrow-rs | Reduce child ranking on sliced Lists. Review List and LargeList first | no upstream item found | pull request (planned) | Ready for owner review | 2026-12-28 | [contribution report](../pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md), [List checks](../reviews/arrow-rs-sort-sliced/round2/list-only.md), [List measurements](../benchmarks/candidate/arrow-rs-sort-sliced-list-only.md), [wider proposal and slower inputs](../benchmarks/candidate/arrow-rs-sort-sliced-follow-up.md) | drafted, no public submission |
 | apache/calcite | Top-down planning of a 4-table join is slow with the merge join rule | [CALCITE-7903](https://issues.apache.org/jira/browse/CALCITE-7903) | pull request (planned) | Root cause identified | 2026-12-25 | [dossier](../research/dossiers/calcite-7903.md), [check](../research/dossiers/calcite-7903.verify.md), [scripts and prototypes](../investigations/calcite-7903/) | not applicable |
 
-**Why the arrow-rs row says "Root cause identified" and no more.** Checked 2026-12-25, about 01:09 UTC, while that work was still running:
+**Arrow Rust.** The [two alternatives](../implementation/arrow-rs-sort-sliced/) each consist of a benchmark and a fix. Both pairs apply at both checked revisions. The narrower one leaves ListView untouched. The [review](../reviews/arrow-rs-sort-sliced/round2/documents.md) covers the test evidence, timing variability, extra work on compact inputs and the separate mixed-row experiment. The owner still needs to review the patch, rerun it and decide whether to proceed. See decisions D10, D15, D16 and D20.
 
-- Shown: the cost grows with the number of slices, in both the List and ListView cases (`sort.md`, measured at the earlier commit `7b381758`). The mechanism is named in the source, and a design is chosen (`DESIGN.md`).
-- Confirmed by an experiment: a copy of `arrow-ord` 60.2.0 with a switch for the chosen design. For 32 slices of 8,192 rows, bytes requested fall from 1,350,674,464 to 50,070,568 for List and from 1,350,952,960 to 50,349,064 for ListView (`slices-results.md`). The copy's own notes call the switch measurement scaffolding, not for upstream.
-- Not in the folder yet: results at the pinned commit `11f2fdb6`. Apart from the experiment code, the copied `sort.rs` is identical to the file at that commit.
-- Not found: a patch to arrow-rs. The "fixed" figures in the profiling report come from compacting the data outside the kernel. They are not a patch result.
-- Seen outside the folder: an uncommitted edit to `sort_kernel.rs`, the benchmark file, in the local worktree `/home/user/upstream/arrow-rs-wt/bench`.
-- Raise the status only when the matching evidence in section 5 exists.
+**Calcite.** Two experimental patches isolated the causes. The slowdown needs two
+options that are off by default. On December 28 at 02:22 UTC,
+[CALCITE-7903](https://issues.apache.org/jira/browse/CALCITE-7903) was open and
+unassigned, with no comments or fix version. Its last update was October 29.
+[Three commits](https://github.com/apache/calcite/compare/febe25f6ead891eb735466d10a4164e608762980...6ffa08497ae0deafa2b2689aa33df1df9f307a08)
+had landed since the dossier. None touched the three files in the two experimental
+patches. GitHub searches for the issue key found no matching pull request or
+commit. These checks do not rule out work under another name.
 
-**Why the Calcite row is not "Prototype ready".** Two prototype patches exist and each confirmed one cause, but their own notes call them throw-away and not for submission. The independent check adds two limits: the slowdown needs two options that are off by default, and version 1.43.0 is about to be frozen (its release manager proposed 2026-12-26), so no planner pull request should be opened until it is out.
+The [build configuration](https://github.com/apache/calcite/blob/6ffa08497ae0deafa2b2689aa33df1df9f307a08/gradle.properties#L27-L29)
+identified the 1.43.0 development version and the
+[release history](https://github.com/apache/calcite/blob/6ffa08497ae0deafa2b2689aa33df1df9f307a08/site/_docs/history.md#L33-L36)
+still lacked a release date. The proposed freeze alone does not establish a release.
+Keep the December 25 results tied to `febe25f6`. Recheck ownership and release status
+after Arrow enters review and before any contact.
 
 ## 2. Follow-ups found in arrow-rs
 
-All were measured on 2026-12-24. None has been started. No existing report was found for any of them, but searches read only the first page of long result lists, so repeat them before filing anything.
+The initial profiling was on 2026-12-24. The dictionary experiment needs rework under decision D14. Recheck ownership and recent changes before selecting any follow-up.
 
 | Project | Item | Link | Type | Status | Date | Evidence file | AI assistance disclosed |
 |---|---|---|---|---|---|---|---|
-| apache/arrow-rs | Same sort problem for Dictionary arrays | none | none yet | Reproduced | 2026-12-24 | [report, finding 1](../research/raw/C-arrow-rs-hunt.md) | not applicable |
+| apache/arrow-rs | Ranking unused dictionary values | none | none yet | Root cause identified | 2026-12-25 | [experiment](../investigations/arrow-rs-sort-sliced/dict/), [review](../reviews/arrow-rs-sort-sliced/dict.md), [recheck](../reviews/arrow-rs-sort-sliced/verify-dict.md) | not applicable |
 | apache/arrow-rs | `concat` of ListView copies each input's full child | none | none yet | Reproduced | 2026-12-24 | [report, finding 2](../research/raw/C-arrow-rs-hunt.md) | not applicable |
 | apache/arrow-rs | Quadratic extend for run-end encoded arrays | none | none yet | Reproduced | 2026-12-24 | [report, finding 3](../research/raw/C-arrow-rs-hunt.md) | not applicable |
 | apache/arrow-rs | `RowConverter` encodes full dense-union children per slice | none | none yet | Reproduced | 2026-12-24 | [report, finding 4](../research/raw/C-arrow-rs-hunt.md) | not applicable |
@@ -61,7 +68,7 @@ These rows are research. They are **not contributions** and must not be counted 
 
 Notes on these rows:
 
-- "Reproduced" means the behaviour was shown locally. Several folders also hold private prototypes. The rows stay at "Reproduced" because none of these items is being taken further.
+- "Reproduced" means the behaviour was shown locally. Several folders also hold experimental prototypes. The rows stay at "Reproduced" because none of these items is being taken further.
 - Ballista is "Research only": only a stand-alone model was run. Ballista itself was not built, and no slowdown was reproduced.
 - Pinot and Polars were reproduced on released packages, not on the current main branch. The AWS part of the Karpenter result is a simulation.
 - The independent check corrected several dossiers. Read the "check" file before quoting any number.
@@ -73,7 +80,7 @@ GSoC contributors must be a student or an open source beginner. The FAQ still co
 
 | Source | Issues opened | Pull requests opened | How to find out |
 |---|---|---|---|
-| From this workspace, up to 2026-12-25 | 0 | 0 | this log |
+| From this workspace, up to 2026-12-28 | 0 | 0 | this log |
 | Owner's earlier public work | unknown | unknown | GitHub searches `is:issue author:<login>` and `is:pr author:<login>`, plus accounts on Jira and GitLab |
 | Reviews and comments | 0 from here; earlier unknown | - | the FAQ does not say whether these count; ask gsoc-support@google.com if it matters |
 
@@ -107,7 +114,7 @@ Notes:
 
 ## 6. How to fill the last column
 
-AI agents did the research, profiling and prototypes in every row above. "Not applicable" means only that no public text exists yet in which to disclose it.
+AI agents helped with research, profiling and prototypes. "Not applicable" means no upstream text exists yet. The Arrow draft includes an AI usage disclosure.
 
 From the status Submitted onward the value must be:
 
@@ -133,4 +140,4 @@ Fill in only after the event has happened.
 | \<project> | Verified release candidate \<version>, non-binding vote | \<mailing list permalink> | release verification | Submitted | \<YYYY-MM-DD> | \<output file> | \<yes / no and why> |
 | \<project> | Benchmark of \<change> on \<machine> | \<link to the comment> | benchmark report | Submitted | \<YYYY-MM-DD> | \<raw results> | \<yes / no and why> |
 
-Checked on 2026-12-25 against the workspace sources.
+Active work and submission counts updated 2026-12-28. Other research and policy summaries retain their original dates.

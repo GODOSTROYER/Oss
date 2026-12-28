@@ -6,17 +6,17 @@ Placeholders are written @@NAME@@. Prose placeholders (the ones ending in _READI
 SLOWER_LIST) are taken from arrow-rs-sort-sliced.prose.md next to the template, where each
 section starts with a line "@@NAME@@". The script stops if a placeholder is left unfilled.
 
-Usage: fill_report.py   (run from anywhere; paths are relative to this file)
+Usage: fill_report.py [--check]   (run from anywhere; paths are relative to this file)
 """
+import argparse
 import glob
-import json
 import os
 import random
 import re
 import statistics
-import subprocess
-import sys
-import time
+from pathlib import Path
+
+from report_data import change, paired_counts, read_criterion, read_harness, read_mre, require, tsv
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BENCH = os.path.dirname(HERE)
@@ -49,20 +49,13 @@ def fmt_us(us):
 
 
 # ---- criterion -------------------------------------------------------------------------
-meta = json.load(open(os.path.join(CRIT, "meta.json")))
-for side, dirty in meta.get("uncommitted", {}).items():
-    if dirty:
-        sys.exit(f"{side} worktree had uncommitted changes: {dirty}")
-crit, titles = {}, {}
-for rnd in sorted(d for d in os.listdir(CRIT) if d.startswith("round")):
-    for side in ("base", "cand"):
-        root = os.path.join(CRIT, rnd, side)
-        for dp, _dn, fn in os.walk(root):
-            if "estimates.json" in fn:
-                name = os.path.relpath(dp, root)
-                est = json.load(open(os.path.join(dp, "estimates.json")))
-                crit.setdefault(name, {}).setdefault(side, {})[rnd] = est["median"]["point_estimate"]
-                titles[name] = json.load(open(os.path.join(dp, "benchmark.json")))["title"]
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--check", action="store_true", help="verify the report without writing files")
+args = parser.parse_args()
+meta, crit, titles = read_criterion(CRIT)
+require(meta["args"]["rounds"] == 10, "expected ten rounds for the archived report")
+tim = read_harness(HARN, meta["commits"])
+order = list(tim)
 
 
 def crit_key(name):
@@ -91,48 +84,49 @@ for name in sorted(crit, key=crit_key):
     b, c = crit[name]["base"], crit[name]["cand"]
     rounds = sorted(set(b) & set(c))
     ratios = [c[r] / b[r] for r in rounds]
-    p = lambda r: f"{(r - 1) * 100:+.1f}%"
     pr.append(f"| `{titles[name]}` | {fmt_ns(statistics.median(b[r] for r in rounds))} | "
-              f"{fmt_ns(statistics.median(c[r] for r in rounds))} | {p(statistics.median(ratios))} | "
-              f"{p(min(ratios))} to {p(max(ratios))} |")
+              f"{fmt_ns(statistics.median(c[r] for r in rounds))} | {change(statistics.median(ratios))} | "
+              f"{change(min(ratios))} to {change(max(ratios))} |")
 
 loads = [float(r["load_before"][0]) for r in meta["runs"]]
 loads += [float(open(f).read().split()[0]) for f in glob.glob(os.path.join(HARN, "timing-*.load"))]
-last = max(os.path.getmtime(f) for f in glob.glob(os.path.join(HARN, "timing-*.tsv")))
+
 
 # ---- allocations -----------------------------------------------------------------------
-def tsv(path):
-    return [line.rstrip("\n").split("\t") for line in open(path)]
-
-
-ab = {r[0]: r for r in tsv(os.path.join(HARN, "alloc-base.tsv"))}
+base_rows = tsv(os.path.join(HARN, "alloc-base.tsv"))
+cand_rows = tsv(os.path.join(HARN, "alloc-cand.tsv"))
+ab = {r[0]: r for r in base_rows}
+require(len(ab) == len(base_rows) == 33 and list(ab) == [row[0] for row in cand_rows],
+        "incomplete or duplicate allocation cases")
 alloc = ["| Input | Baseline bytes | Proposed bytes | Allocations, baseline to proposed |", "|---|---|---|---|"]
-for name, bytes_c, count_c in tsv(os.path.join(HARN, "alloc-cand.tsv")):
-    alloc.append(f"| {name} | {n(int(ab[name][1]))} | {n(int(bytes_c))} | {ab[name][2]} to {count_c} |")
+for name, bytes_c, count_c in cand_rows:
+    alloc.append(f"| `{name}` | {n(int(ab[name][1]))} | {n(int(bytes_c))} | {ab[name][2]} to {count_c} |")
 
 # ---- instructions ----------------------------------------------------------------------
 ROWS = 4096
 SHAPES = {"i64": "<i64>[0-8]", "i64-nullrows": "<i64>[0-8], 10% null rows", "i64-nullelems": "<i64>[0-8], 10% null elements",
           "sorted1": "<i64>[1], sorted child", "bool1": "<bool>[1]"}
-ins = {}
-for side, case, ir in tsv(os.path.join(HARN, "instructions.tsv")):
-    ins.setdefault(case, {})[side] = int(ir)
-instr = ["| Input, 4,096 rows, not sliced | Baseline | Proposed | Added per call | Added per row | Change |",
-         "|---|---|---|---|---|---|"]
-for case, v in ins.items():
-    kind, shape = case.split("-", 1)
-    d = v["cand"] - v["base"]
-    instr.append(f"| {'List' if kind == 'list' else 'ListView'}{SHAPES[shape]} | {n(v['base'])} | {n(v['cand'])} | "
-                 f"{n(d)} | {d / ROWS:.1f} | {d / v['base'] * 100:+.2f}% |")
+def instruction_tables(root):
+    regular = {(f"{kind}-{shape}",) for kind in ("list", "view") for shape in SHAPES}
+    small = {(kind, rows) for kind in ("list", "view") for rows in ("1", "8", "64")}
+    instr = ["| Input, 4,096 rows, unsliced | Baseline | Proposed | Added per call | Added per row | Change |",
+             "|---|---|---|---|---|---|"]
+    for (case,), v in paired_counts(root / "instructions.tsv", regular).items():
+        kind, shape = case.split("-", 1)
+        d = v["cand"] - v["base"]
+        instr.append(f"| `{'List' if kind == 'list' else 'ListView'}{SHAPES[shape]}` | {n(v['base'])} | {n(v['cand'])} | "
+                     f"{n(d)} | {d / ROWS:.1f} | {d / v['base'] * 100:+.2f}% |")
 
-tiny = {}
-for side, kind, rows, ir in tsv(os.path.join(HARN, "instructions-tiny.tsv")):
-    tiny.setdefault((kind, int(rows)), {})[side] = int(ir)
-tiny_table = ["| Input, not sliced | Baseline | Proposed | Added per call | Change |", "|---|---|---|---|---|"]
-for (kind, rows), v in tiny.items():
-    d = v["cand"] - v["base"]
-    tiny_table.append(f"| {'List' if kind == 'list' else 'ListView'}<i64>[0-8], {rows} row{'s' if rows > 1 else ''} | "
-                      f"{n(v['base'])} | {n(v['cand'])} | {n(d)} | {d / v['base'] * 100:+.1f}% |")
+    tiny = ["| Input, unsliced | Baseline | Proposed | Added per call | Change |", "|---|---|---|---|---|"]
+    for (kind, rows), v in paired_counts(root / "instructions-tiny.tsv", small).items():
+        d = v["cand"] - v["base"]
+        tiny.append(f"| `{'List' if kind == 'list' else 'ListView'}<i64>[0-8], {rows} row{'s' if rows != '1' else ''}` | "
+                    f"{n(v['base'])} | {n(v['cand'])} | {n(d)} | {d / v['base'] * 100:+.1f}% |")
+    return "\n".join(instr), "\n".join(tiny)
+
+
+instr, tiny_table = instruction_tables(Path(HARN))
+single, tiny_single = instruction_tables(Path(RAW) / "harness-one-codegen-unit")
 
 # How the form of the code was chosen. Two earlier comparisons, same method, same inputs.
 # 1: range over valid rows through the index list ("final") against all rows straight from
@@ -152,29 +146,21 @@ for case in var2:
     add = lambda x: f"+{n(x - base)} ({(x - base) / ROWS:.1f} per row)"
     kind, shape = case.split("-", 1)
     first = add(var1[case]["final"]) if kind == "view" else "same as the next column"
-    variant.append(f"| {'List' if kind == 'list' else 'ListView'}{SHAPES[shape]} | {n(base)} | {first} | "
+    variant.append(f"| `{'List' if kind == 'list' else 'ListView'}{SHAPES[shape]}` | {n(base)} | {first} | "
                    f"{add(var2[case]['v3'])} | {add(var2[case]['w2'])} |")
 
 # ---- timing harness --------------------------------------------------------------------
-tim, order = {}, []
-for f in sorted(glob.glob(os.path.join(HARN, "timing-*-*.tsv"))):
-    side, rnd = re.match(r"timing-(base|cand)-(\d+)\.tsv", os.path.basename(f)).groups()
-    for name, med, _mn, _n in tsv(f):
-        if name not in tim:
-            tim[name] = {"base": {}, "cand": {}}
-            order.append(name)
-        tim[name][side][int(rnd)] = float(med)
-
-
 def trow(name):
     b, c = tim[name]["base"], tim[name]["cand"]
     rounds = sorted(set(b) & set(c))
     ratios = [c[r] / b[r] for r in rounds]
-    return (f"| {name} | {fmt_us(statistics.median(b.values()))} | {fmt_us(statistics.median(c.values()))} | "
-            f"{statistics.median(ratios):.3f} ({min(ratios):.3f} to {max(ratios):.3f}) |")
+    return (f"| `{name}` | {fmt_us(statistics.median(b.values()))} | {fmt_us(statistics.median(c.values()))} | "
+            f"{statistics.median(ratios):.3f} ({min(ratios):.3f} to {max(ratios):.3f}) | "
+            f"{fmt_us(min(b.values()))} / {fmt_us(min(c.values()))} |")
 
 
-head = ["| Input | Baseline | Proposed | Proposed / baseline per round: median (min to max) |", "|---|---|---|---|"]
+head = ["| Input | Baseline | Proposed | Proposed / baseline per round, median (min to max) | Fastest medians, baseline / proposed |",
+        "|---|---|---|---|---|"]
 REPEAT = ", one input repeated"
 
 
@@ -191,47 +177,47 @@ minify = table(lambda x: x.startswith("slice ")).split("\n")
 rounds_n = len({r for d in tim.values() for r in d["base"]})
 
 mre = ["| Run | Whole array, 1 call | Same rows, 32 slices |", "|---|---|---|"]
-lines = open(os.path.join(RAW, "reproducer-arrow-60.2.0.txt")).read().split("\n")
-whole = [l.split(": ")[1] for l in lines if l.startswith("whole array")]
-sliced = [l.split(": ")[1] for l in lines if l.startswith("same rows")]
-mre += [f"| {i + 1} | {w} | {s} |" for i, (w, s) in enumerate(zip(whole, sliced))]
+pairs = read_mre(os.path.join(RAW, "reproducer-arrow-60.2.0.txt"))
+mre += [f"| {i + 1} | {w} | {s} |" for i, (w, s) in enumerate(pairs)]
 
 fills = {
     "BASE_COMMIT": meta["commits"]["base"][:8],
     "CAND_COMMIT": meta["commits"]["cand"][:8],
     "STARTED": meta["started"][11:16],
-    "FINISHED": time.strftime("%H:%M", time.gmtime(last)),
     "LOAD_MIN": f"{min(loads):.2f}",
     "LOAD_MAX": f"{max(loads):.2f}",
     "CRITERION_PR_TABLE": "\n".join(pr),
     "CRITERION_INTERVALS": "\n".join(intervals),
     "ALLOC_TABLE": "\n".join(alloc),
-    "INSTR_TABLE": "\n".join(instr),
+    "INSTR_TABLE": instr,
+    "INSTR_SINGLE": single,
+    "TINY_SINGLE": tiny_single,
     "VARIANT_TABLE": "\n".join(variant),
     "HARNESS_BIG": big_t,
     "HARNESS_ROTATING": rot_t,
     "HARNESS_REPEATED": rep_t,
     "HARNESS_TINY": tiny_t,
     "HARNESS_ROUNDS": str(rounds_n),
-    "TINY_INSTR_TABLE": "\n".join(tiny_table),
+    "TINY_INSTR_TABLE": tiny_table,
     "MINIFY_TABLE": "\n".join(minify),
     "MRE_TABLE": "\n".join(mre),
 }
-if os.path.exists(PROSE):
-    for part in re.split(r"(?m)^(?=@@[A-Z_]+@@$)", open(PROSE).read()):
-        m = re.match(r"@@([A-Z_]+)@@\n", part)
-        if m:
-            fills[m.group(1)] = part[m.end():].strip()
+for part in re.split(r"(?m)^(?=@@[A-Z_]+@@$)", Path(PROSE).read_text()):
+    m = re.match(r"@@([A-Z_]+)@@\n", part)
+    if m:
+        key, value = m.group(1), part[m.end():].strip()
+        require(key not in fills and value, f"duplicate or empty prose section {key}")
+        fills[key] = value
 
-text = open(TEMPLATE).read()
-text = text.replace("Generated from `arrow-rs-sort-sliced.template.md` by",
-                    "Generated from `arrow-rs-sort-sliced.template.md` and `arrow-rs-sort-sliced.prose.md` by")
-for k, v in fills.items():
-    text = text.replace(f"@@{k}@@", v)
+text = Path(TEMPLATE).read_text()
+for key, value in fills.items():
+    text = text.replace(f"@@{key}@@", value)
 left = sorted(set(re.findall(r"@@[A-Z_]+@@", text)))
-open(OUT, "w").write(text)
-for name in ("CRITERION_PR_TABLE", "INSTR_TABLE"):
-    open(os.path.join(RAW, name.lower().replace("_", "-") + ".md"), "w").write(fills[name] + "\n")
-print("written", OUT)
-if left:
-    sys.exit("unfilled placeholders: " + ", ".join(left))
+require(not left, f"unfilled placeholders: {left}")
+
+if args.check:
+    require(Path(OUT).read_text() == text, "report is stale, run fill_report.py")
+    print("Verified", OUT)
+else:
+    Path(OUT).write_text(text)
+    print("Wrote", OUT)

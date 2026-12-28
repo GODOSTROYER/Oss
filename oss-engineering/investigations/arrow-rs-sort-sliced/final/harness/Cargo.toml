@@ -6,7 +6,7 @@ publish = false
 
 [workspace]
 
-# run.sh replaces ARROW_ROOT with the baseline or candidate worktree
+# build.sh replaces ARROW_ROOT with the baseline or candidate worktree
 [dependencies]
 arrow-array  = { path = "ARROW_ROOT/arrow-array" }
 arrow-buffer = { path = "ARROW_ROOT/arrow-buffer" }

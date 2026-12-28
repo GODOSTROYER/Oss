@@ -1,6 +1,6 @@
 # Twelve-month plan, 2027
 
-Written 2026-12-25 (UTC). Private planning document. Nothing described here has been posted, filed or submitted. The owner approves and performs every public action personally.
+Written 2026-12-25 (UTC). This is a plan. See the [contribution log](../portfolio/contribution-log.md) for actual upstream activity. The owner approves and performs every public action personally.
 
 **Aim for December 2027:** several arrow-rs maintainers know the owner's name for careful reviews and honest measurements. An invitation to become a committer may or may not follow. It cannot be scheduled. Background: `roadmap/committer-path.md`.
 
@@ -60,18 +60,18 @@ arrow-rs held 10 release votes between 2026-10-11 and 2026-12-22, including patc
 
 ## 4. The contribution sequence in arrow-rs
 
-All five items come from our own profiling (`research/raw/C-arrow-rs-hunt.md`). No existing report was found for any of them on 2026-12-24. The search for items 1 and 2 was repeated on 2026-12-25 with the same result (`investigations/arrow-rs-sort-sliced/landscape/REPORT.md`). Searches were read through a summarising tool, so repeat them on the day before filing. File one issue at a time, never all five.
+All five items come from our own profiling (`research/raw/C-arrow-rs-hunt.md`). No existing report was found for any of them on 2026-12-24. The search for items 1 and 2 was repeated on 2026-12-25 with the same result (`investigations/arrow-rs-sort-sliced/landscape/REPORT.md`). The [December 27 follow-up](../reviews/arrow-rs-sort-sliced/round2/documents.md) refreshed the check for item 1. Repeat searches on the day of filing. File one issue at a time, never all five.
 
 | Order | Change | Evidence | What to settle first | Main risk |
 |---|---|---|---|---|
-| 1 | `sort_to_indices` ranks the parent's whole child array for each sliced List or ListView | 91.7 times the bytes at 128 slices (List and ListView of Int64) | Design chosen: rank only the visible range (`investigations/arrow-rs-sort-sliced/DESIGN.md`). Being prepared locally | Order of equal rows may change. Sparse ListViews gain nothing |
-| 2 | Same function, Dictionary arrays: ranks every dictionary value for each batch | Real Parquet file, 40,000 distinct values: 692 ms, against 105 ms as plain strings | Needs a size threshold. Ranking is better for small dictionaries, so benchmark both sides | Open PR [#12823](https://github.com/apache/arrow-rs/pull/12823) touches the same file, and a reviewer suggested ranking dictionaries there |
+| 1 | `sort_to_indices` ranks the parent's whole child array for each sliced List or ListView | Version 4 reduced requested bytes from 2.70 GB to 29.4 MB over 128 Int64 List slices | [Choose the scope](../pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md). Version 4 misses its unsliced performance target. Repeat the duplicate search before filing | Unstable ties, overhead on mixed empty rows and little saving on sparse views |
+| 2 | Same function, Dictionary arrays: ranks every dictionary value for each batch | Real Parquet file, 40,000 distinct values: 692 ms, against 105 ms as plain strings | After the list fix merges, test [masking](../investigations/arrow-rs-sort-sliced/dict/review/) against direct ranking. The compaction prototype needs rework | Open PR [#12823](https://github.com/apache/arrow-rs/pull/12823) touches the same file, and a reviewer suggested ranking dictionaries there |
 | 3 | `concat` of ListView copies every input's full child | 57 times the bytes at 128 slices | **Ask on an issue first.** The contributor adriangb is working on nearby code | The simple fix does not help hash repartitioning (inferred) |
 | 4 | Extending run-end encoded arrays is quadratic | Time grows about 4 times per doubling of rows | Check open PR [#12852](https://github.com/apache/arrow-rs/pull/12852) for conflicts | Only matters on large batches. Few users (inferred) |
 | 5 | `RowConverter` encodes full dense-union children | 59.5 times the bytes at 128 slices | Ask if anyone uses this path | Small audience. An issue alone may be enough |
 
 - Byte counts are exact. Times were measured on a busy shared machine and are only indicative. Re-measure on a quiet machine before publishing any number.
-- Do not claim that change 1 speeds up DataFusion queries in general. The research expects a much smaller effect there and did not measure it.
+- Do not claim that change 1 speeds up DataFusion queries in general. The [downstream investigation](../investigations/arrow-rs-sort-sliced/downstream/REPORT.md) used a modified build and covered a narrow set of inputs.
 - If item 3 is waiting for an answer, do item 4 meanwhile. It looks small and self-contained (inferred, no fix has been written).
 - arrow-rs wants new benchmarks as the first commit of the same PR. DataFusion prefers them in a separate PR.
 
@@ -89,7 +89,7 @@ All five items come from our own profiling (`research/raw/C-arrow-rs-hunt.md`). 
 | When | What |
 |---|---|
 | Before mid-January | Settle section 2. Subscribe to the dev lists. Set up a quiet benchmark machine. Turn on CI in the fork |
-| January | Start the weekly review. File the issue for change 1. Verify arrow-rs 61.0.0 (planned for January, arrow-rs README) |
+| January | Start the weekly review. File the issue for change 1. Verify the [arrow-rs 61.0.0](https://github.com/apache/arrow-rs/issues/10527) release candidate if available |
 | Late January to February | Open the PR for change 1 if the issue gets a positive reply |
 | February, March | Verify 61.1.0 and 61.2.0 (planned months, arrow-rs README) |
 | By 2 February, 18:00 UTC | Organisation applications for GSoC close. DataFusion's participation is undecided ([#28223](https://github.com/apache/datafusion/issues/28223)) |

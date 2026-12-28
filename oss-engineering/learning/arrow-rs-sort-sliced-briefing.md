@@ -1,10 +1,31 @@
 # Technical briefing: sorting sliced lists in arrow-rs
 
-Private. This is for you, so that you can explain and defend every line of the change before
-you submit it. Nothing here goes upstream. Exact benchmark figures live in
-`../benchmarks/candidate/arrow-rs-sort-sliced.md`; this document uses rounded ones.
+This briefing describes version 4. The [follow-up](../benchmarks/candidate/arrow-rs-sort-sliced-follow-up.md)
+found a material regression on compact, shuffled ListViews. The
+[narrower change](../implementation/arrow-rs-sort-sliced/list-only/) keeps ListView
+unchanged. See the [recommendation](../pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md)
+before choosing a scope.
 
-Upstream commit everything refers to: `11f2fdb645ef749c1ee5094d3f7cb4a668ccea9a` (main, 2026-12-25).
+### If reviewing the List and LargeList pair
+
+The underlying ranking argument in sections 1–8 also applies to that change. The
+[short walkthrough](../implementation/arrow-rs-sort-sliced/list-only/) replaces
+the line-by-line discussion of version 4. In particular, the narrow change skips
+`slice()` for a full span and captures the rank slice in a `move` closure.
+Use the [four-case comparison](../benchmarks/candidate/arrow-rs-sort-sliced-list-only.md)
+when discussing this pair. The wider review's ListView test, mixed-row cost and
+all eight of its benchmark numbers belong to version 4.
+
+Before choosing it, explain these three points in your own words.
+
+1. Why can the first offset be nonzero, including when every visible row is empty?
+2. How long must the rank vector stay alive while the sort compares the borrowed slices?
+3. Why does this approach need no pass over List rows, and why does that argument
+   break down for ListView?
+
+### Version 4 reference
+
+Upstream commit for the code excerpts and original results is `11f2fdb645ef749c1ee5094d3f7cb4a668ccea9a` (main, 2026-12-25).
 Patch: `../implementation/arrow-rs-sort-sliced/`.
 
 How to use it: read sections 1 to 8 with the code open, apply the patch and run the commands
@@ -100,15 +121,18 @@ Step 2 is the whole change for lists. For list views, step 2 first has to find t
 
 ## 4. The original bottleneck
 
-Measured at the pinned commit on a quiet 4-vCPU machine (full tables and method in the
-benchmark document):
+The archived ten-round run used a shared four-vCPU machine with substantial timing noise.
 
-- one 4,096-row slice of a 262,144-row `List<Int64>`: about 34 to 41 ms; the same rows as their
-  own compact array: about 0.38 to 0.45 ms. Roughly 90 times.
-- bytes requested from the allocator for that one call: 21,139,088 against 461,748.
-- sorting all 262,144 rows as 1, 8, 32, 128 slices: 29 MB, 176 MB, 681 MB, 2,697 MB requested
-  in total. The work grows with the number of slices because each slice ranks the whole child.
-- profile of the 32-slice case: 99.1% of samples inside `rank`.
+- A 4,096-row slice of a 262,144-row `List<Int64>` with four values per row took 46.95 ms
+  on the baseline and 0.68 ms with version 4. The baseline took 0.56 ms for the same rows
+  as a compact array. These are separate medians.
+- A separate allocation experiment used random lengths of 0 to 8 without nulls. The
+  baseline requested 21,139,088 bytes for one slice, versus 461,748 for its compact twin.
+  With version 4 both requested 461,860 bytes.
+- Sorting all 262,144 rows as 1, 8, 32 or 128 slices requested 29 MB, 176 MB, 681 MB
+  or 2,697 MB in total on the baseline. Version 4 requested about 29.4 MB in all four cases.
+- The [profile](../investigations/arrow-rs-sort-sliced/repro/REPORT.md) placed 99.1% of
+  samples in `rank` or its callees for 32 slices.
 
 ## 5. Root cause
 
@@ -123,8 +147,7 @@ in the row format (#7996), in `concat` (#11270), in casts (#11359) and in `take`
 
 History: rank-based list sorting came in with #4613 (release 46.0.0, August 2023); before that
 the kernel sorted `values.value(i)` per row and did not have this scaling. List views got the
-same code in #9347 (release 58.0.0, February 2026). A `limit` does not help, because ranking
-happens before the limit is used.
+same code in #9347 (release 58.0.0, February 2026). A positive `limit` still requires ranking. A zero limit returns immediately.
 
 ## 6. The algorithm
 
@@ -150,14 +173,13 @@ Two details in the list view case are easy to get wrong:
   `max_end` is 0. `min_offset.min(max_end)` turns that into the range `0..0`.
 
 The pass looks at all rows, including null ones. Null rows are never compared, so including
-their ranges cannot change the result; it can only make the range a little wider than strictly
-needed. Reading the two buffers straight through is cheaper than going through the list of
+their ranges cannot change the result; a single nonempty null row can extend the range across the entire child. Reading the two buffers straight through is cheaper than going through the list of
 valid row numbers, and it is the same rule `arrow-cast` uses (`list_view_visible_values`).
 
 ## 7. Complexity
 
 Let `n` be the rows of the slice, `V` the child elements in the range used, `C` the child
-elements of the parent, and `L` the average list length.
+elements of the parent, and `L` the maximum list length.
 
 | | before | after |
 |---|---|---|
@@ -166,13 +188,12 @@ elements of the parent, and `L` the average list length.
 | row sort | `O(n log n)` comparisons of up to `L` integers | unchanged |
 | extra work added | none | lists: nothing per row beyond two subtractions; list views: one pass over `n` offsets and sizes |
 
-For an unsliced list `V = C` and nothing changes except constants, counted in executed
-instructions: one `slice()` of the child (about 400 per call), two subtractions per row for
+For a compact list with no unused prefix or suffix, `V = C`. Added work includes one `slice()` of the child (about 400 per call), two subtractions per row for
 lists (2 to 3 per row), and for list views the extra pass plus the empty-row check (7 to 16 per
 row, depending on how the crate is compiled).
 
-Sorting a parent in `k` slices goes from `k` sorts of the whole child to one sort's worth of
-work spread over the slices.
+For contiguous, disjoint List slices covering the parent, each child value is now ranked
+once across the `k` calls. Overlapping or scattered ListViews may still rank a value many times.
 
 ## 8. Correctness invariants
 
@@ -191,44 +212,39 @@ The claim: ranking only the range gives **the same order** as ranking the whole 
   descending; `sort_impl` reverses the row comparison. None of that depends on the child's contents.
 - **Null rows.** They go to `null_indices` and never read a rank.
 - **Empty rows.** An empty rank slice, as before.
-- **Ties between rows.** The row sort is unstable, so the kernel never promised an order
-  among equal rows. In practice the order does not change, because the sort sees the same rows
-  in the same order and gets the same answers; 400,000 random arrays gave identical index
-  vectors. Treat that as an observation, not a guarantee.
+- **Ties between rows.** The row sort is unstable. The tests found the same order among
+  equal rows on both sides. The API makes no guarantee about that order.
 - **Range arithmetic.** For non-empty rows `min_offset <= offset` and
   `offset + size <= max_end`, so `offset - min_offset` cannot underflow and the rank slice is in
-  bounds. This is the invariant the
-  new test and the deliberate breakages exercise.
+  bounds. The new test and deliberate breakages exercise this invariant.
 
-Evidence beyond the argument: the new unit test; 28 deliberate breakages of the new code, 27
-caught by the tests (the survivor only widens the range, which stays correct); two independent
-randomized comparisons against oracles that sort plain Rust values and never call arrow's sort,
-600,000 random arrays in total on the final code, no mismatch; and the output indices of
-400,000 of those arrays are byte-for-byte the same as the unfixed code's
-(`../reviews/arrow-rs-sort-sliced/SUMMARY.md`).
+The [round 2 comparison](../reviews/arrow-rs-sort-sliced/round2/difftest.md) checked
+1.2 million arrays against an independent oracle and compared index dumps to the baseline.
+They matched. That count includes empty inputs. The [newer-main run](../reviews/arrow-rs-sort-sliced/round2/verification.md)
+rechecked the first 400,000 seeds and reproduced the digest. Some artificial mutations
+survived by widening the range without changing the order. The benchmarks check that part
+of the change.
 
 ## 9. Performance methodology
 
-- **Benchmarks first.** The first commit adds six criterion cases to `sort_kernel.rs`, three
-  sliced and the same rows compact: constant-length lists without nulls (well predicted),
-  random-length lists with nulls and random-length list views with nulls (poorly predicted).
-  The project asks for exactly this shape, and its benchmark bot can use the first commit as
-  the baseline.
-- **Interleaved A/B.** Baseline and candidate binaries are built once, then run alternately
-  for ten rounds, swapping who goes first each round, on a machine doing nothing else. Each
-  run gets a fresh criterion directory. All estimates and raw samples are kept.
+- **Benchmarks first.** The first commit adds eight Criterion cases. Both List and ListView
+  have a constant length of four with no nulls and a random length from zero to eight with
+  nulls. Each has a sliced and compact case. Use the first commit as the benchmark baseline.
+- **Interleaved A/B.** The archived comparison alternated two binaries over ten rounds,
+  switching the first side each round. All raw samples are kept. A fixed-work canary varied
+  substantially on the VM despite low load.
 - **What is reported.** The median across rounds of criterion's median for each side, the
   range across rounds, and the ratio computed per round (the two runs of a round are adjacent
-  in time, so the ratio cancels slow drift). A rough bootstrap interval of the median ratio
+  in time, which can reduce the effect of slow drift). A rough bootstrap interval of the median ratio
   shows whether a small difference is distinguishable from round-to-round variation.
-- **Deterministic evidence.** Bytes requested from the allocator (a counting global allocator
-  around one call) and instructions executed (valgrind) do not depend on machine noise. They
-  carry the claims that matter most; wall-clock numbers illustrate them.
-- **Looking for losers.** Unsliced arrays, tiny arrays, degenerate rows (one element,
+- **Deterministic evidence.** Count requested bytes with a global allocator around one
+  call. Cachegrind counts instructions for a particular binary and input. These metrics
+  show work performed. The follow-up also times cases where branch behavior matters.
+- **Slower inputs.** Unsliced arrays, tiny arrays, degenerate rows (one element,
   already-sorted child, all empty) and a list view produced by `take` were measured on
   purpose, because a fixed cost shows up most where the sort itself is cheapest.
 - **Small inputs and the branch predictor.** A first run showed one 4,096-row Boolean case
-  twice as slow with the fix. It was not the fix: the same binaries were at parity in a fresh
+  twice as slow with the fix. The same binaries were at parity in a fresh
   process, the instruction count differed by 4%, the time was inside the standard library's
   sort, and a stand-alone program with no Arrow code sorts one fixed 4,096-row input 2.5 times
   faster than inputs it has not seen. The harness now rotates through 64 inputs and runs each
@@ -238,8 +254,8 @@ randomized comparisons against oracles that sort plain Rust values and never cal
 - **Build profile.** arrow-rs sets no release or bench profile, so `cargo bench` uses Cargo's
   default (16 codegen units, no LTO). Per-row instruction counts differ with one codegen unit,
   so name the profile when you quote them.
-- **Limits.** One virtualized x86-64 machine, no hardware counters, no aarch64. Anything timed
-  while other work was running is labelled indicative and not used for claims.
+- **Limits.** Both runs use virtualized x86-64. Branch simulation models a predictor. It cannot
+  measure a hardware misprediction rate or establish the cost on Arm.
 
 ## 10. Line by line
 
@@ -309,9 +325,10 @@ The names are the ones `compute_list_view_bounds` in arrow-row uses.
 // 0..0 if all rows are empty
 let min_offset = min_offset.min(max_end);
 ```
-If no row had elements, `min_offset` is still `usize::MAX` and `max_end` is 0; this makes the
-range empty. An ordinary column of all-null or all-empty list views reaches this line. Without
-it the next line would compute `0 - usize::MAX` and panic. The test has a case for exactly this.
+If every size is zero, `min_offset` is still `usize::MAX` and `max_end` is zero.
+Taking the minimum makes the range `0..0`. Omitting this step would make the next
+subtraction underflow. The test sorts a slice containing just an empty row. An all-null
+view also hits this case if its sizes are zero. Null rows with values still widen the span.
 
 ```rust
 let values = array.values().slice(min_offset, max_end - min_offset);
@@ -337,7 +354,8 @@ for all four option combinations, plus a one-row slice holding only the empty ro
 part is there:
 
 - rows 1..7 of 8, so the range starts after child element 0 (catches a missing rebase) and the
-  child ends right after the slice (catches passing the end where a length is expected);
+  ListView span ends at the child length. For List the span is `2..9` of 10 elements,
+  so passing 9 as a length from offset 2 would overrun the child.
 - a null row that hides two elements, and null elements, with all four option sets (catches the
   child being ranked with the wrong null order);
 - for views, an empty row at offset 0 and at the child length (catches both ways of mishandling
@@ -349,20 +367,23 @@ the new arithmetic, not a demonstration of the speed-up; the benchmarks are that
 
 ## 11. Tradeoffs
 
-- Every call pays for one `slice()` of the child: about 400 instructions. That is 20% of a
+- Calls reaching these kernels pay for one `slice()` of the child, about 400 instructions. That is 20% of a
   one-row sort (1,974 to 2,366) and 1% of a 64-row sort.
 - Unsliced lists pay two subtractions per row: 3 instructions per row in the default build
   profile, 2 with one codegen unit. That is 0.3% for rows of 0 to 8 random `i64` and 4% for the
-  cheapest sort there is, one value per row over an already sorted child.
+  presorted one-value case.
 - Unsliced list views pay one extra pass over offsets and sizes: 7 to 9 instructions per row in
   the default profile, 14 to 16 with one codegen unit. That is 0.6 to 1.2% for rows of 0 to 8
   random `i64`, and 11 to 21% for one value per row over an already sorted child.
-- These are instruction counts, which are exact and repeatable. The wall-clock differences for
-  the same inputs were inside the run-to-run spread on the test machine. Both sets of figures
-  are in the benchmark document; you must be able to quote them, because the project asks
-  contributors to name the inputs that get slower.
-- The list view range includes null rows. Tighter would be valid rows only; it costs more per
-  row and almost never matters.
+- These instruction counts apply to the particular binary and input. On the first VM small
+  timing differences varied substantially. A one-row List was slower in all eight paired
+  rounds. On newer main, 2,048 empty rows shuffled among 2,048 singletons cost
+  24.7% more time for a full sort and 55.7% more with a limit of one. The case with
+  alternating empty and singleton rows cost 0.6% more time for a full sort. The
+  [controlled experiment](../benchmarks/candidate/arrow-rs-sort-sliced-follow-up.md)
+  explains why instruction counts alone miss the risk.
+- The list view range includes nonempty null rows. Using only valid rows costs another
+  indirect lookup per row, but can eliminate a large hidden range.
 - A list view whose rows are spread across the whole child (the output of `take` or `filter`)
   gains nothing: its range is the whole child.
 - Elements hidden under null list rows inside the slice are still ranked. They are bounded by
@@ -370,11 +391,11 @@ the new arithmetic, not a demonstration of the speed-up; the benchmarks are that
 
 ## 12. Rejected alternatives
 
-- **Call `minify` first** (`arrow_select::minify`, merged two days before this work). It
-  produces a compact array, so sorting its output is fast, but it copies the visible values
-  (for 256-byte strings, about 30% slower than slicing; for `i64` about 30% more bytes
-  requested), and every caller would have to know to do it. The kernel can simply not do the
-  unneeded work.
+- **Call `minify` first**. It makes a compact array, which also avoids ranking hidden values.
+  On the pinned Int64 case, building and sorting a compact copy on the baseline requested
+  610,888 bytes compared with 461,860 for sorting the slice directly with version 4. The
+  archived timings do not establish a consistent time advantage over `minify`. Newer main
+  also includes [#12896](https://github.com/apache/arrow-rs/pull/12896).
 - **Mask the unused values of a list view** (the second implementation, `impl-b`): null out the
   child values between rows when under half the range is used. This also fixes `take` and
   `filter` output. It works, but adds a threshold, a boolean special case and a `nullif` call.
@@ -386,8 +407,8 @@ the new arithmetic, not a demonstration of the speed-up; the benchmarks are that
 - **A new public accessor for "visible values"**: issue #7992 discussed that trap and a
   maintainer argued against adding accessors; the private helpers in `arrow-cast` cannot be
   called from `arrow-ord`, and a shared public helper would be new API.
-- **Range over valid rows only** (the first candidate): about a third more overhead per row
-  for list views, measured with instruction counts, for a tighter range that rarely matters.
+- **Range over valid rows only** (the first candidate): 19.7 extra instructions per row on
+  random-length views compared with 12.8 for the direct buffer pass before accessor changes.
   It has one real advantage, which a reviewer found: a list view that breaks the format in a
   null row (only possible through unchecked constructors or FFI) keeps sorting, where the
   chosen form panics. The format requires null rows to be in bounds, and the two existing
@@ -402,9 +423,9 @@ the new arithmetic, not a demonstration of the speed-up; the benchmarks are that
 
 ## 13. Possible follow-ups
 
-1. Dictionary arrays with far more values than rows: compact with the existing
-   `garbage_collect_dictionary` when `values.len() >= 4 * len`. Prototype and measurements in
-   `../investigations/arrow-rs-sort-sliced/dict/`.
+1. Dictionary arrays with many unused values. The [review](../reviews/arrow-rs-sort-sliced/dict.md)
+   found copy costs in the compaction prototype. Evaluate masking and a threshold separately,
+   accounting for [#12887](https://github.com/apache/arrow-rs/pull/12887) on newer main.
 2. List views from `take`/`filter` (the mask above), if anyone reports it.
 3. Other places that read a whole child or dictionary for a slice, found in the same
    investigation: `concat` of list views, run-end encoded comparison (`cmp.rs` copies all run
@@ -416,11 +437,11 @@ the new arithmetic, not a demonstration of the speed-up; the benchmarks are that
 | Objection | Answer |
 |---|---|
 | "Who sorts sliced lists?" | Any caller that sorts slices of a larger batch by one list key. In DataFusion 56 that is `ORDER BY` or `PARTITION BY` a single list column without `LIMIT` over batches larger than the batch size, and partial sorts. It is narrow, and you should say so. The kernel still should not do work proportional to data the slice cannot see; the project fixed the same thing in four other kernels. |
-| "Why not `minify` before sorting?" | It copies the visible values and the caller has to know. Slicing copies nothing. Figures in the benchmark document. |
-| "List views that are not slices get slower." | Yes: one pass over offsets and sizes. Quote the measured figures. Offer to drop list views from the change if they prefer; lists need no extra pass. |
+| "Why not `minify` before sorting?" | On the measured Int64 slice, precompaction copies visible values and needs caller intervention. A child slice shares its buffers. Compare the requested bytes in [section 5](../benchmarks/candidate/arrow-rs-sort-sliced.md). |
+| "List views that are not slices get slower." | There is an extra scan. Its cost depends on row lengths and predictability. Show the [mixed-row comparison](../benchmarks/candidate/arrow-rs-sort-sliced-follow-up.md) and discuss a List-only change if necessary. |
 | "Why not reuse `list_view_visible_values` from arrow-cast?" | It is private to `arrow-cast`, which `arrow-ord` does not depend on, and it builds a new offsets buffer that the sort does not need. Happy to move a helper if they say where. |
-| "The test is long / AI-looking." | It is one test; each part exists because breaking the code in a specific way is only caught by that part. Offer to cut what they consider redundant. |
-| "Does tie order change?" | The kernel is unstable and promises none. In 400,000 random arrays the index vectors were identical to the old code's. |
+| "Why this much test code?" | Explain how the cases catch a bad slice length, rank ordering with nulls and offsets on empty rows. The [mutation tests](../reviews/arrow-rs-sort-sliced/round2/difftest.md) also show which changes can escape detection. |
+| "Does tie order change?" | The kernel is unstable and promises none. The archived comparison found identical index vectors for 1.2 million arrays. |
 | "Is this AI-generated?" | Yes, and the pull request says so. Only say you understand it if section 17 holds. |
 
 ## 16. Reading list
@@ -458,12 +479,13 @@ Answer each aloud before reading the answer.
    for the range and given an empty slice.
 
 4. **What happens when every row is empty or the array has no valid rows?**
-   The range is `0..0`, the rank vector is empty, every valid row gets an empty slice, rows
-   compare equal, and nulls are placed by `sort_impl` as before.
+   When every ListView size is zero, the range becomes `0..0`. A List with exclusively
+   zero-length rows uses `first..first`. An all-null input can have nonempty physical rows.
+   Those may still be ranked, even though no row comparison uses them.
 
 5. **Which inputs get slower, and by how much?**
-   Every call: one child `slice()`, about 400 instructions, which is 20% of a one-row sort.
-   Unsliced lists: 2 to 3 instructions per row (0.3% on ordinary rows, 4% at worst). Unsliced
+   One child `slice()` adds about 400 instructions, around 20% on a one-row sort.
+   Unsliced lists: 2 to 3 instructions per row (0.3% on ordinary rows, 4% in the presorted case). Unsliced
    list views: 7 to 16 per row for the extra pass (about 1% on ordinary rows, 11 to 21% for
    one presorted value per row). A list view whose rows are spread over the whole child pays
    the same pass and gains nothing. Quote the benchmark document for the timings.
@@ -472,7 +494,7 @@ Answer each aloud before reading the answer.
    Its `slice` slices the child, because without offsets there is nowhere else to record the start.
 
 7. **Does `limit` avoid the cost today? Does a multi-column `lexsort`?**
-   `limit` does not: ranking happens first. Multi-column lexsort never ranks; it uses
+   A zero limit returns early. For positive limits, ranking happens first. Multi-column lexsort never ranks; it uses
    comparators. Single-column lexsort delegates to `sort_to_indices` and is affected.
 
 8. **Why not fix `slice` or `values()` instead?**
@@ -482,17 +504,15 @@ Answer each aloud before reading the answer.
    project has done so far.
 
 9. **How do you know the benchmark numbers are real?**
-   Alternating runs of two fixed binaries on an idle machine, ten rounds, raw samples kept;
-   the baseline is the same code with only the benchmark commit. The sliced cases differ by a
-   factor of about 90, far outside any noise. For the small costs on unsliced input the
-   evidence is instruction counts and bytes allocated, which are exact. Small-input timings
-   are not used for that: sorting one small array repeatedly is learned by the branch
-   predictor (2.5 times faster in a stand-alone test), and how much a given binary benefits
-   depends on code placement.
+   The [report generator](../benchmarks/scripts/fill_report.py) recalculates all 160 Criterion
+   medians from samples. Every paired slice ran faster in the archived run. The paired median
+   reductions were 98.4% to 98.8%. The compact controls were noisy, so also look at allocation
+   requests, instructions and the separate mixed-row timing run.
 
 10. **What did the AI do and what did you do?**
     Be exact and truthful. At the time of writing: the investigation, code, test and
-    benchmarks were produced by AI agents; independent agents reviewed them. Your part is
+    benchmarks were produced by AI agents. Independent agents reviewed the code.
+    Codex completed the report, follow-up measurements and documentation review. Your part is
     what you actually do from here: reading the code, rerunning tests and benchmarks,
     rewriting the text. Do not claim more than that.
 
@@ -507,7 +527,7 @@ Answer each aloud before reading the answer.
 ## 18. Before you submit: a short review with yourself
 
 - Can you answer the ten questions without notes?
-- Did the tests and the six benchmarks run on your machine, and are your numbers in the pull
+- Did the tests and the eight benchmarks run on your machine, and are your numbers in the pull
   request (not the ones from this workspace)?
 - Is the issue and pull-request text in your own words?
 - Is the AI usage section accurate about who did what?

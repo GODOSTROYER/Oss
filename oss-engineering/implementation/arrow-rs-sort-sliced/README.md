@@ -1,30 +1,39 @@
 # Patch: sort sliced List and ListView arrays without ranking the parent's child
 
-Private working copy. Nothing here has been pushed or posted anywhere.
+**Version 4 covers List and ListView, including their large-offset variants.**
+The two files here are the original reviewed proposal. [Mixed-row tests](../../benchmarks/candidate/arrow-rs-sort-sliced-follow-up.md)
+found a repeatable unsliced ListView regression. See the [List-only alternative](list-only/)
+and [recommendation](../../pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md) before
+applying anything. Pick one pair of diffs. No submission is recorded in the [contribution log](../../portfolio/contribution-log.md).
 
-- Target: `apache/arrow-rs`, main at `11f2fdb645ef749c1ee5094d3f7cb4a668ccea9a`.
-  Both diffs (this version) also apply cleanly to `1ab61900` (upstream main on 2026-12-25,
-  06:53 UTC), and formatting, clippy, the arrow-ord tests and the benchmark build pass there:
-  `../../reviews/arrow-rs-sort-sliced/round2/checks.md`. Repeat the check on the day you submit.
+- The two diffs apply unchanged at `11f2fdb645ef749c1ee5094d3f7cb4a668ccea9a` and
+  `aa1980e4f29f03b730d1448a38985508e10cfe28`. See the [original review](../../reviews/arrow-rs-sort-sliced/round2/checks.md)
+  and [December 27 verification](../../reviews/arrow-rs-sort-sliced/round2/verification.md).
+  Refresh the check before submitting.
 - `0001-bench.diff`: eight benchmarks in `arrow/benches/sort_kernel.rs` (+47 −2).
 - `0002-fix.diff`: the change and one test in `arrow-ord/src/sort.rs` (+83 −8; 26 added lines of
   code, the rest is the test).
 - No public API change, no `unsafe`, no new dependency.
 
-The local commits that produced these diffs (`7271767d`, `e4a107be` in a scratch clone) were made by
-an AI agent and carry its attribution lines. They are not meant to be pushed. Make the two commits
-yourself from the diffs.
+The diffs came from local AI-assisted scratch commits (`7271767d`, `e4a107be`).
+Review the files before making your own commits. See the [handoff](../../pull-requests/arrow-rs-sort-sliced/README.md)
+for disclosure, fork CI and submission steps.
 
 ## Apply
 
 ```bash
-git clone https://github.com/<your-fork>/arrow-rs.git && cd arrow-rs
-git remote add upstream https://github.com/apache/arrow-rs.git && git fetch upstream
-git checkout -b sort-sliced-list upstream/main
-git apply --3way /path/to/0001-bench.diff
+# For local review, start at the root of Oss. No fork or push is required.
+patches="$PWD/oss-engineering/implementation/arrow-rs-sort-sliced"
+git clone https://github.com/apache/arrow-rs.git ../arrow-rs-review
+cd ../arrow-rs-review
+git switch -c sort-sliced-list origin/main
+git submodule update --init
+git apply --check "$patches/0001-bench.diff"
+git apply "$patches/0001-bench.diff"
 git commit -am "bench(arrow): add sliced list benchmarks to sort_kernel"
-git apply --3way /path/to/0002-fix.diff
-git commit -am "perf(arrow-ord): rank only the visible child values when sorting lists"
+git apply --check "$patches/0002-fix.diff"
+git apply "$patches/0002-fix.diff"
+git commit -am "perf(arrow-ord): narrow child ranking when sorting sliced lists"
 ```
 
 arrow-rs merges a pull request as one squashed commit titled with the pull request title, so the
@@ -33,7 +42,7 @@ project's benchmark runner use it as the baseline (see below).
 
 ## Proposed commit messages
 
-Write them in your own words; these say what each commit does.
+Adapt both messages after reviewing the code.
 
 ```
 bench(arrow): add sliced list benchmarks to sort_kernel
@@ -44,7 +53,7 @@ has a twin that sorts the same rows as a compact array.
 ```
 
 ```
-perf(arrow-ord): rank only the visible child values when sorting lists
+perf(arrow-ord): narrow child ranking when sorting sliced lists
 
 sort_list and sort_list_view ranked array.values(). For a sliced array
 that is the whole child of the array it was sliced from, so each call
@@ -59,14 +68,15 @@ point anywhere in the child.
 
 ## Checks to run yourself before submitting
 
-These are the project's own commands (CONTRIBUTING.md and the CI workflows). Results from this
-workspace are in `../../reviews/arrow-rs-sort-sliced/SUMMARY.md`; they do not replace your own run.
+Run from the Arrow root after initializing the test data. See Arrow's
+[agent guide](https://github.com/apache/arrow-rs/blob/aa1980e4f29f03b730d1448a38985508e10cfe28/AGENTS.md)
+and [contributor guide](https://github.com/apache/arrow-rs/blob/aa1980e4f29f03b730d1448a38985508e10cfe28/CONTRIBUTING.md).
 
 ```bash
 cargo fmt --all -- --check
-cargo clippy -p arrow-ord --all-targets --all-features -- -D warnings
-cargo clippy -p arrow --all-targets --all-features -- -D warnings
+cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo test -p arrow-ord --all-features
+cargo test --workspace
 typos --config typos.toml          # cargo install typos-cli, or pip install typos
 ```
 
@@ -82,18 +92,20 @@ cargo test -p arrow-ord --lib test_sort_sliced_list
 cargo bench -p arrow --bench sort_kernel --features test_utils -- 'list'
 ```
 
-This runs the eight new cases and the older list cases. To compare before and after on your
-machine with criterion's own baseline support:
+At the checked revisions this matches exactly the eight new cases. Use the benchmark commit
+as the baseline with Criterion's own comparison support.
 
 ```bash
-git checkout <benchmark commit>
+git switch --detach sort-sliced-list~1
 cargo bench -p arrow --bench sort_kernel --features test_utils -- 'list' --save-baseline before
-git checkout sort-sliced-list
+git switch sort-sliced-list
 cargo bench -p arrow --bench sort_kernel --features test_utils -- 'list' --baseline before
 ```
 
-How the numbers in this workspace were produced (alternating runs, ten rounds, raw data kept) is
-in `../../benchmarks/candidate/arrow-rs-sort-sliced.md`.
+For the ten alternating pairs, see the [original method](../../benchmarks/candidate/arrow-rs-sort-sliced.md)
+and [repeat tests](../../benchmarks/candidate/arrow-rs-sort-sliced-follow-up.md). The latter
+include a separate experiment with mixed empty rows. Only the two diffs directly in this folder
+are part of version 4.
 
 On the pull request, a maintainer (or you, if the bot accepts it from contributors) can ask the
 project's benchmark runner to compare against the first commit:
@@ -123,7 +135,9 @@ explanation and the reasoning for each choice are in `../../learning/arrow-rs-so
 | 3 (7d96ae01) | `offsets.first()` / `offsets.last()`; names `min_offset` / `max_end`; test shortened to i32 without the limit loop, with a case for a slice of only an empty row and a child that ends right after the slice; a constant-length list view benchmark pair | Independent review findings M1, M2, M3, T1, T2, T3 (`../../reviews/arrow-rs-sort-sliced/`) |
 | 4 (e4a107be, current) | Rows are indexed through plain slices: `sort_list` keeps the old `value_offsets()` line and takes `first` / `last` from `array.offsets()`; `sort_list_view` uses `value_offsets()` / `value_sizes()` | Indexing through the buffer wrappers cost 3 (list) and 6 (list view) more instructions per row in the default build profile. Found while measuring version 3 (`../../benchmarks/candidate/arrow-rs-sort-sliced.md`, section 3) |
 
-Considered after version 4 and not done (`../../reviews/arrow-rs-sort-sliced/round2/`):
+The [original review](../../reviews/arrow-rs-sort-sliced/round2/) considered the following
+changes and left them out of version 4. The later [List-only experiment](list-only/)
+revisits the first two in a smaller patch.
 
 - Holding the ranks as a slice in a `move` closure (finding F1). It removes the remaining 3
   instructions per list row in the default profile, and nothing with one codegen unit. The

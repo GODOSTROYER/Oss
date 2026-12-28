@@ -1,6 +1,8 @@
 # Independent review of the arrow-rs sliced-list sort change: findings and what was done
 
-Private. Covers the change in `../../implementation/arrow-rs-sort-sliced/`.
+The independent reviews cover [version 4 and its predecessors](../../implementation/arrow-rs-sort-sliced/).
+The narrower pair has a [separate verification record](round2/list-only.md).
+[Round 2, part 2](round2/documents.md) completes the document and measurement review.
 
 ## How the review was run
 
@@ -82,8 +84,26 @@ Two things from this round changed how the numbers are reported, not the code:
   16 instructions per row, not 7 to 9. Both are reported.
 - Wall-clock timings of small inputs that are sorted repeatedly depend on what the branch
   predictor has learned, which varies with code placement
-  (`../../investigations/arrow-rs-sort-sliced/predictor/README.md`). The claim about cost on
-  unsliced input therefore rests on instruction counts.
+  (`../../investigations/arrow-rs-sort-sliced/predictor/README.md`). The original review used
+  instruction counts to quantify this work. The later paired experiment found a timing
+  penalty on mixed empty rows even when instruction counts fell.
 
-Round 2, part 2 (the documents and the numbers in them) and the quality-gate score are added
-below once the final measurements are in.
+## Round 2, part 2 · December 27–28, 2026
+
+[Document review and scoring](round2/documents.md) and [test evidence](round2/verification.md)
+complete the local assessment. **7/7 local evidence stages** are documented through
+**Ready for owner review**. The scoring method is defined in the document review.
+Codex performed this follow-up, which adds no human or upstream approval.
+
+The [repeat measurements](../../benchmarks/candidate/arrow-rs-sort-sliced-follow-up.md)
+found a 24.7% median slowdown for shuffled empty ListView rows on `aa1980e4`.
+**Version 4 fails the design goal of avoiding unsliced regressions.** The four
+follow-up ListView experiments are separate from that patch.
+
+The [List and LargeList proposal](round2/list-only.md) avoids the affected kernel.
+Its [measurements](../../benchmarks/candidate/arrow-rs-sort-sliced-list-only.md)
+show a 98.4–98.5% drop in median paired time on sliced Lists. Compact timing
+ranges included changes in both directions. That pair also passed 8,912 workspace
+tests and the same 400,000-array comparison. The earlier independent reviews
+apply to version 4. The [contribution report](../../pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md)
+summarizes the decision and the remaining owner steps.

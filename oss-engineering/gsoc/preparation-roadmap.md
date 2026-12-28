@@ -3,7 +3,7 @@
 Written 2026-12-25 (UTC) for the owner. Covers today to the end of the application window (2027-03-30, 18:00 UTC) and on to the coding period.
 
 - **Labels:** *verified* = read in a source named beside it. *Inferred* = reasoning from verified facts. *Assumption* = not checked.
-- **Status:** nothing has been posted, filed, pushed or submitted anywhere public. The owner approves and performs every public action personally.
+- See the [contribution log](../portfolio/contribution-log.md) for submission status. The research repository is public. Keep personal eligibility answers outside it. The owner handles all public actions.
 - **No proposal text here.** Google's FAQ: "Do not Use AI to write your proposal, it's very obvious when you do and many mentors will reject it immediately." (https://developers.google.com/open-source/gsoc/faq)
 - **Companion file:** `gsoc/project-ideas.md` (candidate project themes).
 
@@ -188,15 +188,15 @@ Google advises organisations to interview top candidates live. Assume you will h
 - Before each public step, check again for assignees, claims and open pull requests.
 - Log every public item: date, link, project. This is your eligibility record.
 
-### Dec 25 - Jan 3: settle the basics, stay private
+### Dec 25 – Jan 3 · Eligibility and private preparation
 - [ ] Answer section 2. Write to Google if there is any doubt.
-- [ ] Reproduce the slow sort yourself (`investigations/arrow-rs-sort-sliced/`, `research/raw/C-arrow-rs-hunt.md` finding 1). You should be able to explain, without notes, why cost grows with the number of slices.
+- [ ] Run the [reproducer](../pull-requests/arrow-rs-sort-sliced/reproducer/) yourself. Explain why the cost grows with the number of slices. Compare both patch scopes in the [review package](../pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md).
 - [ ] Read arrow-rs `CONTRIBUTING.md` and `AGENTS.md`, and `arrow-ord/src/sort.rs` and `arrow-ord/src/rank.rs`.
 - [ ] Subscribe to dev@arrow.apache.org.
 
 ### Jan 4 - 17: first contact
-- [ ] Repeat the duplicate search. File one arrow-rs issue on the sliced List / ListView sort, in your own words, with AI help disclosed. It is the same class of problem as #7993 and #11901, which were accepted and fixed.
-- [ ] After a human reply, or about a week of silence, open the pull request: benchmark as the first commit, then the small fix (`investigations/arrow-rs-sort-sliced/DESIGN.md`, option A).
+- [ ] Repeat the duplicate search. If proceeding with the sliced-list change, file one issue covering only your chosen scope, in your own words, with AI help disclosed.
+- [ ] Allow time for feedback. Follow the [submission plan](../pull-requests/arrow-rs-sort-sliced/) with a benchmark commit first and a fix second. Reassess the scope if a maintainer has concerns.
 - [ ] Two reviews of other people's pull requests.
 - [ ] Reading: `arrow-row/src/lib.rs` (the dictionary gate), `arrow-select/src/concat.rs`, `arrow-select/src/minify.rs`.
 
@@ -267,15 +267,15 @@ Details: `research/raw/C-arrow-rs-hunt.md`.
 
 | Order | Item | Condition |
 |---|---|---|
-| 1 | Sort of sliced List / ListView re-ranks the whole child | Issue first. Open pull request #12823 changes the same file but not the list functions; a trial merge gave no conflict (`investigations/arrow-rs-sort-sliced/landscape/REPORT.md`). Recheck before opening. |
-| 2 | The Dictionary variant of the same problem | After 1. Needs a size rule; today's method is better for small dictionaries. |
+| 1 | Sorting sliced lists ranks the whole child | Read the [review](../reviews/arrow-rs-sort-sliced/round2/documents.md). A follow-up found a regression in the wider ListView change. Recheck #12823 and #12434 before opening. |
+| 2 | The Dictionary variant of the same problem | After 1 merges. Rework the size threshold under [decision D14](../DECISIONS.md). |
 | 3 | Quadratic extend of run-end encoded arrays | Small, low risk. Check open pull requests #12506 and #12852. |
 | 4 | `concat` of ListView copies full children | Ask adriangb first. He works on the same problem in neighbouring code. |
 | 5 | `RowConverter` encodes full dense-union children | Side issue, small audience |
 
 You do not have to finish this list by March. Work completed before acceptance cannot count towards the project. A few finished pieces show ability, and the larger design questions remain for the project itself.
 
-**Calcite work (complementary):** at most one item before the deadline, CALCITE-7903. Start with one short Jira comment and wait for an answer. Open no planner pull request until version 1.43.0 is out; a freeze of the main branch was proposed for December 26 (`research/dossiers/calcite-7903.verify.md`). If you are not a student, Calcite, Iceberg and MariaDB items probably count towards the "<10" across various packages (*inferred*).
+**Calcite work** covers at most one item before the deadline, CALCITE-7903. Wait until the Arrow change is in review. Recheck ownership and the release, then consider one short Jira comment. Open no planner pull request until version 1.43.0 is out; a freeze of the main branch was proposed for December 26 (`research/dossiers/calcite-7903.verify.md`). If you are not a student, Calcite, Iceberg and MariaDB items probably count towards the "<10" across various packages (*inferred*).
 
 ## 10. Risks and what would change the plan
 

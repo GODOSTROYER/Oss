@@ -1,0 +1,47 @@
+diff --git a/arrow/benches/sort_kernel.rs b/arrow/benches/sort_kernel.rs
+index 5a220ae9d..bb17a8d60 100644
+--- a/arrow/benches/sort_kernel.rs
++++ b/arrow/benches/sort_kernel.rs
+@@ -8,8 +8,8 @@ use criterion::Criterion;
+
+ use std::sync::Arc;
+
+-use arrow::compute::{SortColumn, lexsort, sort, sort_to_indices};
+-use arrow::datatypes::{Int16Type, Int32Type};
++use arrow::compute::{SortColumn, lexsort, minify, sort, sort_to_indices};
++use arrow::datatypes::{Int16Type, Int32Type, Int64Type};
+ use arrow::util::bench_util::*;
+ use arrow::{array::*, datatypes::Float32Type};
+ use arrow_ord::rank::rank;
+@@ -182,6 +182,31 @@ fn add_benchmark(c: &mut Criterion) {
+         b.iter(|| bench_sort_to_indices(&arr, None))
+     });
+
++    let list = ListArray::from(create_primitive_fixed_size_list_array::<Int64Type>(
++        2usize.pow(18),
++        0.0,
++        0.0,
++        4,
++    ));
++    let sliced = list.slice(2usize.pow(17), 2usize.pow(12));
++    c.bench_function("sort sliced list<i64>[4] to indices 2^12", |b| {
++        b.iter(|| bench_sort_to_indices(&sliced, None))
++    });
++    let arr = minify(&sliced).unwrap();
++    c.bench_function("sort list<i64>[4] to indices 2^12", |b| {
++        b.iter(|| bench_sort_to_indices(&arr, None))
++    });
++
++    let arr = create_primitive_list_array::<i32, Int64Type>(2usize.pow(18), 0.1, 0.1, 8);
++    let sliced = arr.slice(2usize.pow(17), 2usize.pow(12));
++    c.bench_function("sort sliced list<i64>[0-8] nulls to indices 2^12", |b| {
++        b.iter(|| bench_sort_to_indices(&sliced, None))
++    });
++    let arr = minify(&sliced).unwrap();
++    c.bench_function("sort list<i64>[0-8] nulls to indices 2^12", |b| {
++        b.iter(|| bench_sort_to_indices(&arr, None))
++    });
++
+     let run_encoded_array =
+         create_primitive_run_array::<Int16Type, Int32Type>(2usize.pow(12), 2usize.pow(10));
+

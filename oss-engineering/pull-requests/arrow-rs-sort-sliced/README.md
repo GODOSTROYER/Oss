@@ -1,51 +1,63 @@
 # Submission plan: arrow-rs sliced-list sort
 
-Nothing in this folder has been posted. Every step below that touches GitHub is yours to do, from
-your own account, after you have decided to do it. The drafts are starting points: arrow-rs
-maintainers close pull requests that read as unreviewed AI output, and the project asks that the
-author can explain every line.
+Start with the [contribution report](CONTRIBUTION-REPORT.md). No upstream submission
+has been made from this workspace. Review the changes and decide whether the benefits
+justify the measured costs. The [Arrow contributor guide](https://github.com/apache/arrow-rs/blob/main/CONTRIBUTING.md#ai-generated-submissions)
+asks the submitting author to understand, debug and own the change and to disclose AI use.
+
+## Choose one scope
+
+- **List and LargeList.** The [narrower draft](list-only-draft.md) covers one issue
+  and one pull request. Use the [List-only pair](../../implementation/arrow-rs-sort-sliced/list-only/)
+  and its [four benchmark cases](../../benchmarks/candidate/arrow-rs-sort-sliced-list-only.md).
+  This path leaves ListView sorting unchanged.
+- **List and ListView with both offset widths.** The two version 4 drafts below describe
+  the [original pair](../../implementation/arrow-rs-sort-sliced/). It has a repeatable
+  unsliced ListView regression. Keep this material for discussion of the trade-off.
+
+Review one pair at a time. Do not apply all four diffs or submit competing issues.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `issue-draft.md` | Draft of the issue to open first |
-| `pr-description-draft.md` | Draft of the pull request description, in the project's template |
+| [List-only draft](list-only-draft.md) | Issue and PR text for the narrower scope |
+| [Version 4 issue](issue-draft.md) | Issue covering four array types |
+| [Version 4 PR](pr-description-draft.md) | Wider proposal using the project's template |
 | `reproducer/` | Stand-alone program for the issue (uses the released `arrow` crate) |
 | `../../implementation/arrow-rs-sort-sliced/` | The two diffs, proposed commit messages, commands |
-| `../../benchmarks/candidate/arrow-rs-sort-sliced.md` | All measurements, method and raw-data locations |
+| [Measurements](../../benchmarks/candidate/arrow-rs-sort-sliced.md) | Original paired results, commands and raw data |
+| [Follow-up](../../benchmarks/candidate/arrow-rs-sort-sliced-follow-up.md) | Newer main, mixed empty rows and sensitivity to implementation |
 | `../../reviews/arrow-rs-sort-sliced/SUMMARY.md` | Independent review findings and what was done about each |
 | `../../learning/arrow-rs-sort-sliced-briefing.md` | What you need to know to defend the change |
 | `CONTRIBUTION-REPORT.md` | Index of everything for this contribution, with the readiness assessment |
 
-## Before anything public (your part, about half a day)
+## Owner review before submission
 
-1. Read the briefing with `arrow-ord/src/sort.rs` open. Answer its ten questions without notes.
-2. Apply the two diffs to a fresh clone (`implementation/.../README.md`), read the resulting diff
+1. Read the [briefing](../../learning/arrow-rs-sort-sliced-briefing.md) with `arrow-ord/src/sort.rs` open. Work through the questions.
+2. [Apply the selected pair in fresh worktrees](../../repositories/pins.md#recreate-a-pair-of-trees), read the resulting diff
    line by line, and run the tests.
-3. Run the reproducer and the eight benchmarks on your machine. Your numbers go into the issue and
-   the pull request, not the ones measured in this workspace.
+3. Run the reproducer and all the selected benchmarks on your machine. Check mixed empty rows
+   as well. Use your own numbers and explain the slower inputs.
 4. Rewrite the issue and the description in your own words. Delete every sentence you cannot
    vouch for.
-5. Repeat the duplicate check the same day: search apache/arrow-rs issues and pull requests for
-   `sort_list`, `sort_list_view`, `child_rank`, "sliced list sort", and look at the open pull
-   requests that touch `arrow-ord/src/sort.rs` (on 2026-12-25 that was only #12823, which edits
-   the lexsort path and merges cleanly with this change).
+5. Repeat the [duplicate check](../../reviews/arrow-rs-sort-sliced/round2/documents.md)
+   the day you act. Check the list sort functions, `child_rank`, symptoms and open changes
+   to `arrow-ord/src/sort.rs`, including #12823 and the test migration in #12434.
 
 ## Order of public actions
 
 Each of these is a separate decision. None has been taken.
 
-1. **Open the issue** (`issue-draft.md`). The project's template asks whether you intend to
-   contribute; say yes. Do not ask to be assigned and do not mention or ping anyone.
-2. **Wait a few days.** If a maintainer answers that the cost is acceptable or that callers
-   should use `minify`, the pull request should not be opened as it stands; discuss first.
+1. **Open the issue** for the selected scope if you decide to proceed. The template asks
+   whether you intend to contribute. Answer based on your actual plans. There is no need
+   to request assignment or ping a maintainer.
+2. **Allow time for feedback.** Discuss any concerns about `minify`, the extra scan
+   or the scope of ListView support before opening the pull request.
 3. **Enable GitHub Actions in your fork**, push the branch (benchmark commit first), and check
-   that the fork's CI run is green. CONTRIBUTING.md asks for this, and without it the full test
-   suites run for the first time in the merge queue.
-4. **Open the pull request** against `main` with the description, "Closes #<issue>". One pull
-   request only; arrow-rs allows three open non-draft ones without write access, and this is a
-   first contribution.
+   that the fork's CI run is green. Arrow runs most CPU-intensive checks on the fork.
+4. **Open one pull request** against `main`. Use a closing reference if the change
+   resolves the entire issue. For a partial fix use a related-issue reference.
 5. **Answer review yourself.** Likely questions and evidence-based answers are in the briefing,
    sections 14 and 17.
 

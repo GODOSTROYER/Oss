@@ -1,0 +1,90 @@
+--- a/harness/src/bin/mixed.rs
++++ b/harness/src/bin/mixed.rs
+@@ -1,4 +1,4 @@
+-//! Cost of skipping empty ListView rows. The input always spans the entire child.
++//! Test full child spans and partial spans with outlying empty row offsets.
+ //! Compare two builds on identical inputs, including the order of tied rows.
+ use std::hint::black_box;
+ use std::io::{self, Write};
+@@ -6,12 +6,21 @@
+
+ use arrow_array::ListViewArray;
+ use arrow_ord::sort::sort_to_indices;
+-use sort_sliced_final_harness::{Child, list_salted, mix, random_len_salted};
++use sort_sliced_final_harness::{Child, child_salted, list_salted, mix, random_len_salted};
+
+ const ROWS: usize = 4096;
+ const INPUTS: usize = 64;
+
+ fn input(shape: &str, salt: u64) -> ListViewArray {
++    let rotated = shape.starts_with("rotated-");
++    let shape = shape.strip_prefix("rotated-").unwrap_or(shape);
++    let (shape, padding) = if let Some(name) = shape.strip_prefix("padded-") {
++        (name, 1)
++    } else if let Some(name) = shape.strip_prefix("wide-") {
++        (name, 4 * ROWS)
++    } else {
++        (shape, 0)
++    };
+     let mut lengths = vec![1; ROWS];
+     match shape {
+         "full" => {}
+@@ -40,7 +49,43 @@
+     } else {
+         Child::Int
+     };
+-    ListViewArray::from(list_salted(ROWS, |i| lengths[i], child, false, salt))
++    let view = ListViewArray::from(list_salted(ROWS, |i| lengths[i], child, false, salt));
++    if padding != 0 {
++        // Exclude equal, unused prefixes and suffixes. Empty rows have legal
++        // offsets on both sides of the visible span, including the child end.
++        let count = view.values().len() + 2 * padding;
++        let mut offsets = view.value_offsets().to_vec();
++        for (i, offset) in offsets.iter_mut().enumerate() {
++            if lengths[i] == 0 {
++                *offset = if i % 2 == 0 { 0 } else { count as i32 };
++            } else {
++                *offset += padding as i32;
++            }
++        }
++        return ListViewArray::new(
++            view.value_field().clone(),
++            offsets.into(),
++            view.value_sizes().to_vec().into(),
++            child_salted(child, count, salt),
++            None,
++        );
++    }
++    if !rotated {
++        return view;
++    }
++    let mut offsets = view.value_offsets().to_vec();
++    let mut sizes = view.value_sizes().to_vec();
++    // Rotate a quarter of the leading rows to the end. Every child element
++    // is still referenced, but the extremes are now inside the row sequence.
++    offsets.rotate_left(ROWS / 4);
++    sizes.rotate_left(ROWS / 4);
++    ListViewArray::new(
++        view.value_field().clone(),
++        offsets.into(),
++        sizes.into(),
++        view.values().clone(),
++        None,
++    )
+ }
+
+ fn main() {
+--- a/mixed.py
++++ b/mixed.py
+@@ -15,7 +15,10 @@
+ from pathlib import Path
+
+ CASES = ("full", "empty", "alternating", "shuffled", "shuffled-sorted",
+-         "uniform", "alternating-limit1", "shuffled-limit1", "uniform-limit1")
++         "uniform", "alternating-limit1", "shuffled-limit1", "uniform-limit1",
++         "rotated-shuffled", "rotated-shuffled-limit1", "rotated-full", "rotated-uniform",
++         "shuffled-sorted-limit1", "padded-empty", "padded-shuffled", "padded-shuffled-limit1",
++         "wide-shuffled")
+ SIDES = ("base", "cand")
+ CALLS = 64
+

@@ -1,128 +1,105 @@
-# Pull request description draft (not posted)
+# Version 4 draft for List and ListView
 
-Repository: apache/arrow-rs, base `main`. The headings are the project's template
-(`.github/pull_request_template.md`). Rewrite the text in your own words, and replace every number
-with one from your own run. Lines in *italics* are notes to you, not part of the description.
+**Review the regression before using this draft.** The [narrower alternative](list-only-draft.md)
+leaves ListView untouched. [The report](CONTRIBUTION-REPORT.md) explains the trade-off.
 
-**Title:** `perf(arrow-ord): rank only the visible child values when sorting lists`
+**Proposed title**  `perf(arrow-ord): narrow child ranking when sorting sliced lists`
 
-*arrow-rs squashes a pull request into one commit that takes this title.*
+No pull request or issue has been filed. Before posting, enable CI in your fork, recheck
+ownership, replace the measurements with your own, and rewrite the text. The headings below
+follow the [Arrow template](https://github.com/apache/arrow-rs/blob/aa1980e4f29f03b730d1448a38985508e10cfe28/.github/pull_request_template.md).
 
 ---
 
 # Which issue does this PR close?
 
-- Closes #NNNN.
+No issue number yet. Add the closing reference after filing the issue.
 
 # Rationale for this change
 
-`sort_list` and `sort_list_view` rank `array.values()` before they sort the rows. For a sliced
-array that is the whole child of the array it was sliced from, so each call ranks values the slice
-cannot see. Sorting a 2^12-row slice of a 2^18-row `List<Int64>` takes about as long as ranking the
-child of all 2^18 rows.
+Slicing a List or ListView retains its parent's child array. `sort_to_indices` passed that
+entire child to `child_rank` even when the sort needed only a small part of it. Sorting 32
+consecutive slices could rank the same child 32 times. A positive limit still incurs that work.
 
 # What changes are included in this PR?
 
-The first commit adds benchmarks. The second changes the two functions:
+The first commit adds eight `sort_kernel` benchmarks. The second narrows the child before
+ranking it and rebases the row bounds. Ranking a subset preserves the relative order and
+equality of all values used in row comparisons.
 
-- `sort_list` ranks `values.slice(first offset, last offset - first offset)` and subtracts the
-  first offset from each row's bounds.
-- `sort_list_view` ranks the child from the smallest offset to the largest end of its rows, and
-  subtracts the smallest offset from each row's start. Empty rows are left out of that range,
-  since their offsets can be anywhere in the child; this is the rule `list_view_visible_values`
-  in arrow-cast and `compute_list_view_bounds` in arrow-row use.
-- `sort_list_view` now reads offsets and sizes with `value_offsets()` / `value_sizes()`. The fix
-  does not need this. Indexing the plain slices takes about 6 fewer instructions per row than
-  indexing through the `ScalarBuffer`s, which pays for part of the new pass.
+- List and LargeList use the first and last offsets.
+- ListView and LargeListView scan offsets and sizes once. Nonempty rows determine the lowest
+  offset and largest end. An empty row may point outside that range, so it gets an empty
+  rank slice directly. All-empty views use `0..0`. The scan includes nonempty null rows
+  and keeps any gaps in the range.
+- ListView reads plain slices via `value_offsets()` and `value_sizes()`. That reduced
+  indexing work in the default build. It is separate from the saving from ranking fewer values.
 
-The gain comes from slicing the child before it is ranked. Without the `slice` call and the
-subtractions that go with it, the code is the old code, which is the baseline column below.
+Run `cargo bench -p arrow --bench sort_kernel --features test_utils -- list`.
+Each slice covers 4,096 rows starting halfway through a 262,144-row parent. The compact
+twin uses `minify` before timing. `[4]` has four values per row and no nulls. `[0-8]`
+uses random lengths with 10% null probabilities for rows and elements.
 
-Benchmarks: `cargo bench -p arrow --bench sort_kernel --features test_utils -- list`.
-The slices are 2^12 rows taken at row 2^17 of a 2^18-row array. Each sliced case has a twin that
-sorts the same rows as a compact array (`minify` of the slice). `[4]` is four values per row and no
-nulls; `[0-8] nulls` is zero to eight values per row with 10% null rows and 10% null values.
+| Workload | Baseline | Proposed | Change | Variability (per-round change, min to max) |
+|---|---|---|---|---|
+| `sort sliced list<i64>[0-8] nulls to indices 2^12` | 35.18 ms | 585 us | -98.4% | -99.3% to -98.1% |
+| `sort list<i64>[0-8] nulls to indices 2^12` | 523 us | 491 us | -1.6% | -40.3% to +73.5% |
+| `sort sliced list<i64>[4] to indices 2^12` | 46.95 ms | 680 us | -98.7% | -99.2% to -98.3% |
+| `sort list<i64>[4] to indices 2^12` | 556 us | 522 us | +6.4% | -45.9% to +53.0% |
+| `sort sliced list_view<i64>[0-8] nulls to indices 2^12` | 35.96 ms | 408 us | -98.8% | -99.2% to -98.2% |
+| `sort list_view<i64>[0-8] nulls to indices 2^12` | 388 us | 409 us | +6.2% | -34.8% to +39.7% |
+| `sort sliced list_view<i64>[4] to indices 2^12` | 53.28 ms | 691 us | -98.7% | -99.2% to -98.3% |
+| `sort list_view<i64>[4] to indices 2^12` | 452 us | 625 us | +18.3% | -35.3% to +63.4% |
 
-TBD-CRITERION-TABLE
+These are ten alternating rounds at `11f2fdb6` with Rust 1.100.1 on a shared x86-64
+VM. Each side shows the median of its round medians. Change uses the median paired ratio
+and variability shows its range. Every sliced pair improved. The compact timings varied
+too much to establish a small difference reliably.
 
-*Method, for your own reference: ten alternating runs of the two benchmark binaries on an idle
-4-core virtual machine; Baseline and Proposed are medians over the rounds, Change is the median
-of the per-round ratio, Variability its smallest and largest value. Say how you measured when
-you replace the numbers. A plain `--save-baseline` / `--baseline` run on a quiet machine is
-enough.*
+**Costs.** Compact inputs still pay for a child slice, and ListView also pays for the scan
+and empty-row checks. For 4,096 unsliced rows of random-length Int64 without nulls,
+Cachegrind counted 0.26% more instructions for List and 0.61% more for ListView.
+For one presorted value per row the increases were 4.05% and 10.66%. With one codegen unit
+the latter rose to 21.08%. One-row sorts took about 20% more instructions. Scattered
+views, such as those produced by `take`, may span the full child and save almost nothing.
 
-Inputs that get slower. The compact rows above are within run-to-run spread on my machine, so
-these are instructions executed per call under valgrind, for arrays of 4,096 rows that are not
-sliced, built with the default bench profile:
-
-- Lists: 3 more instructions per row for the two subtractions. That is +0.3% for rows of zero
-  to eight random `i64`, and +4% for one value per row over an already sorted child, the
-  cheapest list sort there is.
-- List views: 7 to 9 more instructions per row for the pass over offsets and sizes and the check
-  for empty rows: +0.6% and +11% on the same two inputs. With `codegen-units = 1` the old code
-  does not pay for the `ScalarBuffer` indexing, and the difference is 14 to 16 per row: +1.2%
-  and +21%.
-- Every call slices the child once more, about 400 instructions: +20% for a one-row array, +1%
-  for 64 rows.
-- A list view whose rows are spread over the whole child, such as the output of `take`, pays for
-  the pass and gains nothing.
-
-Not covered:
-
-- For a list view, values that lie between the rows are still ranked, and so are values that only
-  null rows point at.
-- For a list, values under null rows inside the slice are still ranked.
-- `sort_dictionary` ranks every dictionary value in the same way. That needs a different approach
-  and is not part of this change.
+In a separate ten-pair comparison on `aa1980e4`, 4,096 compact ListView rows
+with 2,048 empty positions shuffled among singletons took **24.7% longer**.
+With a limit of one, they took **55.7% longer**. Both cases were slower in all ten pairs.
+Alternating empty and singleton rows with the same child values gave a 0.6% median
+increase without the limit. This penalty could matter in datasets with many irregularly
+placed empty lists. Its prevalence is unknown.
 
 # Are these changes tested?
 
-Yes. `test_sort_sliced_list` sorts a slice of a list and of two list views whose rows are out of
-order and overlap, with a null row that hides values, null values, and an empty row that points
-before or after the other rows. It checks all four combinations of `descending` and `nulls_first`,
-and a slice that holds only the empty row.
-
-The test also passes without the fix, because results do not change; the benchmarks show the
-difference. The existing list tests cover arrays that are not sliced.
-
-*Optional, if you want to mention it and have rerun it: on random sliced arrays the output indices
-were identical with and without the change, including the order of equal rows (1.2 million arrays in
-`../../reviews/arrow-rs-sort-sliced/round2/difftest.md`).*
+`test_sort_sliced_list` checks the four combinations of descending order and null placement
+for a sliced List and two overlapping, out-of-order ListViews. It includes a null row with
+hidden values, null elements, empty rows pointing before and after the ranked range, and
+a slice containing only an empty row. The baseline passes the same assertions.
+The new benchmarks exercise the change in work.
 
 # Are there any significant user-facing changes?
 
-No. No public API changes. The sort is unstable as before.
+No public API or ordering guarantee changes. Sorting remains unstable. FixedSizeList
+already slices its child. Dictionary ranking is outside this change.
 
 # AI usage disclosure
 
-*Required by the project. Write what is true for you at the time you post. The facts on the AI
-side, for this change as prepared here:*
-
-- *An AI coding assistant (Claude Code) found the problem while profiling arrow-ord kernels on
-  sliced inputs, and wrote the patch, the test and the benchmarks.*
-- *Independent AI review agents fuzzed the change against an oracle, mutation-tested the test, and
-  reproduced the CI checks locally.*
-
-*Your side should say what you did yourself: for example that you read and understand every
-line, reran the tests and benchmarks on your machine, and wrote this description. Example
-wording, to adapt:*
-
-I used an AI coding assistant (Claude Code) for this change. It found the problem while profiling
-kernels on sliced inputs and wrote the first version of the patch, test and benchmarks. I have
-reviewed every line, rerun the tests and the benchmarks above on my machine, and can explain and
-maintain the change.
+Claude Code helped identify the problem and wrote the initial patch, test and benchmarks.
+AI reviewers checked the code against an independent ordering model and tested deliberate
+breakages. Codex checked the patch on newer main, analyzed the measurements, added
+mixed-row experiments and helped draft the issue and this description.
 
 ---
 
-## Notes for you (not part of the description)
+## Owner notes
 
-- Numbers and their raw data: `../../benchmarks/candidate/arrow-rs-sort-sliced.md`. The instruction
-  counts are in its section 3; the percentages above are computed there.
-- If you rerun a small benchmark and see one compact case move by tens of percent in either
-  direction, read `../../investigations/arrow-rs-sort-sliced/predictor/README.md` before you
-  conclude anything. Sorting one small input repeatedly is learned by the branch predictor.
-- Nothing in the description claims an effect on DataFusion or any other project. Keep it that
-  way unless you measure one yourself.
-- After the pull request is open, the project's benchmark runner can compare against your first
-  commit; the comment format is in `../../implementation/arrow-rs-sort-sliced/README.md`.
-- Expected labels: `arrow`, `performance` (maintainers set them).
+- State what you personally reviewed, ran and wrote. Only claim actions you completed.
+- [Original results](../../benchmarks/candidate/arrow-rs-sort-sliced.md) include both
+  instruction profiles. [Follow-up measurements](../../benchmarks/candidate/arrow-rs-sort-sliced-follow-up.md)
+  include the separate mixed-row experiment. Keep the two environments distinct.
+- The checked constructors require every offset and size to be in bounds. Invalid input
+  created through unchecked APIs can panic on a malformed null row. See
+  [C1](../../reviews/arrow-rs-sort-sliced/SUMMARY.md).
+- The benchmark runner can compare against the first commit. See the
+  [application instructions](../../implementation/arrow-rs-sort-sliced/README.md).

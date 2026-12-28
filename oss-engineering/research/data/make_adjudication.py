@@ -17,7 +17,7 @@ ratings = {
         difficulty="Low to medium", impact_rating="Medium", evidence_confidence="High",
         effort_short=entry.get("effort_short", "2-4 for the owner to review, rerun and submit"),
         maintenance="Low", review_complexity="Low",
-        alignment="Medium to high: four fixes of the same class merged in 2025 and 2026; no maintainer has seen this one yet",
+        alignment="Medium to high: four fixes of the same class merged in 2025 and 2026; no maintainer response recorded",
         hardware="Any x86-64 or aarch64 machine. A quiet machine is needed for timings; allocation counts are deterministic.",
         next_investigation=entry.get("next_investigation", ""),
         lead_note=entry.get("lead_note", ""),
@@ -28,8 +28,8 @@ ratings = {
         effort_short="8-12 (3-4 for option A alone)", maintenance="Medium",
         review_complexity="High", alignment="Medium: reporter was asked to log it; no maintainer reply since",
         hardware="Any 4-core machine with a JDK. Memo counts are deterministic.",
-        next_investigation="Get memo counts on TPC-H and TPC-DS with top-down planning on; add a test with a custom convention that does not derive traits from metadata; rebuild test resources in the local clone (top-down is still switched on there); wait for the 1.43.0 release before any planner pull request.",
-        lead_note="Best candidate found on a public tracker: clean ownership, deep optimiser work, exact counts. It ranks second because it needs two non-default flags, GSoC relevance is weak, and Calcite reviewers reacted badly to long AI-assisted write-ups in September 2026. It is the recommended complementary track, started only after the Arrow work is in review.",
+        next_investigation="After Arrow enters review, recheck ownership. In a clean checkout, measure TPC-H and TPC-DS with top-down planning enabled and test a custom convention that does not derive traits from metadata. Wait for 1.43.0 before a planner pull request.",
+        lead_note="The [December 28 status check](../portfolio/contribution-log.md#1-active-work) found the issue open and unassigned. The two patches are experiments. The measurements refer to the original code snapshot. It ranks second because it needs two non-default flags, GSoC relevance is weak, and Calcite reviewers reacted badly to long AI-assisted write-ups in September 2026. It is the recommended complementary track, started only after the Arrow work is in review.",
     ),
     "hf-datasets-formatters": dict(
         readiness="Reproduced (prototype measured)",
@@ -122,11 +122,11 @@ summary_md = entry["summary_md"]
 coverage_md = """
 - **Repositories screened: 83** entries (81 distinct repositories) across eleven domains: Apache query engines, Apache big-data systems, table formats and storage, analytical engines, distributed computing, orchestration, AI inference, ML infrastructure, cloud platform, observability, and emerging projects. Table: `repository-inventory.md`. Policies: `contribution-policies.md`.
 - **Candidate opportunities from screening: 46**, each checked for competing work (`competing-work.md`).
-- **Deeply evaluated: 16 opportunities in 15 repositories** (apache/calcite, apache/arrow-rs, apache/airflow, dagster-io/dagster, huggingface/datasets, huggingface/tokenizers, pola-rs/polars, zarr-developers/zarr-python, apache/pinot, apache/spark, apache/datafusion-ballista, ray-project/ray, delta-io/delta-kernel-rs, kubernetes-sigs/karpenter, vortex-data/vortex). Each was reproduced locally at a pinned upstream commit by one agent and then attacked by a second, independent agent. Result: 7 confirmed, 9 weakened, 0 refuted; every score went down on checking, by 4 to 10 points.
+- **Deeply evaluated: 16 opportunities in 15 repositories** (apache/calcite, apache/arrow-rs, apache/airflow, dagster-io/dagster, huggingface/datasets, huggingface/tokenizers, pola-rs/polars, zarr-developers/zarr-python, apache/pinot, apache/spark, apache/datafusion-ballista, ray-project/ray, delta-io/delta-kernel-rs, kubernetes-sigs/karpenter, vortex-data/vortex). Each had a local investigation and a separate review. Some used released packages. The Ballista result is a stand-alone model only. Result: 7 confirmed, 9 weakened, 0 refuted; every score went down on checking, by 4 to 10 points.
 - **Own profiling: 6 unreported performance problems** found in arrow-rs (`raw/C-arrow-rs-hunt.md`); two more were dropped because a maintainer already owns them.
 - **Qualified opportunities listed here: 24** (the selected contribution, 16 dossiers, 5 further hunt findings, and 2 unscored findings that surfaced during evaluation).
 - **Initial leads: 6**, all re-validated, none suitable as a primary target.
-- Agents used: 19 in the screening wave, 34 in the deep-evaluation wave, plus the investigation and review waves for the selected contribution. Models: orchestration by the session model; workers on the model tier and effort the owner asked for. No GPU, paid API or cloud resource was used.
+- Agents used: 19 in the screening wave, 34 in the deep-evaluation wave, plus the investigation and review waves for the selected contribution. Models: orchestration by the session model; workers on the model tier and effort the owner asked for. The benchmark environment was a shared VM.
 """
 
 top3_md = entry["top3_md"]

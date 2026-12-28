@@ -1,1 +1,16 @@
 # Oss
+
+Open-source performance investigations, measurements and contribution drafts.
+
+The active proposal reduces how much data Apache Arrow Rust ranks when sorting
+a sliced List or LargeList. It is ready for owner review. A wider variant also
+changes ListView and slows some unsliced inputs. The [current status](oss-engineering/STATUS.md)
+covers both proposals, verification and remaining work.
+
+- [Contribution report](oss-engineering/pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md)
+- [List and LargeList patch](oss-engineering/implementation/arrow-rs-sort-sliced/list-only/), [results](oss-engineering/benchmarks/candidate/arrow-rs-sort-sliced-list-only.md) and [checks](oss-engineering/reviews/arrow-rs-sort-sliced/round2/list-only.md)
+- [Original four-type report](oss-engineering/benchmarks/candidate/arrow-rs-sort-sliced.md) and [ListView follow-up](oss-engineering/benchmarks/candidate/arrow-rs-sort-sliced-follow-up.md)
+- [Research index](oss-engineering/) and [contribution log](oss-engineering/portfolio/contribution-log.md)
+
+This repository is separate from the upstream projects. The contribution log records
+which proposals, if any, have actually been submitted.

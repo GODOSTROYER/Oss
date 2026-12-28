@@ -78,7 +78,7 @@ records short checks before and after the timing session and cannot rule out jit
 between. Cachegrind's `Bcm` is a simulated conditional branch miss count. No hardware
 counter or Arm result is claimed.
 
-The combined ListView experiment ran in a later session on December 28.
+The combined ListView and row-count experiments ran in a later session on December 28.
 The visible Linux kernel, CPU model, logical CPU count, quota, Rust toolchains
 and Valgrind version matched. The underlying physical host was not identified.
 Interpret each series against its own baseline.

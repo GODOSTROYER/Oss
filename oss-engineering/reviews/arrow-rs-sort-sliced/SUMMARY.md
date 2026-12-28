@@ -97,7 +97,7 @@ Codex performed this follow-up, which adds no human or upstream approval.
 
 The [repeat measurements](../../benchmarks/candidate/arrow-rs-sort-sliced-follow-up.md)
 found a 24.7% median slowdown for shuffled empty ListView rows on `aa1980e4`.
-**Version 4 fails the design goal of avoiding unsliced regressions.** The four
+**Version 4 fails the design goal of avoiding unsliced regressions.** The five
 follow-up ListView experiments are separate from that patch.
 
 The [List and LargeList proposal](round2/list-only.md) avoids the affected kernel.

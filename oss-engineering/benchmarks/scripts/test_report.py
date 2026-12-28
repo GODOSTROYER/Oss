@@ -66,14 +66,16 @@ class ReportTest(unittest.TestCase):
     @unittest.skipUnless(shutil.which("git"), "requires git apply")
     def test_experiment_harness_patches(self):
         source = ENGINEERING / "investigations/arrow-rs-sort-sliced/final"
-        for name, cases in [("rotated", follow_up.ENDPOINT_CASES), ("combined", follow_up.COMBINED_CASES)]:
+        for name, cases in [("rotated", follow_up.ENDPOINT_CASES), ("combined", follow_up.COMBINED_CASES),
+                            ("bound", follow_up.BOUND_CASES)]:
             with self.subTest(name=name):
                 copy = self.tmp / name
                 (copy / "harness/src/bin").mkdir(parents=True)
                 for path in ("mixed.py", "harness/src/bin/mixed.rs"):
                     shutil.copyfile(source / path, copy / path)
-                subprocess.run(["git", "apply", "--whitespace=error", source / f"{name}-harness.diff"],
-                               check=True, cwd=copy)
+                for step in (("combined", "bound") if name == "bound" else (name,)):
+                    subprocess.run(["git", "apply", "--whitespace=error", source / f"{step}-harness.diff"],
+                                   check=True, cwd=copy)
                 driver = ast.parse((copy / "mixed.py").read_text())
                 names = [ast.literal_eval(node.value) for node in driver.body
                          if isinstance(node, ast.Assign) and node.targets[0].id == "CASES"]
@@ -81,15 +83,21 @@ class ReportTest(unittest.TestCase):
                 self.assertIn("rotate_left", (copy / "harness/src/bin/mixed.rs").read_text())
 
     def test_combined_variant_logs_and_inputs(self):
-        trial = follow_up.FOLLOW / "mixed-combined"
-        checks, table = follow_up.mixed_table(trial, follow_up.COMBINED_CASES)
-        self.assertEqual(len(checks["runs"]), 18 * 10 * 2)
+        self.verify_experiment("combined", follow_up.COMBINED_CASES)
+
+    def test_row_count_variant_logs_and_inputs(self):
+        self.verify_experiment("bound", follow_up.BOUND_CASES)
+
+    def verify_experiment(self, variant, cases):
+        trial = follow_up.FOLLOW / f"mixed-{variant}"
+        checks, table = follow_up.mixed_table(trial, cases)
+        self.assertEqual(len(checks["runs"]), len(cases) * 10 * 2)
         self.assertIn(table, follow_up.REPORT.read_text())
         source = ENGINEERING / "investigations/arrow-rs-sort-sliced/final"
         with zipfile.ZipFile(trial / "checks.zip") as logs:
             self.assertIsNone(logs.testzip())
             provenance = logs.read("source.log").decode()
-            for name in ("combined.diff", "combined-harness.diff"):
+            for name in (f"{variant}.diff", f"{variant}-harness.diff"):
                 self.assertIn(hashlib.sha256((source / name).read_bytes()).hexdigest(), provenance)
             for commit in checks["commits"].values():
                 self.assertIn(commit, provenance)
@@ -97,8 +105,10 @@ class ReportTest(unittest.TestCase):
             self.assertIn(b"7 passed; 0 failed", logs.read("tests.log"))
             for name in ("msrv", "clippy"):
                 self.assertIn(b"Finished", logs.read(name + ".log"))
+            if variant == "bound":
+                self.assertIn(b"Finished", logs.read("harness-clippy.log"))
             self.assertEqual(logs.read("fmt.log") + logs.read("typos.log"), b"")
-            diff = logs.read("diff-combined.log").decode()
+            diff = logs.read(f"diff-{variant}.log").decode()
             self.assertEqual(diff.count("arrays 400000, oracle mismatches 0, panics 0"), 2)
             self.assertIn("arrays 20000, oracle mismatches 7268, panics 0", diff)
             hashes = re.findall(r"^[a-f0-9]{64} ", diff, re.M)

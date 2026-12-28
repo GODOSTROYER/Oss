@@ -17,15 +17,17 @@ GitHub listed the repository as public on December 27, 2026. At inspection its d
 branch `main` was `b6d431a` with just a title. The actual work was on
 [`claude/wonderful-bardeen-w20uau` at `89374c8`](https://github.com/GODOSTROYER/Oss/tree/89374c8f5d8026847206374b0a07a552d59bb110).
 This handoff continues that history on the local branch `codex/finish-arrow-sort`.
-Both remote heads were unchanged on December 28 at 02:21 UTC. The upstream Arrow
-code is kept as diffs. No change was pushed to GitHub in this pass.
+Both remote heads were unchanged on December 28 at 02:54 UTC. At the same
+check, [Arrow main](https://github.com/apache/arrow-rs/commit/aa1980e4f29f03b730d1448a38985508e10cfe28)
+was still at the revision tested here. Arrow changes are stored as diffs.
+No change was pushed to GitHub in this pass.
 
 ## What the last checkpoint left open
 
 | Work | Result |
 |---|---|
 | Regenerate the missing benchmark report | [Original measurements](benchmarks/candidate/arrow-rs-sort-sliced.md) with 160 Criterion medians recalculated from raw samples, 928 harness summaries checked and the timing interruption explained |
-| Investigate empty rows in ListView | [Repeat measurements](benchmarks/candidate/arrow-rs-sort-sliced-follow-up.md) reproduce a slowdown on both source revisions. The follow-up tests four approaches to reducing that cost. |
+| Investigate empty rows in ListView | [Repeat measurements](benchmarks/candidate/arrow-rs-sort-sliced-follow-up.md) reproduce a slowdown on both source revisions. The follow-up tests five approaches to reducing that cost. |
 | Validate the patch against newer Arrow | [Verification record](reviews/arrow-rs-sort-sliced/round2/verification.md) with test logs, source hashes, 400,000 randomized comparisons and a deliberately incorrect control |
 | Address the measured regression | [Separate List and LargeList change](implementation/arrow-rs-sort-sliced/list-only/) with [test results](reviews/arrow-rs-sort-sliced/round2/list-only.md) and its own [issue and PR draft](pull-requests/arrow-rs-sort-sliced/list-only-draft.md) |
 | Review documents and figures | [Round 2, part 2](reviews/arrow-rs-sort-sliced/round2/documents.md) documents corrections and the local evidence score |
@@ -40,7 +42,9 @@ code is kept as diffs. No change was pushed to GitHub in this pass.
 - The four-type patch misses the original performance target on some **unsliced**
   ListViews. With half the rows empty in shuffled positions, every pair was slower
   on both builds. On newer main the median increase was 24.7%, or 55.7% with a limit
-  of one. A positive limit still ranks the child.
+  of one. A positive limit still ranks the child. A separate row-count cutoff
+  helped on short children, but a scan of 4,096 rows using all 4,097 child
+  values still cost 15.9–17.8% at the median with a limit of one.
 - The [List and LargeList alternative](implementation/arrow-rs-sort-sliced/list-only/)
   leaves the ListView path untouched and preserves compact List allocation counts.
   On the [two sliced List benchmarks](benchmarks/candidate/arrow-rs-sort-sliced-list-only.md),
@@ -65,7 +69,7 @@ python3 benchmarks/scripts/follow_up.py --check
 python3 benchmarks/scripts/list_only.py --check
 ```
 
-With a local Arrow checkout, [check all twelve source trees without compiling](repositories/pins.md#check-the-patch-files-without-building-arrow).
+With a local Arrow checkout, [check all thirteen source trees without compiling](repositories/pins.md#check-the-patch-files-without-building-arrow).
 To reproduce the results from source, see the [pins](repositories/pins.md),
 [worktree checks](reviews/arrow-rs-sort-sliced/round2/list-only.md) and
 [environment](benchmarks/environment/environment.md). Keep new results outside

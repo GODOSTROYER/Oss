@@ -1,0 +1,71 @@
+--- a/harness/src/bin/mixed.rs
++++ b/harness/src/bin/mixed.rs
+@@ -14,6 +14,20 @@
+ fn input(shape: &str, salt: u64) -> ListViewArray {
+     let rotated = shape.starts_with("rotated-");
+     let shape = shape.strip_prefix("rotated-").unwrap_or(shape);
++    let (shape, boundary) = if let Some(name) = shape.strip_prefix("equal-") {
++        (name, Some(ROWS))
++    } else if let Some(name) = shape.strip_prefix("above-") {
++        (name, Some(ROWS + 1))
++    } else {
++        (shape, None)
++    };
++    let cover = shape.starts_with("cover-");
++    let boolean = shape.ends_with("-bool");
++    let shape = match shape {
++        "cover-bool" | "cover-sorted" => "shuffled",
++        "empty-bool" => "empty",
++        name => name,
++    };
+     let (shape, padding) = if let Some(name) = shape.strip_prefix("padded-") {
+         (name, 1)
+     } else if let Some(name) = shape.strip_prefix("wide-") {
+@@ -44,16 +58,30 @@
+         }
+         _ => panic!("unknown shape: {shape}"),
+     }
+-    let child = if shape == "shuffled-sorted" {
++    if cover {
++        // Keep half the rows empty while using every one of ROWS + 1 values.
++        for n in &mut lengths {
++            *n *= 2;
++        }
++        *lengths.iter_mut().find(|n| **n != 0).unwrap() += 1;
++    }
++    let child = if boolean {
++        Child::Bool
++    } else if shape == "shuffled-sorted" || cover {
+         Child::IntSorted
+     } else {
+         Child::Int
+     };
+     let view = ListViewArray::from(list_salted(ROWS, |i| lengths[i], child, false, salt));
+-    if padding != 0 {
+-        // Exclude equal, unused prefixes and suffixes. Empty rows have legal
+-        // offsets on both sides of the visible span, including the child end.
+-        let count = view.values().len() + 2 * padding;
++    if cover {
++        assert_eq!(view.values().len(), ROWS + 1);
++    }
++    if padding != 0 || boundary.is_some() {
++        // The boundary cases keep the same prefix and add one trailing value
++        // when crossing from ROWS to ROWS + 1. Empty offsets can lie at either end.
++        let visible = view.values().len();
++        let count = boundary.unwrap_or(visible + 2 * padding);
++        let padding = (count - visible) / 2;
+         let mut offsets = view.value_offsets().to_vec();
+         for (i, offset) in offsets.iter_mut().enumerate() {
+             if lengths[i] == 0 {
+--- a/mixed.py
++++ b/mixed.py
+@@ -18,7 +18,8 @@
+          "uniform", "alternating-limit1", "shuffled-limit1", "uniform-limit1",
+          "rotated-shuffled", "rotated-shuffled-limit1", "rotated-full", "rotated-uniform",
+          "shuffled-sorted-limit1", "padded-empty", "padded-shuffled", "padded-shuffled-limit1",
+-         "wide-shuffled")
++         "wide-shuffled", "equal-shuffled", "above-shuffled", "equal-empty", "above-empty",
++         "above-empty-bool", "cover-sorted-limit1", "cover-bool-limit1")
+ SIDES = ("base", "cand")
+ CALLS = 64
+

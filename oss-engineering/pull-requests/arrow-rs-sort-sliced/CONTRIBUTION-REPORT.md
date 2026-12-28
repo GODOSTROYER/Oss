@@ -90,6 +90,13 @@ For 4,096 empty rows with two unused child values, time rose 42.5% at the
 median, with all ten pairs slower. When 32,768 child elements lay outside the
 span of 2,048 singletons, the same code reduced paired time by 85.2%.
 
+A fifth experiment skipped the scan when the child had at most one value per
+row on average. Compared with upstream, the two-value case improved by 18.7%
+and the wide case by 85.6%. But when all 4,097 values were used by 4,096
+rows, a limit of one cost 15.9% more for presorted integers and 17.8% more
+for Booleans. Both timing ranges crossed zero. These measurements support
+keeping ListView separate until the cost of scanning is better understood.
+
 ## Review package
 
 | Material | List and LargeList | Version 4 including both ListView types |

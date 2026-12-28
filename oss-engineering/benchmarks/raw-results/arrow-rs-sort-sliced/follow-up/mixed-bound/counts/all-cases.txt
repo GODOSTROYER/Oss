@@ -1,0 +1,58 @@
+unsliced List<i64>[0-8] rows=262144
+unsliced ListView<i64>[0-8] rows=262144
+unsliced List<i64>[0-8] 10% null elements rows=262144
+unsliced ListView<i64>[0-8] 10% null elements rows=262144
+unsliced List<i64>[0-8] 10% null rows rows=262144
+unsliced ListView<i64>[0-8] 10% null rows rows=262144
+unsliced List<i64>[1] sorted child rows=262144
+unsliced ListView<i64>[1] sorted child rows=262144
+unsliced List<bool>[1] rows=262144
+unsliced ListView<bool>[1] rows=262144
+unsliced List<i64> all rows empty rows=262144
+unsliced ListView<i64> all rows empty rows=262144
+unsliced List<utf8 16>[0-8] rows=262144
+unsliced ListView<utf8 16>[0-8] rows=262144
+unsliced List<i64>[0-8] rows=4096
+unsliced ListView<i64>[0-8] rows=4096
+unsliced List<i64>[0-8] 10% null elements rows=4096
+unsliced ListView<i64>[0-8] 10% null elements rows=4096
+unsliced List<i64>[0-8] 10% null rows rows=4096
+unsliced ListView<i64>[0-8] 10% null rows rows=4096
+unsliced List<i64>[1] sorted child rows=4096
+unsliced ListView<i64>[1] sorted child rows=4096
+unsliced List<bool>[1] rows=4096
+unsliced ListView<bool>[1] rows=4096
+unsliced List<i64> all rows empty rows=4096
+unsliced ListView<i64> all rows empty rows=4096
+unsliced List<utf8 16>[0-8] rows=4096
+unsliced ListView<utf8 16>[0-8] rows=4096
+unsliced List<i64>[0-8] rows=4096, one input repeated
+unsliced ListView<i64>[0-8] rows=4096, one input repeated
+unsliced List<i64>[0-8] 10% null elements rows=4096, one input repeated
+unsliced ListView<i64>[0-8] 10% null elements rows=4096, one input repeated
+unsliced List<i64>[0-8] 10% null rows rows=4096, one input repeated
+unsliced ListView<i64>[0-8] 10% null rows rows=4096, one input repeated
+unsliced List<i64>[1] sorted child rows=4096, one input repeated
+unsliced ListView<i64>[1] sorted child rows=4096, one input repeated
+unsliced List<bool>[1] rows=4096, one input repeated
+unsliced ListView<bool>[1] rows=4096, one input repeated
+unsliced List<i64> all rows empty rows=4096, one input repeated
+unsliced ListView<i64> all rows empty rows=4096, one input repeated
+unsliced List<utf8 16>[0-8] rows=4096, one input repeated
+unsliced ListView<utf8 16>[0-8] rows=4096, one input repeated
+tiny List<i64>[1] rows=1
+tiny ListView<i64>[1] rows=1
+tiny List<i64>[1] rows=8
+tiny ListView<i64>[1] rows=8
+tiny List<i64>[1] rows=64
+tiny ListView<i64>[1] rows=64
+taken ListView<i64>[0-8] 2^12 rows from 2^18
+slice List<i64>[0-8] 2^12 of 2^18
+slice List<i64>[0-8] 2^12 of 2^18, minify then sort
+slice List<i64>[0-8] 2^12 of 2^18, already compact
+slice List<utf8 16>[0-8] 2^12 of 2^18
+slice List<utf8 16>[0-8] 2^12 of 2^18, minify then sort
+slice List<utf8 16>[0-8] 2^12 of 2^18, already compact
+slice List<utf8 256>[0-8] 2^12 of 2^18
+slice List<utf8 256>[0-8] 2^12 of 2^18, minify then sort
+slice List<utf8 256>[0-8] 2^12 of 2^18, already compact

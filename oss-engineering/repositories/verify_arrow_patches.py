@@ -50,8 +50,11 @@ def verify(arrow):
                 after = apply(base, directory / "0002-fix.diff", "arrow-ord/src/sort.rs", f"{name} and {fix} |")
                 if directory == DIFFS:
                     for trial in trials:
-                        apply(after, TRIALS / f"{trial}.diff", "arrow-ord/src/sort.rs",
-                              f"version 4 plus [{trial}.diff]")
+                        measured = apply(after, TRIALS / f"{trial}.diff", "arrow-ord/src/sort.rs",
+                                         f"version 4 plus [{trial}.diff]")
+                        if trial == "combined":
+                            apply(measured, TRIALS / "bound.diff", "arrow-ord/src/sort.rs",
+                                  "combined experiment plus [bound.diff]")
 
 
 if __name__ == "__main__":

@@ -72,10 +72,12 @@ the December 25 source trees. The recorded December 25 raw runs used `7271767d` 
 | `11f2fdb6` | version 4 plus [select.diff](../investigations/arrow-rs-sort-sliced/final/select.diff) | `6fca0f76` | `cb920ff364d6fe6ff8d4439be3a53f7fbafaf947` |
 | `aa1980e4` | version 4 plus [endpoints.diff](../investigations/arrow-rs-sort-sliced/final/endpoints.diff) | `f8d40d4a` | `46810cb4cf1885b5b124075a8326f7d5e9ea2312` |
 | `aa1980e4` | version 4 plus [combined.diff](../investigations/arrow-rs-sort-sliced/final/combined.diff) | `74b22f14` | `e371be2ce61f60e611a40f38a12a76697e5946db` |
+| `aa1980e4` | combined experiment plus [bound.diff](../investigations/arrow-rs-sort-sliced/final/bound.diff) | `f007dd33` | `bfcd4cd6b26bcc462112e5817d923566a65d1531` |
 
-The last four rows are separate experiments. Apply each to a fresh copy of
-version 4 on its indicated revision. Keep the experiments out of the proposed
-upstream commits. The List-only tests and measurements use `aa1980e4` exclusively.
+The last five rows are experiments. Apply the first four to separate copies of
+version 4 on their indicated revisions. The last one builds on the combined
+experiment. Keep the experiments out of the proposed upstream commits. The
+List-only tests and measurements use `aa1980e4` exclusively.
 
 ### Check the patch files without building Arrow
 
@@ -88,7 +90,7 @@ python3 oss-engineering/repositories/verify_arrow_patches.py /path/to/arrow-rs
 ```
 
 The script reads committed Git objects. It applies each diff in a temporary Git
-index, checks the file changed and compares all twelve tree IDs with the table.
+index, checks the file changed and compares all thirteen tree IDs with the table.
 It leaves your checkout, index and branch alone. It does not build or run code.
 
 For future upstream checks, fetch `origin/main` and inspect

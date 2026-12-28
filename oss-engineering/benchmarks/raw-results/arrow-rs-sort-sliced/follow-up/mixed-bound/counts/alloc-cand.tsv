@@ -1,0 +1,33 @@
+List<i64>[0-8], 2^12 rows of 2^18	461860	7
+LargeList<i64>[0-8], 2^12 rows of 2^18	461860	7
+ListView<i64>[0-8], 2^12 rows of 2^18	461860	7
+List<i64>[0-8], the same 2^12 rows compact	461748	6
+List<i64>[0-8], 2^12 rows of 2^18, minify then sort	610888	13
+List<i64>[0-8], unsliced 2^18	29396624	6
+ListView<i64>[0-8], unsliced 2^18	29396624	6
+List<i64>[0-8] 10% null elements, 2^12 rows of 2^18	721588	19
+LargeList<i64>[0-8] 10% null elements, 2^12 rows of 2^18	721588	19
+ListView<i64>[0-8] 10% null elements, 2^12 rows of 2^18	721588	19
+List<i64>[0-8] 10% null elements, the same 2^12 rows compact	721476	18
+List<i64>[0-8] 10% null elements, 2^12 rows of 2^18, minify then sort	872744	27
+List<i64>[0-8] 10% null elements, unsliced 2^18	46144624	24
+ListView<i64>[0-8] 10% null elements, unsliced 2^18	46144624	24
+List<bool>[0-8], 2^12 rows of 2^18	197356	6
+LargeList<bool>[0-8], 2^12 rows of 2^18	197356	6
+ListView<bool>[0-8], 2^12 rows of 2^18	197356	6
+List<bool>[0-8], the same 2^12 rows compact	197252	5
+List<bool>[0-8], 2^12 rows of 2^18, minify then sort	216160	12
+List<bool>[0-8], unsliced 2^18	12590256	5
+ListView<bool>[0-8], unsliced 2^18	12590256	5
+List<utf8 16>[0-8], 2^12 rows of 2^18	594132	7
+LargeList<utf8 16>[0-8], 2^12 rows of 2^18	594132	7
+ListView<utf8 16>[0-8], 2^12 rows of 2^18	594132	7
+List<utf8 16>[0-8], the same 2^12 rows compact	593996	6
+List<utf8 16>[0-8], 2^12 rows of 2^18, minify then sort	941592	15
+List<utf8 16>[0-8], unsliced 2^18	37799808	6
+ListView<utf8 16>[0-8], unsliced 2^18	37799808	6
+ListView<i64>[0-8], 2^12 rows taken from 2^18	21125240	7
+List<i64>[0-8], 2^18 rows as 1 slices	29396624	6
+List<i64>[0-8], 2^18 rows as 8 slices	29397912	56
+List<i64>[0-8], 2^18 rows as 32 slices	29401944	224
+List<i64>[0-8], 2^18 rows as 128 slices	29418072	896

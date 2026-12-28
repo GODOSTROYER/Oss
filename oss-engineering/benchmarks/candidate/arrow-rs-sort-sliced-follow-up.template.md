@@ -193,6 +193,61 @@ produced 7,268 mismatches in 20,000 control arrays. The full workspace results
 in the [contribution report](../../pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md)
 apply to the two proposed patch pairs. The combined experiment had package tests.
 
+### Using the row count to decide whether to scan
+
+The [row-count experiment](../../investigations/arrow-rs-sort-sliced/final/bound.diff)
+applies one change on top of the combined variant. If the child is no longer than
+the view, it ranks the original child without scanning offsets or constructing a
+slice. On a longer child it uses the combined algorithm. This caps the number of
+child values ranked on the direct path at the number of rows. The count alone
+cannot predict the cost of ranking, which depends on the child type and order.
+
+The baseline is again the benchmark commit with unmodified sort code. The
+[extended harness](../../investigations/arrow-rs-sort-sliced/final/bound-harness.diff)
+retains all 18 earlier inputs and adds seven around the decision point. The views
+always have 4,096 rows.
+
+| New input | What changes |
+|---|---|
+| `equal-shuffled` and `above-shuffled` | The same 2,048 singletons start at child offset 1,024. Adding one unused value at the end changes the child length from 4,096 to 4,097. |
+| `equal-empty` and `above-empty` | All rows are empty. The child has 4,096 or 4,097 random Int64 values. Both extremes of the child occur as empty offsets. |
+| `above-empty-bool` | Same all-empty view over 4,097 Boolean values. |
+| `cover-sorted-limit1` and `cover-bool-limit1` | Shuffled empty rows and two-element rows, with one three-element row. All 4,097 child values are used. Each call selects one row. The child holds presorted Int64 or pseudorandom Boolean values. |
+
+[Timing, simulation and checks](../raw-results/arrow-rs-sort-sliced/follow-up/mixed-bound/)
+
+@@BOUND@@
+
+For the two unused child values in `padded-empty` the direct path helped in
+all ten pairs. Median paired time fell **18.7%** against the original kernel.
+The larger `wide-shuffled` case retained an **85.6%** reduction. The shuffled
+singleton case split evenly between faster and slower pairs. The range with
+a limit of one was particularly wide, from −39.9% to +87.2%.
+
+The cutoff can miss substantial savings. At exactly 4,096 random Int64 values
+the kernel still ranked the entire child for an all-empty view (median paired
+change −1.5%). Adding one unused value triggered the scan. It found an empty
+span and the median time fell **85.2%** against that input's baseline. All ten
+pairs improved. The output indices were identical across the two inputs.
+
+Conversely, the two `cover` cases use all 4,097 values, so the scan saves no
+ranking work. With a limit of one, the presorted Int64 case was slower in
+eight pairs (**+15.9%** at the median) and the Boolean case was slower in
+nine (**+17.8%**). Both median changes remained positive when grouping the
+five pairs with the baseline first and the five with the experiment first.
+Both full ranges include improvements. The scan also added 4.46% and 5.33%
+to instruction counts respectively. This is evidence of a cost on these
+inputs. A child length cutoff alone gives no assurance that a scan pays off.
+
+The [verification logs](../raw-results/arrow-rs-sort-sliced/follow-up/mixed-bound/checks.zip)
+cover the package tests (278 unit and seven documentation tests), Clippy for
+the kernel and timing harness, formatting and spelling. Rust 1.88 passed
+with the same unknown lint in `arrow-ipc`. The experiment and baseline
+returned identical indices on the same 400,000 generated arrays. The negative
+control detected 7,268 mismatches. For both `shuffled` and `empty` the index
+buffers matched across the threshold as well as between builds. The broader
+workspace and two-profile results for the recommended List pair remain separate.
+
 ## 4. Counts for ordinary inputs
 
 The [pinned repeat](../raw-results/arrow-rs-sort-sliced/follow-up/) and
@@ -230,6 +285,20 @@ added 3.57%. These are default-profile instruction counts. The
 matched the original baseline on 17 full-span cases. On the other 16 the requested
 bytes and call counts matched version 4. This experiment has no separate
 one-codegen-unit or Criterion result.
+
+### Row-count experiment on the newer pin
+
+@@BOUND_COUNTS@@
+
+The [allocation measurements](../raw-results/arrow-rs-sort-sliced/follow-up/mixed-bound/counts/)
+matched the previous experiment on all 33 cases. Both 4,096-row singleton
+controls take the direct path. The presorted Int64 view used 9.47% fewer
+instructions than the original kernel. The Boolean view used 5.29% fewer.
+Those figures include the change from buffer accessors to plain slices
+in version 4. On random variable-length rows where the child is larger,
+the view used 0.30% more instructions. The one-row view added 29 instructions
+(+1.72%). These are comparisons to the tested baseline in the default profile.
+They do not isolate the effect of the threshold by itself.
 
 ## 5. Reproducing the problem in Arrow 60.2.0
 
@@ -274,6 +343,15 @@ The combined experiment ran after the cloud workspace resumed. The reported
 CPU model, kernel, toolchain and CPU affinity matched the earlier configuration.
 Its baseline and candidate ran in the same session. Do not compare absolute
 times across sessions.
+
+December 28, before and after the separate row-count comparison
+
+@@BOUND_CANARY@@
+
+The arithmetic median rose from 411.85 to 504.40 ms. The random-read median
+rose from 110.70 to 173.05 ms. Variation on this host makes the exact sizes
+of small effects uncertain. The comparison uses every round, including the
+slowest observations.
 
 ## 7. Repeat the work
 
@@ -337,8 +415,8 @@ python3 "$out/ends/mixed.py" time "$out/ends/build" "$out/ends/mixed" --rounds 1
 ```
 
 For the combined comparison, start from the clean version 4 worktree.
-The two harness diffs are alternatives. Apply the combined one to the original
-harness. Finish all checks and builds before measuring native times.
+The combined harness already includes the rotated cases. Apply its diff to the
+original harness. Finish all checks and builds before measuring native times.
 
 ```bash
 git -C "$work/cand" worktree add --detach "$work/combined" HEAD
@@ -354,6 +432,29 @@ python3 "$trial/mixed.py" count "$trial/build" "$trial/mixed"
 sh "$trial/harness/measure.sh" "$trial/build" "$trial/counts" 0 50
 sh reviews/arrow-rs-sort-sliced/harness/correctness-fuzzer/compare.sh \
     "$work/base" "$work/combined" "$trial/oracle" 400000
+taskset -c "$cpu" "$out/canary" 20 > "$trial/mixed/canary-before.tsv"
+python3 "$trial/mixed.py" time "$trial/build" "$trial/mixed" --rounds 10 --cpu "$cpu"
+taskset -c "$cpu" "$out/canary" 20 > "$trial/mixed/canary-after.tsv"
+```
+
+For the row-count experiment, start with the previous combined worktree and
+harness. Keep the baseline unchanged. Use a new output directory so that the
+two experiments cannot share result files.
+
+```bash
+git -C "$work/combined" worktree add --detach "$work/bound" HEAD
+git -C "$work/bound" apply --index "$oss/$H/bound.diff"
+git -C "$work/bound" commit -qm "Local experiment with a ListView row-count check"
+git -C "$work/bound" submodule update --init
+trial="$out/bound"
+mkdir "$trial"
+cp -r "$out/combined/harness" "$out/combined/mixed.py" "$trial/"
+(cd "$trial" && git apply "$oss/$H/bound-harness.diff")
+sh "$trial/harness/build.sh" "$work/base" "$work/bound" "$trial/build"
+python3 "$trial/mixed.py" count "$trial/build" "$trial/mixed"
+sh "$trial/harness/measure.sh" "$trial/build" "$trial/counts" 0 50
+sh reviews/arrow-rs-sort-sliced/harness/correctness-fuzzer/compare.sh \
+    "$work/base" "$work/bound" "$trial/oracle" 400000
 taskset -c "$cpu" "$out/canary" 20 > "$trial/mixed/canary-before.tsv"
 python3 "$trial/mixed.py" time "$trial/build" "$trial/mixed" --rounds 10 --cpu "$cpu"
 taskset -c "$cpu" "$out/canary" 20 > "$trial/mixed/canary-after.tsv"

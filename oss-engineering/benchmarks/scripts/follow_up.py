@@ -17,6 +17,8 @@ CASES = ("full", "empty", "alternating", "shuffled", "shuffled-sorted",
 ENDPOINT_CASES = (*CASES, "rotated-shuffled", "rotated-shuffled-limit1", "rotated-full", "rotated-uniform")
 COMBINED_CASES = (*ENDPOINT_CASES, "shuffled-sorted-limit1", "padded-empty", "padded-shuffled",
                   "padded-shuffled-limit1", "wide-shuffled")
+BOUND_CASES = (*COMBINED_CASES, "equal-shuffled", "above-shuffled", "equal-empty", "above-empty",
+               "above-empty-bool", "cover-sorted-limit1", "cover-bool-limit1")
 
 
 def compare(base, candidate):
@@ -94,16 +96,25 @@ def mixed_table(root, cases=CASES, *, unchanged=False):
     return timing, "\n".join(rows)
 
 
-def compare_counts(repeat, commits, *, combined=False):
+def extended_comparison(name, cases, previous, candidate):
+    """Match the baseline and every earlier output before adding new cases."""
+    run, table = mixed_table(FOLLOW / name, cases)
+    require(run["commits"] == {"base": previous["commits"]["base"], "cand": candidate},
+            f"unexpected source revisions in {name}")
+    require(all(run["indices"].get(key) == digest for key, digest in previous["indices"].items()),
+            f"changed output indices on earlier controls in {name}")
+    return run, table
+
+
+def compare_counts(repeat, commits, *, borrow_full=False, label="Version 4"):
     for side in SIDES:
         require((repeat / f"{side}.commit").read_text().strip() == commits[side],
                 f"different {side} build in count repeat")
-    label = "Combined" if combined else "Version 4"
     rows = [f"| Input | Baseline | {label} | Extra per row | Change |", "|---|---:|---:|---:|---:|"]
     for side in SIDES:
         name = f"alloc-{side}.tsv"
         expected = tsv(RAW / "harness" / name)
-        if combined and side == "cand":
+        if borrow_full and side == "cand":
             # A full child can reuse its borrowed array. Other spans still
             # require the same allocation requests as version 4.
             for i, row in enumerate(tsv(repeat / "alloc-base.tsv")):
@@ -157,18 +168,15 @@ def main():
     current, second = mixed_table(FOLLOW / "mixed-current")
     alternative, third = mixed_table(FOLLOW / "mixed-alternative")
     select, fourth = mixed_table(FOLLOW / "mixed-select")
-    endpoints, extra = mixed_table(FOLLOW / "mixed-endpoints", ENDPOINT_CASES)
-    require(endpoints["commits"]["base"] == current["commits"]["base"] and
-            endpoints["commits"]["cand"] == "f8d40d4ac6786868da9c9f27f11179b59c4bd308",
-            "unexpected ListView endpoint experiment commits")
-    require({name: endpoints["indices"][name] for name in CASES} == current["indices"],
-            "endpoint experiment returned different indices on the original controls")
-    combined, last = mixed_table(FOLLOW / "mixed-combined", COMBINED_CASES)
-    require(combined["commits"]["base"] == current["commits"]["base"] and
-            combined["commits"]["cand"] == "74b22f1428610350120a995c6a9d697a496e00ac",
-            "unexpected combined experiment commits")
-    require({name: combined["indices"][name] for name in ENDPOINT_CASES} == endpoints["indices"],
-            "combined experiment returned different indices on the previous controls")
+    endpoints, extra = extended_comparison("mixed-endpoints", ENDPOINT_CASES, current,
+                                           "f8d40d4ac6786868da9c9f27f11179b59c4bd308")
+    combined, combined_rows = extended_comparison("mixed-combined", COMBINED_CASES, endpoints,
+                                                  "74b22f1428610350120a995c6a9d697a496e00ac")
+    bounded, bound_rows = extended_comparison("mixed-bound", BOUND_CASES, combined,
+                                              "f007dd333df1a6dbeae404999ce29dd5d3f5bde0")
+    for shape in ("empty", "shuffled"):
+        require(bounded["indices"][f"equal-{shape}"] == bounded["indices"][f"above-{shape}"],
+                f"adding an unused child value changed indices on {shape} rows")
     require(meta["commits"] == current["commits"], "Criterion and mixed tests use different revisions")
     require(meta["args"]["rounds"] == 10, "expected ten Criterion rounds")
     for test in (alternative, select):
@@ -184,9 +192,14 @@ def main():
         "SELECT": fourth,
         "ENDPOINTS": extra,
         "ENDPOINT_CANARY": canary_table(FOLLOW / "mixed-endpoints"),
-        "COMBINED": last,
-        "COMBINED_COUNTS": compare_counts(FOLLOW / "mixed-combined/counts", combined["commits"], combined=True),
+        "COMBINED": combined_rows,
+        "COMBINED_COUNTS": compare_counts(FOLLOW / "mixed-combined/counts", combined["commits"],
+                                          borrow_full=True, label="Combined"),
         "COMBINED_CANARY": canary_table(FOLLOW / "mixed-combined"),
+        "BOUND": bound_rows,
+        "BOUND_COUNTS": compare_counts(FOLLOW / "mixed-bound/counts", bounded["commits"],
+                                       borrow_full=True, label="Row-count check"),
+        "BOUND_CANARY": canary_table(FOLLOW / "mixed-bound"),
         "CRITERION": criterion,
         "COUNTS": compare_counts(FOLLOW, pinned["commits"]),
         "CURRENT_COUNTS": compare_counts(FOLLOW / "current-counts", current["commits"]),

@@ -1,0 +1,33 @@
+diff --git a/arrow-ord/src/sort.rs b/arrow-ord/src/sort.rs
+index 6bb1bb6..063adb8 100644
+--- a/arrow-ord/src/sort.rs
++++ b/arrow-ord/src/sort.rs
+@@ -602,18 +602,22 @@ fn sort_list_view<O: OffsetSizeTrait>(
+     let sizes = array.value_sizes();
+     let values = array.values();
+     let child_len = values.len();
+-    let mut min_offset = child_len;
+-    let mut max_end = 0;
+-    if child_len != 0 {
++    // If ranking the full child already costs at most one element per row,
++    // skip the additional pass over offsets and sizes.
++    let (min_offset, max_end) = if child_len <= offsets.len() {
++        (0, child_len)
++    } else {
++        let mut min_offset = child_len;
++        let mut max_end = 0;
+         // Empty rows can point anywhere. Keep them out of both reductions.
+         for (offset, size) in offsets.iter().zip(sizes) {
+             let (offset, size) = (offset.as_usize(), size.as_usize());
+             min_offset = min_offset.min(select_unpredictable(size == 0, usize::MAX, offset));
+             max_end = max_end.max(select_unpredictable(size == 0, 0, offset + size));
+         }
+-    }
+-    // 0..0 if all rows are empty
+-    let min_offset = min_offset.min(max_end);
++        // 0..0 if all rows are empty
++        (min_offset.min(max_end), max_end)
++    };
+     let full = min_offset == 0 && max_end == child_len;
+     let rank = if full {
+         child_rank(values.as_ref(), options)?

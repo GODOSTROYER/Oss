@@ -44,7 +44,7 @@ and upstream acceptance remain open.
   rows with limit one still showed a median timing increase of 11.1%, a reminder
   that short runs vary even without a source change to the measured kernel.
 - The [source verifier](../../../repositories/pins.md#check-the-patch-files-without-building-arrow)
-  reproduced twelve Git tree IDs using a temporary index. It rejected a test
+  reproduced thirteen Git tree IDs using a temporary index. It rejected a test
   edit to a copy of the List-only diff. The original checkout stayed unchanged.
 - See the [verification record](verification.md) for the independently executable checks.
   Regenerate the ranked report through its source scripts. Editing only the rendered Markdown

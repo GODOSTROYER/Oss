@@ -14,6 +14,7 @@ commit labels in this folder to reproducible inputs.
 | [Conditional](mixed-alternative/), [selection hint](mixed-select/) | Separate comparisons against the identical version 4 binary on `11f2fdb6` |
 | [Testing endpoints first](mixed-endpoints/) | A third experiment against the benchmark-only checkout of `aa1980e4`. Four additional cases rotate the offset and size pairs. The ZIP contains its package tests, lint and build logs. |
 | [Selection and a full-span check](mixed-combined/) | Fourth experiment against the benchmark-only checkout of `aa1980e4`. Five new inputs exercise presorted values and child spans with unused ends. Includes two canary files, allocation and instruction counts, and verification logs. |
+| [Skipping the scan on short children](mixed-bound/) | The combined experiment plus a row-count check. Adds seven controls at and just above the threshold, including Boolean children. This also compares against the benchmark-only checkout of `aa1980e4`. |
 | [Released-crate runs](reproducer-arrow-60.2.0.txt) | Five pairs on Arrow 60.2.0 with no patch |
 | [Before](canary-before.tsv) and [after](canary-after.tsv) | Fixed arithmetic and random memory-read times in milliseconds for the December 27 series. The endpoint test on December 28 includes a separate pair in its folder. |
 

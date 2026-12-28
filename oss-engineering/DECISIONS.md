@@ -120,7 +120,11 @@ Checking the ends first helped when the rows were ordered. With the rows rotated
 and a limit of one, that experiment took 25.6% longer than upstream.
 Combining a selection hint with full-child reuse reduced this cost. It still
 slowed all ten pairs of a 4,096-row, all-empty view over two unused child values
-(median +42.5%). See the [controlled measurements](benchmarks/candidate/arrow-rs-sort-sliced-follow-up.md).
+(median +42.5%). Skipping the scan when child length was at most the row
+count helped that two-value case. At 4,097 fully used values and 4,096 rows
+the scan saved no ranking work. A limit of one took 15.9% longer for presorted
+integers and 17.8% longer for Booleans at the median, with some faster pairs.
+See the [controlled measurements](benchmarks/candidate/arrow-rs-sort-sliced-follow-up.md).
 
 **Why this implementation.** Ordinary List offsets are nondecreasing. Two offsets
 suffice to locate the child span. Borrowing the full child when possible keeps

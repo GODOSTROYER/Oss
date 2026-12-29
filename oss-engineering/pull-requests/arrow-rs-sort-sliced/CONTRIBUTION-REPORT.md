@@ -124,7 +124,10 @@ both offset widths.
 
 - **Both pairs** passed 8,912 workspace tests each, with 34 ignored and zero
   failures on `aa1980e4`. Each candidate produced the same output indices as its
-  baseline across 400,000 generated arrays. These runs reuse the same seeds.
+  baseline across 400,000 generated arrays. Each run included 200,000 List
+  and LargeList inputs and 200,000 ListView and LargeListView inputs. The
+  latter are unchanged controls for the List-only patch. Both runs used
+  the same seeds.
 - **List and LargeList** passed format, lint and spelling checks and built on
   both WebAssembly targets. Rust 1.88 checked both libraries with one warning
   in unchanged `arrow-ipc` code. Six deliberate correctness errors were caught.

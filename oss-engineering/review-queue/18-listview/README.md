@@ -36,7 +36,9 @@ the child count fell from two to zero, but both versions kept the same
 A [separate arithmetic model](proposals/bounds.py) matched the expected
 outcomes for 643,766 boundary cases across simulated 32-bit and 64-bit
 indices with both offset widths, plus 113,036 exhaustive small layouts.
-The native tests ran on x86-64.
+A [32-bit WASI run](../19-run-ends/wasm/) exercised the extracted Rust
+loop with checked addition on 9,746 more cases. It used stand-ins for
+arrays and offset storage. The full Arrow tests ran on x86-64.
 
 The [saved measurements](measurements.json) used the [original probe](probe.rs) and showed mixed times on smaller cases. A release comparison with the expanded probe is pending.
 
@@ -63,4 +65,10 @@ for side in base after; do
   (cd "$tree" && CARGO_TARGET_DIR="$OUT/$side-target" cargo build --locked --release -p arrow-select --example queue_18)
 done
 python3 "$CASE/../paired.py" "$OUT/measurements.json" "$OUT/base-target/release/examples/queue_18 base" "$OUT/after-target/release/examples/queue_18 after" --cpu 3
+```
+
+For the optional 32-bit replay, follow the [WASI setup](../19-run-ends/wasm/) and run the shared test once for ranks 18 and 19.
+
+```bash
+python3 -B "$CASE/../19-run-ends/wasm/wasm32.py" "$BASE" "$CASE/.." "$OUT/arrow-wasi"
 ```

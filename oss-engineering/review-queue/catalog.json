@@ -720,6 +720,11 @@
         "append_live_bytes 30681061.5 15358762.0 -49.939%",
         "dv_live_bytes 37455323.0 19558684.5 -47.782%",
         "retag_allocation_calls 292851.5 192712.0 -34.190%"
+      ],
+      "12-state-model.log": [
+        "replay_inputs=219556 split_replacements=155856",
+        "selection_and_summary_differences=0",
+        "both_visitors_stale_vs_filtered_target=24278"
       ]
     },
     "patches": {
@@ -737,9 +742,9 @@
       }
     },
     "files": {
-      "README.md": "363b89be39c48a8d5f3dc3259e8169c305438419669f14b890ac4f09027b28ee",
+      "README.md": "9346e3bf898850ca0994e04fd50be81a68d9acf4a6e77f56e9d80d522d6bedbe",
       "change.diff": "13daa7e2472044371017bb41c4a2803ad0e2fe35aef72e26074e0e1b8725857a",
-      "checks.zip": "fac4e1bf1fdcc60c6ecf8f1f7b7319df4c40419388153fd2c037708e1a7892c9",
+      "checks.zip": "1d3026f913842a3167ed0f0b97b9081c21f9440511a38aecb169b0b48c56efcd",
       "heap/README.md": "f5e0f5310d9db5fc7837867d5b0d9660da301c0ed0205b9d953bfa18c21cde50",
       "heap/build.sh": "69a32b6350d3d376f7bb648da6f910cd9dae3a6e859ec38269162a4966965493",
       "heap/check_retag.py": "d8f85962c4bfd4bd081a4278dffc50c1233c7430455776afd715a3614d5ce61f",
@@ -749,7 +754,9 @@
       "heap/retag_controls.py": "4d670b11d9df7fcb79b5140bb73c1e97f016281d8294eefdf808c926979f624b",
       "heap/sample.sh": "c7b3932a5872846612db30a49814c72eed6d1b0cf6a4413893b8a304b80bc9d6",
       "heap/verify_samples.py": "97be6b269bcf37123fab445c67fde8d2fe248d8a99b7717d27029d73b644e9ed",
-      "measurements.json": "c4a351773f66d5f74b48abaacb154bbbf3c95267faf8d286a5bf0e11b258aac4"
+      "measurements.json": "c4a351773f66d5f74b48abaacb154bbbf3c95267faf8d286a5bf0e11b258aac4",
+      "model/README.md": "2ed02d9742588177232e52c8214d2e782a2f7244665ea5b493c37234bf88608f",
+      "model/state_model.py": "7e07a33b89c104c6e83576a376ce119a80044611ff441c2d32a4ad3f83e6181b"
     }
   },
   {
@@ -1016,7 +1023,7 @@
     "folder": "17-base64",
     "checks": {
       "17-tests.log": [
-        "91 passed; 0 failed",
+        "93 passed; 0 failed",
         "381 passed; 0 failed",
         "18 passed; 0 failed"
       ],
@@ -1025,9 +1032,21 @@
       ],
       "17-strict.log": [
         "estimate=3 supplied=10",
+        "estimate=3 supplied=3",
         "strict x",
+        "PASS both executions"
+      ],
+      "17-strict-original.log": [
         "estimate=3 supplied=2",
         "strict rejected output capacity"
+      ],
+      "17-differential.log": [
+        "PASS widths=2 engines=3 visible_and_hidden=24 exact_errors=24 strict_bare=2",
+        "strict bare decoded x, capacity 8",
+        "PASS both executions"
+      ],
+      "17-fingerprints.log": [
+        "PASS portable logs, subject and example fingerprints, patch against original source"
       ]
     },
     "patches": {
@@ -1036,14 +1055,15 @@
           "arrow-cast/src/base64.rs": "da93beee25773bb03b8b6ba46c50cadd3693f792dc436e7c802ace55445bcb95"
         },
         "after": {
-          "arrow-cast/src/base64.rs": "91a273066635fbceb61221417ec274b7e35b6a4df92357117801075a737ae601"
+          "arrow-cast/src/base64.rs": "51d565803c3fd2969a9758e8832d2fc0df40f3be021e31dc949d462defec0bc2"
         }
       }
     },
     "files": {
-      "README.md": "9621d4b1eec08bbd22d9bc982c919998cae03bf11a38e0c40fcc7c2932c84ff7",
-      "change.diff": "487c02ddb73127c4fcc111bca999f4ca0dafd1c38aa5ba766cef6abb446855e0",
-      "checks.zip": "f5f429b00bbdb180802652c2147e09c6b66e47db2e11df094d0f91ebd1d61c66",
+      "README.md": "e12c2361d0b37879781ef497b66d4451dab140c0354e666cf4c9b0d69ef0101c",
+      "change.diff": "a781a4d45184aabb7ed3b9eb86620d461ed4cc56b2d8c34d2db664b4392fc30d",
+      "checks.zip": "020cfb4822955e13c20cee88d4a58e6f6aeb101b62c59057d318cc0c15d168cd",
+      "differential.rs": "02cc0cdc7333636afb4f7a9097e8e40e8a378a8b23388f8239149f090c991e8d",
       "measurements.json": "ce381f8292c9a8e1d255c5d3a00e44c809a2d70284db0925f5ba2f60741fbab0",
       "probe.rs": "67d884612a8457c9c5bb92dee661b4a07de60c76a56f4d86d0de37a8bd3dc6ec",
       "proposals/extra-tests.rs": "479208e7a22b477f268ae838ee0bbcbf0acf17496fdf55aec5b83f5c5236938b",
@@ -1080,6 +1100,12 @@
         "usize64 i32 257257 cases",
         "usize64 i64 176374 cases",
         "toy exhaustive 113036 cases"
+      ],
+      "arrow-wasm32.log": [
+        "target=wasm32-wasip1 usize_bits=32",
+        "rank=18 offsets=i32 cases=4872",
+        "rank=18 offsets=i64 cases=4872",
+        "high_source_index=passed usize_max_base=overflow_rejected"
       ]
     },
     "patches": {
@@ -1093,9 +1119,9 @@
       }
     },
     "files": {
-      "README.md": "b67445acd5725e28cd799ed2442ab93f825153f64bafc02542e3a16eb3b463e7",
+      "README.md": "2fcc2e61a7863e6e4325e7c967748b85cd43e35a29d93a4a030e3a304070c639",
       "change.diff": "2e58539c16d1e28ead9e33224c6ee574f10a198d87280e7f400e4e989b831abd",
-      "checks.zip": "9837adff9266013be6fd345133e9db4b2fb2172fb6f7731e362b06eb6a7c9ef0",
+      "checks.zip": "fcaacee93a309dc99229c07d557099dcbdd1894a3c2035f0ae7373528a60f8a5",
       "measurements.json": "c2433d0dc11ff78fbc26ee493722b009349f95e64b0281406fd823f56363ca36",
       "probe.rs": "0d2f5b5db55782fa78639c2b181f2a6c522529cfd76583de0d8957efdc64eaa5",
       "proposals/bounds.py": "e659b7b3569f1678845bc3ad47f8cbae34f0cc9b13c3848f8a049bf5b15f4f04",
@@ -1126,6 +1152,11 @@
         "Both versions passed all assertions",
         "Int64 9472 outputs, 216320 requests, 329732 rows",
         "Wide Int64 tail passed on 64-bit target"
+      ],
+      "arrow-wasm32.log": [
+        "target=wasm32-wasip1 usize_bits=32",
+        "nonempty_calls=33600 visible_wide_ends=9630 bytes_and_ranges=matched",
+        "checked_overflow=Int16,Int32,Int64 child=0 narrowed_search_control=2"
       ]
     },
     "patches": {
@@ -1139,13 +1170,16 @@
       }
     },
     "files": {
-      "README.md": "64c5c8bfe49ca3c6ed4a145a19d3b75cb1da846d8463e54600eae04d8c0bedff",
+      "README.md": "e16f93e5a92df2d1e577e120faf35aa27dc123fd1923d011f522cc9243e57ad0",
       "change.diff": "a140b92297602b87c8b8b3a90b91eba2c1ee716ce2811dd9c1f868ce4ee192d9",
-      "checks.zip": "03f9a5b90f6938df51e8305d7d3ea4f8d11965e4bca9b0a6f06ad59fad86c152",
+      "checks.zip": "2cc40452dbaa0ffec58c1cac7766b4ad77cc9224fbde363b25e0ed387b43cbec",
       "measurements.json": "ffbdeb54ebf32125bca625e482d94745d5f613d625c39ebfb3e703a8cebe72da",
       "model32.py": "c4e52b20efe6faf8029fc2e2a2871a854ef8a77c2b6c12458c5f4664dd892faa",
       "oracle.rs": "46e654bcb87ce058ae090de622e8703910d5b1c304c3c8927940427f3d9f9bff",
       "probe.rs": "3150f0122eaa5c82163470d6588b454b6af1b8126a9f44071ead4aadc2e96c2f",
+      "wasm/README.md": "8f84f2655def80f036629090ac429dfd9d29e9ad5dfc311c8a83aeb6f2d39c4e",
+      "wasm/check32.rs": "3b1459d914c9d3557c12211af31b3e1e950214b3f8b86e391448247b294fdd21",
+      "wasm/wasm32.py": "ddcab6049c360f3d751edb8cfc44353733f5c102e6d26dbde1d7ca45e2a6af64",
       "wide_tail.rs": "dab3739c58adb5b348b2c13e6a5acc2bdaa77b66c2a8b6de18d85f706bfd0ba8"
     }
   },
@@ -1156,22 +1190,39 @@
     "folder": "20-union",
     "checks": {
       "20-tests.log": [
-        "130 passed; 0 failed",
+        "131 passed; 0 failed",
         "8 passed; 0 failed"
       ],
       "20-clippy.log": [
         "Finished"
       ],
       "20-oracle.log": [
-        "Original",
-        "Candidate",
         "ok sort_pairs=64 slices=896 whole_rows=270080 sliced_rows=277696",
-        "Both exited successfully."
+        "PASS both executions and matching output"
       ],
       "20-dictionary-original.log": [
         "view-null 842966 8192",
         "view-null 35213106 8192",
         "view-mixed 4928306 22528"
+      ],
+      "20-dictionary-prior.log": [
+        "view-null-requested-bytes 35213106",
+        "utf8-repeated-requested-bytes 17681701"
+      ],
+      "20-dictionary.log": [
+        "view-null-requested-bytes 842966",
+        "view-repeated-requested-bytes 9519160",
+        "utf8-repeated-requested-bytes 9519160",
+        "PASS both executions and matching output"
+      ],
+      "20-ree.log": [
+        "runs-last 1024 12288",
+        "struct-runs-last 64 1152",
+        "PASS both executions and matching case names, row counts and output bytes"
+      ],
+      "20-fingerprints.log": [
+        "upstream revision 39b2dd79476c45c1500820fcf873ecce716c9dcd",
+        "PASS source, patch, probe and row-library fingerprints"
       ]
     },
     "patches": {
@@ -1180,19 +1231,21 @@
           "arrow-row/src/lib.rs": "c68fc5f179c6ba5526259fb8b29be404a1c86933cec43951506fb2082cfe01e2"
         },
         "after": {
-          "arrow-row/src/lib.rs": "07f23ba4afad796e6f38cb1f53fb69a5099252028d4a01173d29900fcc3eb0fb"
+          "arrow-row/src/lib.rs": "79654a1d987a459a6fcfcc8bc32d017fa33afea93570228e8b5700fa3f8b8109"
         }
       }
     },
     "files": {
-      "README.md": "de553b6271a5b5197a880a54cbfffc6c5496077280e1f518d22624d9cf9d4950",
-      "change.diff": "369144915ddde0eca54f7ce942f56e935ae9c92162c34dc68800250ca512065f",
-      "checks.zip": "331a581165eb49855ad6f2b3663e97346d7c69c13df773d809067ea591148906",
+      "README.md": "0b8e75b619abaa8eee5d0c582fd6b28f61e76cdb6a08aa773d574985d9b5aeb9",
+      "allocation-plus.rs": "b27c03b4b2038a91e7916a6b0be72cacfd8f3b7ef25af8535f3b6a4bc37c7da7",
+      "change.diff": "f314bca6b53fe5ff9e26dc117b3decaf06950be4df5d080ec9e158d81c2c7869",
+      "checks.zip": "3bba2266adc7bd84a1eac96a5040f9f099afde9fd6ccb9bc5af5c5009586cde7",
       "diagnostic.rs": "df921dfa48b4ce48f21193a92322c0924c40b2bf9655c65665188a1b55ff0112",
       "earlier-measurements.json": "4e64902b917d7a43632c30dee1e5ebaf43fc9831b6723dd328e5a87dfc2e927a",
       "measurements.json": "6909ed0de98a95acc9715e7ed63042c329ac3127e9c37a4ac388b8a21b5f9233",
       "oracle.rs": "68bf0026b7a268d12cd4c71e72600d153acebaeac8a6752d7c1bc574120837ba",
-      "probe.rs": "67ac73036fc7c4bbd57afa7e41392a783794b4cae27cf5a6f54d1dde492789aa"
+      "probe.rs": "67ac73036fc7c4bbd57afa7e41392a783794b4cae27cf5a6f54d1dde492789aa",
+      "ree.rs": "c26dab0d975b0511c08ca08b5f9124a47f0fb0627facb6921b5b57267d8ababd"
     }
   },
   {

@@ -37,6 +37,16 @@ before consuming its summary, with the stream still alive.
 The global allocator counts include background threads. These measurements
 do not establish peak heap, process memory, CPU cost or latency.
 
+A [bounded model](model/) compared the previous visitor, the revised
+visitor and an independent chronological replay on 219,556 synthetic
+inputs. Selection and summaries matched. On 24,278 inputs the documented
+cache reconciliation retained a stale key in both visitor models. The
+smallest example starts with a visible file, then adds the same identity
+at a later version with statistics that exclude it. Neither summary set
+masks the cached entry. The [model](model/state_model.py) treats predicates
+and deletion-vector identities as inputs. It establishes no query failure
+or frequency in production.
+
 ## Owner decision
 
 Review the extra set lookups and the smaller savings when predicates exclude 90% of the files. Check the handling of same-path deletion-vector replacements and pruned re-adds. Coordinate with the changes for [tracked Removes](https://github.com/delta-io/delta-kernel-rs/pull/4577) and [incremental checkpoints](https://github.com/delta-io/delta-kernel-rs/pull/4102). Confirm how [issue 4683](https://github.com/delta-io/delta-kernel-rs/issues/4683) affects pruned re-adds. This patch preserves the current scan semantics. Keep the new probe separate from the earlier prototype and leave elapsed time claims to a separate performance run.
@@ -52,6 +62,7 @@ R="$OUT/heap"
 bash "$H/prepare.sh" "$BASE" "$AFTER" "$R"
 python3 "$H/fixtures.py" "$R/tables"
 python3 "$H/check_retag.py" "$R/tables/retag"
+python3 "$CASE/model/state_model.py"
 export CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0
 bash "$H/build.sh" "$R"
 python3 "$H/fixtures.py" "$R/small" --commits 4

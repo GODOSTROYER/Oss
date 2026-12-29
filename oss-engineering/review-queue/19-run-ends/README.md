@@ -16,9 +16,17 @@ AI assistance was used for the implementation, tests, measurements and draft.
 
 The `arrow-data` package passed 115 tests including doc tests. Focused Clippy passed. Tests cover arbitrary ranges in slices, wide trailing ends, and nullable sliced children with a late Int16 overflow and a successful retry.
 
-The [independent row model](oracle.rs) enumerated every layout through eight logical rows and all parent slices. It used two differently padded nullable inputs, checked raw run boundaries and compared expanded values for Int16, Int32 and Int64. Both versions passed 28,416 outputs and 648,960 requests, including 237,324 empty ranges and 989,196 decoded rows per version. The [wide tail example](wide_tail.rs) also passed on the revised implementation on x86-64. No 32-bit runtime was available. A separate [arithmetic model](model32.py) simulated a 32-bit index limit across 800 layouts. All 44,800 range and destination checks matched an exact interval model, including 11,200 empty ranges and 9,630 requests ending in a run wider than the index limit. Narrowing the ends before the search chose the wrong value in the wide-tail example. This model assumes that the destination length itself fits the index type. It does not test native 32-bit code. These checks linked existing debug libraries using `rustc`. Their build dependencies differed, so they supply correctness evidence only.
+The [independent row model](oracle.rs) enumerated every layout through eight logical rows and all parent slices. It used two differently padded nullable inputs, checked raw run boundaries and compared expanded values for Int16, Int32 and Int64. Both versions passed 28,416 outputs and 648,960 requests, including 237,324 empty ranges and 989,196 decoded rows per version. The [wide tail example](wide_tail.rs) also passed on the revised implementation on x86-64. A separate [arithmetic model](model32.py) simulated a 32-bit index limit across 800 layouts. All 44,800 range and destination checks matched an exact interval model, including 11,200 empty ranges and 9,630 requests ending in a run wider than the index limit. Narrowing the ends before the search chose the wrong value in the wide-tail example. This model assumes that the destination length itself fits the index type. The row model and wide-tail example linked existing debug libraries using `rustc`. Their build dependencies differed, so they supply correctness evidence only.
 
 The [saved timings](measurements.json) predate the revised wide-end handling and expanded workload. They identified a whole-array cost at 1,024 runs as well as a gain on late single-row requests. A fresh paired run is pending.
+
+A separate [32-bit WASI check](wasm/) ran the extracted Rust search
+and copy helper on 33,600 nonempty ranges. Physical child ranges and
+run-end bytes matched the interval reference, including 9,630 requests
+with a wide visible end. All three signed destination widths rejected
+overflow. A deliberately narrowed search chose the wrong child, confirming
+that the test covers the width issue. The full Arrow runtime was tested
+on x86-64 only.
 
 ## Owner decision
 
@@ -49,4 +57,10 @@ for side in base after; do
   (cd "$tree" && CARGO_TARGET_DIR="$OUT/$side-target" cargo build --locked --release -p arrow-array --example queue_19)
 done
 python3 "$CASE/../paired.py" "$OUT/measurements.json" "$OUT/base-target/release/examples/queue_19" "$OUT/after-target/release/examples/queue_19" --cpu 3
+```
+
+For the optional 32-bit replay, follow the [WASI setup](wasm/) and run the shared test once for ranks 18 and 19.
+
+```bash
+python3 -B "$CASE/wasm/wasm32.py" "$BASE" "$CASE/.." "$OUT/arrow-wasi"
 ```

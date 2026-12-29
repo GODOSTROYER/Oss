@@ -1,8 +1,8 @@
 diff --git a/arrow-row/src/lib.rs b/arrow-row/src/lib.rs
-index 0223b56..5e83015 100644
+index 0223b56..ab857c2 100644
 --- a/arrow-row/src/lib.rs
 +++ b/arrow-row/src/lib.rs
-@@ -665,6 +665,56 @@ fn compute_list_view_bounds<O: OffsetSizeTrait>(array: &GenericListViewArray<O>)
+@@ -665,7 +665,77 @@ fn compute_list_view_bounds<O: OffsetSizeTrait>(array: &GenericListViewArray<O>)
      }
  }
  
@@ -32,7 +32,13 @@ index 0223b56..5e83015 100644
 +        } else {
 +            (first as usize, (last - first) as usize + 1)
 +        };
-+        let rows = if len == child.len() {
++        // Shortening a dictionary can switch from encoding its values once to
++        // gathering by key, including repeated large values and late runs.
++        // Keep that child's original offsets, even inside a nested type.
++        let rows = if len == child.len()
++            || (len != 0 && converter.codecs.iter().any(Codec::contains_dictionary))
++        {
++            bounds[id as usize].0 = 0;
 +            converter.convert_columns(std::slice::from_ref(child))?
 +        } else {
 +            converter.convert_columns(&[child.slice(start, len)])?
@@ -57,9 +63,24 @@ index 0223b56..5e83015 100644
 +}
 +
  impl Codec {
++    fn contains_dictionary(&self) -> bool {
++        match self {
++            Self::Stateless => false,
++            Self::Dictionary(..) => true,
++            Self::Struct(c, _) | Self::List(c) | Self::Map(c) | Self::RunEndEncoded(c) => {
++                c.codecs.iter().any(Self::contains_dictionary)
++            }
++            Self::Union(children, ..) => children
++                .iter()
++                .flat_map(|c| &c.codecs)
++                .any(Self::contains_dictionary),
++        }
++    }
++
      fn new(sort_field: &SortField) -> Result<Self, ArrowError> {
          match &sort_field.data_type {
-@@ -904,15 +954,27 @@ impl Codec {
+             DataType::Dictionary(_, values) => {
+@@ -904,15 +974,27 @@ impl Codec {
                  let union_array = array.as_union();
  
                  let type_ids = union_array.type_ids().clone();
@@ -96,7 +117,7 @@ index 0223b56..5e83015 100644
  
                  Ok(Encoder::Union {
                      child_rows,
-@@ -6450,6 +6512,72 @@ mod tests {
+@@ -6450,6 +6532,112 @@ mod tests {
          }
      }
  
@@ -143,6 +164,46 @@ index 0223b56..5e83015 100644
 +            codec.encoder(&array),
 +            Err(ArrowError::InvalidArgumentError(message)) if message.contains("schema mismatch")
 +        ));
++    }
++
++    #[test]
++    fn dense_union_slice_preserves_dictionary_offsets_and_trims_siblings() {
++        let keys: ArrayRef = Arc::new(DictionaryArray::new(
++            Int32Array::from(vec![Some(0), None, Some(1)]),
++            Arc::new(StringViewArray::from(vec!["unused", "selected"])),
++        ));
++        let field = Arc::new(Field::new("inner", keys.data_type().clone(), true));
++        let nested: ArrayRef = Arc::new(StructArray::from(vec![(field, keys.clone())]));
++
++        for child in [keys, nested] {
++            let fields = UnionFields::try_new(
++                [7, 42],
++                [
++                    Field::new("dict", child.data_type().clone(), true),
++                    Field::new("plain", DataType::Int32, false),
++                ],
++            )
++            .unwrap();
++            let array = UnionArray::try_new(
++                fields,
++                vec![7, 42, 7, 7, 42, 42].into(),
++                Some(vec![0, 0, 2, 1, 2, 1].into()),
++                vec![child, Arc::new(Int32Array::from(vec![100, 200, 300]))],
++            )
++            .unwrap();
++            let codec = Codec::new(&SortField::new(array.data_type().clone())).unwrap();
++            let Encoder::Union {
++                child_rows,
++                offsets,
++                ..
++            } = codec.encoder(&array.slice(2, 3)).unwrap()
++            else {
++                unreachable!()
++            };
++            assert_eq!(child_rows[0].num_rows(), 3);
++            assert_eq!(child_rows[1].num_rows(), 1);
++            assert_eq!(offsets.unwrap().as_ref(), &[2, 1, 0]);
++        }
 +    }
 +
 +    #[test]

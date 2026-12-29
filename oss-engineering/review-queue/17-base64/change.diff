@@ -1,5 +1,5 @@
 diff --git a/arrow-cast/src/base64.rs b/arrow-cast/src/base64.rs
-index 0bd847b..833a5de 100644
+index 0bd847b..0b3ac45 100644
 --- a/arrow-cast/src/base64.rs
 +++ b/arrow-cast/src/base64.rs
 @@ -25,20 +25,32 @@ pub fn b64_encode<E: Engine, O: OffsetSizeTrait>(
@@ -39,11 +39,13 @@ index 0bd847b..833a5de 100644
      }
      assert_eq!(offset, buffer_len);
  
-@@ -56,7 +68,16 @@ pub fn b64_decode<E: Engine, O: OffsetSizeTrait>(
+@@ -56,29 +68,38 @@ pub fn b64_decode<E: Engine, O: OffsetSizeTrait>(
      engine: &E,
      array: &GenericBinaryArray<O>,
  ) -> Result<GenericBinaryArray<O>, ArrowError> {
 -    let estimated_len = array.values().len(); // This is an overestimate
+-    let mut buffer = vec![0; estimated_len];
+-
 +    // The encoded length bounds the decoded length. Exclude bytes outside
 +    // this slice and any bytes retained under null slots.
 +    let input = array.offsets();
@@ -54,18 +56,41 @@ index 0bd847b..833a5de 100644
 +            .sum(),
 +        _ => input.last().as_usize() - input.first().as_usize(),
 +    };
-     let mut buffer = vec![0; estimated_len];
- 
++    // Reserve from the visible input, but let the engine provide its own
++    // per-value estimate. A two-byte unpadded value may require three bytes
++    // of scratch space even when it decodes to a single byte.
++    let mut buffer = Vec::with_capacity(estimated_len);
      let mut offsets = Vec::with_capacity(array.len() + 1);
-@@ -79,6 +100,7 @@ pub fn b64_decode<E: Engine, O: OffsetSizeTrait>(
-     // Safety: offsets monotonically increasing by construction
-     let offsets = unsafe { OffsetBuffer::new_unchecked(offsets.into()) };
+     offsets.push(O::usize_as(0));
+-    let mut offset = 0;
  
-+    buffer.truncate(offset);
+     for v in array {
+         if let Some(v) = v {
+-            let len = engine
+-                .decode_slice(v, &mut buffer[offset..])
++            engine
++                .decode_vec(v, &mut buffer)
++                .map_err(base64::DecodeSliceError::from)
+                 .map_err(|err| {
+                     ArrowError::InvalidArgumentError(format!("Failed to decode base64: {err}"))
+                 })?;
+-            // This cannot overflow as `len` is less than `v.len()` and `a` is valid
+-            offset += len;
+         }
+-        offsets.push(O::usize_as(offset));
++        offsets.push(O::from_usize(buffer.len()).ok_or_else(|| {
++            ArrowError::InvalidArgumentError("Decoded base64 offset overflow".to_string())
++        })?);
+     }
+ 
+-    // Safety: offsets monotonically increasing by construction
+-    let offsets = unsafe { OffsetBuffer::new_unchecked(offsets.into()) };
+-
++    let offsets = OffsetBuffer::new(offsets.into());
      GenericBinaryArray::try_new(offsets, Buffer::from_vec(buffer), array.nulls().cloned())
  }
  
-@@ -115,6 +137,49 @@ mod tests {
+@@ -115,6 +136,89 @@ mod tests {
          test_engine(&BASE64_STANDARD_NO_PAD, &data);
      }
  
@@ -110,6 +135,46 @@ index 0bd847b..833a5de 100644
 +        }
 +        check::<i32>();
 +        check::<i64>();
++    }
++
++    #[test]
++    fn test_b64_decode_after_hidden_payload() {
++        let data = BinaryArray::new(
++            OffsetBuffer::from_lengths([1, 4, 4, 4, 1]),
++            Buffer::from(&b"?Zm9v!!!!eA==?"[..]),
++            Some(vec![true, true, false, true, true].into()),
++        );
++        let sliced = data.slice(1, 3);
++        let decoded = b64_decode(&BASE64_STANDARD, &sliced).unwrap();
++        assert_eq!(decoded.value_offsets(), &[0, 3, 3, 4]);
++        assert_eq!(decoded.value_data(), b"foox");
++        assert_eq!(decoded.nulls(), sliced.nulls());
++        assert!(decoded.values().capacity() <= 8);
++
++        // Only the final visible row violates the no-padding policy.
++        let engine = &BASE64_STANDARD_NO_PAD;
++        let expected = engine.decode_slice(b"eA==", &mut [0; 4]).unwrap_err();
++        let err = b64_decode(engine, &sliced).unwrap_err();
++        let ArrowError::InvalidArgumentError(message) = err else {
++            panic!("unexpected error: {err}");
++        };
++        assert_eq!(message, format!("Failed to decode base64: {expected}"));
++    }
++
++    #[test]
++    fn test_b64_decode_dense_slice_capacity() {
++        for nulls in [None, Some(vec![false, true, false].into())] {
++            let data = BinaryArray::new(
++                OffsetBuffer::from_lengths([4, 2, 4]),
++                Buffer::from(&b"!!!!eA????"[..]),
++                nulls,
++            );
++            let sliced = data.slice(1, 1);
++            let decoded = b64_decode(&BASE64_STANDARD_NO_PAD, &sliced).unwrap();
++            assert_eq!(decoded.value_data(), b"x");
++            assert!(decoded.values().capacity() < data.values().len());
++            assert_eq!(decoded.nulls(), sliced.nulls());
++        }
 +    }
 +
      #[test]

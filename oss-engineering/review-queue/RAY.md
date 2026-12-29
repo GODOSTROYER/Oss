@@ -16,10 +16,11 @@ before installation. If unavailable, build the matching revision locally.
 python3.12 -m venv "$OUT/venv"
 source "$OUT/venv/bin/activate"
 wheel=ray-3.0.0.dev0-cp312-cp312-manylinux2014_x86_64.whl
-curl -fL "https://s3-us-west-2.amazonaws.com/ray-wheels/master/$pin/$wheel" -o "$OUT/$wheel"
-echo "21ade91f0c818ad4d849c223ec9f4d2a1a9b56fa353e19ee7ed4609575e0be55  $OUT/$wheel" | sha256sum -c - &&
-  python -m pip install -r "$CASE/../ray-requirements.txt" "$OUT/$wheel"
-python -m pip check
+pin=$(git -C "$BASE" rev-parse --verify HEAD) &&
+  curl -fL "https://s3-us-west-2.amazonaws.com/ray-wheels/master/$pin/$wheel" -o "$OUT/$wheel" &&
+  echo "21ade91f0c818ad4d849c223ec9f4d2a1a9b56fa353e19ee7ed4609575e0be55  $OUT/$wheel" | sha256sum -c - &&
+  python -m pip install -r "$CASE/../ray-requirements.txt" "$OUT/$wheel" &&
+  python -m pip check
 export HOME="$OUT/home" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 RAY_USAGE_STATS_ENABLED=0
 mkdir -p "$HOME"
 ```

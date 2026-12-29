@@ -56,7 +56,9 @@ are more reliable than small timing differences. Reported timings apply only
 to the supplied inputs and implementations.
 
 [paired.py](paired.py) starts two processes per round, alternating which
-runs first. The default six rounds give three runs in each order. Both commands must
+runs first. Six rounds are the default, with three in each order.
+Some packages use 12 rounds or combine two six-pair runs. Check each
+package for the actual number of pairs. Both commands must
 emit the same names and positive finite numbers. Use an unused file as the
 output path. On a different machine choose an available Linux CPU or omit
 `--cpu`. Each measurement file includes the observations in execution order.

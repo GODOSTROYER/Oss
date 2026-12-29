@@ -226,8 +226,8 @@ fn main() {
     // Equal to and one byte above 12 bytes per row on average.
     mixed_width("xxxxxxxxxxx", "abcdefghijklm", false);
     mixed_width("xxxxxxxxxxxx", "abcdefghijklm", false);
-    // The 24 inline bytes require at least 24 out-of-line bytes to justify sharing.
+    // Inline payload stays in the views, including at the old 2:1 sharing boundary.
     mixed_width("xxxxxxxxxxxx", "abcdefghijklmnopqrstuvw", false);
-    mixed_width("xxxxxxxxxxxx", "abcdefghijklmnopqrstuvwx", true);
-    println!("4 additional mixed-width LargeUtf8 IPC round trips, 1 shared, 3 unshared");
+    mixed_width("xxxxxxxxxxxx", "abcdefghijklmnopqrstuvwx", false);
+    println!("4 additional mixed-width LargeUtf8 IPC round trips, 0 shared, 4 unshared");
 }

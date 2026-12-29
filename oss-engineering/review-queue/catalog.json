@@ -1576,18 +1576,29 @@
     "checks": {
       "22-tests.log": [
         "92 passed; 0 failed",
-        "388 passed; 0 failed",
+        "389 passed; 0 failed",
         "test_binary_view_value_length_limits ... ok",
         "test_large_utf8_mostly_inline_values ... ok",
+        "test_large_utf8_mixed_view_payload ... ok",
         "18 passed; 0 failed"
       ],
       "22-clippy.log": [
         "Finished"
       ],
-      "22-oracle.log": [
+      "22-guard-oracle.log": [
         "90 byte-identical IPC pairs",
         "200 casts and IPC stream round trips, 40 shared, 160 unshared",
-        "4 additional mixed-width LargeUtf8 IPC round trips, 1 shared, 3 unshared"
+        "4 additional mixed-width LargeUtf8 IPC round trips, 0 shared, 4 unshared"
+      ],
+      "22-wire-check.log": [
+        "13 cases passed, 4 shared after, no IPC growth"
+      ],
+      "22-pairs.log": [
+        "PASS two complete sets, 12 alternating pairs, 72 metrics per process, 1728 observations retained."
+      ],
+      "22-control-report.log": [
+        "PASS 12 alternating pairs, 36 timings, 34 stable retained sizes, two 13-byte payloads",
+        "All 72 paired summaries match. No retained array estimate reached 4 MiB."
       ]
     },
     "patches": {
@@ -1598,19 +1609,26 @@
           "arrow-cast/tests/cast/binary.rs": "d8e8bfeeedbb135b593e4eacad76ba3b2ae29cf1bb103d302fe5f28426b2dc24"
         },
         "after": {
-          "arrow-cast/src/cast/binary.rs": "416c06ba3625b9d0d5eddde1efd4708cd0c83a5099b9b1ad74319be7b9091389",
+          "arrow-cast/src/cast/binary.rs": "cc215b17fd1a5e685f2dd1d1f7f007c23b021eb2ddc6e45a6ab22ab46be993a8",
           "arrow-cast/src/cast/mod.rs": "bbb304d453b8c78ccae3e4f9fd94c2ea96886e8b3d22af100e7c04fd5b8c30b4",
-          "arrow-cast/tests/cast/binary.rs": "ad3786dc7a109000180f5f1b2c4df6cf5058618ce3c8eb99da59e2ec63a70959"
+          "arrow-cast/tests/cast/binary.rs": "54b4926e3e53d2d4c7f3d08137c09ad97f7ebcf2b0812cd21b815f090453662a"
         }
       }
     },
     "files": {
-      "README.md": "4d61ddfdc1f62039cf4b86e5ccd04e981b1aefcab7f5d981c1cc899e4fac39e4",
-      "change.diff": "7e614f1a8f8a99ee22e4dab90809840465623b78e00eb5aa43b603209118fb5a",
-      "checks.zip": "eb9673428fd239da43860fdcd3f4ea7776e2592c30750609afca8ed1e26fda88",
-      "measurements.json": "81db31db49831185fe57ae6931695eab66e86a31409807e8b99e6e541d231525",
-      "oracle.rs": "1eafd9146c49cbfd7fb8ca49c21943138ca94bb9c5e632f7dcb679ffe83fc734",
-      "probe.rs": "67971e050e2f8f39bdeebac4dc2db48df12cf3193d9ab1f5af28c5db37cbb720"
+      "README.md": "8e61706ebccbb9ab0401c8ee6659534916cdd7aa3da075b3107933618feaa0e0",
+      "after-wire.csv": "bea2eb6be1b703f3475cadf9385fdd13af0333e3b649bd1ff8454a914e5c9e22",
+      "base-wire.csv": "b3a1c3482b1ce40da0dcca1bd3dfc5c75f0d221a2ffb291c9fd0ce251ce1d9d6",
+      "change.diff": "4a9028d2ef4dbdebd52c6348cdd2fd5111b79fbe07e8b60a1690959fcb788c84",
+      "check.py": "e6daa66fd3171e55a618bb858ae0ae5614fc53604d4b529ee869bf9100c84d28",
+      "checks.zip": "1de0bc19249b5a7c88b23e6c6b08de8eaf84f1bae08eaa029b8fbda434c29b88",
+      "compare-wire.py": "7f805ecbb26d2d7007d71d8395296ee19cc9a5dea5bb718456899c8a812bc99c",
+      "earlier-measurements.json": "81db31db49831185fe57ae6931695eab66e86a31409807e8b99e6e541d231525",
+      "measurements.json": "88d0ad3cac591f95ed49184cf3b5def8a160f787fee2426bd8767f7fb8f6ff8c",
+      "oracle.rs": "01f2b8442958681bb53254236f5e5b283a84a1547762e2416c75a9f2ec88ce2c",
+      "probe.rs": "19704d70f38a653d0e4ec94034c0e91c77c0215e3ff85d225e396c2dd136500a",
+      "wire-comparison.csv": "001d50a3f11c22c8185f9050c5eae15371939d8c7e6ad1768a1b2c5f28bdf399",
+      "wire.rs": "e411b12bc0a27aae8a41ed3c97e8dd611750ae49477c7e766d5014528d37b69a"
     }
   },
   {

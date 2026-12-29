@@ -35,7 +35,7 @@ and limitations. Smaller is better for operation counts. Timings are workload-sp
 | 9 | [Zarr · raw format 2 chunks](09-zarr/) | Review | 3,363 tests passed. Raw reads avoided 233 worker submissions. All 361 writes and 128 codec reads kept theirs. | Review the read-only scope. Repeat latency tests on a quiet host because even the identical-code control varied. |
 | 10 | [Spark · nested SQL expressions](10-spark/) | Review | 388 ScalaTest cases passed on an optimizer overlay. All 185 outcomes matched. Of 64 growth measurements, 29 fell and 35 were unchanged. | Review supported scalar expressions. Failing CASE and column DELETE still grow exponentially. The Spark runtime is a separate snapshot. |
 | 11 | [Parquet · wide dictionary pages](11-parquet/) | Comparison | 2,442 tests passed, nine ignored. Six paired runs across 24 workloads found a repeated UTF-8 slowdown. | [PR #12947](https://github.com/apache/arrow-rs/pull/12947) covers binary dictionaries. Coordinate before further work. |
-| 12 | [Delta Kernel · incremental scan keys](12-delta/) | Review | 11,030 tests passed, 15 ignored. Median live bytes fell 5.2% to 49.9% across five workloads. Allocation calls fell in all 30 pairs. | Review the additional lookups and pruned re-adds in [issue 4683](https://github.com/delta-io/delta-kernel-rs/issues/4683). |
+| 12 | [Delta Kernel · incremental scan keys](12-delta/) | Review | 11,030 tests passed, 15 ignored. Median live bytes fell 5.2% to 49.9% across five workloads. Each workload made fewer allocation calls in all six pairs. | Review the additional lookups and pruned re-adds in [issue 4683](https://github.com/delta-io/delta-kernel-rs/issues/4683). |
 | 13 | [Karpenter · reduce termination polling](13-karpenter/) | Review | 123 Kubernetes specs, 13 interval checks and 60 paired simulations. Peak observed added cleanup lag was 29.012 seconds. | Decide how much cleanup delay is acceptable. The polling cap leaves queue delays unbounded. |
 | 14 | [Airflow · scan socket fragments once](14-airflow-reader/) | Review | 12 tests passed, including EOF consumer retries. All 22,500 reader traces matched. | Keep the socket reader independent of trigger finalization. |
 | 15 | [Ballista · pipeline backpressure](15-ballista/) | Review | Both native tests and ten checker tests passed. Nine runs, 128 partition triples and 11 controls checked twice. | Decide whether to propose the skew benchmark and delivery tests independently of changes to the writer. |
@@ -45,7 +45,7 @@ and limitations. Smaller is better for operation counts. Timings are workload-sp
 | 19 | [Arrow Rust · run-end extension](19-run-ends/) | Review | 115 tests passed. Both builds matched 648,960 requests on x86-64 and WASI. The 32-bit wide-tail failure was fixed. Six workloads were faster in all 12 pairs. | Review the early repeated range, slower in 8 of 12 pairs. The 32-bit test used WASI. |
 | 20 | [Arrow Rust · dense unions](20-union/) | Review | 139 tests passed. Both builds matched 896 dictionary slices and 851,966 other encoded rows. Seven of 13 release inputs requested fewer bytes. Six, including the near-full case, matched. | Review the two-to-one cutoff. Coordinate with [PR #12235](https://github.com/apache/arrow-rs/pull/12235) on child nulls. |
 | 21 | [Arrow Rust · dictionary comparisons and LIKE](21-dictionary/) | Review | 838 tests passed and 551,282 row checks matched per build. In 12 pairs, 42 of 77 main workloads improved every time. All 24 ordered-search records matched the model. | Check the bitmap cost, distinct LIKE regressions and the nine-key cycle beyond the eight-result cache. |
-| 22 | [Arrow Rust · binary casts](22-casts/) | Checkpoint | 498 tests and 204 IPC round trips passed. Both size boundaries and mostly inline text are covered. | Compare release timings and retained memory including three-row slices and mixed widths. |
+| 22 | [Arrow Rust · binary casts](22-casts/) | Checkpoint | 499 tests and 204 IPC round trips passed. No IPC growth in 13 layouts. None of the 34 memory checks retained an entire 4 MiB parent. | Check the inline fixed-width path, slower in 35 of 36 pairs for 8- and 12-byte values. |
 | 23 | [Ray v2 · placement groups](23-ray-groups/) | Review | 633 tests passed. Both trace sets, two selector retries and five ownership checks passed on the pinned scheduler. | Confirm a cluster workload and recheck [PR 68679](https://github.com/ray-project/ray/pull/68679) before integration. |
 | 24 | [Airflow · reuse masking decisions and task reads](24-airflow-cache/) | Split | 303 passed, one expected failure and 52 compressed repeats. Masker substitutions fell from 384 to 12. Five task reads needed one decode. | Review log masking. Compare the cache with [PR 80068](https://github.com/apache/airflow/pull/80068). |
 
@@ -108,7 +108,17 @@ temporary directory, applies the patch and checks the resulting file hashes.
 A successful integrity check does not run any upstream tests.
 
 [Rank 1](../pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md)
-has its own verification record. Large build directories, dependency caches,
+has its own verification record. To check the recommended List and LargeList
+patches and their saved results from here, run the existing report tests.
+
+```bash
+(
+  cd ../benchmarks/scripts &&
+  python3 -B -m unittest -v test_report.ReportTest.test_list_only_verification test_report.ReportTest.test_list_only_report_and_draft
+)
+```
+
+Large build directories, dependency caches,
 generated data and local machine settings are excluded. The scripts recreate
 the fixtures. [Measurement conventions](README.md#reading-the-evidence)
-explain the six alternating pairs and timing limits on the shared host.
+explain alternating pairs and timing limits on the shared host.

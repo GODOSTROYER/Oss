@@ -95,8 +95,8 @@ fn text(label: &str, rows: &[Option<&str>]) {
 }
 
 fn mostly_inline() {
-    // Both inputs have one 13-byte value. Shortening one inline value by a
-    // byte lowers the average to exactly 12 and forces the builder fallback.
+    // Both inputs have one 13-byte value. The average crosses the old
+    // 12-byte threshold, but inline bytes must stay out of the data block.
     for (label, second) in [
         ("text-mostly-inline", "abcdefghijkl"),
         ("text-mostly-inline-at-limit", "abcdefghijk"),
@@ -257,6 +257,16 @@ fn main() {
         text(&format!("text-random-length-nulls-{nullable}"), &rows);
     }
 
+    // Check the cost of one short value, including the longest offset scan.
+    let wide = "w".repeat(128);
+    for (label, i) in [
+        ("text-one-inline-first", 0),
+        ("text-one-inline-last", ROWS - 1),
+    ] {
+        let mut rows = vec![Some(wide.as_str()); ROWS];
+        rows[i] = Some("x");
+        text(label, &rows);
+    }
     mostly_inline();
     let zero = FixedSizeBinaryArray::try_new_with_len(0, Buffer::default(), None, 3).unwrap();
     for to in TARGETS {

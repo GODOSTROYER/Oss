@@ -27,7 +27,7 @@ a comparison and an unresolved finding. Evidence reflects the linked version.
 | 9 | [Zarr · raw format 2 chunks](../review-queue/09-zarr/) | Review | 3,363 tests passed. Raw reads avoided 233 worker submissions. All 361 writes and 128 codec reads kept theirs. |
 | 10 | [Spark · nested SQL expressions](../review-queue/10-spark/) | Review | 388 ScalaTest cases passed on an optimizer overlay. All 185 outcomes matched. Of 64 growth measurements, 29 fell and 35 were unchanged. |
 | 11 | [Parquet · wide dictionary pages](../review-queue/11-parquet/) | Comparison | 2,442 tests passed, nine ignored. Six paired runs across 24 workloads found a repeated UTF-8 slowdown. |
-| 12 | [Delta Kernel · incremental scan keys](../review-queue/12-delta/) | Review | 11,030 tests passed, 15 ignored. Median live bytes fell 5.2% to 49.9% across five workloads. Allocation calls fell in all 30 pairs. |
+| 12 | [Delta Kernel · incremental scan keys](../review-queue/12-delta/) | Review | 11,030 tests passed, 15 ignored. Median live bytes fell 5.2% to 49.9% across five workloads. Each workload made fewer allocation calls in all six pairs. |
 | 13 | [Karpenter · reduce termination polling](../review-queue/13-karpenter/) | Review | 123 Kubernetes specs, 13 interval checks and 60 paired simulations. Peak observed added cleanup lag was 29.012 seconds. |
 | 14 | [Airflow · scan socket fragments once](../review-queue/14-airflow-reader/) | Review | 12 tests passed, including EOF consumer retries. All 22,500 reader traces matched. |
 | 15 | [Ballista · pipeline backpressure](../review-queue/15-ballista/) | Review | Both native tests and ten checker tests passed. Nine runs, 128 partition triples and 11 controls checked twice. |
@@ -37,7 +37,7 @@ a comparison and an unresolved finding. Evidence reflects the linked version.
 | 19 | [Arrow Rust · run-end extension](../review-queue/19-run-ends/) | Review | 115 tests passed. Both builds matched 648,960 requests on x86-64 and WASI. The 32-bit wide-tail failure was fixed. Six workloads were faster in all 12 pairs. |
 | 20 | [Arrow Rust · dense unions](../review-queue/20-union/) | Review | 139 tests passed. Both builds matched 896 dictionary slices and 851,966 other encoded rows. Seven of 13 release inputs requested fewer bytes. Six, including the near-full case, matched. |
 | 21 | [Arrow Rust · dictionary comparisons and LIKE](../review-queue/21-dictionary/) | Review | 838 tests passed and 551,282 row checks matched per build. In 12 pairs, 42 of 77 main workloads improved every time. All 24 ordered-search records matched the model. |
-| 22 | [Arrow Rust · binary casts](../review-queue/22-casts/) | Checkpoint | 498 tests and 204 IPC round trips passed. Both size boundaries and mostly inline text are covered. |
+| 22 | [Arrow Rust · binary casts](../review-queue/22-casts/) | Checkpoint | 499 tests and 204 IPC round trips passed. No IPC growth in 13 layouts. None of the 34 memory checks retained an entire 4 MiB parent. |
 | 23 | [Ray v2 · placement groups](../review-queue/23-ray-groups/) | Review | 633 tests passed. Both trace sets, two selector retries and five ownership checks passed on the pinned scheduler. |
 | 24 | [Airflow · reuse masking decisions and task reads](../review-queue/24-airflow-cache/) | Split | 303 passed, one expected failure and 52 compressed repeats. Masker substitutions fell from 384 to 12. Five task reads needed one decode. |
 
@@ -106,11 +106,10 @@ These rows are research. They are **not contributions** and must not be counted 
 | kubernetes-sigs/karpenter | Fixed 5 s termination polling | [#3744](https://github.com/kubernetes-sigs/karpenter/issues/3744) | none yet | Reproduced | 2026-12-25 | [dossier](../research/dossiers/karpenter-3744.md), [check](../research/dossiers/karpenter-3744.verify.md), [scripts](../investigations/karpenter-3744/) | not applicable |
 | vortex-data/vortex | Dictionary-shaped takes decode every row | [#12071](https://github.com/vortex-data/vortex/issues/12071) | none yet | Reproduced | 2026-12-25 | [dossier](../research/dossiers/vortex-12071.md), [check](../research/dossiers/vortex-12071.verify.md), [scripts](../investigations/vortex-12071/) | not applicable |
 
-Notes on these rows:
+The following notes describe the earlier research checkpoint.
 
-- "Reproduced" means the behaviour was shown locally. Several folders also hold experimental prototypes. The rows stay at "Reproduced" because none of these items is being taken further.
-- Ballista is "Research only": only a stand-alone model was run. Ballista itself was not built, and no slowdown was reproduced.
-- Pinot and Polars were reproduced on released packages, not on the current main branch. The AWS part of the Karpenter result is a simulation.
+- At the December 25 checkpoint, Ballista had only a standalone model. Pinot and Polars used released packages. The later work on [Polars](../review-queue/04-polars/), [Pinot](../review-queue/07-pinot/) and [Ballista](../review-queue/15-ballista/) includes native builds and checks.
+- The AWS portion of the Karpenter result is a simulation. The [Karpenter package](../review-queue/13-karpenter/) reports the scope of the Go build and tests.
 - The independent check corrected several dossiers. Read the "check" file before quoting any number.
 - Apache DataFusion has no row. It stays research-only until the owner personally picks one specific task and directs the work on it ([DECISIONS.md](../DECISIONS.md), D5). Add a row when that happens.
 
@@ -120,7 +119,7 @@ GSoC contributors must be a student or an open source beginner. The FAQ still co
 
 | Source | Issues opened | Pull requests opened | How to find out |
 |---|---|---|---|
-| From this workspace, up to 2026-12-28 | 0 | 0 | this log |
+| From this workspace, up to 2026-12-29 | 0 | 0 | this log |
 | Owner's earlier public work | unknown | unknown | GitHub searches `is:issue author:<login>` and `is:pr author:<login>`, plus accounts on Jira and GitLab |
 | Reviews and comments | 0 from here; earlier unknown | - | the FAQ does not say whether these count; ask gsoc-support@google.com if it matters |
 
@@ -180,4 +179,4 @@ Fill in only after the event has happened.
 | \<project> | Verified release candidate \<version>, non-binding vote | \<mailing list permalink> | release verification | Submitted | \<YYYY-MM-DD> | \<output file> | \<yes / no and why> |
 | \<project> | Benchmark of \<change> on \<machine> | \<link to the comment> | benchmark report | Submitted | \<YYYY-MM-DD> | \<raw results> | \<yes / no and why> |
 
-Active work and submission counts updated 2026-12-28. Other research and policy summaries retain their original dates.
+Active work and submission counts updated 2026-12-29. Other research and policy summaries retain their original dates.

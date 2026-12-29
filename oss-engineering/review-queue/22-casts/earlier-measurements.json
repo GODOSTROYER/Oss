@@ -1,0 +1,282 @@
+{
+  "rows": [
+    {
+      "base": {
+        "fixed-8-nulls-false-Binary": 1116.5532222222223,
+        "fixed-8-nulls-false-LargeBinary": 614.9195850340136,
+        "fixed-8-nulls-false-BinaryView": 339.7181622641509,
+        "text-8-nulls-false-BinaryView": 390.841316017316,
+        "fixed-128-nulls-false-Binary": 1106.2797926829269,
+        "fixed-128-nulls-false-LargeBinary": 2438.52525,
+        "fixed-128-nulls-false-BinaryView": 586.5235476190476,
+        "text-128-nulls-false-BinaryView": 762.8505409836066,
+        "fixed-128-nulls-true-Binary": 515.1648342245988,
+        "fixed-128-nulls-true-LargeBinary": 576.9299526627219,
+        "fixed-128-nulls-true-BinaryView": 407.14888284518827,
+        "text-128-nulls-true-BinaryView": 606.7287914110428
+      },
+      "after": {
+        "fixed-8-nulls-false-Binary": 10.466992220157918,
+        "fixed-8-nulls-false-LargeBinary": 15.104895039858283,
+        "fixed-8-nulls-false-BinaryView": 443.2691105990783,
+        "text-8-nulls-false-BinaryView": 350.76347719298246,
+        "fixed-128-nulls-false-Binary": 29.037205405405405,
+        "fixed-128-nulls-false-LargeBinary": 15.862476693194738,
+        "fixed-128-nulls-false-BinaryView": 715.5733284671533,
+        "text-128-nulls-false-BinaryView": 520.398838150289,
+        "fixed-128-nulls-true-Binary": 764.4697131147542,
+        "fixed-128-nulls-true-LargeBinary": 656.3228986486487,
+        "fixed-128-nulls-true-BinaryView": 703.9839565217392,
+        "text-128-nulls-true-BinaryView": 455.35390697674416
+      }
+    },
+    {
+      "after": {
+        "fixed-8-nulls-false-Binary": 13.645702282308473,
+        "fixed-8-nulls-false-LargeBinary": 15.579994236760124,
+        "fixed-8-nulls-false-BinaryView": 560.414010989011,
+        "text-8-nulls-false-BinaryView": 456.90743654822336,
+        "fixed-128-nulls-false-Binary": 10.254647943488665,
+        "fixed-128-nulls-false-LargeBinary": 13.14354747191011,
+        "fixed-128-nulls-false-BinaryView": 485.20439705882353,
+        "text-128-nulls-false-BinaryView": 403.05988085106384,
+        "fixed-128-nulls-true-Binary": 622.8316405228758,
+        "fixed-128-nulls-true-LargeBinary": 487.11542211055274,
+        "fixed-128-nulls-true-BinaryView": 575.9099702380952,
+        "text-128-nulls-true-BinaryView": 349.67374820143885
+      },
+      "base": {
+        "fixed-8-nulls-false-Binary": 477.09762814070353,
+        "fixed-8-nulls-false-LargeBinary": 704.4470704225351,
+        "fixed-8-nulls-false-BinaryView": 447.82347945205476,
+        "text-8-nulls-false-BinaryView": 653.3483200000001,
+        "fixed-128-nulls-false-Binary": 727.5806335877863,
+        "fixed-128-nulls-false-LargeBinary": 826.5773913043478,
+        "fixed-128-nulls-false-BinaryView": 617.4757911392405,
+        "text-128-nulls-false-BinaryView": 767.6155289256199,
+        "fixed-128-nulls-true-Binary": 652.7972721088435,
+        "fixed-128-nulls-true-LargeBinary": 661.956138888889,
+        "fixed-128-nulls-true-BinaryView": 620.0590448717949,
+        "text-128-nulls-true-BinaryView": 763.4563671875001
+      }
+    },
+    {
+      "base": {
+        "fixed-8-nulls-false-Binary": 978.094712962963,
+        "fixed-8-nulls-false-LargeBinary": 2658.550825,
+        "fixed-8-nulls-false-BinaryView": 611.0058815789474,
+        "text-8-nulls-false-BinaryView": 1038.5672298850575,
+        "fixed-128-nulls-false-Binary": 819.6235545454546,
+        "fixed-128-nulls-false-LargeBinary": 589.8708627450981,
+        "fixed-128-nulls-false-BinaryView": 581.6015548387097,
+        "text-128-nulls-false-BinaryView": 1087.7240843373495,
+        "fixed-128-nulls-true-Binary": 629.7547692307693,
+        "fixed-128-nulls-true-LargeBinary": 693.8852374100719,
+        "fixed-128-nulls-true-BinaryView": 626.9361103896103,
+        "text-128-nulls-true-BinaryView": 775.6807222222221
+      },
+      "after": {
+        "fixed-8-nulls-false-Binary": 13.503058301831926,
+        "fixed-8-nulls-false-LargeBinary": 15.209894270435447,
+        "fixed-8-nulls-false-BinaryView": 476.1921298076923,
+        "text-8-nulls-false-BinaryView": 326.62054125412544,
+        "fixed-128-nulls-false-Binary": 8.500781495719028,
+        "fixed-128-nulls-false-LargeBinary": 12.831622018821708,
+        "fixed-128-nulls-false-BinaryView": 539.1317305389222,
+        "text-128-nulls-false-BinaryView": 228.42744923857867,
+        "fixed-128-nulls-true-Binary": 502.9431340782123,
+        "fixed-128-nulls-true-LargeBinary": 514.9541885714285,
+        "fixed-128-nulls-true-BinaryView": 578.9102692307691,
+        "text-128-nulls-true-BinaryView": 435.04103846153845
+      }
+    },
+    {
+      "after": {
+        "fixed-8-nulls-false-Binary": 9.560756639048225,
+        "fixed-8-nulls-false-LargeBinary": 14.894121131888134,
+        "fixed-8-nulls-false-BinaryView": 1044.51534375,
+        "text-8-nulls-false-BinaryView": 683.0959848484849,
+        "fixed-128-nulls-false-Binary": 8.112825941950604,
+        "fixed-128-nulls-false-LargeBinary": 11.463010947046843,
+        "fixed-128-nulls-false-BinaryView": 451.58803499999993,
+        "text-128-nulls-false-BinaryView": 494.16789071038255,
+        "fixed-128-nulls-true-Binary": 621.3230201342282,
+        "fixed-128-nulls-true-LargeBinary": 614.8964081632653,
+        "fixed-128-nulls-true-BinaryView": 746.283082644628,
+        "text-128-nulls-true-BinaryView": 427.1827440758294
+      },
+      "base": {
+        "fixed-8-nulls-false-Binary": 982.1505638297873,
+        "fixed-8-nulls-false-LargeBinary": 1013.2928651685394,
+        "fixed-8-nulls-false-BinaryView": 574.9176560509554,
+        "text-8-nulls-false-BinaryView": 811.9842792792793,
+        "fixed-128-nulls-false-Binary": 863.5997830188679,
+        "fixed-128-nulls-false-LargeBinary": 1098.1008192771085,
+        "fixed-128-nulls-false-BinaryView": 1140.2459873417722,
+        "text-128-nulls-false-BinaryView": 842.2374166666666,
+        "fixed-128-nulls-true-Binary": 1254.7009444444445,
+        "fixed-128-nulls-true-LargeBinary": 778.1106637931034,
+        "fixed-128-nulls-true-BinaryView": 638.5987919463088,
+        "text-128-nulls-true-BinaryView": 690.7869375
+      }
+    },
+    {
+      "base": {
+        "fixed-8-nulls-false-Binary": 1121.7640795454545,
+        "fixed-8-nulls-false-LargeBinary": 1974.4410714285716,
+        "fixed-8-nulls-false-BinaryView": 1961.0086170212767,
+        "text-8-nulls-false-BinaryView": 2255.242075,
+        "fixed-128-nulls-false-Binary": 1121.8868148148147,
+        "fixed-128-nulls-false-LargeBinary": 602.4796049382716,
+        "fixed-128-nulls-false-BinaryView": 917.2533513513513,
+        "text-128-nulls-false-BinaryView": 789.1950347826087,
+        "fixed-128-nulls-true-Binary": 658.2759290780142,
+        "fixed-128-nulls-true-LargeBinary": 715.372052238806,
+        "fixed-128-nulls-true-BinaryView": 694.7842173913043,
+        "text-128-nulls-true-BinaryView": 746.0566153846154
+      },
+      "after": {
+        "fixed-8-nulls-false-Binary": 15.071657202774642,
+        "fixed-8-nulls-false-LargeBinary": 15.506967029548989,
+        "fixed-8-nulls-false-BinaryView": 565.3923142857143,
+        "text-8-nulls-false-BinaryView": 471.8798798076923,
+        "fixed-128-nulls-false-Binary": 14.181212394530112,
+        "fixed-128-nulls-false-LargeBinary": 17.199031331140727,
+        "fixed-128-nulls-false-BinaryView": 581.7464647058823,
+        "text-128-nulls-false-BinaryView": 363.2456717557252,
+        "fixed-128-nulls-true-Binary": 717.2206978417266,
+        "fixed-128-nulls-true-LargeBinary": 1521.8240166666667,
+        "fixed-128-nulls-true-BinaryView": 1484.9105217391304,
+        "text-128-nulls-true-BinaryView": 2525.8695945945947
+      }
+    },
+    {
+      "after": {
+        "fixed-8-nulls-false-Binary": 19.604148551513834,
+        "fixed-8-nulls-false-LargeBinary": 17.95407161380411,
+        "fixed-8-nulls-false-BinaryView": 738.7275163934426,
+        "text-8-nulls-false-BinaryView": 514.565,
+        "fixed-128-nulls-false-Binary": 15.472337802991232,
+        "fixed-128-nulls-false-LargeBinary": 13.799878718184607,
+        "fixed-128-nulls-false-BinaryView": 671.6819626865672,
+        "text-128-nulls-false-BinaryView": 405.99255405405404,
+        "fixed-128-nulls-true-Binary": 512.8875397727273,
+        "fixed-128-nulls-true-LargeBinary": 690.6474436090226,
+        "fixed-128-nulls-true-BinaryView": 762.1474479999999,
+        "text-128-nulls-true-BinaryView": 655.2138918918919
+      },
+      "base": {
+        "fixed-8-nulls-false-Binary": 710.7464736842105,
+        "fixed-8-nulls-false-LargeBinary": 888.8046576576576,
+        "fixed-8-nulls-false-BinaryView": 804.54809375,
+        "text-8-nulls-false-BinaryView": 778.1828583333333,
+        "fixed-128-nulls-false-Binary": 991.3814175824176,
+        "fixed-128-nulls-false-LargeBinary": 550.3571585365853,
+        "fixed-128-nulls-false-BinaryView": 519.0481797752809,
+        "text-128-nulls-false-BinaryView": 880.7650186915888,
+        "fixed-128-nulls-true-Binary": 659.8839305555555,
+        "fixed-128-nulls-true-LargeBinary": 1104.2910357142857,
+        "fixed-128-nulls-true-BinaryView": 5070.907111111111,
+        "text-128-nulls-true-BinaryView": 1062.3884588235294
+      }
+    }
+  ],
+  "summary": {
+    "fixed-8-nulls-false-Binary": {
+      "base": 980.1226383963751,
+      "after": 13.574380292070199,
+      "ratio": 0.01362057287777246,
+      "min": 0.009374378231004489,
+      "max": 0.02860148841126526,
+      "higher": 0
+    },
+    "fixed-8-nulls-false-LargeBinary": {
+      "base": 951.0487614130984,
+      "after": 15.358430649992219,
+      "ratio": 0.01744948880065575,
+      "min": 0.00572112224728126,
+      "max": 0.0245640168364824,
+      "higher": 0
+    },
+    "fixed-8-nulls-false-BinaryView": {
+      "base": 592.9617688149515,
+      "after": 562.9031626373626,
+      "ratio": 1.0848032975952753,
+      "min": 0.2883170983432654,
+      "max": 1.8168086033827144,
+      "higher": 3
+    },
+    "text-8-nulls-false-BinaryView": {
+      "base": 795.0835688063064,
+      "after": 464.39365817795783,
+      "ratio": 0.6802856307983465,
+      "min": 0.2092369085512438,
+      "max": 0.8974575174581648,
+      "higher": 0
+    },
+    "fixed-128-nulls-false-Binary": {
+      "base": 927.4906003006428,
+      "after": 12.217930169009389,
+      "ratio": 0.01336733786882832,
+      "min": 0.009394196364420989,
+      "max": 0.026247614389651803,
+      "higher": 0
+    },
+    "fixed-128-nulls-false-LargeBinary": {
+      "base": 714.5284981213097,
+      "after": 13.47171309504736,
+      "ratio": 0.018827221502574043,
+      "min": 0.006504946665282525,
+      "max": 0.028547076432409516,
+      "higher": 0
+    },
+    "fixed-128-nulls-false-BinaryView": {
+      "base": 601.999669379144,
+      "after": 560.4390976224022,
+      "ratio": 0.8563823581939893,
+      "min": 0.3960443974486384,
+      "max": 1.2940647686643816,
+      "higher": 2
+    },
+    "text-128-nulls-false-BinaryView": {
+      "base": 815.7162257246376,
+      "after": 404.52621745255897,
+      "ratio": 0.4930174323294666,
+      "min": 0.2100049567053014,
+      "max": 0.6821766652735088,
+      "higher": 0
+    },
+    "fixed-128-nulls-true-Binary": {
+      "base": 655.5366005934288,
+      "after": 622.077330328552,
+      "ratio": 0.8763649403624401,
+      "min": 0.4951961046058964,
+      "max": 1.4839322529950962,
+      "higher": 2
+    },
+    "fixed-128-nulls-true-LargeBinary": {
+      "base": 704.6286448244389,
+      "after": 635.609653405957,
+      "ratio": 0.766187257128667,
+      "min": 0.6254215793414396,
+      "max": 2.1273182421706496,
+      "higher": 2
+    },
+    "fixed-128-nulls-true-BinaryView": {
+      "base": 632.7674511679595,
+      "after": 725.1335195831837,
+      "ratio": 1.048712243763585,
+      "min": 0.15029804950085196,
+      "max": 2.1372254644967343,
+      "higher": 3
+    },
+    "text-128-nulls-true-BinaryView": {
+      "base": 754.7564912860578,
+      "after": 445.1974727191413,
+      "ratio": 0.6175683953858154,
+      "min": 0.4580140571616468,
+      "max": 3.3856272332528414,
+      "higher": 1
+    }
+  }
+}

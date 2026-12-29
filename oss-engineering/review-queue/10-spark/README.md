@@ -39,4 +39,12 @@ For an offline check of the growth report, extract `checks.zip` and run
 `python3 -B "$CASE/compare_growth.py" "$EXTRACTED" --pattern '10-v5-{mode}-{side}.log'`.
 Set `EXTRACTED` to the directory holding the logs.
 
+The archive includes 13 `SanityCheck` output lines from each process.
+They preserve the printed query prefixes and results, including expected
+errors. The probe prints at most 90 query characters. We omitted startup
+metadata. `10-v5-sanity-receipt.log` identifies the original logs and the
+saved extracts. The [offline runner](../recheck.py) restores the filenames
+expected by [the comparator](compare.py) in a temporary directory, then
+reconstructs and checks all 30 lines of `10-v5-sql.log`.
+
 The [replay](replay.sh) expects three specific growth tests to fail on the original. All eight modes must return their expected statuses. The separate comparators validate the results and report remaining growth. The two negative-control scripts in the replay deliberately alter recorded logs to check that malformed data is rejected.

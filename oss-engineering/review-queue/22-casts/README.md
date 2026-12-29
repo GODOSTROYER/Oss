@@ -98,6 +98,17 @@ other builds were active. Its 35 lower medians include large changes
 in the baseline alone. The final run started after the builds finished.
 All pairs are preserved separately.
 
+### Instruction counts
+
+We also counted guest instructions for eight casts and output drops
+per case under [Callgrind](ir/). The [36 counts](ir/counts.csv) repeated
+exactly for each build. The revision used fewer instructions in 31
+cases and more in five. All five increases were conversions from
+FixedSizeBinary to BinaryView. The largest was 9.81% at width 13.
+Dense eight-byte inputs used 1.59% more instructions even though their
+median elapsed time fell. Instruction counts and elapsed time capture
+different costs.
+
 ### Memory and earlier versions
 
 Retained sizes use `get_array_memory_size` after dropping the input.

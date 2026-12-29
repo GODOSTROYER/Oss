@@ -1,0 +1,3 @@
+PASS four launches, 144 profiles, eight public casts each, zero residual Ir
+PASS 34 retained sizes and two payloads match the reference on all launches
+PASS 36 repeat-identical cases, Ir lower 31, higher 5, equal 0

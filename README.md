@@ -4,6 +4,13 @@
 
 Open-source performance investigations, measurements and contribution drafts.
 
+Run the [offline checks](oss-engineering/review-queue/HANDOFF.md#checking-the-handoff-itself)
+from this checkout with Python 3.10+ and Git.
+
+```bash
+python3 -B oss-engineering/review-queue/recheck.py
+```
+
 The active proposal reduces how much data Apache Arrow Rust ranks when sorting
 a sliced List or LargeList. It is ready for owner review. A wider variant also
 changes ListView and slows some unsliced inputs. The [current status](oss-engineering/STATUS.md)

@@ -11,6 +11,9 @@ Rank 1 has its own [List and LargeList review package](../pull-requests/arrow-rs
 The [integrity verifier](HANDOFF.md#checking-the-handoff-itself) covers ranks 2–24.
 The stand-alone Ray setup is in [RAY.md](RAY.md).
 
+For an [offline check of all 24 ranks](HANDOFF.md#checking-the-handoff-itself),
+run `python3 -B recheck.py` here in a full checkout with Python 3.10+ and Git.
+
 ## Replay
 
 Use Bash, Git and Python 3.10 or newer. Run in a scratch directory with sufficient

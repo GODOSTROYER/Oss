@@ -329,6 +329,35 @@
       "05b-stability.log": [
         "52 ordinary times and 52 staged checked",
         "28 ordinary times and 28 staged checked"
+      ],
+      "ir-build.log": [
+        "valgrind-3.28.1",
+        "PASS Four release example builds and eight successful Callgrind launches."
+      ],
+      "ir-verify.log": [
+        "main identical repeats 101/104",
+        "main defer lower 22, higher 1, overlapping 0",
+        "ratios identical repeats 49/56",
+        "ratios defer lower 19, higher 1, overlapping 0"
+      ],
+      "alp-ir-build.log": [
+        "6 overlaps. Largest absolute difference in ratios 0.00370470.",
+        "Three equal-size controls, 21 expansions."
+      ],
+      "alp-ir-verify.log": [
+        "alp identical repeats 42/48",
+        "alp defer lower 10, higher 11, overlapping 0"
+      ],
+      "ir-replay-check.log": [
+        "main defer lower 22, higher 1, overlapping 0",
+        "ratios defer lower 19, higher 1, overlapping 0"
+      ],
+      "alp-ir-replay-check.log": [
+        "alp defer lower 10, higher 11, overlapping 0"
+      ],
+      "ir-replay-comparison.log": [
+        "Direction held on 64/64 expected deferrals and 32/40 controls.",
+        "The plain ALP crossover brackets were unchanged."
       ]
     },
     "patches": {
@@ -350,8 +379,9 @@
       }
     },
     "files": {
+      "CALLGRIND.md": "f86c6a090bb4f7ba77c3a67582dad75fd11dbb6f9d83707290210830c0f87680",
       "Cargo.toml": "14c057e1414ab438f7e4e4dbea4a91d3a03f18e66cb56a3eacf016ac476047b0",
-      "README.md": "69870980bf3cf55daa2c2bfc2ddfcc9606d02d323c6b3eedc65296515db927e5",
+      "README.md": "79dd87eae707aa949fbffcbfaa93d385b623420f060eae7ff7a7f54369529bb4",
       "after-ratios.log": "60f8f16bb2ab10c7b62e8468776ad503b4a54b6ff621798dab99cb2452382e75",
       "after-ratios.tsv": "10b864765663b830123768ef6013b5c4217fb2c5ff71c0ec633e021fe87bf195",
       "allocations-after.tsv": "e10e99d098a37f3d89fc316f9bd097235105a604219a608c6433f687c9792b92",
@@ -359,17 +389,26 @@
       "allocations-v1.tsv": "f002c68880bd1c11d57c38bda1015c19894466b745275552079342101ca6b8f0",
       "allocations.csv": "36c91a57a953c09465ccbbda0a100845bdf0135a7d939572a30b952325d6121c",
       "allocations.py": "83424860401b71c2dcc91c6653561a223dbc1af1280e1e9c4bb922eaffa49ca3",
+      "alp-ir-counts.csv": "8fbe828a4d20b78505ebeeae8baa7c87ff383edf220b2b8018c4699382b5a6ac",
+      "alp-ir-replay-counts.csv": "f2973a9476601069fbda93c93af70ab41b6c2ba1220cc54663b37ba463efa59d",
+      "alp_ir.py": "66f4876e494acb82ec0d918c9801db09a2d5265a30703be2a17b19247c6745fa",
       "base-ratios.log": "22e004c91580b2864911d0dfbca278543bb02db2f020282768c8daeba36a4c80",
       "base-ratios.tsv": "979f64ce6e52e29eeeac47be9c91519291892dbac9ef59dec2cb2750bfcdd348",
       "change.diff": "3083c933e5ca88a1acb31c0beb3fdd06192950a32c3494aaaca129f62f5745a4",
+      "check_ir.py": "cc04e889a6cddc8a4000c8feff6150b0527cca140720499f861712cbf9f450a6",
+      "check_ir_replay.py": "fda86c16d9a338df3e65120b1fce2ef81b2aab5043cf186857f3b05bbe346351",
       "check_ratios.py": "9122fdfe6a846aa1b2abf20433980f7f4b37b4fa3890052ba996401c7a2a0db6",
-      "checks.zip": "8ccdeca46d6f9f35adeb3b496d52fe76f0043d67d03887b3946a550b0b92d24f",
+      "checks.zip": "3be9d60737ec0e84cdee44ec7c99e6635512fddaa6c9efef6c6f6ce1f9468c75",
       "compare_versions.py": "dde4b124f49517074943587a9424f20008e9bfad35e900b798c931f398796bed",
       "control-measurements.json": "afb0dcc39f5a7345bf8298b04e1a8f1ca11c7bed9dff416e8af17628ca2919aa",
       "control.csv": "0296d37e04adb713cfe15b20dbd29b66599d7f8f71460c87fe6d2a1be6b4b3b2",
       "control.py": "4c8fd5f46a64dcd8d88ae8b7caa0f2b13282a945c9183916945cf7f2205cc14c",
+      "counter.c": "8ea88849d5016e437e86c50921e793a4e6554954389dee88a7c94942cee2b7bc",
       "dispatch.rs": "152f5268142ba207b244e385e5f69e1ed46141c6c2ab15fcd36edc12fca95b26",
       "dispatch_plus.rs": "d7ef3ac6e10c491edcf311ab4ebe20e503163b2b62010eb57599d7be1636fa9c",
+      "ir-counts.csv": "78c056c18ac006479349532d324fd59cf5b3008fc6aea41afc5bbe0869d7dd44",
+      "ir-replay-counts.csv": "7654f61e605a7153570968263d16140210998c56e8915ccc8d2579b857ff2558",
+      "ir_probe.py": "13cf7e3895124ed6fbe2a1ee309ab9035d449d80026f8f80503e6bf51f735591",
       "measurements.json": "b5deb9f0d33481372e28957adb2fa310310be734c85b30ee5bb64874d7893ba5",
       "pairs.csv": "6e96b2e416c5a0084d0508cc39c0b8354d9c17ec83e915511684619d6cd055b1",
       "previous-allocations.csv": "3583ec12a251f17ee0041e4f1bb36566ee6e4f745b602bdf3e12effe464419c0",
@@ -381,6 +420,7 @@
       "ratio-details.csv": "d499e0bc957a22c1f8155a2cdbd95d103b679ce75d0cafce9e29766b5e2f6a88",
       "ratio-measurements.json": "235d1a22e27ac4c9acbb89348b8cc108eee1c92853ee4651c8629c9e4afb3e19",
       "ratios.py": "94523a5c824354807d7f7b235db12070e551584275d3af7c3f82a2908c961947",
+      "run_ir.sh": "ebd5c75567c7254043bb89e3655c26e8e826c685f56926c2c62fe5af048b76ba",
       "structural.rs": "7a074610585133cb9412a6c75d7769a52865fdfa185c69866a31b7488895c5e6",
       "test_pairs.py": "3b05e09702fab998aa8074ecc126c6db878f32a49b2a1903557e5329437ea79c",
       "unused.rs": "d361d2f6912acbb0aa91f7285962d219c50b9dbb2ace6fc74e8263a904d04b14",
@@ -737,6 +777,23 @@
         "tests base rc=1",
         "tests after rc=0",
         "FailingDefs base rc=0"
+      ],
+      "10-v5-SanityCheck-base.log": [
+        "R SELECT nullif(nullif(nullif(nullif(nullif(nullif(nullif(nullif(nullif(nullif(nullif(nullif => [1]",
+        "R SELECT nullif(1, 1 div 0) => ERR [DIVIDE_BY_ZERO",
+        "R SELECT 1 BETWEEN 5 AND 1 div 0 => [false]",
+        "R SELECT x BETWEEN x AND x FROM (SELECT length(aes_encrypt('a', '0000111122223333')) x) => [true]"
+      ],
+      "10-v5-SanityCheck-after.log": [
+        "R SELECT nullif(nullif(nullif(nullif(nullif(nullif(nullif(nullif(nullif(nullif(nullif(nullif => [1]",
+        "R SELECT nullif(1, 1 div 0) => ERR [DIVIDE_BY_ZERO",
+        "R SELECT 1 BETWEEN 5 AND 1 div 0 => [false]",
+        "R SELECT x BETWEEN x AND x FROM (SELECT length(aes_encrypt('a', '0000111122223333')) x) => [true]"
+      ],
+      "10-v5-sanity-receipt.log": [
+        "SanityCheck base rc=0.",
+        "SanityCheck after rc=0.",
+        "Compared all 30 lines with archived 10-v5-sql.log."
       ]
     },
     "patches": {
@@ -758,13 +815,13 @@
     "files": {
       "Boundary.scala": "ee128cac981d70b114591bf70bf7adc4521a9429fe68a98c04bbf3fd083af30d",
       "CollapseDiagnostics.scala": "93ed0ae8b3131983dad2d4edd83c0c8489452cb9a10a51461f8c7f29191b5a36",
-      "README.md": "881da4445f632928e9f89396802b3d91ab46e7eea42f4649e3136d9a4f9fb66a",
+      "README.md": "09bc48da357fd280d16fc2bd00744ca4438c3d8acafa3842f087b6b61d1fd730",
       "ScalarChecks.scala": "bb37cfe30649450c98197d5af95239229936b16a62184a3eba903e40d750fe02",
       "ShapeChecks.scala": "4b0df43ca2366405c1a1eb80f0cc271bf01c7c59b1b630948297ce066104f471",
       "build.sh": "dc1202df39d9cd6824c266c3fbb9a848261a1c04e6be2eee15687c17575f73eb",
       "change.diff": "039c03ff178759de4b80fc0f803c3bfe454d3c49129b061c695a1343a5164cb0",
       "check_runtime.py": "4eae9e2062e5c6acb14e47144a4bb8fbf4a84d2fd68a67484cb44dc77461cbaf",
-      "checks.zip": "824ee26e42bb5b392133c86d0fba94b43e3b4f0c2a8bff2fc8708552e3675c1d",
+      "checks.zip": "1758281c13c372e3281774084f146337664fc8fc2bacd396bb6e6150bb13e457",
       "compare.py": "76aba7cdac207061c3e95e4c8f698f870009297f034f855dec3fec13c51e744a",
       "compare_growth.py": "cb0a67b2d420d6c909c4af90f0ccb4048be12186ca25f6cc2378930d9983f08a",
       "compare_scalar.py": "e0b9088452e9bb395e741a904fbb7dd9ddf60cf5d94042eeab3f25634dfb858d",
@@ -1109,7 +1166,7 @@
       }
     },
     "files": {
-      "README.md": "ce278e998105c880d89cfd1591bd326501c670971d51a57b5b4b5976be35df28",
+      "README.md": "09302a114c8010e2c980f17f5992c7dede63b6e1c3fd92a8baac348b571771d5",
       "change.diff": "80dca28292e90fe19fae4a68bba9fd0805fc8d487d7c3c8ab3da8bf7b988831f",
       "check.py": "da42a08ac725cf27e0153ba2891e1043a8e776f2dfe5ccb541d42ebe8c3743d6",
       "checked.json": "798288900e1f0f3c81f0fcf30617c7335ecf4b58c783ddd2a9800073d3f71d79",
@@ -1699,7 +1756,7 @@
       }
     },
     "files": {
-      "README.md": "e29a9b87872bdceefcd28e6c622e3dd9754adb509f9b43a32dee65523d82c867",
+      "README.md": "2c9ca3d362473a58cc6a9876498f576f6a73a4cd27fe939f21a04d66f79df623",
       "after-wire.csv": "bea2eb6be1b703f3475cadf9385fdd13af0333e3b649bd1ff8454a914e5c9e22",
       "base-wire.csv": "b3a1c3482b1ce40da0dcca1bd3dfc5c75f0d221a2ffb291c9fd0ce251ce1d9d6",
       "baseline-control-measurements.json": "1c55fbec44e13f86232419f0491252e3a0f25dac93ba1738132f7b305a3d7f40",
@@ -1709,6 +1766,14 @@
       "compare-wire.py": "7f805ecbb26d2d7007d71d8395296ee19cc9a5dea5bb718456899c8a812bc99c",
       "earlier-measurements.json": "81db31db49831185fe57ae6931695eab66e86a31409807e8b99e6e541d231525",
       "inline-measurements.json": "fe200e29cbce6498bcb776136ef8a237c503f08631d58972e3a20d532dfc2648",
+      "ir/README.md": "54a43b8cd16d473a0b9f48720a26ebb79ae43d4387cd0f27d3ad5870e8711098",
+      "ir/checks.log": "39189c0bc45edf558f20cd841b5e843f20960ac50982bb16b4ad0a2021f5e678",
+      "ir/counts.csv": "60743254f0f8dc75da0c42432d70becf4f294d614569ded205de44646e5e747e",
+      "ir/counts.py": "c45789fa9846be34202bf0db4fdeb8b513469d0d45cd7133eed03624aa2a5324",
+      "ir/inputs.log": "377ad1cbaedb69bc603276d2714411e5686dc246d8993ec537504f68bd37416a",
+      "ir/prepare.py": "09f65a24c33ab98b7d849d2f98ed71f184831d311ec950eee91bfde9a697f927",
+      "ir/request.c": "c84ecc1a68a509caceb885c335fa0d45bd6f49adf0147e11d8aca8f2154a0ce4",
+      "ir/run.sh": "b5a31d2e6d4746621dcf82c609ba9dc4ee4e34b4c1b7eacf406686cd42f59613",
       "measurements.json": "8e25ab4374cc2af968d4e25a918ded190f508c50809bc0d5a72cdd1525aae40e",
       "oracle.rs": "01f2b8442958681bb53254236f5e5b283a84a1547762e2416c75a9f2ec88ce2c",
       "preliminary-measurements.json": "ef1c5f34d1a45625ad93e4ca11263fa73e7e27209a46dc879f81a3dfdd9608dd",

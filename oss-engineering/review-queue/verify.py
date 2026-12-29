@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import re
 import subprocess
 import tempfile
@@ -74,16 +75,31 @@ def check_apply(patch, before, after, source):
             require(digest(work / name) == expected, f"Applied result differs at {name}")
 
 
+def unique_fields(pairs):
+    obj = dict(pairs)
+    require(len(obj) == len(pairs), "Duplicate JSON field")
+    return obj
+
+
 def check_measurements(path):
     """Recompute each paired result, including both interleaved Zarr controls."""
-    data = json.loads(path.read_text())
+    data = json.loads(path.read_text(), object_pairs_hook=unique_fields)
     if path.name == "interleaved.json":
         require(set(data) == {"comparison", "same_codec"}, f"Unexpected comparisons in {path}")
         groups = data.items()
     else:
         groups = [(path.name, data)]
     for name, group in groups:
-        require(paired.summarize(group["rows"]) == group["summary"], f"Stale summary in {path} ({name})")
+        calculated = paired.summarize(group["rows"])
+        recorded = group["summary"]
+        require(calculated == recorded, f"Stale summary in {path} ({name})")
+        # True compares equal to 1 in Python. Check the JSON value types as well.
+        for label, metrics in recorded.items():
+            require(
+                type(metrics["higher"]) is int
+                and all(type(v) in (int, float) and math.isfinite(v) for v in metrics.values()),
+                f"Invalid summary numbers in {path} ({name}, {label})",
+            )
 
 
 # Portable receipts use either sha256sum output or "sha256 HASH NAME".
@@ -95,9 +111,11 @@ def check_logs(case, archive):
     """Compare explicit receipts with packaged bytes and catalogued patch images."""
     known = dict(case["files"])
 
-    def remember(label, digest):
-        require(known.setdefault(label, digest) == digest, f"Conflicting hashes for {label}")
+    def remember(label, fingerprint):
+        require(known.setdefault(label, fingerprint) == fingerprint, f"Conflicting hashes for {label}")
 
+    # The recorded driver is shared by multiple packages in this queue.
+    remember("paired.py", digest(Path(paired.__file__)))
     for images in case["patches"].values():
         for prefix, side in (("base", "before"), ("after", "after")):
             for path, expected in images[side].items():
@@ -112,13 +130,13 @@ def check_logs(case, archive):
         require(markers and all(text and text in data for text in markers), f"Missing evidence in {name}")
         for revision in UPSTREAM.findall(data):
             require(revision.lower() == case["revision"], f"Stale upstream revision in {name}")
-        receipts.extend((name, digest, label) for digest, label in FINGERPRINT.findall(data))
+        receipts.extend((name, value, label) for value, label in FINGERPRINT.findall(data))
 
     # Logs may name later archive members or dependencies outside this package.
     # Match exact labels only. Never resolve or open a path supplied by a log.
-    for name, digest, label in receipts:
+    for name, value, label in receipts:
         if label in known:
-            require(digest.lower() == known[label], f"Stale SHA-256 in {name} for {label}")
+            require(value.lower() == known[label], f"Stale SHA-256 in {name} for {label}")
 
 
 def check_case(case, source=None):
@@ -141,6 +159,8 @@ def check_case(case, source=None):
         require(len(z.namelist()) == len(set(z.namelist())), "Duplicate logs")
         require(set(z.namelist()) == set(case["checks"]), f"Unexpected logs in {folder}")
         check_logs(case, z)
+    patches = {p.name for p in folder.glob("*.diff")}
+    require(patches == set(case["patches"]), f"Unexpected patch list in {folder}")
     for name, images in case["patches"].items():
         patch = folder / relative(name)
         paths = changes(patch)
@@ -161,7 +181,7 @@ def main():
     args = p.parse_args()
     if args.source and (not args.case or args.sources):
         p.error("Use --source with one --case and without --sources")
-    cases = json.loads((ROOT / "catalog.json").read_text())
+    cases = json.loads((ROOT / "catalog.json").read_text(), object_pairs_hook=unique_fields)
     ids = [int(c["folder"].split("-")[0]) for c in cases]
     require(ids == list(range(2, 25)), f"Unexpected cases {ids}")
     for number, case in zip(ids, cases, strict=True):

@@ -57,6 +57,8 @@ was null. The other four ALP cases passed. All seven passed on the revised
 code. The [checker](verify_controls.py) verifies the failure messages and
 test identities in `05-before-guard.log` and `05-before-nullables.log`
 against the revised log. Both failing commands used the earlier patch.
+Offline replay checks the recorded diagnostics. The live replay below
+also checks each process exit code.
 
 [Dispatch checks](dispatch.rs) inspect the parent's first decision and then execute independently. [Error controls](unused.rs) exercise nested dictionary failures, unselected values, invalid active indices and null codes. Run them on both sides with the correct side label.
 
@@ -179,6 +181,17 @@ controls](control-measurements.json) and five of 28 [sweep
 controls](ratio-control-measurements.json). Small differences are
 inconclusive. The control measures host and process variation.
 It cannot correct individual ratios.
+
+### Instruction counts
+
+[Callgrind](CALLGRIND.md) recorded fewer guest instructions in 22 of
+the 23 main deferrals and 19 of 20 matched expansions. Plain ALP with
+one extra row was the exception in each study. A [separate grid](alp-ir-counts.csv)
+kept the codec fixed and varied table size. With 64 values, every
+tested expansion reduced the count. With 4,096 values the count
+first fell below baseline at 2×. With 32,768 values it was still
+2.5% above baseline at 2× and 25.2% below at 4×. These observations
+do not establish an elapsed-time threshold.
 
 ## Owner decision
 

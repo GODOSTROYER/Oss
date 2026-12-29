@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 import tempfile
 import unittest
 import zipfile
@@ -93,6 +94,25 @@ class PackageTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Stale summary"):
                     check_package(filename, data)
 
+    def test_boolean_cannot_replace_numeric_summary(self):
+        data = measurement()
+        self.assertEqual(data["summary"]["us"]["higher"], 1)
+        data["summary"]["us"]["higher"] = True
+        with self.assertRaisesRegex(ValueError, "Invalid summary numbers"):
+            check_package("measurements.json", data)
+
+    def test_duplicate_metric_cannot_shadow_another(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "measurements.json"
+            text = json.dumps(measurement()).replace('"us": 2', '"us": 8, "us": 2', 1)
+            path.write_text(text)
+            with self.assertRaisesRegex(ValueError, "Duplicate JSON field"):
+                verify.check_measurements(path)
+
+    def test_extra_replay_patch_requires_its_own_source_hashes(self):
+        with self.assertRaisesRegex(ValueError, "Unexpected patch list"):
+            check_package("extra.diff", measurement())
+
     def test_interleaved_checks_both_comparisons(self):
         data = {"comparison": measurement(), "same_codec": measurement()}
         check_package("interleaved.json", data)
@@ -114,6 +134,7 @@ class PackageTests(unittest.TestCase):
             "Upstream revision " + "a" * 40,
             f"{readme}  README.md",
             f"sha256 {run} run.log",
+            f"sha256 {verify.digest(Path(paired.__file__))} paired.py",
             "1" * 64 + " *base/x",
             "2" * 64 + "  after/x",
             # Unknown labels and unrelated local commits are outside the package.
@@ -124,7 +145,7 @@ class PackageTests(unittest.TestCase):
         check_package("measurements.json", measurement(), receipts="\r\n".join(receipts))
 
     def test_altered_log_receipts(self):
-        for label in ("README.md", "run.log", "base/x", "after/x"):
+        for label in ("README.md", "run.log", "base/x", "after/x", "paired.py"):
             with self.subTest(label=label), self.assertRaisesRegex(ValueError, "Stale SHA-256"):
                 check_package("measurements.json", measurement(), receipts="0" * 64 + "  " + label)
         with self.assertRaisesRegex(ValueError, "Stale upstream revision"):
@@ -134,6 +155,42 @@ class PackageTests(unittest.TestCase):
         check_package("measurements.json", measurement())
         with self.assertRaisesRegex(ValueError, "Missing evidence"):
             check_package("measurements.json", measurement(), ("started", "absent"))
+
+
+class HandoffTests(unittest.TestCase):
+    def test_handoff_ranks_links_and_stages(self):
+        handoff = (verify.ROOT / "HANDOFF.md").read_text(encoding="utf-8")
+        readme = (verify.ROOT / "README.md").read_text(encoding="utf-8")
+        catalog = json.loads((verify.ROOT / "catalog.json").read_text(encoding="utf-8"))
+
+        def table(heading):
+            block = handoff.split(f"| {heading} |", 1)[1].split("\n\n", 1)[0]
+            return [[s.strip() for s in line.strip("|").split("|")] for line in block.splitlines()[2:]]
+
+        # Rank 1 has its own report. Check its link without opening files outside the queue.
+        links = ["../pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md"]
+        for rank, case in enumerate(catalog, 2):
+            self.assertRegex(case["folder"], rf"^{rank:02d}-[a-z0-9-]+$")
+            links.append(case["folder"] + "/")
+        ranks = table("Rank")
+        self.assertEqual([r[0] for r in ranks], [str(i) for i in range(1, 25)])
+        groups = {"Review": [], "Split": [], "Comparison": []}
+        for (rank, link, stage, *_), target in zip(ranks, links, strict=True):
+            self.assertRegex(link, rf"^\[[^]]+\]\({re.escape(target)}\)$")
+            self.assertIn(stage, groups)
+            groups[stage].append(rank)
+        self.assertEqual(groups["Split"], ["24"])
+        self.assertEqual(
+            [row[:3] for row in table("Stage")],
+            [[stage, ", ".join(ids), str(len(ids))] for stage, ids in groups.items()],
+        )
+        review, split, comparison = map(len, groups.values())
+        totals = (f"**{review}** ready for owner review, **{split}** partly ready, "
+                  f"**{comparison}** for comparison.")
+        self.assertIn(totals, handoff)
+        self.assertIn(totals, readme)
+        self.assertIn(f"## All {len(ranks)} contributions", handoff)
+        self.assertIn(f"[All {len(ranks)} contributions and remaining decisions](HANDOFF.md)", readme)
 
 
 if __name__ == "__main__":

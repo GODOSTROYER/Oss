@@ -91,14 +91,35 @@ spelling and benchmark guidance before submission.
 
 ## Checking the handoff itself
 
+From the root of a full Oss checkout, run the [offline checker](recheck.py)
+with Python 3.10+ and Git. Use Linux x86-64 for the recorded word sizes
+and line endings. The command needs no upstream checkout or third-party
+Python packages.
+
+```bash
+python3 -B oss-engineering/review-queue/recheck.py
+```
+
+It verifies the saved rank 1 report and patch hashes, the 24 handoff rows
+and the evidence catalog for ranks 2–24. It also runs the Python checks
+for selected records at ranks 2, 4, 5, 9, 10, 12, 13, 15 and 17–22.
+Use `--verbose` for the underlying test and comparison output. It reads
+archived results and runs local models and checker tests. Use the
+individual replay instructions to rebuild the upstream code or collect
+new measurements.
+
+### Individual checks
+
 From this directory, run `python3 verify.py` with Python 3.10+ and Git.
 It checks ranks 2–24 against [the catalog](catalog.json), validates log
 archives, compares stored checksums, parses patch paths and recomputes
 paired measurement summaries. It also checks explicit upstream revisions and
-SHA-256 records that name a package file, an archived log or a known source
-file under `base/` or `after/`. It does not verify external dependencies
-or rerun experiments. Run `python3 -B -m unittest -v test_verify` for eight
-offline checks, including cases with missing or inconsistent evidence.
+SHA-256 records that name a package file, the shared `paired.py` driver, an
+archived log or a known source file under `base/` or `after/`. It does not
+verify external dependencies or rerun experiments. Run
+`python3 -B -m unittest -v test_verify` for 12 offline checks. These include
+all 24 handoff links and stage counts, duplicate measurements, omitted
+patches and mismatched evidence.
 
 To check a patch against one unmodified
 checkout, run `python3 verify.py --case 10 --source "$BASE"` with the

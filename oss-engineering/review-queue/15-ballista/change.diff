@@ -1,8 +1,8 @@
 diff --git a/ballista/core/src/execution_plans/pipelined/tests.rs b/ballista/core/src/execution_plans/pipelined/tests.rs
-index f3b5337..e96c56d 100644
+index f3b5337..6bd986d 100644
 --- a/ballista/core/src/execution_plans/pipelined/tests.rs
 +++ b/ballista/core/src/execution_plans/pipelined/tests.rs
-@@ -220,6 +220,97 @@ async fn hash_exchange_delivers_every_row_to_exactly_one_partition() {
+@@ -220,6 +220,99 @@ async fn hash_exchange_delivers_every_row_to_exactly_one_partition() {
      }
  }
  
@@ -81,7 +81,9 @@ index f3b5337..e96c56d 100644
 +        assert_eq!(stat.num_rows, count as u64);
 +        assert_eq!(stat.num_batches, batches.len() as u64);
 +        assert_eq!(stat.num_bytes, bytes as u64);
-+        for batch in batches {
++        assert_eq!(batches.len(), count.div_ceil(4));
++        for (index, batch) in batches.iter().enumerate() {
++            assert_eq!(batch.num_rows(), (count - 4 * index).min(4));
 +            let keys = batch.column(0).as_primitive::<Int64Type>();
 +            let ids = batch.column(1).as_primitive::<Int64Type>();
 +            for i in 0..batch.num_rows() {
@@ -101,7 +103,7 @@ index f3b5337..e96c56d 100644
  async fn consumer_partition_merges_every_producer_task() {
      let registry = Arc::new(PipelinedRegistry::new(EXECUTOR));
 diff --git a/benchmarks/src/bin/shuffle_bench.rs b/benchmarks/src/bin/shuffle_bench.rs
-index 080c872..9d924cd 100644
+index 080c872..cd36cf5 100644
 --- a/benchmarks/src/bin/shuffle_bench.rs
 +++ b/benchmarks/src/bin/shuffle_bench.rs
 @@ -17,7 +17,7 @@
@@ -133,7 +135,7 @@ index 080c872..9d924cd 100644
  //! Profile with flamegraph:
  //! ```sh
  //! cargo flamegraph --release --bin shuffle_bench -- \
-@@ -36,33 +49,49 @@
+@@ -36,33 +49,51 @@
  //! ```
  
  use ballista_core::config::{
@@ -154,10 +156,12 @@ index 080c872..9d924cd 100644
 +use ballista_core::serde::scheduler::TaskKey;
 +use clap::{Parser, ValueEnum};
  use datafusion::arrow::datatypes::{DataType, SchemaRef};
++use datafusion::datasource::listing::ListingTableUrl;
 +use datafusion::error::DataFusionError;
 +use datafusion::execution::TaskContext;
  use datafusion::execution::config::SessionConfig;
  use datafusion::execution::runtime_env::RuntimeEnvBuilder;
++use datafusion::object_store::local::LocalFileSystem;
  use datafusion::parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder;
  use datafusion::physical_expr::expressions::Column;
  use datafusion::physical_plan::coalesce_partitions::CoalescePartitionsExec;
@@ -188,7 +192,7 @@ index 080c872..9d924cd 100644
  #[derive(Parser, Debug, Clone)]
  #[command(
      name = "shuffle_bench",
-@@ -73,14 +102,30 @@ struct Args {
+@@ -73,14 +104,34 @@ struct Args {
      #[arg(long)]
      input: PathBuf,
  
@@ -208,6 +212,10 @@ index 080c872..9d924cd 100644
 +    #[arg(long, default_value_t = 0)]
 +    consumer_delay_ms: u64,
 +
++    /// Report every consumer's row, batch and final batch counts in single-task pipelined runs.
++    #[arg(long)]
++    partition_stats: bool,
++
      /// Partitioning scheme: `hash`, `single`, or `round-robin`. Currently
      /// the writer only supports `hash`; other values are rejected.
      #[arg(long, default_value = "hash")]
@@ -221,7 +229,7 @@ index 080c872..9d924cd 100644
  
      /// Number of output shuffle partitions.
      #[arg(long, default_value_t = 200)]
-@@ -107,7 +152,7 @@ struct Args {
+@@ -107,7 +158,7 @@ struct Args {
      #[arg(long, default_value_t = 0)]
      warmup: usize,
  
@@ -230,7 +238,7 @@ index 080c872..9d924cd 100644
      #[arg(long, default_value = "/tmp/ballista_shuffle_bench")]
      output_dir: PathBuf,
  
-@@ -115,7 +160,7 @@ struct Args {
+@@ -115,7 +166,7 @@ struct Args {
      #[arg(long, default_value_t = 1)]
      vcores: usize,
  
@@ -239,7 +247,7 @@ index 080c872..9d924cd 100644
      #[arg(long, default_value_t = true, action = clap::ArgAction::Set)]
      collect_distinct_counts: bool,
  
-@@ -125,6 +170,15 @@ struct Args {
+@@ -125,6 +176,15 @@ struct Args {
      distinct_count_precision: u8,
  }
  
@@ -255,7 +263,7 @@ index 080c872..9d924cd 100644
  #[derive(Clone, Copy, Debug)]
  enum PartitioningKind {
      Hash,
-@@ -141,11 +195,8 @@ fn parse_partitioning(s: &str) -> Result<PartitioningKind, String> {
+@@ -141,11 +201,8 @@ fn parse_partitioning(s: &str) -> Result<PartitioningKind, String> {
      }
  }
  
@@ -269,14 +277,73 @@ index 080c872..9d924cd 100644
  }
  
  fn read_parquet_metadata(path: &Path, limit: usize) -> (SchemaRef, u64) {
-@@ -217,19 +268,102 @@ fn build_partitioning(
+@@ -178,26 +235,34 @@ fn read_parquet_metadata(path: &Path, limit: usize) -> (SchemaRef, u64) {
+ }
+ 
+ fn collect_parquet_paths(path: &Path) -> Vec<PathBuf> {
+-    if path.is_dir() {
+-        let mut files: Vec<PathBuf> = fs::read_dir(path)
+-            .unwrap_or_else(|e| panic!("Failed to read {}: {}", path.display(), e))
+-            .filter_map(|entry| {
+-                let p = entry.ok()?.path();
+-                if p.extension().and_then(|e| e.to_str()) == Some("parquet") {
+-                    Some(p)
+-                } else {
+-                    None
+-                }
+-            })
+-            .collect();
+-        files.sort();
+-        if files.is_empty() {
+-            panic!("No .parquet files in {}", path.display());
++    if !path.is_dir() {
++        return vec![path.to_path_buf()];
++    }
++
++    // Use the scan's listing rules, including Hive-style directories.
++    tokio::runtime::Builder::new_current_thread()
++        .enable_all()
++        .build()
++        .expect("create metadata runtime")
++        .block_on(list_parquet_directory(path))
++        .unwrap_or_else(|e| panic!("Failed to list {}: {}", path.display(), e))
++}
++
++async fn list_parquet_directory(path: &Path) -> datafusion::error::Result<Vec<PathBuf>> {
++    let state =
++        SessionContext::new_with_config(SessionConfig::new_with_ballista()).state();
++    let table = ListingTableUrl::parse(path.to_str().unwrap())?;
++    let store = LocalFileSystem::new();
++    let extension = ParquetReadOptions::default().file_extension;
++    let mut files = table.list_all_files(&state, &store, extension).await?;
++    let mut paths = Vec::new();
++    while let Some(file) = files.try_next().await? {
++        if file.size > 0 {
++            paths.push(store.path_to_filesystem(&file.location)?);
+         }
+-        files
+-    } else {
+-        vec![path.to_path_buf()]
+     }
++    paths.sort();
++    Ok(paths)
+ }
+ 
+ fn build_partitioning(
+@@ -217,19 +282,108 @@ fn build_partitioning(
      Partitioning::Hash(exprs, num_partitions)
  }
  
++#[derive(Default)]
++struct ConsumerMetrics {
++    rows: u64,
++    batches: u64,
++    last_batch_rows: usize,
++}
++
 +struct ShuffleMetrics {
 +    writer: MetricsSet,
-+    /// Rows and batches seen by the potentially delayed pipelined consumer.
-+    output_0: Option<(u64, u64)>,
++    consumers: Vec<ConsumerMetrics>,
 +}
 +
 +async fn execute_pipelined(
@@ -311,16 +378,16 @@ index 080c872..9d924cd 100644
 +    // batches as they arrive so the benchmark never buffers an entire output.
 +    let readers = try_join_all((0..args.partitions).map(async |partition| {
 +        let mut stream = registry.open(&key, partition, timeout).await?.stream;
-+        let mut rows = 0_u64;
-+        let mut batches = 0_u64;
++        let mut received = ConsumerMetrics::default();
 +        while let Some(batch) = stream.try_next().await? {
-+            rows += batch.num_rows() as u64;
-+            batches += 1;
++            received.rows += batch.num_rows() as u64;
++            received.batches += 1;
++            received.last_batch_rows = batch.num_rows();
 +            if partition == 0 && args.consumer_delay_ms > 0 {
 +                tokio::time::sleep(Duration::from_millis(args.consumer_delay_ms)).await;
 +            }
 +        }
-+        Ok::<_, DataFusionError>((rows, batches))
++        Ok::<_, DataFusionError>(received)
 +    }));
 +    let (written, received) =
 +        tokio::try_join!(exec.execute_pipelined(task_ctx), readers)?;
@@ -331,10 +398,10 @@ index 080c872..9d924cd 100644
 +            received.len()
 +        )));
 +    }
-+    let output_0 = received.first().copied();
 +    let mut total_rows = 0;
-+    for (partition, (stats, (rows, batches))) in written.iter().zip(received).enumerate()
-+    {
++    for (partition, (stats, consumer)) in written.iter().zip(&received).enumerate() {
++        let rows = consumer.rows;
++        let batches = consumer.batches;
 +        if stats.partition_id != partition as u64
 +            || stats.num_rows != rows
 +            || stats.num_batches != batches
@@ -352,7 +419,7 @@ index 080c872..9d924cd 100644
 +    }
 +    Ok(ShuffleMetrics {
 +        writer: exec.metrics().unwrap_or_default(),
-+        output_0,
++        consumers: received,
 +    })
 +}
 +
@@ -376,7 +443,7 @@ index 080c872..9d924cd 100644
          .with_batch_size(args.batch_size)
          .set_bool(
              BALLISTA_SHUFFLE_COLLECT_DISTINCT_COUNTS,
-@@ -239,6 +373,11 @@ async fn execute_shuffle_write(
+@@ -239,6 +393,11 @@ async fn execute_shuffle_write(
              BALLISTA_SHUFFLE_COLLECT_DISTINCT_COUNTS_PRECISION,
              args.distinct_count_precision as usize,
          );
@@ -388,7 +455,7 @@ index 080c872..9d924cd 100644
      let ctx = SessionContext::new_with_config_rt(config, runtime_env);
  
      let mut df = ctx
-@@ -249,84 +388,99 @@ async fn execute_shuffle_write(
+@@ -249,84 +408,99 @@ async fn execute_shuffle_write(
      }
  
      let parquet_plan = df.create_physical_plan().await?;
@@ -462,7 +529,7 @@ index 080c872..9d924cd 100644
 -    Ok(metrics)
 +    Ok(ShuffleMetrics {
 +        writer: metrics,
-+        output_0: None,
++        consumers: Vec::new(),
 +    })
  }
  
@@ -519,26 +586,36 @@ index 080c872..9d924cd 100644
                  }));
              }
              for h in handles {
-@@ -337,7 +491,17 @@ fn run_iteration(
+@@ -337,7 +511,27 @@ fn run_iteration(
      })
  }
  
 -fn print_shuffle_metrics(metrics: &MetricsSet, total_wall_time_secs: f64) {
-+fn print_shuffle_metrics(metrics: &ShuffleMetrics, total_wall_time_secs: f64) {
-+    if let Some((rows, batches)) = metrics.output_0 {
++fn print_shuffle_metrics(
++    metrics: &ShuffleMetrics,
++    total_wall_time_secs: f64,
++    partition_stats: bool,
++) {
++    if !metrics.consumers.is_empty() {
 +        // The pipelined writer records output_rows on each input it drives.
 +        let active_inputs = metrics.writer.iter().filter(|m| {
 +            matches!(m.value(), MetricValue::OutputRows(count) if count.value() > 0)
 +        }).count();
 +        println!("  active_inputs: {active_inputs}");
-+        println!("  output_0_rows: {rows}");
-+        println!("  output_0_batches: {batches}");
++        for (i, consumer) in metrics.consumers.iter().enumerate() {
++            println!("  output_{i}_rows: {}", consumer.rows);
++            println!("  output_{i}_batches: {}", consumer.batches);
++            if !partition_stats {
++                break;
++            }
++            println!("  output_{i}_last_batch_rows: {}", consumer.last_batch_rows);
++        }
 +        println!("  Times sum across inputs. write_time includes waits on full queues.");
 +    }
      let total_ns = (total_wall_time_secs * 1e9) as u64;
      let fmt_time = |nanos: usize| -> String {
          let secs = nanos as f64 / 1e9;
-@@ -348,7 +512,7 @@ fn print_shuffle_metrics(metrics: &MetricsSet, total_wall_time_secs: f64) {
+@@ -348,7 +542,7 @@ fn print_shuffle_metrics(metrics: &MetricsSet, total_wall_time_secs: f64) {
          };
          format!("{secs:.3}s ({pct:.1}%)")
      };
@@ -547,10 +624,14 @@ index 080c872..9d924cd 100644
      for m in aggregated.iter() {
          let value = m.value();
          let name = value.name();
-@@ -413,18 +577,55 @@ fn main() {
+@@ -413,18 +607,59 @@ fn main() {
          .init();
  
      let args = Args::parse();
++    if args.partition_stats && (args.writer != Writer::Pipelined || args.vcores != 1) {
++        eprintln!("error: --partition-stats requires --writer pipelined and --vcores 1");
++        std::process::exit(2);
++    }
 +    if args.writer == Writer::Sort
 +        && (args.queue_capacity.is_some() || args.consumer_delay_ms > 0)
 +    {
@@ -607,7 +688,7 @@ index 080c872..9d924cd 100644
      println!("Input:          {}", args.input.display());
      println!(
          "Schema:         {} cols ({})",
-@@ -448,7 +649,7 @@ fn main() {
+@@ -448,7 +683,7 @@ fn main() {
  
      let total_iters = args.warmup + args.iterations;
      let mut times = Vec::with_capacity(args.iterations);
@@ -616,7 +697,7 @@ index 080c872..9d924cd 100644
  
      for i in 0..total_iters {
          let is_warmup = i < args.warmup;
-@@ -457,8 +658,7 @@ fn main() {
+@@ -457,8 +692,7 @@ fn main() {
          } else {
              format!("iter {}/{}", i - args.warmup + 1, args.iterations)
          };
@@ -626,14 +707,50 @@ index 080c872..9d924cd 100644
          if !is_warmup {
              times.push(elapsed);
              if metrics.is_some() {
-@@ -487,9 +687,7 @@ fn main() {
+@@ -487,9 +721,44 @@ fn main() {
          if let Some(metrics) = last_metrics {
              println!();
              println!("Shuffle metrics (last iteration):");
 -            print_shuffle_metrics(&metrics, avg);
-+            print_shuffle_metrics(&metrics, *times.last().unwrap());
++            print_shuffle_metrics(&metrics, *times.last().unwrap(), args.partition_stats);
          }
      }
--
++}
++
++#[test]
++fn metadata_matches_scan_with_hive_directories() -> datafusion::error::Result<()> {
++    use datafusion::arrow::array::{ArrayRef, Int64Array};
++    use datafusion::arrow::record_batch::RecordBatch;
++    use datafusion::parquet::arrow::ArrowWriter;
++
++    let input = tempfile::tempdir()?;
++    // Only the root and Hive files together have four rows. The empty
++    // sibling has no Parquet footer and must be skipped before metadata reads.
++    fs::write(input.path().join("empty.parquet"), b"")?;
++    for (dir, count) in [("", 1_i64), ("year=2026", 3), ("ignored", 8)] {
++        let ids: ArrayRef = Arc::new(Int64Array::from_iter_values(0..count));
++        let batch = RecordBatch::try_from_iter([("id", ids)])?;
++        let dir = input.path().join(dir);
++        fs::create_dir_all(&dir)?;
++        let file = fs::File::create(dir.join("part.parquet"))?;
++        let mut writer = ArrowWriter::try_new(file, batch.schema(), None)?;
++        writer.write(&batch)?;
++        writer.close()?;
++    }
+ 
 -    let _ = fs::remove_dir_all(&args.output_dir);
++    let args = Args::parse_from([
++        "shuffle_bench",
++        "--input",
++        input.path().to_str().unwrap(),
++        "--writer",
++        "pipelined",
++        "--partitions",
++        "2",
++    ]);
++    let (_, rows) = read_parquet_metadata(&args.input, args.limit);
++    assert_eq!(rows, 4);
++    let (_, metrics) = run_iteration(&args, PartitioningKind::Hash, rows);
++    assert_eq!(metrics.unwrap().writer.output_rows(), Some(4));
++    Ok(())
  }

@@ -57,6 +57,24 @@
         "2 tests passed",
         "BUILD SUCCESSFUL",
         "PlannerTest.testThreeWayJoinWithJoinAssociate()"
+      ],
+      "02-native-after.log": [
+        "Top-down flag = true",
+        "6 tests passed",
+        "BUILD SUCCESSFUL",
+        "PlannerTest.testThreeWayJoinWithJoinAssociate()",
+        "enforceSortKeepsPrefix()",
+        "enforceSortKeepsMultipleCollations()"
+      ],
+      "02-assert-chain.log": [
+        "rels=80812",
+        "rels=26363",
+        "Every recorded planner flag"
+      ],
+      "02-assertions.log": [
+        "base 13/13",
+        "after 13/13",
+        "Both assertion-enabled runs match"
       ]
     },
     "patches": {
@@ -75,10 +93,12 @@
     },
     "files": {
       "PlannerOrderCheck.java": "a8fa5c444337f824ea8919643bdf056d1620ea8c30b867c8383273c044f8816a",
-      "README.md": "093eff67ba2e88b4d1f959239843cdc3c78220630a4331567a698ad60793b8d3",
+      "README.md": "a61fb975333412404f72e19b8b7b44f349ce56e590e0387d1f96e06f9309bad1",
       "SharedEnforcerTest.java": "26042c533c9de38969528774c56ef50f6b66e486e68ce376a0dee8aa5da88c0c",
+      "assertion-chain.sh": "698e465b3eef249f4d8c1caeb0513f3db7c8e0dd61b16db073011ab8a4498079",
+      "assertion-matrix.sh": "07a5c7d4d59c5d9866e2a59f9bcfa34c90de90735dd3d32d1d15c3da6dd09531",
       "change.diff": "1172122d5d7151cf85869976547463bc709ddfe49a345a4d2cf9b8e022debea7",
-      "checks.zip": "d83731152129e6ea6d1edf19b1d1730cff511933ebbc10859b2abd0839f375c0",
+      "checks.zip": "deef5db160796136777ab6b2db24262dc7659f014de130ebe9b13c56367faf36",
       "compare.py": "94d67245699401c95cb2c0da08606e5d384149e8b04529c50489ec1d47d71669",
       "dependencies.xml": "2a7dada870ef0eb9dea71fa2ff0ecb4ddc548c5d43ab3ca06a358e16ef939cab",
       "negative.py": "e90d75bd36189372eb7e4a64c5424a8b2dcb5d58fbabdc90e7c069187affe4c7",
@@ -185,13 +205,14 @@
       }
     },
     "files": {
-      "README.md": "b73a7064d28db600bb87517f3bd9971683e8dbf5443a855bc39e9d2aaa36c645",
+      "README.md": "5f6f7be272d352cd30920e1b889d758cbc595804d3fec5be34116916eaeb60ef",
       "change.diff": "22a10f353bc898fbd820fadbb6e0fb85963e100fca5978404caf18ed0bd0700c",
       "checks.zip": "d7b8751b80fb333c580ea5a3f5878c3ce4caba85232c6c2a9edafbefc364f2b7",
       "compat/README.md": "280b01c03cb79d2f164c66e56d70ef7686e985f9d761b0109633e06adf9f550e",
       "compat/checks.rs": "2aff072eb876c172830a900cf02ee191165f92d1caf5a30d75fe16b61a22d619",
       "compat/replay.py": "614aa660df4d49e55ccffdc0664c95e69b1c37a9bb2847c44df1a415d0541dde",
-      "probe.rs": "98c9d57ada3dae03cb95c29e5d9e6bbe3c93dc494d8a97d0cdbdd3b3b93aa3d7"
+      "cross.py": "9f58892af1a630246b1123d173605c411b7efeae00c72f5ee3c7d16a55dd0824",
+      "probe.rs": "c5986f1ffd02ee8702f8e7c4d8dbadec85a887104e556ec1895d8d41645c5bc1"
     }
   },
   {
@@ -211,28 +232,28 @@
       "change.diff": {
         "before": {
           "encodings/alp/src/alp/compute/take.rs": "364813dce8aab842e18060b478d524da47e824d034dd4c8e9f057df0d03c2e1b",
-          "encodings/alp/src/alp_rd/compute/take.rs": "c736bb21ba3717d61c0fc0c8de3460479619d7f91d4e5148b7416ece6f04d965",
           "encodings/fastlanes/src/for_/compute/mod.rs": "4a6fd50cc691f5c620e93ac7a88e922695fd983d150b74f3ce8ee171011c79f5",
           "encodings/zigzag/src/compute/mod.rs": "1bbbbae9f9b6864d2e06f850c02c704140788ea1074a95c97db18a26ac7ce48e",
           "vortex-array/src/arrays/dict/take.rs": "c0b755e073eb5ebef0e1b4a080d837e53a03f64ddbf6ab20db4735d82cfc0cd5",
           "vortex-array/src/arrays/widen/tests/compute.rs": "054d9cbbee0f41f1ba6b4e48276b06c6324db285502af1b2204fb7e08023bbfe"
         },
         "after": {
-          "encodings/alp/src/alp/compute/take.rs": "fa020b845b3e88e611b13d645377bf990a018a7e5cfdf5eed1946b236d5ee032",
-          "encodings/alp/src/alp_rd/compute/take.rs": "b087ccd787ebb75e63732c1233c367decb53ed1fe19ad5d116d7d7f98e0eeab3",
-          "encodings/fastlanes/src/for_/compute/mod.rs": "ef89a04a2000ebe1c12058bd453334f7614867ed148f4743385b1c1b2df0aed1",
-          "encodings/zigzag/src/compute/mod.rs": "6b56afe6f5c020b20b8d7be6fba18bac06121b730e7ad3f908d96f8668e00425",
-          "vortex-array/src/arrays/dict/take.rs": "5951a646ea0ee445068d1d6791f776d0d1a9120607e766a639f17d5b592665cb",
+          "encodings/alp/src/alp/compute/take.rs": "a71d47f18b4ca980a1a9150f5951835a9b23a9b2d8308269a7d52b97bb875388",
+          "encodings/fastlanes/src/for_/compute/mod.rs": "1c1f932b5fbe202f787d9d69b39f8db092e4481a79a06847d93de8a6ede6534e",
+          "encodings/zigzag/src/compute/mod.rs": "2f713e2ed6c9a4bde04869eccfc44cceb822f1976b16edf7bbccc551467b3696",
+          "vortex-array/src/arrays/dict/take.rs": "50359133124b3db9ab0504079126395cc138cefdc61c665efc133343cd5d03dd",
           "vortex-array/src/arrays/widen/tests/compute.rs": "4e6ba1fa4d9f8d210332956246ccf377ca3c51274806d6eed6e0a68c1dd583af"
         }
       }
     },
     "files": {
       "Cargo.toml": "14c057e1414ab438f7e4e4dbea4a91d3a03f18e66cb56a3eacf016ac476047b0",
-      "README.md": "6cf17f63fdb955768dc311b8685ad7f792d6107aa994cfa287c488af35752388",
-      "change.diff": "d97f3c7a982833745ef492a43eb5b4f2aad0afbb7fd6e452ca8227c6a1318877",
+      "README.md": "aa3a3292b2aa29e30c192c1c6b97fa26308f268300898403d3939ba8a97af6b0",
+      "change.diff": "501ee0484199dbb92d73ed29ca848243c5dd52b24d9e15cbf09aeaeaf6a47bf2",
       "checks.zip": "495060f5f520c5334203e0f3fe335f6f23efe3f57fd241022d6545dc1a9719d3",
-      "probe.rs": "3b86d5c6b87718cbd6a0022cfc80a3af2feb86d0e3f444d34153645af9b67c58"
+      "dispatch.rs": "152f5268142ba207b244e385e5f69e1ed46141c6c2ab15fcd36edc12fca95b26",
+      "probe.rs": "4e51d3079bfb9f04e8cfaf9d2adca185c7634996492ca7b0983de792ca0cf44d",
+      "unused.rs": "d361d2f6912acbb0aa91f7285962d219c50b9dbb2ace6fc74e8263a904d04b14"
     }
   },
   {
@@ -485,6 +506,27 @@
         "completed 13, aborted 0",
         "preserve propagation of repeated nulls before ANSI division",
         "inlining an impure foldable preserves per-copy evaluation"
+      ],
+      "10-v5-Boundary-base.log": [
+        "CHECK true 0 0 ERR org.apache.spark.SparkArithmeticException [DIVIDE_BY_ZERO]",
+        "AGG 6141"
+      ],
+      "10-v5-ShapeChecks-base.log": [
+        "VALUE true 0 ERR org.apache.spark.SparkArithmeticException [ARITHMETIC_OVERFLOW]",
+        "NODES branch 100 10 5123"
+      ],
+      "10-v5-Boundary-after.log": [
+        "CHECK true 0 0 ERR org.apache.spark.SparkArithmeticException [DIVIDE_BY_ZERO]",
+        "AGG 6141"
+      ],
+      "10-v5-ShapeChecks-after.log": [
+        "VALUE true 0 ERR org.apache.spark.SparkArithmeticException [ARITHMETIC_OVERFLOW]",
+        "NODES branch 100 10 88"
+      ],
+      "10-v5-tests-base.log": [
+        "succeeded 385, failed 3",
+        "completed 13, aborted 0",
+        "nested NULLIF stays small when its projects collapse *** FAILED ***"
       ]
     },
     "patches": {
@@ -505,13 +547,13 @@
     },
     "files": {
       "Boundary.scala": "ee128cac981d70b114591bf70bf7adc4521a9429fe68a98c04bbf3fd083af30d",
-      "README.md": "db16096117a88e3a3d9196ac25cea7a9807d222f136da768fff416fd43d217b6",
+      "README.md": "679f98f3f1f79e348f3f9e62ae7d88a876ddb2c709099be002499274cef8055e",
       "ScalarChecks.scala": "bb37cfe30649450c98197d5af95239229936b16a62184a3eba903e40d750fe02",
       "ShapeChecks.scala": "4b0df43ca2366405c1a1eb80f0cc271bf01c7c59b1b630948297ce066104f471",
       "build.sh": "dc1202df39d9cd6824c266c3fbb9a848261a1c04e6be2eee15687c17575f73eb",
       "change.diff": "039c03ff178759de4b80fc0f803c3bfe454d3c49129b061c695a1343a5164cb0",
       "check_runtime.py": "4eae9e2062e5c6acb14e47144a4bb8fbf4a84d2fd68a67484cb44dc77461cbaf",
-      "checks.zip": "725e170458bb04503b37904956f263c23adc35f5e3cd97d59d5514cb53bb9a97",
+      "checks.zip": "899c298b8782ebbed319e24c0162cb1bf12aaff3d3219525d569d75c946ae881",
       "compare.py": "76aba7cdac207061c3e95e4c8f698f870009297f034f855dec3fec13c51e744a",
       "compare_growth.py": "cb0a67b2d420d6c909c4af90f0ccb4048be12186ca25f6cc2378930d9983f08a",
       "compare_scalar.py": "e0b9088452e9bb395e741a904fbb7dd9ddf60cf5d94042eeab3f25634dfb858d",
@@ -566,11 +608,21 @@
     "source_key": "delta",
     "folder": "12-delta",
     "checks": {
+      "12-native.log": [
+        "10964 passed; 0 failed; 15 ignored",
+        "66 passed; 0 failed",
+        "pruned_newest_add_suppresses_older_matching_duplicate ... ok"
+      ],
       "12-prep.log": [
         "Executable unittests"
       ],
       "12-tests.log": [
         "Compiling delta_kernel"
+      ],
+      "12-fixture-check.log": [
+        "100 commits, 24500 missing upper bounds",
+        "width=251, 100 partial batches",
+        "stale epochs for 1000"
       ]
     },
     "patches": {
@@ -588,15 +640,16 @@
       }
     },
     "files": {
-      "README.md": "2c5fdd8644308bf0f1ba75ba63d16b19c68a49810f59113d8d3b259a292764ec",
+      "README.md": "ef58739e6fed2e0ae13c8d04db1f0a12c94f45a0f2079f64a507ba7bc8081926",
       "change.diff": "13daa7e2472044371017bb41c4a2803ad0e2fe35aef72e26074e0e1b8725857a",
-      "checks.zip": "22c808416f000a53767ac355112d305c1ac60c250fd941f1c62a24910ee23e1a",
-      "heap/README.md": "37fb445046f207e5e68f6f136ceb855a88d91f6640fd00ad3580d8d9ad607132",
+      "checks.zip": "19baed009182bf03e3268f949ae5046863e55bb059dea4e93b01ba12f56a7591",
+      "heap/README.md": "f5e0f5310d9db5fc7837867d5b0d9660da301c0ed0205b9d953bfa18c21cde50",
       "heap/build.sh": "69a32b6350d3d376f7bb648da6f910cd9dae3a6e859ec38269162a4966965493",
-      "heap/fixtures.py": "070504ac1df1d8e2d15e327f2ebdd8a21f91ced09707f7b818c22f0a904af33c",
+      "heap/check_retag.py": "d8f85962c4bfd4bd081a4278dffc50c1233c7430455776afd715a3614d5ce61f",
+      "heap/fixtures.py": "3015dcffbdca0a99ebf97c93253cdca63c086509baaf2fece2cd785a170c12b7",
       "heap/prepare.sh": "cdf06f3f3973dd6d3fab83a08f137746bdc8adf47beb59cef6c84ab3983f056c",
-      "heap/probe.rs": "f4506a9ee620f8a14ab13c0720ad5630f54b1351e827c85216e273552c021773",
-      "heap/sample.sh": "566e5982436cbac450c1f12edbe0d9264b8c8e57578c7b7cca879a28a2347c55"
+      "heap/probe.rs": "faf90a3985e0d1f775ad681c316d74673969209012672856a62755533b60b12d",
+      "heap/sample.sh": "c7b3932a5872846612db30a49814c72eed6d1b0cf6a4413893b8a304b80bc9d6"
     }
   },
   {
@@ -698,6 +751,11 @@
     "checks": {
       "15-interrupted.log": [
         "Compiling arrow-string"
+      ],
+      "15-validation.log": [
+        "Ran 10 tests",
+        "test_misrouting_with_unchanged_total",
+        "OK"
       ]
     },
     "patches": {
@@ -707,16 +765,20 @@
           "benchmarks/src/bin/shuffle_bench.rs": "b80a5ab2f9f00b8f02abc5c7e8860f1dfb45701daecbb1c01ce7aae03a31e50f"
         },
         "after": {
-          "ballista/core/src/execution_plans/pipelined/tests.rs": "f0edcf29c2be1f4ff0d48186ada237632f187e7d14096aff59a63dc3d55d0954",
-          "benchmarks/src/bin/shuffle_bench.rs": "3ddc862aff2658c5f509ce3ec661b73230127d8e753c93b84c39f0b72f3f783c"
+          "ballista/core/src/execution_plans/pipelined/tests.rs": "7af3afee27576c42e468cbd182270cfffeb6b5fd3861a21ab22b5cafe6390f8e",
+          "benchmarks/src/bin/shuffle_bench.rs": "014ff9581652c7a40e2ccb7f8e6a7b96700a654ad7289108b2433d33a129aa69"
         }
       }
     },
     "files": {
-      "README.md": "b92bcda8452ee26017c9ba9ca65fcf17840fa17f222fca47b55cd129ef64d117",
-      "change.diff": "6e4621fced302e72ab8ff2337abb98fb61a12a039d5b2796f8f82186f0aaeb89",
-      "checks.zip": "fb85b5daac333ac8c3575b73bcf9014989d7db2e165e2e30e8a4b66e2f6f115e",
-      "fixtures.py": "0f2c85d5cd661c659c4d7a27b32dc938725bd1add016cbd780589dbc531cfbad"
+      "README.md": "969c417870b4b29a2b2c8fe93de6a370d9f513ee9f5c5396574bc26dce0e628f",
+      "change.diff": "80dca28292e90fe19fae4a68bba9fd0805fc8d487d7c3c8ab3da8bf7b988831f",
+      "check.py": "da42a08ac725cf27e0153ba2891e1043a8e776f2dfe5ccb541d42ebe8c3743d6",
+      "checks.zip": "be0342dd632f9cfd83d39dfa04e0c28da5bcca5bea2cd92ca4423d35c17b49ba",
+      "errors.sh": "cb977f8117b11a4c08f4f71b207f17ed6c1884e108ba4dfb779398a0f94c4900",
+      "fixtures.py": "0f2c85d5cd661c659c4d7a27b32dc938725bd1add016cbd780589dbc531cfbad",
+      "replay.sh": "a669543aeb185ff718757e352d2c7fdb056fe626c3266ca6fbe6304a1bc5716a",
+      "test_check.py": "6e07e9f873e322135bf9a2630fad200fab9050994e529c603444265e279d45b2"
     }
   },
   {
@@ -834,7 +896,8 @@
         "after passed all seven cases",
         "child-32 8388608",
         "child-32 262144",
-        "Negative controls passed."
+        "Negative controls passed.",
+        "Candidate rejected overflow of cumulative ListView child length"
       ]
     },
     "patches": {
@@ -848,12 +911,12 @@
       }
     },
     "files": {
-      "README.md": "62ddf7f421b1d0c316fe7bef731ab77d61b0655a25f7a0e2fe5dbdf1be7b13b6",
+      "README.md": "84e01cefa569601baa981b03a00828b022004000719c524bc77434016071ee78",
       "change.diff": "2e58539c16d1e28ead9e33224c6ee574f10a198d87280e7f400e4e989b831abd",
-      "checks.zip": "9fb4e6da34e9065f9d7784df16c2d06f8e52bcb7b1a69f03f87b4cd326e94477",
+      "checks.zip": "53c61cbd141d4d1487ba216afca6a083d917b4220315f6ba1be2c418c0f97438",
       "measurements.json": "c2433d0dc11ff78fbc26ee493722b009349f95e64b0281406fd823f56363ca36",
       "probe.rs": "0d2f5b5db55782fa78639c2b181f2a6c522529cfd76583de0d8957efdc64eaa5",
-      "proposals/controls.rs": "eca132b64b6aecf9569ebdfb7fbaae3867c6b1e1fa33df64ac398b142da51881",
+      "proposals/controls.rs": "0c39117f1506780b3b1bc947455dc3fb620e75fdbb89788b5ffed161e92671fd",
       "proposals/extra-tests.rs": "7c2ea59c590d348630a424909fdf5a8b7f765112a36791b3fd8f35a4fffe23dc"
     }
   },
@@ -955,7 +1018,8 @@
         "Original",
         "Candidate",
         "ok arrays=90 calls=7470 row_assertions=526386",
-        "Both exited successfully."
+        "Both exited successfully.",
+        "4 additional comparisons sharing a 16 KiB prefix, 4096 row checks"
       ]
     },
     "patches": {
@@ -971,11 +1035,11 @@
       }
     },
     "files": {
-      "README.md": "af6682503059247c2703063fb8a8fe87e50d50fc94a5d7a0e623516f6594e835",
+      "README.md": "9985c8393f4169f062f16fc9607cac32240c0067a2bfaddb34128972e714ddb2",
       "change.diff": "b9b259fb820bd9a79a24bb2e63006e7ed33ddbef4084531c729905c928e2236d",
-      "checks.zip": "6984d88257d41333326ca10ac4b5f7b5bd329785ed7fb1f906b334b5d5bffcb9",
-      "oracle.rs": "46c12bf5a3d8f68391969cb957ef3e48301dc085dab96b4844645c3aac37f929",
-      "probe.rs": "71730d82b1e9379e360cd4782c7de1160d6a58b33d607e9a1d560458ed9f7fd3"
+      "checks.zip": "2a46c6381c63905240514a2bcde482f03ae626e35d4940bdffb1d7d1a1852e18",
+      "oracle.rs": "509dc0c680eed034161b90a1d26d436216bfe593367a259952f0b0c0935cb671",
+      "probe.rs": "453c230e748ac91bfb7b293e13b20944ac6c638e171444a5434342f567ddf55f"
     }
   },
   {
@@ -994,7 +1058,8 @@
       ],
       "22-oracle.log": [
         "90 byte-identical IPC pairs",
-        "200 casts and IPC stream round trips, 40 shared, 160 unshared"
+        "200 casts and IPC stream round trips, 40 shared, 160 unshared",
+        "2 additional mixed-width LargeUtf8 IPC round trips, 1 shared, 1 unshared"
       ]
     },
     "patches": {
@@ -1005,18 +1070,18 @@
           "arrow-cast/tests/cast/binary.rs": "d8e8bfeeedbb135b593e4eacad76ba3b2ae29cf1bb103d302fe5f28426b2dc24"
         },
         "after": {
-          "arrow-cast/src/cast/binary.rs": "44fa98e3ecbc1ec1915c31f91b4a7105b3187aa49ac1ebf80852213dd1da96cd",
+          "arrow-cast/src/cast/binary.rs": "42ccba93527830c6b34371ace2376fb02852121bfeb0a9512229d37dccb8db05",
           "arrow-cast/src/cast/mod.rs": "bbb304d453b8c78ccae3e4f9fd94c2ea96886e8b3d22af100e7c04fd5b8c30b4",
           "arrow-cast/tests/cast/binary.rs": "615f4f82b6d747ec534e9596d32255daf1d082d94fd73c95dd82b69eb80f3432"
         }
       }
     },
     "files": {
-      "README.md": "e0a40452b4002d8d0010cf28f85884f281dda9d3c3e78b7c8dec6aa0e0d82430",
-      "change.diff": "0c65046821d05a8025af368937d5629a618c884b197da8f7efd9b96a3eac93d8",
-      "checks.zip": "30415333f2f21fb56a3a2f9e05e81d6f9b816f27dff26dc26c69b35dfe7b837e",
+      "README.md": "58b4dda1d77b97b83f3fecd915adf1eb6bbfb009f21483dc01ca1ae0f0db1904",
+      "change.diff": "f37e18fec4036fa12baae10ca6b542976d53c38c7e4845efb18f12b9eeec4e77",
+      "checks.zip": "08fc190808a63c5a87286b316a938133240475905cffffe1cfdfdca12d323e59",
       "measurements.json": "81db31db49831185fe57ae6931695eab66e86a31409807e8b99e6e541d231525",
-      "oracle.rs": "0c289d5daa3d0d8d2a666b7ee753e7225a6bee8cd12ccdc3592739938e65e15b",
+      "oracle.rs": "16d7d8f0710091df5a32c281e3084231842e19473acc3438f4b1c746f3435981",
       "probe.rs": "d360055c2724330dcb32c24029282d95ebfab3235e5a71f56683f00963f7edf6"
     }
   },
@@ -1087,6 +1152,16 @@
     "source_key": "airflow-full",
     "folder": "24-airflow-cache",
     "checks": {
+      "24-revised-base.log": [
+        "12 failed, 62 deselected",
+        "Called 2 times",
+        "unexpected keyword argument"
+      ],
+      "24-revised-after.log": [
+        "81 passed",
+        "test_read_only_latest_rejects_late_version_fill[immediate] PASSED",
+        "test_read_only_latest_ignores_stale_decoded_data[writable] PASSED"
+      ],
       "24-base.log": [
         "7 failed",
         "Called 2 times"
@@ -1110,6 +1185,10 @@
       "24-intermediate.log": [
         "2 failed, 2 passed",
         "assert 'original.py' == 'moved.py'"
+      ],
+      "24-retained.log": [
+        "after explicit latest_first=True stale_row=before retained=before latest=after explicit=before forced=before",
+        "fixed writable latest_first=False stale_row=before retained=after latest=after explicit=after"
       ]
     },
     "patches": {
@@ -1128,6 +1207,7 @@
           "airflow-core/src/airflow/api_fastapi/common/dagbag.py": "4045adb8443b43d5dbcae4341430279b17e0cc19f8eafa6bd8ba5dfebbcb2413",
           "airflow-core/src/airflow/api_fastapi/core_api/datamodels/tasks.py": "cb07865ba19ffceb7367801a4af2433a5069c02c0e44b9675483e5dd5f77ee81",
           "airflow-core/src/airflow/api_fastapi/core_api/routes/public/tasks.py": "1f80acaed3dd10d5571c73c21a01b86992048d92d182d9ae5ce53eaa75f048b9",
+          "airflow-core/src/airflow/config_templates/config.yml": "2d473cccff13501ab03f841b8098069056594dda5e8aee54bbbc3d67673fe907",
           "airflow-core/src/airflow/models/dagbag.py": "f76601361f085feb9fc78bab800428529ebe0772b854f7757f37e06022a991ef",
           "airflow-core/tests/unit/api_fastapi/core_api/routes/public/test_tasks.py": "3d529e630401c9434bb7e4eaa817a2b0e0b8e80783e7b99a7a404b8111630f92",
           "airflow-core/tests/unit/models/test_dagbag.py": "03f63557fcd94cfcef9dd399db3107b39ae6033fe6f1935342407e01b033b82c"
@@ -1136,22 +1216,24 @@
           "airflow-core/src/airflow/api_fastapi/common/dagbag.py": "26d40bb81c4a4648ed274ca3d1d5c20186f8b3c3798bb32b708951f4e9ae12ff",
           "airflow-core/src/airflow/api_fastapi/core_api/datamodels/tasks.py": "025386efd9fdfdcac0b96182224f47808d77d75f951552c967aaa59a1089c46c",
           "airflow-core/src/airflow/api_fastapi/core_api/routes/public/tasks.py": "8d7c087777d6940a07197372ae070780331770beebb62995d0edf5ab0651390f",
-          "airflow-core/src/airflow/models/dagbag.py": "707a1de22c05a5b978f76f44761608363d5e18243e818ec512072a3a35efc20b",
+          "airflow-core/src/airflow/config_templates/config.yml": "03a205a41e1bb2b778dc084a379b5fd9044a81c3acfac6f7efa5f0cbd65bec5c",
+          "airflow-core/src/airflow/models/dagbag.py": "6ef59ccf7031cdf802756fadbb974bc5689370ca113b2736775161b523689a32",
           "airflow-core/tests/unit/api_fastapi/core_api/routes/public/test_tasks.py": "6fb50c483d9ed9a99464273997e71652c108dfdc4a69225bcad75596d23d1fcb",
-          "airflow-core/tests/unit/models/test_dagbag.py": "329e8d4db07925344057cfcc0f71314271fc2bf5eeb6980fcd6151bf2f73e1a2"
+          "airflow-core/tests/unit/models/test_dagbag.py": "10ab8191fd3470349e7ec82277b1924f6b97558fa40ef3e17a4021d98e49874b"
         }
       }
     },
     "files": {
-      "README.md": "e33d3b1cf66780e3fdaf03e12fbbb11fa7b1ec50c5da42c1ec997fdaa4009a3f",
-      "check.sh": "f4964a194589a7f90eb3c859eea17d8e57dde82dfd1454a89746f2eb2304952e",
-      "checks.zip": "43671854300c8700682813a130c8c3cda3377639f7952e132a09d0e81c368a85",
+      "README.md": "308659d268b8ad963a289d060c6f4895daeb8d44eb9f54a180d7f7127b2ec0a8",
+      "check.sh": "e32491c352f1e3159378f0c662e7bc99729c984e85701c945bb7aba1630c0a94",
+      "checks.zip": "207027e426b5c3465867f5d848bea133de9d3563c17ab0dd68ca6ec1b8b5b621",
       "log-fields.diff": "f8a453b18b67866f3b8dc30da24f708a9f36adfeddd65ca099d941b9b89b59b9",
       "mask_equivalence.py": "860b598e9b4a61c4b770e085a2e2e0f2b92b56d71da5a2ef14abb23f8a3d1285",
       "measurements.json": "8ec1b5774fb44021781f8c99f98d0f10979ec1568c722c68d8995750515bf7ec",
       "overlap.py": "c3bcf8bc942608e9d3d3c4ede6ccc987fb045221e604bc34f7fcea1b6d36b0c8",
       "probe.py": "145bfcceab6e876c43d281581e70e9d40571d22e275614da1256353a05263a7e",
-      "task-reads.diff": "c4c947940af3e71ee6f53f17967ce38d4cfcc1c0c9cc6c816cf515bbd0ee2a18"
+      "retained.py": "a8509976c5fd9c1335a9ce0c9a41bee3c320be76c53b1525bc1cc56ae261d9d8",
+      "task-reads.diff": "653786d9268b6a8d2554c2fe310b3b7ba389e07de36d615960027a6a7feb2334"
     }
   }
 ]

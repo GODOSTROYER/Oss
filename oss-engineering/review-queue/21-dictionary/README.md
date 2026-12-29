@@ -14,7 +14,7 @@ AI assistance was used for the implementation, tests, measurements and draft.
 
 ## Verified locally
 
-The `arrow-ord` and `arrow-string` suites passed 836 tests including doc tests. Focused Clippy passed. An [independent check](oracle.rs) computed expected outputs from the source vectors using Rust comparisons, explicit null handling and string predicates. It checked 90 arrays, 7,470 calls and 526,386 rows on each implementation. Coverage includes signed and unsigned keys with unused payloads in null slots, nullable dictionary values, nested slices, a nonzero scalar key, empty and all-null inputs, three string representations and both sides of the 256-byte cache boundary. The check used `rustc` directly with the same cached debug dependencies for both sides.
+The `arrow-ord` and `arrow-string` suites passed 836 tests including doc tests. Focused Clippy passed. An [independent check](oracle.rs) computed expected outputs from the source vectors using Rust comparisons, explicit null handling and string predicates. It checked 90 arrays, 7,470 calls and 526,386 rows on each implementation. Coverage includes signed and unsigned keys with unused payloads in null slots, nullable dictionary values, nested slices, a nonzero scalar key, empty and all-null inputs, three string representations and both sides of the 256-byte cache boundary. Four more comparisons with a shared 16 KiB prefix matched 4,096 expected row results, including a scalar on either side of the dictionary. They exercise equality and ordering at the comparison threshold. The check used `rustc` directly with the same cached debug dependencies for both sides.
 
 The paired release run is still pending. The original 40,000-entry, 8,192-key example falls below both thresholds.
 

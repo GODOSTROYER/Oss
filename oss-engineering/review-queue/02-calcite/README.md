@@ -1,6 +1,6 @@
 # Calcite · share compatible sort work during join planning
 
-**Native candidate checks pending** · Rank 2 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip)
+**Ready for owner review** · Rank 2 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip)
 
 **Base** · [190f1ef14c2f22218f84f03a0dedbe9ecf9dd414](https://github.com/apache/calcite/tree/190f1ef14c2f22218f84f03a0dedbe9ecf9dd414)
 
@@ -12,7 +12,7 @@ AI assistance was used for the implementation, tests, measurements and draft.
 
 ## Verified locally
 
-With top-down planning enabled, the native Gradle build passed both selected tests on the original. These exercised `PlannerTest.testThreeWayJoinWithJoinAssociate` and `EnumerableLimitRuleTest.enumerableLimitOnEmptySort`. The candidate's native six-test run is pending.
+Gradle 8.14.8 ran the selected tests with top-down planning enabled. The original passed both tests. The candidate passed **all six**, including `PlannerTest.testThreeWayJoinWithJoinAssociate` and all five `EnumerableLimitRuleTest` cases. The native logs include the executed method names from the XML reports.
 
 In a separate Maven classpath replay, the original passed three of five rule tests. It failed the sort-sharing and limit-operand checks. All five passed with the patch. A [three-input control](SharedEnforcerTest.java) registered three sorts on the original and one on the candidate. The physical enforcer stopped matching the limit rule.
 
@@ -28,18 +28,20 @@ The initial patch removed an existing prefix and changed the expected plan and i
 | Parent links | 85,500 | 30,898 |
 | Limit rule attempts | 28,181 | 0 |
 
-All 13 query cases retained their printed costs and logical set counts. Eleven used fewer expressions and two were unchanged. Only `sorted2keySwap` created an extra subset (21 to 22), while its expression count fell from 58 to 43. The four-table cost also matched. The replay checker rejected 216 altered logs, including missing rule counts, inconsistent totals and wrong failure names.
+All 13 query cases retained their cumulative row and CPU estimates at the eight significant digits printed and their logical set counts. Both implementations also ran the matrix with JVM assertions enabled. Each produced the same report byte for byte with and without assertions. Eleven used fewer expressions and two were unchanged. Only `sorted2keySwap` created an extra subset (21 to 22), while its expression count fell from 58 to 43. The four-table cost also matched. The replay checker rejected 216 altered logs, including missing rule counts, inconsistent totals and wrong failure names.
 
 ## Owner decision
 
-Review the sort-sharing change separately from the limit-rule match filter. The planner probes use empty scans and measure planner work. They cannot establish equal query output on populated tables or an elapsed-time improvement. Keep the prefix and composite cases when testing different rule sets. See the [original investigation](../../research/dossiers/calcite-7903.md).
+Review the sort-sharing change separately from the limit-rule match filter. Non-collation traits on the relaxed input are kept. No change to the way `EnumerableSort.create` derives its output traits is proposed. The planner probes use empty scans and measure planner work. They cannot establish equal query output on populated tables or an elapsed-time improvement. Keep the prefix and composite cases when testing different rule sets. See the [original investigation](../../research/dossiers/calcite-7903.md).
 
 ## Replay
 
-Use the [checkout instructions](../README.md#replay) first. The [replay](replay.sh) uses Bash, JDK 21, Python 3.10+ and Maven to compile the pinned Volcano planner and relevant rules over Calcite 1.42.0 dependencies. The JUnit cases use assertions. The matrix and join statistics run separately with assertions disabled.
+Use the [checkout instructions](../README.md#replay) first. The [replay](replay.sh) uses Bash, JDK 21, Python 3.10+ and Maven to compile the pinned Volcano planner and relevant rules over Calcite 1.42.0 dependencies. The JUnit cases use assertions. The main run collects matrix and join statistics with assertions disabled. The two extra checks enable assertions. The matrix matches byte for byte. The four-table run matches all planner flags, costs, memo counts and rule attempts after excluding elapsed milliseconds.
 
 ```bash
 bash "$CASE/replay.sh" "$BASE" "$AFTER" "$OUT/replay"
+bash "$CASE/assertion-matrix.sh" "$OUT/replay" "$OUT/assertions"
+bash "$CASE/assertion-chain.sh" "$OUT/replay" "$OUT/chain-with-assertions"
 bash "$CASE/topdown.sh" "$OUT/replay" "$OUT/order"
 python3 "$CASE/negative.py" "$CASE/compare.py" "$OUT/replay"
 python3 "$CASE/proof.py" "$CASE" "$OUT/replay" "$OUT/order" "$BASE"
@@ -64,7 +66,7 @@ for side in base after; do
 done
 ```
 
-For the native Gradle 8.14.8 checks, use the JDKs required by the checkout. The [initialization script](topdown.gradle) forwards the top-down setting to the forked test JVM.
+For the native Gradle 8.14.8 checks, use JDK 21 for Gradle and tests with JDK 25 available for compilation. Clear any external planner flags before running. The [initialization script](topdown.gradle) forwards the top-down setting to the forked test JVM.
 
 ```bash
 for tree in "$BASE" "$AFTER"; do

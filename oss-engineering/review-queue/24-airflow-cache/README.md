@@ -21,8 +21,18 @@ patch still served the old owner.
 The revision drops both entries on a conflicting version fill. An intermediate
 fix dropped only the read-only entry and failed two writable refresh tests,
 including a file move that kept the same hash. See `24-overlap-earlier.log`
-and `24-intermediate.log` in the checks. Rerun the expanded suites, the two
-overlap cases and the paired measurements before reviewing the task patch.
+and `24-intermediate.log` in the checks.
+
+In a separate SQLite check, refreshing mapped columns on a retained row
+could pair the previous decoded Dag with the new hash. A fresh explicit read
+then served old data even after forced hash validation. Isolating the ORM
+identity on every cache fill passed all four [retained-row cases](retained.py)
+in the focused trial. The logs in `24-retained.log` distinguish the original,
+intermediate and revised code. The revised patch passed 52 model tests, seven helper
+tests and 22 public task API tests. The selected baseline had 11 failures on the
+new keyword and one on two decodes instead of one. See the `24-revised-*.log`
+excerpts. The compressed, standalone overlap and paired runs are pending.
+
 The task results below and paired samples describe the [earlier version](https://github.com/GODOSTROYER/Oss/tree/cd0a2f02239679da55489ba77a45f15ff7a941eb/oss-engineering/review-queue/24-airflow-cache).
 
 ## Draft A · Reuse a validated Dag for read-only task endpoints
@@ -66,7 +76,11 @@ AI assistance was used for the implementation, regression tests, measurements an
 
 **Owner decision.** Coordinate with [#69814](https://github.com/apache/airflow/issues/69814)
 before proposing a cache contract. Review write races and object ownership,
-especially if another caller is added. The probe times direct route calls
+especially if another caller is added. A fresh identity on a cache miss
+can issue a query even if a caller is retaining the version in its session.
+In a session without autoflush the query can miss pending changes. The
+API uses a fixed operator-link setting. Changing that setting concurrently
+is outside the tested contract. The probe times direct route calls
 including response construction on SQLite. Production PostgreSQL and MySQL,
 network latency and sustained concurrent updates remain unmeasured.
 
@@ -111,8 +125,10 @@ OpenSSL on `PATH` and allow local socket pairs.
 temporary databases. It loads the needed fixtures from the pinned
 `devel-common` plugin by line range, avoiding the generated provider manifests
 absent from the source archive. These are targeted tests outside Breeze. The original is expected to fail
-ten tests using the new keyword and the HTTP decode-count check. The
-candidate must pass both overlapping request orders.
+eleven tests using the new keyword and the HTTP decode-count check. The
+candidate must pass both overlapping request orders and all four retained-row
+cases. The second set covers explicit and writable fills before and after a
+latest request, followed by fresh, forced and cleared-cache checks.
 The [probe](probe.py) builds an isolated source overlay for each process and
 uses synthetic tasks and logs. It supports `--only dag` and `--only mask`.
 

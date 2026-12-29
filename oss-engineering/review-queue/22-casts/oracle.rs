@@ -16,7 +16,7 @@ enum Source {
     TextBlock,
 }
 
-fn check_values(out: &dyn Array, expected: &[Option<Vec<u8>>], width: usize) {
+fn check_values(out: &dyn Array, expected: &[Option<Vec<u8>>], shared: bool) {
     out.to_data().validate_full().unwrap();
     let rows = expected.iter().map(Option::as_deref);
     let bytes: Vec<_> = expected.iter().flatten().flatten().copied().collect();
@@ -34,7 +34,16 @@ fn check_values(out: &dyn Array, expected: &[Option<Vec<u8>>], width: usize) {
         DataType::BinaryView => {
             let a = out.as_binary_view();
             assert!(a.iter().eq(rows));
-            if width <= 12 || bytes.is_empty() {
+            // A shared values block retains even the inline rows. The builder
+            // only writes out-of-line rows to its data buffers.
+            let expected_payload: Vec<_> = expected
+                .iter()
+                .flatten()
+                .filter(|value| shared || value.len() > 12)
+                .flatten()
+                .copied()
+                .collect();
+            if expected_payload.is_empty() {
                 assert!(a.data_buffers().is_empty());
             } else {
                 let payload: Vec<_> = a
@@ -43,14 +52,14 @@ fn check_values(out: &dyn Array, expected: &[Option<Vec<u8>>], width: usize) {
                     .flat_map(|b| b.as_slice())
                     .copied()
                     .collect();
-                assert_eq!(payload, bytes);
+                assert_eq!(payload, expected_payload);
             }
         }
         _ => unreachable!(),
     }
 }
 
-fn roundtrip(out: ArrayRef, expected: &[Option<Vec<u8>>], width: usize) -> Vec<u8> {
+fn roundtrip(out: ArrayRef, expected: &[Option<Vec<u8>>], shared: bool) -> Vec<u8> {
     let batch = RecordBatch::try_from_iter([("result", out)]).unwrap();
     let mut wire = Vec::new();
     {
@@ -68,7 +77,7 @@ fn roundtrip(out: ArrayRef, expected: &[Option<Vec<u8>>], width: usize) -> Vec<u
     let decoded = reader.next().unwrap().unwrap();
     assert!(reader.next().is_none());
     assert_eq!(decoded.schema(), batch.schema());
-    check_values(decoded.column(0).as_ref(), expected, width);
+    check_values(decoded.column(0).as_ref(), expected, shared);
     wire
 }
 
@@ -149,8 +158,28 @@ fn case(
         .any(|b| !b.is_empty() && b.data_ptr() == storage.data_ptr());
     assert_eq!(same, share);
     drop((input, storage));
-    check_values(out.as_ref(), &expected, width);
-    (share, roundtrip(out, &expected, width))
+    check_values(out.as_ref(), &expected, share);
+    (share, roundtrip(out, &expected, share))
+}
+
+fn mixed_width(first: &str, share: bool) {
+    // The second value has six characters but occupies 12 bytes.
+    let rows = [first, "éééééé", "abcdefghijklm"];
+    let expected: Vec<_> = rows.iter().map(|s| Some(s.as_bytes().to_vec())).collect();
+    let storage = Buffer::from_vec(rows.concat().into_bytes());
+    assert!(storage.capacity() <= 2 * storage.len());
+    let offsets = OffsetBuffer::from_lengths(rows.map(str::len));
+    let input = LargeStringArray::new(offsets, storage.clone(), None);
+    let refs = storage.strong_count();
+    let out = cast(&input, &DataType::BinaryView).unwrap();
+    assert_eq!(out.data_type(), &DataType::BinaryView);
+    assert_eq!(storage.strong_count(), refs + usize::from(share));
+    let blocks = out.as_binary_view().data_buffers();
+    assert_eq!(blocks.len(), 1);
+    assert_eq!(blocks[0].data_ptr() == storage.data_ptr(), share);
+    drop((input, storage));
+    check_values(out.as_ref(), &expected, share);
+    drop(roundtrip(out, &expected, share));
 }
 
 fn main() {
@@ -193,4 +222,9 @@ fn main() {
         "{casts} casts and IPC stream round trips, {shares} shared, {} unshared",
         casts - shares
     );
+
+    // Equal to and one byte above 12 bytes per row on average.
+    mixed_width("xxxxxxxxxxx", false);
+    mixed_width("xxxxxxxxxxxx", true);
+    println!("2 additional mixed-width LargeUtf8 IPC round trips, 1 shared, 1 unshared");
 }

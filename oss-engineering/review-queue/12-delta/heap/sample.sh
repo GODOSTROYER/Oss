@@ -7,3 +7,4 @@ tables=${2:?supply the generated table directory}
 "$bin" pruned "$tables/append"
 "$bin" mixed_pruned "$tables/mixed"
 "$bin" dv "$tables/dv"
+"$bin" retag "$tables/retag"

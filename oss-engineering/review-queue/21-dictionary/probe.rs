@@ -193,6 +193,17 @@ fn main() {
     long.run("repeated-long-like", 1, |a| like::like(a, &pattern));
     let alternating = Input::text(1024, 8192, Shape::LongAlternating);
     alternating.run("alternating-long-like", 1, |a| like::like(a, &pattern));
+    drop((long, alternating));
+
+    // Exactly at the comparison threshold. Only the two alternating hot
+    // entries have the 16 KiB prefix. Each comparison is true for half the rows.
+    {
+        let rows = 1024;
+        let hot = Input::text(rows, rows * usize::BITS as usize, Shape::LongAlternating);
+        let upper = StringArray::new_scalar(format!("{}992", "x".repeat(16_384)));
+        hot.run("long-prefix-eq", 1, |a| cmp::eq(a, &upper));
+        hot.run("long-prefix-lt", 1, |a| cmp::lt(a, &upper));
+    }
 
     let mixed = Input::text(1024, 131_072, Shape::Nullable);
     mixed.eq_like("nullable", 1);

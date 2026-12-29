@@ -14,7 +14,7 @@ AI assistance was used for the implementation, tests, measurements and draft.
 
 The `arrow-select` suite passed 652 tests including doc tests. Focused Clippy passed. The [boundary cases](proposals/extra-tests.rs) are now covered in the patch. The tests exercise the last representable nonempty offset, a zero-size row following it and the first unrepresentable offset, plus two windows of a run-end encoded child whose full length would overflow a combined Int16 run end.
 
-The [expanded probe](proposals/controls.rs) passed on both debug builds. All seven workloads ran full validation and compared the logical slices. A separate physical check preserved the payload of a null view while reducing two eight-element children to ten elements total. Reversing the side labels failed as expected.
+The [expanded probe](proposals/controls.rs) passed on both debug builds. All seven workloads ran full validation and compared the logical slices. A separate physical check preserved the payload of a null view while reducing two eight-element children to ten elements total. An extra candidate check used two half-maximum null children followed by a two-element child. The sum exceeded `usize::MAX` and returned the expected memory error without allocating the payload. Reversing the side labels failed as expected.
 
 | Input | Original child elements | Patched child elements |
 |---|---:|---:|

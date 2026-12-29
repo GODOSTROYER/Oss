@@ -1,24 +1,44 @@
 //! Count process-wide requested heap bytes held at stream exhaustion and allocation
 //! calls since snapshot construction. Run one local Delta log per process.
 use std::alloc::{GlobalAlloc, Layout, System};
+use std::collections::{HashMap, HashSet};
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 
 use delta_kernel::Snapshot;
+use delta_kernel::arrow::array::{Array, MapArray, StringArray, StructArray};
 use delta_kernel::expressions::{Predicate, expr};
 use delta_kernel::incremental_scan::IncrementalScanSummary;
 use delta_kernel::log_replay::FileActionKey;
 use delta_kernel::object_store::local::LocalFileSystem;
 use test_utils::delta_kernel_default_engine::DefaultEngineBuilder;
+use test_utils::{get_column, into_record_batch};
 use url::Url;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = std::env::args().skip(1);
     let case = args.next().expect("supply a workload name");
-    let path = args.next().expect("supply a generated table");
-    let filtered = matches!(case.as_str(), "pruned" | "mixed_pruned");
+    let path = PathBuf::from(args.next().expect("supply a generated table"));
+    // Load the chronological replay and reserve the selection check before sampling.
+    let expected: HashMap<String, (String, u64)> = if case == "retag" {
+        serde_json::from_slice(&std::fs::read(path.join("expected.json"))?)?
+    } else {
+        HashMap::new()
+    };
+    let mut emitted = HashSet::with_capacity(expected.len());
+    let filtered = matches!(case.as_str(), "pruned" | "mixed_pruned" | "retag");
     let url = Url::from_directory_path(std::fs::canonicalize(path)?).unwrap();
-    let engine = DefaultEngineBuilder::new(Arc::new(LocalFileSystem::new())).build();
+    let width = args
+        .next()
+        .map(|arg| arg.parse::<std::num::NonZeroUsize>())
+        .transpose()?;
+    assert!(args.next().is_none(), "unexpected extra arguments");
+    let mut engine = DefaultEngineBuilder::new(Arc::new(LocalFileSystem::new()));
+    if let Some(limit) = width {
+        engine = engine.with_batch_size(limit);
+    }
+    let engine = engine.build();
 
     // GIVEN: The snapshot has only JSON commits. Version zero seeds any removed files.
     let snapshot = Snapshot::builder_for(url).build(&engine)?;
@@ -27,7 +47,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let calls_before = CALLS.load(Relaxed);
 
     // WHEN: Consume the live Add stream without holding any output batches.
-    let mut builder = snapshot.incremental_scan_builder(0 /* base_version */);
+    // Keep the same snapshot live on both sides of the allocation measurement.
+    let mut builder = snapshot
+        .clone()
+        .incremental_scan_builder(0 /* base_version */);
     if filtered {
         builder =
             builder.with_predicate(Arc::new(Predicate::from_expr(expr!(col("value") > 25i32))));
@@ -36,8 +59,42 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .build(&engine)?
         .expect("expected complete JSON range");
     let mut selected = 0;
+    let mut batches = 0usize;
+    let mut widest = 0usize;
     for batch in stream.by_ref() {
-        selected += batch?.selection_vector().iter().filter(|x| **x).count();
+        let batch = batch?;
+        batches += 1;
+        widest = widest.max(batch.data().len());
+        let mask = batch.selection_vector();
+        selected += mask.iter().filter(|x| **x).count() + (batch.data().len() - mask.len());
+        if case == "retag" {
+            // Borrow keys from the oracle. A stale Add has the right path but an older tag.
+            let (data, selection) = batch.into_parts();
+            let rows = into_record_batch(data);
+            let adds = get_column!(rows, "add", StructArray);
+            let paths = get_column!(adds, "path", StringArray);
+            let tags = get_column!(adds, "tags", MapArray);
+            let keys = get_column!(tags.entries(), "key", StringArray);
+            let epochs = get_column!(tags.entries(), "value", StringArray);
+            for i in 0..rows.num_rows() {
+                if !selection.get(i).copied().unwrap_or(true) {
+                    continue;
+                }
+                assert!(adds.is_valid(i) && paths.is_valid(i) && tags.is_valid(i));
+                let (path, (kind, version)) = expected.get_key_value(paths.value(i)).unwrap();
+                assert_eq!(kind, "add");
+                assert!(
+                    emitted.insert(path.as_str()),
+                    "duplicate selected Add {path}"
+                );
+                let offsets = tags.value_offsets();
+                assert_eq!(offsets[i + 1] - offsets[i], 1);
+                let pos = usize::try_from(offsets[i])?;
+                assert!(tags.entries().is_valid(pos) && keys.is_valid(pos) && epochs.is_valid(pos));
+                assert_eq!(keys.value(pos), "indexEpoch");
+                assert_eq!(epochs.value(pos).parse::<u64>()?, *version);
+            }
+        }
     }
     let live = LIVE.load(Relaxed).checked_sub(live_before).unwrap();
     let calls = CALLS.load(Relaxed) - calls_before;
@@ -47,7 +104,29 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     assert_eq!(summary.base_version, 0);
     assert_eq!(summary.target_version, version);
     assert_eq!(selected, summary.live_adds.len());
-    verify_keys(&case, &summary);
+    if case == "retag" {
+        let mut adds = 0;
+        let mut removes = 0;
+        for (path, (kind, _)) in &expected {
+            let key = FileActionKey::new(path.as_str(), None);
+            assert_eq!(summary.live_adds.contains(&key), kind == "add");
+            assert_eq!(summary.removes.contains(&key), kind == "remove");
+            adds += usize::from(kind == "add");
+            removes += usize::from(kind == "remove");
+        }
+        assert_eq!(emitted.len(), adds);
+        assert_eq!(summary.live_adds.len(), adds);
+        assert_eq!(summary.removes.len(), removes);
+    } else {
+        verify_keys(&case, &summary);
+    }
+    if let Some(limit) = width {
+        assert!(batches > 0 && widest > 0 && widest <= limit.get());
+        eprintln!(
+            "{case} width={limit} batches={batches} widest={widest} selected={selected} exact_tags={}",
+            emitted.len()
+        );
+    }
     println!("{case}_live_bytes {live}");
     println!("{case}_allocation_calls {calls}");
     Ok(())

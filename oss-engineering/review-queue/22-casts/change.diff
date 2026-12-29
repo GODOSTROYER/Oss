@@ -1,5 +1,5 @@
 diff --git a/arrow-cast/src/cast/binary.rs b/arrow-cast/src/cast/binary.rs
-index cb459eb..2137f27 100644
+index cb459eb..794cc1c 100644
 --- a/arrow-cast/src/cast/binary.rs
 +++ b/arrow-cast/src/cast/binary.rs
 @@ -6,7 +6,7 @@
@@ -38,8 +38,8 @@ index cb459eb..2137f27 100644
      Ok(Arc::new(builder.finish()))
  }
  
-+// Avoid retaining a large parent for a small slice. Externally owned
-+// buffers report zero capacity, so their retained size is unknown.
++// Avoid retaining a large parent for a small slice. Zero capacity is unknown.
++// An external owner can retain more memory than the buffer reports.
 +fn can_share_buffer(len: usize, capacity: usize) -> bool {
 +    len != 0 && capacity != 0 && capacity <= len.saturating_mul(2)
 +}

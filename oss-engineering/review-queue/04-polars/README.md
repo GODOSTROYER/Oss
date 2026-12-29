@@ -1,36 +1,48 @@
 # Polars · serialize LazyFrame bytes in bulk
 
-**Paused handoff · rank 4 · 28 December 2026**
+**Comparison only · release checks pending** · Rank 4 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip)
 
-[Queue status](../HANDOFF.md) · [Candidate patch](change.diff) · [Saved logs](checks.zip)
+**Base** · [b520bc63e5d199b9944e0d9465483e35805faed5](https://github.com/pola-rs/polars/tree/b520bc63e5d199b9944e0d9465483e35805faed5)
 
-Upstream base [b520bc63e5d199b9944e0d9465483e35805faed5](https://github.com/pola-rs/polars/tree/b520bc63e5d199b9944e0d9465483e35805faed5).
+## Draft for discussion
 
-## Evidence at the pause
+The saved experiment replaces integer-by-integer MessagePack encoding of embedded IPC data with binary chunks. It uses a default chunk size of 16 MiB, keeps a reader for the earlier integer sequences and checks the chunk layout. The intent is to avoid per-byte work and high-bit expansion. The input to the benchmark is a serialized `DslPlan::DataFrameScan`, so these timings do not isolate the chunk encoder.
 
-66 polars-plan tests passed with one ignored. All 43 polars-utils tests passed. Four cases passed at each override of 1, 19 and 256 bytes. [Compatibility checks](compat/README.md) passed, including the large payload and invalid override controls. The release comparison stopped while compiling the baseline.
+AI assistance was used for the implementation, tests, measurements and draft.
 
-## Remaining work
+## Verified locally
 
-Reproduce cross-version reads in both directions and finish the paired release run. Compare bytes on the wire and round-trip time for small, large and incompressible inputs. Keep compatibility evidence separate from timing claims.
+The `polars-plan` library passed 66 tests with one ignored. All 43 `polars-utils` tests passed. Four cases passed at each chunk override of 1, 19 and 256 bytes.
 
-## Resume
+The [wrapper comparison](compat/README.md) checked four frames at eleven limits, a payload crossing the default limit, malformed chunks, invalid overrides and cursor positioning across a logical 4 GiB boundary. Both extracted wrappers use the same IPC and serializer dependencies. This does not test a 4 GiB allocation or exchange between different Polars releases.
 
-Use the [checkout instructions](../README.md#replay) first. Use separate Cargo targets with no global target override.
+The separate [plan comparison](cross.py) and six paired release samples are pending. The former exchanges seven fixtures in both directions at the pinned DSL schema version. The latter times serialization and deserialization within each build, separately from file exchange, verification and cleanup. Each process times just one 20 MB sample after warmup.
+
+## Owner decision
+
+[PR 31832](https://github.com/pola-rs/polars/pull/31832) by sajalsuhane overlaps this work. Keep this as a comparison. Coordinate with the author and maintainers before considering a contribution. The project's guidance calls for human communication, personal review, and disclosure of the tools used and the extent of AI assistance.
+
+## Replay
+
+Use the [checkout instructions](../README.md#replay) and [wrapper replay](compat/README.md). The commands below use separate targets. The local release build shares a target, touches the changed sources before each build and copies out each binary. Select an available CPU if 3 is unavailable.
 
 ```bash
-export RUSTUP_TOOLCHAIN=nightly-2026-12-16 POLARS_MAX_THREADS=1
-unset POLARS_SERIALIZE_LAZYFRAME_MAX_BYTE_SLICE_LEN
-(cd "$AFTER" && cargo test --locked -p polars-plan --features serde,is_between --lib && cargo test --locked -p polars-utils --lib)
-export CARGO_PROFILE_RELEASE_OPT_LEVEL=2 CARGO_PROFILE_RELEASE_LTO=false CARGO_PROFILE_RELEASE_CODEGEN_UNITS=64
-for tree in "$BASE" "$AFTER"; do
-  mkdir -p "$tree/crates/polars-plan/examples"
-  cp "$CASE/probe.rs" "$tree/crates/polars-plan/examples/review_wire.rs"
-  (cd "$tree" && cargo build --locked --release -p polars-plan --features serde,is_between --example review_wire)
-done
-python3 "$CASE/../paired.py" "$OUT/measurements.json" "$BASE/target/release/examples/review_wire" "$AFTER/target/release/examples/review_wire"
+(
+  set -e
+  export RUSTUP_TOOLCHAIN=nightly-2026-12-16 POLARS_MAX_THREADS=1
+  unset POLARS_SERIALIZE_LAZYFRAME_MAX_BYTE_SLICE_LEN POLARS_SKIP_DSL_HASH_VERIFICATION
+  (cd "$AFTER" && cargo test --locked -p polars-plan --features serde,is_between --lib && cargo test --locked -p polars-utils --lib)
+  export CARGO_PROFILE_RELEASE_OPT_LEVEL=2 CARGO_PROFILE_RELEASE_LTO=false
+  export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=64 CARGO_PROFILE_RELEASE_DEBUG=0
+  for side in base after; do
+    tree="$OUT/$side"
+    mkdir -p "$tree/crates/polars-plan/examples"
+    cp "$CASE/probe.rs" "$tree/crates/polars-plan/examples/review_wire.rs"
+    (cd "$tree" && CARGO_TARGET_DIR="$OUT/$side-target" cargo build --locked --release -p polars-plan --features serde,is_between --example review_wire)
+  done
+  base="$OUT/base-target/release/examples/review_wire"
+  after="$OUT/after-target/release/examples/review_wire"
+  python3 -B "$CASE/cross.py" "$base" "$after"
+  python3 "$CASE/../paired.py" "$OUT/measurements.json" "$base" "$after" --cpu 3
+)
 ```
-
-## Draft status
-
-This is an AI-assisted working copy for owner review. No upstream submission was made.

@@ -59,8 +59,8 @@ db.initdb()'
     tail -n 2 "$out/$side.log"
     if [[ $side == base ]]; then
         [[ $status == 1 ]]
-        grep -q '11 failed' "$out/$side.log"
-        [[ $(grep -c "^E .*TypeError: .*unexpected keyword argument 'read_only'" "$out/$side.log") == 10 ]]
+        grep -q '12 failed' "$out/$side.log"
+        [[ $(grep -c "^E .*TypeError: .*unexpected keyword argument 'read_only'" "$out/$side.log") == 11 ]]
         grep -q 'Called 2 times' "$out/$side.log"
     else
         [[ $status == 0 ]]
@@ -68,4 +68,5 @@ db.initdb()'
 done
 for side in base after; do
     run_core python "$here/overlap.py" "$out/$side"
+    run_core python "$here/retained.py" "$out/$side"
 done

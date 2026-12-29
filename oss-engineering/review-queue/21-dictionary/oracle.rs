@@ -126,6 +126,29 @@ impl Counts {
     }
 }
 
+fn check_long_prefix() {
+    const ROWS: usize = 1024;
+    let d = ROWS * usize::BITS as usize;
+    let lower = format!("{}991", "x".repeat(16_384));
+    let upper = format!("{}992", "x".repeat(16_384));
+    let mut values = vec![""; d];
+    values[d - 2] = &lower;
+    values[d - 1] = &upper;
+    let keys = Int32Array::from_iter_values((0..ROWS).map(|i| (d - 2 + i % 2) as i32));
+    let dict = DictionaryArray::new(keys, Arc::new(StringArray::from(values)));
+    let low = StringArray::new_scalar(&lower);
+    let high = StringArray::new_scalar(&upper);
+    for (result, true_on_odd) in [
+        (cmp::eq(&dict, &high), true),
+        (cmp::eq(&high, &dict), true),
+        (cmp::lt(&dict, &high), false),
+        (cmp::lt(&low, &dict), true),
+    ] {
+        let expected = (0..ROWS).map(|i| Some((i % 2 == 1) == true_on_odd));
+        assert!(result.unwrap().iter().eq(expected));
+    }
+}
+
 fn main() {
     let long_true = format!("{}991", "A".repeat(254));
     let long_false = format!("{}992", "A".repeat(254));
@@ -223,4 +246,6 @@ fn main() {
         "ok arrays={} calls={} row_assertions={}",
         counts.arrays, counts.calls, counts.rows
     );
+    check_long_prefix();
+    println!("4 additional comparisons sharing a 16 KiB prefix, 4096 row checks");
 }

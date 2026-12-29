@@ -73,8 +73,51 @@ index 753b8cb..7c12bc5 100644
          raise HTTPException(status.HTTP_404_NOT_FOUND, f"Task with id {task_id} was not found")
 -    return cast("TaskResponse", task)
 +    return TaskResponse.model_validate(task)
+diff --git a/airflow-core/src/airflow/config_templates/config.yml b/airflow-core/src/airflow/config_templates/config.yml
+index 4175743..266b5f9 100644
+--- a/airflow-core/src/airflow/config_templates/config.yml
++++ b/airflow-core/src/airflow/config_templates/config.yml
+@@ -1775,10 +1775,10 @@ api:
+         disables eviction, so the API server retains every deserialized Dag it loads until restart, matching
+         the behavior before 3.2.2.
+ 
+-        The cache is keyed by Dag version ID, so lookups by Dag ID
+-        (e.g., viewing a Dag's details) always query the database for the latest
+-        version, but the deserialized result is cached for subsequent
+-        version-specific lookups.
++        Version-specific lookups use the Dag version ID. A task or task list request for
++        the latest version uses a separate read-only entry keyed by Dag ID and operator
++        link settings. It checks the latest version, hash and update time on every lookup.
++        The two entries share this limit and can occupy two slots for the same Dag.
+       version_added: 3.2.2
+       type: integer
+       example: ~
+@@ -1790,16 +1790,14 @@ api:
+         database on next access. Set to 0 to disable TTL, leaving eviction to the
+         ``dag_cache_size`` LRU policy.
+ 
+-        An entry's TTL is refreshed only when the entry is checked against the database after
+-        ``[core] min_serialized_dag_update_interval``, not on every request. If the TTL is shorter
+-        than that interval, even frequently requested entries can expire and reload between
+-        checks. ``dag_cache_size`` remains the only hard ceiling on memory.
++        Version-specific entries refresh their TTL after a successful database check at
++        the end of ``[core] min_serialized_dag_update_interval``. If the TTL is shorter
++        than that interval, even frequently requested entries can expire between checks.
++        A metadata check for a read-only task or task list lookup leaves its TTL unchanged.
+ 
+-        Note: this does not govern staleness. A Dag update that creates a new version is picked
+-        up immediately, because the new version is a different cache key. A version rewritten in
+-        place is re-checked against its current ``dag_hash`` once
+-        ``[core] min_serialized_dag_update_interval`` has elapsed since the entry was last
+-        validated, so that option bounds how long a rewritten version can be served stale.
++        A new Dag version has a different version ID. A version rewritten in place can be
++        served from the version-specific cache until its next hash check. Latest task reads
++        check for a rewrite on every request, including file moves that preserve the hash.
+       version_added: 3.2.2
+       type: integer
+       example: ~
 diff --git a/airflow-core/src/airflow/models/dagbag.py b/airflow-core/src/airflow/models/dagbag.py
-index 7fb5c5b..74bdcf4 100644
+index 7fb5c5b..8c18751 100644
 --- a/airflow-core/src/airflow/models/dagbag.py
 +++ b/airflow-core/src/airflow/models/dagbag.py
 @@ -37,6 +37,7 @@ from airflow.models.dag_version import DagVersion
@@ -145,7 +188,19 @@ index 7fb5c5b..74bdcf4 100644
          self._on_cache_size(rate=0.1)
          return dag
  
-@@ -237,13 +265,45 @@ class DBDagBag:
+@@ -136,7 +164,10 @@ class DBDagBag:
+             with self._lock:
+                 self._dags.pop(version_id, None)
+ 
+-        dag_version = session.get(DagVersion, version_id, options=[joinedload(DagVersion.serialized_dag)])
++        # A retained ORM row may still decode an older payload after its columns refresh.
++        dag_version = session.get(
++            DagVersion, version_id, options=[joinedload(DagVersion.serialized_dag)], identity_token=object()
++        )
+         if not dag_version:
+             return None
+         if not (serdag := dag_version.serialized_dag):
+@@ -237,13 +268,43 @@ class DBDagBag:
              if dag := sdm.dag:
                  yield dag
  
@@ -162,14 +217,11 @@ index 7fb5c5b..74bdcf4 100644
          from airflow.models.serialized_dag import SerializedDagModel
  
 -        if not (serdag := SerializedDagModel.get(dag_id, session=session)):
-+        if not read_only:
-+            if not (serdag := SerializedDagModel.get(dag_id, session=session)):
-+                return None
-+            return self._read_dag(serdag)
-+
 +        stmt = SerializedDagModel.latest_item_select_object(dag_id)
-+        with self._lock:
-+            cached = self._dags.get((dag_id, self.load_op_links))
++        cached = None
++        if read_only:
++            with self._lock:
++                cached = self._dags.get((dag_id, self.load_op_links))
 +        if cached is not None:
 +            # Always check the latest row, even within the version cache's revalidation
 +            # window. A bundle move can rewrite fileloc in place without changing dag_hash.
@@ -190,8 +242,9 @@ index 7fb5c5b..74bdcf4 100644
 +        if not (serdag := session.scalar(stmt.execution_options(identity_token=object()))):
              return None
 -        return self._read_dag(serdag)
-+        self._on_cache_miss()
-+        return self._read_dag(serdag, read_only=True)
++        if read_only:
++            self._on_cache_miss()
++        return self._read_dag(serdag, read_only=read_only)
  
  
  class CachedDBDagBag(DBDagBag):
@@ -244,7 +297,7 @@ index 3ba371c..2e49c6f 100644
          expected = {
              "class_ref": {
 diff --git a/airflow-core/tests/unit/models/test_dagbag.py b/airflow-core/tests/unit/models/test_dagbag.py
-index e0e7aa6..9da4b49 100644
+index e0e7aa6..27335ac 100644
 --- a/airflow-core/tests/unit/models/test_dagbag.py
 +++ b/airflow-core/tests/unit/models/test_dagbag.py
 @@ -20,7 +20,9 @@ import math
@@ -265,7 +318,7 @@ index e0e7aa6..9da4b49 100644
  
  pytestmark = pytest.mark.db_test
  
-@@ -206,6 +209,161 @@ class TestDBDagBag:
+@@ -206,6 +209,171 @@ class TestDBDagBag:
  
          assert result is None
  
@@ -401,7 +454,8 @@ index e0e7aa6..9da4b49 100644
 +            check_latest()
 +        assert bag.get_dag(version_id, session=self.session).task_ids == ["new"]
 +
-+    def test_read_only_latest_ignores_stale_decoded_data(self, session):
++    @pytest.mark.parametrize("fill", ["version", "writable"])
++    def test_read_only_latest_ignores_stale_decoded_data(self, session, fill):
 +        with DAG("retained", schedule=None) as dag:
 +            EmptyOperator(task_id="a")
 +        sync_dag_to_db(dag, session=session)
@@ -420,10 +474,28 @@ index e0e7aa6..9da4b49 100644
 +        latest = bag.get_latest_version_of_dag(dag.dag_id, session=session, read_only=True)
 +        assert latest.task_ids == ["b"]
 +        assert bag.get_latest_version_of_dag(dag.dag_id, session=session, read_only=True) is latest
-+        # An explicit version request with a fresh identity map must see the rewrite too.
++        # A fill from the retained session must not pair old decoded data with the new hash.
++        # That combination survives a forced hash check even with a fresh identity map.
++        if fill == "version":
++            result = bag.get_dag(first.dag_version_id, session=session)
++        else:
++            result = bag.get_latest_version_of_dag(dag.dag_id, session=session)
 +        session.expunge_all()
++        assert bag.get_latest_version_of_dag(dag.dag_id, session=session, read_only=True).task_ids == ["b"]
 +        assert bag.get_dag(first.dag_version_id, session=session).task_ids == ["b"]
++        bag._revalidation_interval = 0
++        assert bag.get_dag(first.dag_version_id, session=session).task_ids == ["b"]
++        assert result.task_ids == ["b"]
 +
      @pytest.mark.parametrize(
          ("bundle_version", "created_dag_version_id", "expected_version_id"),
          [
+@@ -475,7 +643,7 @@ class TestDBDagBagCache:
+             serdag.dag_version_id = version_id
+             return MagicMock(serialized_dag=serdag)
+ 
+-        def get_dag_version(model, version_id, options=None):
++        def get_dag_version(model, version_id, options=None, identity_token=None):
+             return make_dag_version(version_id)
+ 
+         mock_session.get.side_effect = get_dag_version

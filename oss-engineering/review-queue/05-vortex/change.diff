@@ -1,17 +1,23 @@
 diff --git a/encodings/alp/src/alp/compute/take.rs b/encodings/alp/src/alp/compute/take.rs
-index d713ccd..bc7f1d0 100644
+index d713ccd..448cc72 100644
 --- a/encodings/alp/src/alp/compute/take.rs
 +++ b/encodings/alp/src/alp/compute/take.rs
-@@ -13,6 +13,8 @@ use crate::ALPArrayExt;
+@@ -13,6 +13,14 @@ use crate::ALPArrayExt;
  use crate::ALPArraySlotsExt;
  
  impl TakeExecute for ALP {
-+    const DECODE_BEFORE_EXPANDING_TAKE: bool = true;
++    fn can_decode_before_expanding_take(array: ArrayView<'_, Self>) -> bool {
++        array
++            .array()
++            .depth_first_traversal()
++            .skip(1)
++            .all(|child| child.is_canonical())
++    }
 +
      fn take(
          array: ArrayView<'_, Self>,
          indices: &ArrayRef,
-@@ -38,10 +40,16 @@ mod test {
+@@ -38,10 +46,13 @@ mod test {
      use vortex_array::IntoArray;
      use vortex_array::VortexSessionExecute;
      use vortex_array::arrays::PrimitiveArray;
@@ -22,13 +28,10 @@ index d713ccd..bc7f1d0 100644
      use vortex_session::VortexSession;
  
 +    use crate::ALPArrayExt;
-+    use crate::ALPRDArrayExt;
-+    use crate::RDEncoder;
-+    use crate::RDEncoderExt;
      use crate::alp_encode;
  
      static SESSION: LazyLock<VortexSession> = LazyLock::new(|| {
-@@ -62,6 +70,30 @@ mod test {
+@@ -62,6 +73,22 @@ mod test {
          test_take_conformance(&alp.into_array(), &mut ctx);
      }
  
@@ -37,29 +40,21 @@ index d713ccd..bc7f1d0 100644
 +        let mut ctx = SESSION.create_execution_ctx();
 +        let values = PrimitiveArray::from_option_iter([Some(1.25f64), None, Some(3e100)]);
 +        let alp = alp_encode(values.as_view(), None, &mut ctx)?;
-+        let rd = RDEncoder::new(&[1.25f64]).encode(values.as_view());
 +        assert!(alp.patches().is_some());
-+        assert!(rd.left_parts_patches().is_some());
 +
 +        let codes = PrimitiveArray::from_option_iter([Some(2u8), None, Some(0), Some(1), Some(2)]);
 +        let expected =
 +            PrimitiveArray::from_option_iter([Some(3e100f64), None, Some(1.25), None, Some(3e100)]);
-+        for encoded in [alp.into_array(), rd.into_array()] {
-+            let taken = encoded.take(codes.clone().into_array())?;
-+            assert!(
-+                ctx.try_execute_parent(&taken)?.is_none(),
-+                "{}",
-+                encoded.encoding_id()
-+            );
-+            assert_arrays_eq!(taken, expected, &mut ctx);
-+        }
++        let taken = alp.take(codes.into_array())?;
++        assert!(ctx.try_execute_parent(&taken)?.is_none());
++        assert_arrays_eq!(taken, expected, &mut ctx);
 +        Ok(())
 +    }
 +
      /// A take of rows of a chunked fixed-size list of ALP elements with patches gives the
      /// rows of the decoded array, for long runs that read little of each chunk and for short
      /// runs.
-@@ -71,12 +103,9 @@ mod test {
+@@ -71,12 +98,9 @@ mod test {
      fn test_take_chunked_fsl_of_alp_with_patches(#[case] list_size: u32, #[case] rows: &[u32]) {
          use vortex_array::arrays::ChunkedArray;
          use vortex_array::arrays::FixedSizeListArray;
@@ -72,33 +67,33 @@ index d713ccd..bc7f1d0 100644
          let mut ctx = SESSION.create_execution_ctx();
          let chunk_rows = 16_384 / list_size;
          let chunk_len = chunk_rows * list_size;
-diff --git a/encodings/alp/src/alp_rd/compute/take.rs b/encodings/alp/src/alp_rd/compute/take.rs
-index 4a3e490..d50f4bd 100644
---- a/encodings/alp/src/alp_rd/compute/take.rs
-+++ b/encodings/alp/src/alp_rd/compute/take.rs
-@@ -15,6 +15,8 @@ use crate::ALPRDArrayExt;
- use crate::ALPRDArraySlotsExt;
- 
- impl TakeExecute for ALPRD {
-+    const DECODE_BEFORE_EXPANDING_TAKE: bool = true;
-+
-     fn take(
-         array: ArrayView<'_, Self>,
-         indices: &ArrayRef,
 diff --git a/encodings/fastlanes/src/for_/compute/mod.rs b/encodings/fastlanes/src/for_/compute/mod.rs
-index 45276bd..f5bbe02 100644
+index 45276bd..83f6736 100644
 --- a/encodings/fastlanes/src/for_/compute/mod.rs
 +++ b/encodings/fastlanes/src/for_/compute/mod.rs
-@@ -22,6 +22,8 @@ use crate::for_::array::FoRArrayExt;
+@@ -16,12 +16,21 @@ use vortex_array::arrays::filter::FilterReduce;
+ use vortex_error::VortexResult;
+ use vortex_mask::Mask;
+ 
++use crate::BitPacked;
+ use crate::FoR;
+ use crate::FoRReferences;
+ use crate::for_::array::FoRArrayExt;
  use crate::for_::array::FoRArraySlotsExt;
  
  impl TakeExecute for FoR {
-+    const DECODE_BEFORE_EXPANDING_TAKE: bool = true;
++    fn can_decode_before_expanding_take(array: ArrayView<'_, Self>) -> bool {
++        array
++            .array()
++            .depth_first_traversal()
++            .skip(1)
++            .all(|child| child.is_canonical() || child.is::<BitPacked>())
++    }
 +
      fn take(
          array: ArrayView<'_, Self>,
          indices: &ArrayRef,
-@@ -56,12 +58,17 @@ mod test {
+@@ -56,12 +65,17 @@ mod test {
      use vortex_array::ArrayRef;
      use vortex_array::IntoArray;
      use vortex_array::VortexSessionExecute;
@@ -116,7 +111,7 @@ index 45276bd..f5bbe02 100644
      use vortex_session::VortexSession;
  
      use crate::FoR;
-@@ -110,6 +117,33 @@ mod test {
+@@ -110,6 +124,33 @@ mod test {
      fn test_take_for_conformance(#[case] for_array: FoRArray) {
          test_take_conformance(&for_array.into_array(), &mut SESSION.create_execution_ctx());
      }
@@ -151,19 +146,25 @@ index 45276bd..f5bbe02 100644
  
  #[cfg(test)]
 diff --git a/encodings/zigzag/src/compute/mod.rs b/encodings/zigzag/src/compute/mod.rs
-index b047a32..9bdee6b 100644
+index b047a32..629139e 100644
 --- a/encodings/zigzag/src/compute/mod.rs
 +++ b/encodings/zigzag/src/compute/mod.rs
-@@ -26,6 +26,8 @@ impl FilterReduce for ZigZag {
+@@ -26,6 +26,14 @@ impl FilterReduce for ZigZag {
  }
  
  impl TakeExecute for ZigZag {
-+    const DECODE_BEFORE_EXPANDING_TAKE: bool = true;
++    fn can_decode_before_expanding_take(array: ArrayView<'_, Self>) -> bool {
++        array
++            .array()
++            .depth_first_traversal()
++            .skip(1)
++            .all(|child| child.is_canonical())
++    }
 +
      fn take(
          array: ArrayView<'_, Self>,
          indices: &ArrayRef,
-@@ -73,18 +75,23 @@ mod tests {
+@@ -73,18 +81,23 @@ mod tests {
      use vortex_array::VortexSessionExecute;
      use vortex_array::arrays::PrimitiveArray;
      use vortex_array::assert_arrays_eq;
@@ -187,7 +188,7 @@ index b047a32..9bdee6b 100644
      use crate::ZigZagArray;
      use crate::zigzag_encode;
  
-@@ -124,6 +131,58 @@ mod tests {
+@@ -124,6 +137,74 @@ mod tests {
          Ok(())
      }
  
@@ -230,6 +231,22 @@ index b047a32..9bdee6b 100644
 +    }
 +
 +    #[test]
++    fn expanding_take_skips_unreferenced_dictionary_codes() -> VortexResult<()> {
++        let mut ctx = SESSION.create_execution_ctx();
++        let encoded = buffer![2u8]
++            .into_array()
++            .take(buffer![0u8, 9].into_array())?;
++        let values = ZigZag::try_new(encoded)?;
++
++        let selected = values.take(buffer![0u8, 0, 0].into_array())?;
++        assert_arrays_eq!(selected, PrimitiveArray::from_iter([1i8, 1, 1]), &mut ctx);
++
++        let invalid = values.take(buffer![0u8, 1, 0].into_array())?;
++        assert!(invalid.execute::<PrimitiveArray>(&mut ctx).is_err());
++        Ok(())
++    }
++
++    #[test]
 +    fn expanding_take_skips_unreferenced_cast_overflow() -> VortexResult<()> {
 +        let mut ctx = SESSION.create_execution_ctx();
 +        let encoded = buffer![2u32, 256].into_array().cast(PType::U8.into())?;
@@ -247,33 +264,33 @@ index b047a32..9bdee6b 100644
      fn filter_zigzag() -> VortexResult<()> {
          let zigzag = zigzag_encode(
 diff --git a/vortex-array/src/arrays/dict/take.rs b/vortex-array/src/arrays/dict/take.rs
-index 10bbfc5..202f32b 100644
+index 10bbfc5..af5e47f 100644
 --- a/vortex-array/src/arrays/dict/take.rs
 +++ b/vortex-array/src/arrays/dict/take.rs
-@@ -45,6 +45,13 @@ pub trait TakeReduce: VTable {
+@@ -45,6 +45,14 @@ pub trait TakeReduce: VTable {
  }
  
  pub trait TakeExecute: VTable {
-+    /// Whether [`TakeExecuteAdaptor`] should prefer decoding the values before a take with
-+    /// more indices than values.
++    /// Whether an expanding take can decode all the values once, then gather them.
 +    ///
-+    /// Opt in when [`take`](Self::take) preserves a per-element encoding and would repeat
-+    /// its decoding work for every occurrence of the same code.
-+    const DECODE_BEFORE_EXPANDING_TAKE: bool = false;
++    /// Opt in only if the take would repeat per-value work and decoding unreferenced
++    /// rows cannot raise errors. Check deferred children, including validity.
++    fn can_decode_before_expanding_take(_array: ArrayView<'_, Self>) -> bool {
++        false
++    }
 +
      /// Take elements from an array at the given indices, potentially reading buffers.
      ///
      /// Unlike [`TakeReduce`], this trait is for take implementations that may need to read
-@@ -203,6 +210,15 @@ where
+@@ -203,6 +211,14 @@ where
          if has_fallible_scalar_fn(array.array()) {
              return Ok(None);
          }
 +        // Let Dict decode each value once and evaluate the codes itself. Keep pushing the
 +        // take through fallible children so that unreferenced values cannot fail.
-+        if V::DECODE_BEFORE_EXPANDING_TAKE
-+            && parent.len() > array.len()
++        if parent.len() > array.len()
 +            && !array.is_empty()
-+            && !contains_fallible_scalar_fn(array.array())
++            && V::can_decode_before_expanding_take(array)
 +        {
 +            return Ok(None);
 +        }

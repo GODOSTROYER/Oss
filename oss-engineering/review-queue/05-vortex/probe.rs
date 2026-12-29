@@ -8,9 +8,11 @@
 //! Input generation, encoding and comparison against the uncompressed inputs are untimed.
 //!
 //! The default codes are packed u16, uniform with replacement, with every 200th row null.
-//! Cases ending in _valid have a nullable dtype with no nulls, _dense uses uncompressed
-//! non-nullable codes, and _both_nulls also has a null in the values table. FoR uses a
+//! small_ cases have a 64-value dictionary. Cases ending in _valid have a nullable dtype
+//! with no nulls. Cases ending in _dense use uncompressed non-nullable codes.
+//! Cases ending in _both_nulls also have a null in the values table. FoR uses a
 //! global i64 reference and packed deltas. Patched ALP has one outlier per 50 values.
+//! The _nn cases use non-nullable packed codes, making block lookup eligible on Primitive values.
 
 use std::hint::black_box;
 use std::time::Instant;
@@ -132,22 +134,26 @@ fn measure<T: NativePType>(
     }
 
     const BATCHES: usize = 10;
-    const REPEATS: usize = 12;
+    let (prefix, repeats) = if source.len() == 64 {
+        ("small_", 240)
+    } else {
+        ("", 12)
+    };
     let mut samples = [[0.0; BATCHES]; 2];
     for batch in 0..BATCHES {
         for staged in [batch % 2 == 1, batch % 2 == 0] {
             let start = Instant::now();
-            for _ in 0..REPEATS {
+            for _ in 0..repeats {
                 drop(black_box(run(staged)?));
             }
-            let micros = start.elapsed().as_secs_f64() * 1e6 / REPEATS as f64;
+            let micros = start.elapsed().as_secs_f64() * 1e6 / repeats as f64;
             samples[usize::from(staged)][batch] = micros;
         }
     }
     for (suffix, mut times) in ["", "_staged"].into_iter().zip(samples) {
         times.sort_unstable_by(f64::total_cmp);
         let median = (times[BATCHES / 2 - 1] + times[BATCHES / 2]) / 2.0;
-        println!("{name}{suffix} {median:.6}");
+        println!("{prefix}{name}{suffix} {median:.6}");
     }
     Ok(())
 }
@@ -169,6 +175,9 @@ fn main() -> VortexResult<()> {
         ("plus1", 32_769, 32_768),
         ("equal", 32_768, 32_768),
         ("half", 16_384, 32_768),
+        ("16x", 1_024, 64),
+        ("plus1", 65, 64),
+        ("equal", 64, 64),
     ] {
         let width = size.ilog2() as u8;
         let keys: Buffer<u16> = random_words(0x9e37_79b9_7f4a_7c15)
@@ -186,7 +195,17 @@ fn main() -> VortexResult<()> {
         let frame = FoR::try_new(deltas.clone(), Scalar::from(base))?.into_array();
         measure::<i64>(&session, &format!("for_{shape}"), &packed, &values, &frame)?;
 
+        let nn = codes(&keys, Validity::NonNullable, width, &mut ctx)?;
+        measure::<i64>(&session, &format!("for_{shape}_nn"), &nn, &values, &frame)?;
+
         if shape == "16x" {
+            measure::<i64>(
+                &session,
+                "primitive_control_nn",
+                &nn,
+                &values,
+                &values.clone().into_array(),
+            )?;
             let valid = codes(&keys, Validity::AllValid, width, &mut ctx)?;
             let dense = codes(&keys, Validity::NonNullable, 0, &mut ctx)?;
             measure::<i64>(&session, "for_16x_valid", &valid, &values, &frame)?;
@@ -222,17 +241,21 @@ fn main() -> VortexResult<()> {
             &zigzag,
         )?;
 
+        measure::<i64>(
+            &session,
+            &format!("zigzag_{shape}_nn"),
+            &nn,
+            &signed,
+            &zigzag,
+        )?;
+
         let price = |i| permute(i) as f64 / 100.0;
         let prices = PrimitiveArray::from_iter((0..size).map(price));
         let alp = alp_encode(prices.as_view(), None, &mut ctx)?;
         assert!(alp.patches().is_none());
-        measure::<f64>(
-            &session,
-            &format!("alp_{shape}"),
-            &packed,
-            &prices,
-            &alp.into_array(),
-        )?;
+        let alp = alp.into_array();
+        measure::<f64>(&session, &format!("alp_{shape}_nn"), &nn, &prices, &alp)?;
+        measure::<f64>(&session, &format!("alp_{shape}"), &packed, &prices, &alp)?;
 
         let outliers = PrimitiveArray::from_iter((0..size).map(|i| {
             if i % 50 == 7 {

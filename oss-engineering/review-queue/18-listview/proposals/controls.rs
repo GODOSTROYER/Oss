@@ -123,9 +123,35 @@ fn check_nonempty_null(field: Arc<Field>) {
     }
 }
 
+// NullArray stores just a length. The third input makes the cumulative
+// length overflow usize before its nonempty offset can be converted.
+fn check_child_overflow() {
+    use arrow_array::{LargeListViewArray, NullArray};
+    use arrow_schema::ArrowError;
+
+    let make = |len: usize| {
+        LargeListViewArray::new(
+            Arc::new(Field::new_list_field(DataType::Null, true)),
+            vec![0_i64].into(),
+            vec![len as i64].into(),
+            Arc::new(NullArray::new(len)),
+            None,
+        )
+    };
+    let big = make(usize::MAX / 2);
+    let err = concat(&[&big, &big, &make(2)]).unwrap_err();
+    assert!(matches!(
+        err,
+        ArrowError::MemoryError(msg) if msg == "concatenated ListView child length overflow"
+    ));
+}
+
 fn main() {
     let field = Arc::new(Field::new_list_field(DataType::Int32, true));
     check_nonempty_null(field.clone());
+    if std::env::args().nth(1).as_deref() == Some("after") {
+        check_child_overflow();
+    }
     let parent = ListViewArray::new(
         field.clone(),
         (0..N as i32).map(|x| 4 * x).collect(),

@@ -1,6 +1,6 @@
 # Ballista · measure pipelined shuffle fan-out under backpressure
 
-**Native benchmark and regression checks pending** · Rank 15 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip)
+**Benchmark checked · native regression tests pending** · Rank 15 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip)
 
 **Base** · [1cbfa362ad19687112d5c57f682ffda30b5c555f](https://github.com/apache/datafusion-ballista/tree/1cbfa362ad19687112d5c57f682ffda30b5c555f)
 
@@ -20,7 +20,24 @@ AI assistance was used for the implementation, tests, measurements and draft.
 
 With PyArrow 27.0.0, the [generator](fixtures.py) wrote four Parquet files with 16 row groups each. We checked all 64 groups and 524,288 rows. For DataFusion 56 on x86-64 with this fixture, the expected counts on output zero of 16 are 32,767 for consecutive IDs, 278,527 for the half-hot column and 524,288 for the constant column. Some ordinary keys also reach output zero in the half-hot case.
 
-Ten [checker tests](test_check.py) passed, including misrouting with an unchanged total, empty peers and a partial tail. The [nine-case matrix](replay.sh) includes a 131,079-row input that should deliver sixteen full batches of 8,192 and a seven-row tail on output zero. The Rust build and measured runs are pending. The archived interrupted compilation is historical.
+Ten [checker tests](test_check.py) passed, including misrouting with an unchanged total, empty peers and a partial tail. The native debug build ran all [nine cases](replay.sh). The [validated counters](checked.json) include 128 sets of output counts, batch counts and final batch lengths across eight pipelined runs. The limited case delivered sixteen full batches of 8,192 and a seven-row tail on output zero. Its 15 peers stayed empty. The half-hot input delivered 278,527 rows to output zero under all three queue and delay settings. Four active inputs indicate nonempty streams. The counts do not establish parallel execution.
+
+All seven invalid configurations returned the expected errors. Both writers read a single file and preserved markers at the output root and inside `task_0`. Changing one byte in a page of the varying skew key made each writer report a missing page type. An earlier attempt to corrupt the constant column could still succeed, so it was unsuitable for this check. See `15-controls.log`. The two native regression tests are pending. The interrupted compilation excerpt is historical.
+
+To recheck the recorded results, extract `checks.zip`, set `EXTRACTED` to the extracted directory, change into that directory and run
+`python3 -B "$CASE/check.py" --matrix all --require-partition-stats 15-matrix-*.log`.
+The [independent partition check](verify_partitions.py) read all fixture rows
+and recomputed their destinations under DataFusion 56 and foldhash 0.2.0 on
+x86-64. It matched all 128 output triples and the sort totals. To rerun it
+with the archived logs, generate a fresh fixture in an empty directory and
+pass that directory and the extracted checks to the script.
+
+```bash
+python3 "$CASE/fixtures.py" "$OUT/recheck-keys"
+python3 "$CASE/verify_partitions.py" "$OUT/recheck-keys" "$EXTRACTED"
+```
+
+The recorded single iterations are for accounting checks. They do not support performance comparisons.
 
 ## Owner decision
 
@@ -46,4 +63,4 @@ Follow the [checkout instructions](../README.md#replay). Use Rust 1.101.0, proto
 )
 ```
 
-Check the selected test names in Cargo's output. The [error controls](errors.sh) check seven invalid configurations and the default output on two successful single-file runs. They repeat both writers on a copy with a damaged page, checking for a read failure and preservation of a marker in the output directory. The [matrix checker](check.py) requires the reported partition counts and writes the validated result to `checked.json`.
+Check the selected test names in Cargo's output. The [error controls](errors.sh) check seven invalid configurations and the default output on two successful single-file runs. They repeat both writers on a copy with a damaged page, checking for a read failure and preservation of both markers. The [matrix checker](check.py) requires the reported partition counts and writes the validated result to `checked.json`.

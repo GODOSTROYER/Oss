@@ -1,6 +1,6 @@
 # Spark · reduce repeated scalar expansion in Catalyst
 
-**Expanded comparison in progress** · Rank 10 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip)
+**Ready for owner review** · Rank 10 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip)
 
 **Base** · [957429001bb47df5b160c3791abd44db3d840f07](https://github.com/apache/spark/tree/957429001bb47df5b160c3791abd44db3d840f07)
 
@@ -16,13 +16,13 @@ AI assistance was used for the implementation, tests, measurements and draft.
 
 Both optimizer overlays and the shared checks compiled. The candidate completed **388 tests in 13 suites** with no failures and one ignored test. All eight SPARK-62350 tests ran. On the original, 385 passed and three growth tests failed. Both runs ignored one test. The baseline also emitted a possible timer-thread leak warning in `NullExpressionsSuite`. It completed all suites.
 
-An earlier implementation could turn a null result into an ANSI exception. On the rebuilt overlays, all 84 operand and consumer combinations and 40 expression outcomes matched, including the expected errors. All 12 shape counts were smaller. At depth 10 for a producer starting at 100, the project count fell from 5,117 to 82 and the branch count from 5,123 to 88. The aggregate control remained at 6,141. All 48 scalar outcomes matched. Every one of the 20 peak counts was lower. The scalar checker rejected 422 altered logs. All 13 SQL results or errors matched. The extended growth diagnostics are still under test. The diagnostic counts measure expression tree occurrences at a given depth. They do not measure distinct objects, heap size or execution time.
+An earlier implementation could turn a null result into an ANSI exception. On the rebuilt overlays, all 84 operand and consumer combinations and 40 expression outcomes matched, including the expected errors. All 12 shape counts were smaller. At depth 10 for a producer starting at 100, the project count fell from 5,117 to 82 and the branch count from 5,123 to 88. The aggregate control remained at 6,141. All 48 scalar outcomes matched. Every one of the 20 peak counts was lower. The scalar checker rejected 422 altered logs. All 13 SQL results or errors matched. Across 14 series, 29 of 64 growth measurements were lower, 35 unchanged and none higher. At depth 8, stacked constant CASE expressions peaked at 283,987 nodes on the original and 122 on the candidate. The growth checker rejected 670 altered logs. The diagnostic counts measure expression tree occurrences at a given depth. They do not measure distinct objects, heap size or execution time.
 
 The [project-collapse check](CollapseDiagnostics.scala) uses three seeds for repeated `x + x` projections. At depth 10, the integer case dropped from 1,023 additions to one. The typed null and the cast from Int to Double both retained 1,023 additions on each side. Null propagation removed the former and constant folding removed the latter. Both implementations preserved values and types across all three rules at depths 4, 8 and 10. Expressions outside the early folding rules and general `With` substitutions can still grow exponentially.
 
 ## Owner decision
 
-Complete the paired checks and inspect the remaining growth in aggregate, command and failing-expression cases. DELETE checks use logical plans. Coordinate scope with the [related lambda work](https://github.com/apache/spark/pull/60869). This is a Scala overlay on Spark SQL 5.0.0-SNAPSHOT. A native Spark checkout build is still desirable.
+Review the reduced growth in supported expressions alongside the remaining cases. The failing CASE definition still reached 47,102 nodes at depth 12. A DELETE condition on a column still reached 20,479, while its literal control fell from 20,479 to 11. The DELETE checks use logical plans. Coordinate scope with the [related lambda work](https://github.com/apache/spark/pull/60869). This is a Scala overlay on Spark SQL 5.0.0-SNAPSHOT. A native Spark checkout build is still desirable.
 
 ## Replay
 
@@ -34,5 +34,9 @@ bash "$CASE/replay.sh" "$BASE" "$AFTER" "$OUT/replay"
 python3 -B "$CASE/check_runtime.py" "$OUT/replay/build/classpath"
 bash "$CASE/run-collapse.sh" "$OUT/replay/build" "$OUT/collapse"
 ```
+
+For an offline check of the growth report, extract `checks.zip` and run
+`python3 -B "$CASE/compare_growth.py" "$EXTRACTED" --pattern '10-v5-{mode}-{side}.log'`.
+Set `EXTRACTED` to the directory holding the logs.
 
 The [replay](replay.sh) expects three specific growth tests to fail on the original. All eight modes must return their expected statuses. The separate comparators validate the results and report remaining growth. The two negative-control scripts in the replay deliberately alter recorded logs to check that malformed data is rejected.

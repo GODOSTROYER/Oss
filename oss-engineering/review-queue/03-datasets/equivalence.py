@@ -2,9 +2,10 @@
 
 Run with a backend name (numpy, jax, jax64, tf) and the clean checkout path.
 The default and x64 JAX modes must run in separate processes.
+Use --outputs-only to compare behavior without requiring our call counts.
 """
 
-import sys
+import argparse
 import warnings
 from importlib import import_module
 from importlib.util import module_from_spec, spec_from_file_location
@@ -13,8 +14,16 @@ from pathlib import Path
 import numpy as np
 
 
-backend = sys.argv[1]
-assert backend in ("numpy", "jax", "jax64", "tf")
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("backend", choices=("numpy", "jax", "jax64", "tf"))
+parser.add_argument("baseline", type=Path, help="clean Datasets checkout")
+parser.add_argument(
+    "--outputs-only",
+    action="store_true",
+    help="skip only the local proposal's _tensorize call-count checks",
+)
+args = parser.parse_args()
+backend = args.backend
 if backend.startswith("jax"):
     import jax
 
@@ -53,7 +62,7 @@ name = f"datasets.formatting.{tag}_formatter"
 module = import_module(name)
 spec = spec_from_file_location(
     name + "_base",
-    Path(sys.argv[2]) / "src" / "datasets" / "formatting" / f"{tag}_formatter.py",
+    args.baseline / "src" / "datasets" / "formatting" / f"{tag}_formatter.py",
 )
 if Path(spec.origin).samefile(module.__file__):
     raise ValueError("Pass a distinct clean checkout for the baseline")
@@ -237,18 +246,19 @@ for kw in [{}] + kwargs:
                 "DIFF", backend, kw, repr(x), repr(a)[:500], repr(b)[:500], flush=True
             )
             diffs += 1
-for count in (15, 16, 17):
+if not args.outputs_only:
+    for count in (15, 16, 17):
 
-    class Counter(New):
-        calls = 0
+        class Counter(New):
+            calls = 0
 
-        def _tensorize(self, value):
-            self.calls += 1
-            return super()._tensorize(value)
+            def _tensorize(self, value):
+                self.calls += 1
+                return super()._tensorize(value)
 
-    counter = Counter()
-    counter.recursive_tensorize(list(range(count)))
-    expected = count if backend.startswith("jax") and count < 16 else 1
-    assert counter.calls == expected, (count, counter.calls, expected)
+        counter = Counter()
+        counter.recursive_tensorize(list(range(count)))
+        expected = count if backend.startswith("jax") and count < 16 else 1
+        assert counter.calls == expected, (count, counter.calls, expected)
 print(backend, "cases", total, "differences", diffs, flush=True)
 assert diffs == 0

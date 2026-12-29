@@ -54,10 +54,14 @@ src, dst = map(Path, sys.argv[1:])
 footer = pq.read_metadata(src)
 if footer.num_rows != 131072 or footer.num_columns != 4 or footer.num_row_groups != 16:
     raise ValueError("Expected one complete file from fixtures.py")
-column = footer.row_group(0).column(2)
+# Reading a constant column can use the footer statistics without decoding
+# the damaged page. Make the failure depend on the varying skew key.
+column = footer.row_group(0).column(1)
+if not column.statistics or column.statistics.min == column.statistics.max:
+    raise ValueError("Expected a varying column for the damaged-page check")
 offset = column.data_page_offset
-if column.path_in_schema != "constant_key" or not 4 <= offset < src.stat().st_size - footer.serialized_size - 8:
-    raise ValueError("Expected a readable constant_key data page")
+if column.path_in_schema != "skew_key" or not 4 <= offset < src.stat().st_size - footer.serialized_size - 8:
+    raise ValueError("Expected a readable skew_key data page")
 with dst.open("xb") as f:
     f.write(src.read_bytes())
     f.seek(offset)
@@ -67,14 +71,18 @@ if pq.read_metadata(dst).num_rows != footer.num_rows:
 PY
 
 mkdir -- "$out/sort"
+mkdir -- "$out/sort/task_0"
 marker="$out/sort/marker"
+nested="$out/sort/task_0/marker"
 printf 'keep me\n' > "$marker"
+printf 'keep child\n' > "$nested"
 check_marker() {
     printf 'keep me\n' | cmp -s - "$marker" || fail "Marker changed during $1"
+    printf 'keep child\n' | cmp -s - "$nested" || fail "Task marker changed during $1"
 }
-common=(--partitions 4 --hash-columns 2 --batch-size 8192 --output-dir "$out/sort")
+common=(--partitions 4 --batch-size 8192 --output-dir "$out/sort")
 for mode in sort pipelined; do
-    capture "$mode-ok" --input "$input" --writer "$mode" "${common[@]}"
+    capture "$mode-ok" --input "$input" --hash-columns 2 --writer "$mode" "${common[@]}"
     log="$out/$mode-ok.out"
     [[ $status == 0 ]] && grep -Fxq '=== Results ===' "$log" &&
         grep -Eq '^Total rows:[[:space:]]+131072$' "$log" &&
@@ -95,7 +103,7 @@ for mode in sort pipelined; do
             fail "Unexpected sort metrics in $log"
     fi
 
-    capture "$mode-bad" --input "$out/bad-page.parquet" --writer "$mode" "${common[@]}"
+    capture "$mode-bad" --input "$out/bad-page.parquet" --hash-columns 1 --writer "$mode" "${common[@]}"
     log="$out/$mode-bad.out"
     err="$out/$mode-bad.err"
     # The debug binary currently calls expect("shuffle write failed") on Err.
@@ -106,4 +114,4 @@ for mode in sort pipelined; do
         fail "Expected a missing Parquet page type in $mode. See $err"
     check_marker "$mode-bad"
 done
-printf 'Validated seven CLI errors, two single-file reads, default metrics, two damaged-page failures and marker preservation in %s\n' "$out"
+printf 'Validated seven CLI errors, two single-file reads, default metrics, two damaged-page failures and root and task marker preservation in %s\n' "$out"

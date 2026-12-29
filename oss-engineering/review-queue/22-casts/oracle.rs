@@ -162,11 +162,11 @@ fn case(
     (share, roundtrip(out, &expected, share))
 }
 
-fn mixed_width(first: &str, share: bool) {
+fn mixed_width(first: &str, last: &str, share: bool) {
     // The second value has six characters but occupies 12 bytes.
-    let rows = [first, "éééééé", "abcdefghijklm"];
+    let rows = [first, "éééééé", last];
     let expected: Vec<_> = rows.iter().map(|s| Some(s.as_bytes().to_vec())).collect();
-    let storage = Buffer::from_vec(rows.concat().into_bytes());
+    let storage = Buffer::from_vec(rows.concat().into_bytes().into_boxed_slice().into_vec());
     assert!(storage.capacity() <= 2 * storage.len());
     let offsets = OffsetBuffer::from_lengths(rows.map(str::len));
     let input = LargeStringArray::new(offsets, storage.clone(), None);
@@ -224,7 +224,10 @@ fn main() {
     );
 
     // Equal to and one byte above 12 bytes per row on average.
-    mixed_width("xxxxxxxxxxx", false);
-    mixed_width("xxxxxxxxxxxx", true);
-    println!("2 additional mixed-width LargeUtf8 IPC round trips, 1 shared, 1 unshared");
+    mixed_width("xxxxxxxxxxx", "abcdefghijklm", false);
+    mixed_width("xxxxxxxxxxxx", "abcdefghijklm", false);
+    // The 24 inline bytes require at least 24 out-of-line bytes to justify sharing.
+    mixed_width("xxxxxxxxxxxx", "abcdefghijklmnopqrstuvw", false);
+    mixed_width("xxxxxxxxxxxx", "abcdefghijklmnopqrstuvwx", true);
+    println!("4 additional mixed-width LargeUtf8 IPC round trips, 1 shared, 3 unshared");
 }

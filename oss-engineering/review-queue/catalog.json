@@ -135,6 +135,18 @@
       ],
       "03-tf-equivalence.log": [
         "tf cases 151 differences 0"
+      ],
+      "03-jax-equivalence-outputs-only.log": [
+        "jax cases 163 differences 0"
+      ],
+      "03-jax64-equivalence-outputs-only.log": [
+        "jax64 cases 163 differences 0"
+      ],
+      "03-numpy-equivalence-outputs-only.log": [
+        "numpy cases 199 differences 0"
+      ],
+      "03-tf-equivalence-outputs-only.log": [
+        "tf cases 151 differences 0"
       ]
     },
     "patches": {
@@ -158,10 +170,10 @@
       }
     },
     "files": {
-      "README.md": "64186293f6dd580c11e8b8dadf5e1b0d1ff14896e78b9b9637e9c4b4b20e4b92",
+      "README.md": "aea2dae6733b1218e06c0e4cbb57b581002fa3b66b489d39ad55409d4b7bd0a7",
       "change.diff": "83f8993c2d072fd9d27690052c4d6b862d001178906d78684f0b7126c7c151a9",
-      "checks.zip": "d44fbc13b9782f9d4fdd4cc8f58fed3df841f5f2447ccc09e69fdb723664213f",
-      "equivalence.py": "272c67e85c9f6ea3d1c627e34c1520d796be5b1aa1c2d7134895071fc3200fce",
+      "checks.zip": "c15329c040177eaab28c78003e334ca12fa01ec5c8feeac2ddb6d6c68e6eff22",
+      "equivalence.py": "4750dc87650596f34ab1714e435b0a6ccbac15d94fb16952b2ed28a9d80a501e",
       "measurements.json": "d770f17c20faa05c5c8ae5616193e61f816d10aa226e347928786480c666f05e",
       "probe.py": "d251e3a7f91437d4cdcc997c8644da4d0197eb4cfd81977bfa68ec172760011d",
       "tf-measurements.json": "24a73eeb13491af226dc175cefba228d665858fdb57cffc37934a59f9c1123e8"
@@ -205,7 +217,7 @@
       }
     },
     "files": {
-      "README.md": "e5a57d461b28414cb43a9a051482e8e5136a9e27b3dcb984e980c1b47b2096c7",
+      "README.md": "b7c6f3ea579007a107115f46c29898f53b3ee2148fa0cb24cd2b1a6d8defae93",
       "change.diff": "22a10f353bc898fbd820fadbb6e0fb85963e100fca5978404caf18ed0bd0700c",
       "checks.zip": "d7b8751b80fb333c580ea5a3f5878c3ce4caba85232c6c2a9edafbefc364f2b7",
       "compat/README.md": "280b01c03cb79d2f164c66e56d70ef7686e985f9d761b0109633e06adf9f550e",
@@ -550,6 +562,39 @@
         "succeeded 385, failed 3",
         "completed 13, aborted 0",
         "nested NULLIF stays small when its projects collapse *** FAILED ***"
+      ],
+      "10-v5-growth-check.log": [
+        "283987->122",
+        "d12 20479->20479",
+        "d12 47102->47102",
+        "Rejected 670 invalid mutations"
+      ],
+      "10-v5-GrowthTrace-base.log": [
+        "spark 5.0.0-SNAPSHOT revision fcd42012e21ab8900261b836f7a247b7b930eb7b",
+        "stacked CASE(4 refs), const 1107 17747 283987 - -"
+      ],
+      "10-v5-FailingDefs-base.log": [
+        "P failing definition in CASE branch, peak nodes d4,6,8,10,12 = 182, 734, 2942, 11774, 47102"
+      ],
+      "10-v5-OtherSites-base.log": [
+        "P TABLESAMPLE between levels peak nodes d4,6,8,10 = 48, 70, 92, 114 biggest step at d8: RemoveNoopOperators#0: 92 -> 76",
+        "P DELETE condition, column operand: nodes after RewriteWithExpression d4..12 = 79, 319, 1279, 5119, 20479"
+      ],
+      "10-v5-GrowthTrace-after.log": [
+        "spark 5.0.0-SNAPSHOT revision fcd42012e21ab8900261b836f7a247b7b930eb7b",
+        "stacked CASE(4 refs), const 62 92 122 - -"
+      ],
+      "10-v5-FailingDefs-after.log": [
+        "P failing definition in CASE branch, peak nodes d4,6,8,10,12 = 182, 734, 2942, 11774, 47102"
+      ],
+      "10-v5-OtherSites-after.log": [
+        "P TABLESAMPLE between levels peak nodes d4,6,8,10 = 48, 70, 92, 114 biggest step at d8: RemoveNoopOperators#0: 92 -> 76",
+        "P DELETE condition, column operand: nodes after RewriteWithExpression d4..12 = 79, 319, 1279, 5119, 20479"
+      ],
+      "10-v5-status.log": [
+        "tests base rc=1",
+        "tests after rc=0",
+        "FailingDefs base rc=0"
       ]
     },
     "patches": {
@@ -571,13 +616,13 @@
     "files": {
       "Boundary.scala": "ee128cac981d70b114591bf70bf7adc4521a9429fe68a98c04bbf3fd083af30d",
       "CollapseDiagnostics.scala": "93ed0ae8b3131983dad2d4edd83c0c8489452cb9a10a51461f8c7f29191b5a36",
-      "README.md": "fcf2f9f22348505c76df8dc504c691a77bf8f75aa32d31cc3c957c66a65bf1a1",
+      "README.md": "81c367a05a0f4e76d6663e31e6bc6fd58b21dd62bca865cc6d1bd2fcd510386c",
       "ScalarChecks.scala": "bb37cfe30649450c98197d5af95239229936b16a62184a3eba903e40d750fe02",
       "ShapeChecks.scala": "4b0df43ca2366405c1a1eb80f0cc271bf01c7c59b1b630948297ce066104f471",
       "build.sh": "dc1202df39d9cd6824c266c3fbb9a848261a1c04e6be2eee15687c17575f73eb",
       "change.diff": "039c03ff178759de4b80fc0f803c3bfe454d3c49129b061c695a1343a5164cb0",
       "check_runtime.py": "4eae9e2062e5c6acb14e47144a4bb8fbf4a84d2fd68a67484cb44dc77461cbaf",
-      "checks.zip": "8e5e41bfac1066cd4e8d87578e5ac5cd67dbfdd71b2443c3ad32b103e20657c3",
+      "checks.zip": "824ee26e42bb5b392133c86d0fba94b43e3b4f0c2a8bff2fc8708552e3675c1d",
       "compare.py": "76aba7cdac207061c3e95e4c8f698f870009297f034f855dec3fec13c51e744a",
       "compare_growth.py": "cb0a67b2d420d6c909c4af90f0ccb4048be12186ca25f6cc2378930d9983f08a",
       "compare_scalar.py": "e0b9088452e9bb395e741a904fbb7dd9ddf60cf5d94042eeab3f25634dfb858d",
@@ -788,6 +833,11 @@
     "source_key": "ballista",
     "folder": "15-ballista",
     "checks": {
+      "15-partitions.log": [
+        "64 groups, 524288 rows",
+        "tail active inputs 4, rows 131079, batches 17, empty outputs 15",
+        "Matched 128 output triples across 8 pipelined runs and the sort totals"
+      ],
       "15-fixture.log": [
         "Verified 4 files",
         "524288 rows per task",
@@ -800,6 +850,66 @@
         "Ran 10 tests",
         "test_misrouting_with_unchanged_total",
         "OK"
+      ],
+      "15-matrix-sort.log": [
+        "Writer:",
+        "output_rows: 524288"
+      ],
+      "15-matrix-single.log": [
+        "Writer:",
+        "output_rows: 524288",
+        "output_0_rows: 32767",
+        "output_0_last_batch_rows: 8191"
+      ],
+      "15-matrix-uniform.log": [
+        "Writer:",
+        "output_rows: 524288",
+        "output_0_rows: 32767",
+        "output_0_last_batch_rows: 8191"
+      ],
+      "15-matrix-uniform-slow.log": [
+        "Writer:",
+        "output_rows: 524288",
+        "output_0_rows: 32767",
+        "output_0_last_batch_rows: 8191"
+      ],
+      "15-matrix-skew.log": [
+        "Writer:",
+        "output_rows: 524288",
+        "output_0_rows: 278527",
+        "output_0_last_batch_rows: 8191"
+      ],
+      "15-matrix-skew-slow.log": [
+        "Writer:",
+        "output_rows: 524288",
+        "output_0_rows: 278527",
+        "output_0_last_batch_rows: 8191"
+      ],
+      "15-matrix-skew-wide.log": [
+        "Writer:",
+        "output_rows: 524288",
+        "output_0_rows: 278527",
+        "output_0_last_batch_rows: 8191"
+      ],
+      "15-matrix-constant-slow.log": [
+        "Writer:",
+        "output_rows: 524288",
+        "output_0_rows: 524288",
+        "output_0_last_batch_rows: 8192"
+      ],
+      "15-matrix-tail.log": [
+        "Writer:",
+        "output_rows: 131079",
+        "output_0_rows: 131079",
+        "output_0_last_batch_rows: 7"
+      ],
+      "15-controls.log": [
+        "[queue-zero] status=2",
+        "[sort-bad] status=101",
+        "[pipelined-bad] status=101",
+        "[pipelined-ok] status=0",
+        "Required field type_ is missing",
+        "Validated seven CLI errors"
       ]
     },
     "patches": {
@@ -815,14 +925,16 @@
       }
     },
     "files": {
-      "README.md": "969c417870b4b29a2b2c8fe93de6a370d9f513ee9f5c5396574bc26dce0e628f",
+      "README.md": "ae53c66b4cb14a769e6a16094eae87a297f4c800f881b1b18485e577ce4cd4b1",
       "change.diff": "80dca28292e90fe19fae4a68bba9fd0805fc8d487d7c3c8ab3da8bf7b988831f",
       "check.py": "da42a08ac725cf27e0153ba2891e1043a8e776f2dfe5ccb541d42ebe8c3743d6",
-      "checks.zip": "d644b6405c7814a77b54f0a8abe6c6a146e35913827634d87919a369a2497e84",
-      "errors.sh": "cb977f8117b11a4c08f4f71b207f17ed6c1884e108ba4dfb779398a0f94c4900",
+      "checked.json": "798288900e1f0f3c81f0fcf30617c7335ecf4b58c783ddd2a9800073d3f71d79",
+      "checks.zip": "189128feecfa0291dd6f7c387f41196e2717ca65765b92c5dd82700ac0123dbc",
+      "errors.sh": "ffb78226b23804f196241db3417178767faf388228d48cdf4da656728ae66dd8",
       "fixtures.py": "0f2c85d5cd661c659c4d7a27b32dc938725bd1add016cbd780589dbc531cfbad",
       "replay.sh": "a669543aeb185ff718757e352d2c7fdb056fe626c3266ca6fbe6304a1bc5716a",
-      "test_check.py": "6e07e9f873e322135bf9a2630fad200fab9050994e529c603444265e279d45b2"
+      "test_check.py": "6e07e9f873e322135bf9a2630fad200fab9050994e529c603444265e279d45b2",
+      "verify_partitions.py": "f418b6441753f6effe5e440ec0eab27b754ec31f473b23167aeb1adf020be079"
     }
   },
   {
@@ -970,6 +1082,12 @@
     "source_key": "arrow",
     "folder": "19-run-ends",
     "checks": {
+      "19-model32.log": [
+        "wide_tail example matched",
+        "44800 checks",
+        "11200 empty",
+        "9630 with a visible end exceeding usize"
+      ],
       "19-tests.log": [
         "102 passed; 0 failed",
         "13 passed; 0 failed"
@@ -994,10 +1112,11 @@
       }
     },
     "files": {
-      "README.md": "8f0245ad114322d1c914172e6723712986fd80f3bc91e0a10172e24d9377ada8",
+      "README.md": "64c5c8bfe49ca3c6ed4a145a19d3b75cb1da846d8463e54600eae04d8c0bedff",
       "change.diff": "a140b92297602b87c8b8b3a90b91eba2c1ee716ce2811dd9c1f868ce4ee192d9",
-      "checks.zip": "6dc0e6ee6a93895b5424529bcfc7c8eb9c962c0f81cac553946babdd3d2e1528",
+      "checks.zip": "03f9a5b90f6938df51e8305d7d3ea4f8d11965e4bca9b0a6f06ad59fad86c152",
       "measurements.json": "ffbdeb54ebf32125bca625e482d94745d5f613d625c39ebfb3e703a8cebe72da",
+      "model32.py": "c4e52b20efe6faf8029fc2e2a2871a854ef8a77c2b6c12458c5f4664dd892faa",
       "oracle.rs": "46e654bcb87ce058ae090de622e8703910d5b1c304c3c8927940427f3d9f9bff",
       "probe.rs": "3150f0122eaa5c82163470d6588b454b6af1b8126a9f44071ead4aadc2e96c2f",
       "wide_tail.rs": "dab3739c58adb5b348b2c13e6a5acc2bdaa77b66c2a8b6de18d85f706bfd0ba8"
@@ -1099,8 +1218,10 @@
     "folder": "22-casts",
     "checks": {
       "22-tests.log": [
-        "91 passed; 0 failed",
-        "387 passed; 0 failed",
+        "92 passed; 0 failed",
+        "388 passed; 0 failed",
+        "test_binary_view_value_length_limits ... ok",
+        "test_large_utf8_mostly_inline_values ... ok",
         "18 passed; 0 failed"
       ],
       "22-clippy.log": [
@@ -1109,7 +1230,7 @@
       "22-oracle.log": [
         "90 byte-identical IPC pairs",
         "200 casts and IPC stream round trips, 40 shared, 160 unshared",
-        "2 additional mixed-width LargeUtf8 IPC round trips, 1 shared, 1 unshared"
+        "4 additional mixed-width LargeUtf8 IPC round trips, 1 shared, 3 unshared"
       ]
     },
     "patches": {
@@ -1120,19 +1241,19 @@
           "arrow-cast/tests/cast/binary.rs": "d8e8bfeeedbb135b593e4eacad76ba3b2ae29cf1bb103d302fe5f28426b2dc24"
         },
         "after": {
-          "arrow-cast/src/cast/binary.rs": "42ccba93527830c6b34371ace2376fb02852121bfeb0a9512229d37dccb8db05",
+          "arrow-cast/src/cast/binary.rs": "416c06ba3625b9d0d5eddde1efd4708cd0c83a5099b9b1ad74319be7b9091389",
           "arrow-cast/src/cast/mod.rs": "bbb304d453b8c78ccae3e4f9fd94c2ea96886e8b3d22af100e7c04fd5b8c30b4",
-          "arrow-cast/tests/cast/binary.rs": "615f4f82b6d747ec534e9596d32255daf1d082d94fd73c95dd82b69eb80f3432"
+          "arrow-cast/tests/cast/binary.rs": "ad3786dc7a109000180f5f1b2c4df6cf5058618ce3c8eb99da59e2ec63a70959"
         }
       }
     },
     "files": {
-      "README.md": "58b4dda1d77b97b83f3fecd915adf1eb6bbfb009f21483dc01ca1ae0f0db1904",
-      "change.diff": "f37e18fec4036fa12baae10ca6b542976d53c38c7e4845efb18f12b9eeec4e77",
-      "checks.zip": "08fc190808a63c5a87286b316a938133240475905cffffe1cfdfdca12d323e59",
+      "README.md": "4d61ddfdc1f62039cf4b86e5ccd04e981b1aefcab7f5d981c1cc899e4fac39e4",
+      "change.diff": "7e614f1a8f8a99ee22e4dab90809840465623b78e00eb5aa43b603209118fb5a",
+      "checks.zip": "eb9673428fd239da43860fdcd3f4ea7776e2592c30750609afca8ed1e26fda88",
       "measurements.json": "81db31db49831185fe57ae6931695eab66e86a31409807e8b99e6e541d231525",
-      "oracle.rs": "16d7d8f0710091df5a32c281e3084231842e19473acc3438f4b1c746f3435981",
-      "probe.rs": "d360055c2724330dcb32c24029282d95ebfab3235e5a71f56683f00963f7edf6"
+      "oracle.rs": "1eafd9146c49cbfd7fb8ca49c21943138ca94bb9c5e632f7dcb679ffe83fc734",
+      "probe.rs": "67971e050e2f8f39bdeebac4dc2db48df12cf3193d9ab1f5af28c5db37cbb720"
     }
   },
   {

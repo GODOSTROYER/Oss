@@ -1,6 +1,7 @@
 //! Local arrow-cast example. Timings are median microseconds per cast and drop
 //! over five batches. "retained-" rows report Arrow's array memory size in bytes
 //! after the inputs are dropped, including array headers and buffer capacities.
+//! "payload-" reports the total logical length in bytes of the output data blocks.
 use arrow_array::{
     Array, ArrayRef, FixedSizeBinaryArray, LargeStringArray, builder::LargeStringBuilder,
     cast::AsArray,
@@ -93,6 +94,42 @@ fn text(label: &str, rows: &[Option<&str>]) {
     timed(label, &input, DataType::BinaryView, &expected);
 }
 
+fn mostly_inline() {
+    // Both inputs have one 13-byte value. Shortening one inline value by a
+    // byte lowers the average to exactly 12 and forces the builder fallback.
+    for (label, second) in [
+        ("text-mostly-inline", "abcdefghijkl"),
+        ("text-mostly-inline-at-limit", "abcdefghijk"),
+    ] {
+        let mut rows = vec!["abcdefghijkl"; ROWS];
+        rows[0] = "abcdefghijklm";
+        rows[1] = second;
+        let data = Buffer::from_vec(rows.concat().into_bytes());
+        let span = data.len();
+        assert!(data.capacity() <= 2 * span);
+        let offsets = OffsetBuffer::from_lengths(rows.iter().map(|s| s.len()));
+        let input = LargeStringArray::new(offsets, data, None);
+        let expected: Vec<_> = rows.iter().map(|s| Some(s.as_bytes())).collect();
+        timed(label, &input, DataType::BinaryView, &expected);
+
+        let out = cast(&input, &DataType::BinaryView).unwrap();
+        drop(input);
+        check(out.as_ref(), &DataType::BinaryView, &expected);
+        let bytes: usize = out
+            .as_binary_view()
+            .data_buffers()
+            .iter()
+            .map(Buffer::len)
+            .sum();
+        assert_eq!(bytes, 13);
+        println!("payload-{label}-BinaryView {bytes}");
+        println!(
+            "retained-{label}-BinaryView {}",
+            out.get_array_memory_size()
+        );
+    }
+}
+
 fn retention(width: usize, len: usize, nullable: bool) {
     const LARGE: usize = 4 * 1024 * 1024;
     let values = [vec![b'a'; width], vec![b'b'; width], vec![b'c'; width]];
@@ -116,6 +153,22 @@ fn retention(width: usize, len: usize, nullable: bool) {
             let data = Buffer::from_vec(data);
             assert_eq!(data.capacity(), rows * width);
             let origin = data.data_ptr();
+            let measure_slice = width == 128 && len == 3 && !nullable;
+            if measure_slice && kind == "text" {
+                // Same span, but offsets now cover the entire logical buffer.
+                // Only the reported parent capacity distinguishes these two cases.
+                let block = LargeStringArray::new(
+                    OffsetBuffer::from_repeated_length(width, len),
+                    data.slice_with_length(width, len * width),
+                    None,
+                );
+                timed(
+                    &format!("slice-text-block-{width}-rows-{len}-{size}"),
+                    &block,
+                    DataType::BinaryView,
+                    &expected,
+                );
+            }
             let nulls = nullable.then(|| (0..rows).map(|i| i != 2).collect());
             let parent: ArrayRef = if kind == "fixed" {
                 Arc::new(FixedSizeBinaryArray::new(width as i32, data, nulls))
@@ -124,6 +177,14 @@ fn retention(width: usize, len: usize, nullable: bool) {
                 Arc::new(LargeStringArray::new(offsets, data, nulls))
             };
             let slice = parent.slice(1, len);
+            if measure_slice {
+                timed(
+                    &format!("slice-{kind}-{width}-rows-{len}-{size}"),
+                    slice.as_ref(),
+                    to.clone(),
+                    &expected,
+                );
+            }
             let out = cast(&slice, &to).unwrap();
             let shared = out
                 .to_data()
@@ -196,6 +257,7 @@ fn main() {
         text(&format!("text-random-length-nulls-{nullable}"), &rows);
     }
 
+    mostly_inline();
     let zero = FixedSizeBinaryArray::try_new_with_len(0, Buffer::default(), None, 3).unwrap();
     for to in TARGETS {
         check(

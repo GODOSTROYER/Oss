@@ -53,7 +53,22 @@ implementation. Confirm weak typing on the supported JAX
 versions and on accelerators. These are local CPU examples. They exclude
 training, real tokenizer throughput, downloads and device transfer.
 
+The two open proposals were checked separately against the same base with
+`git apply --check`. Those checks say nothing about runtime behavior. Compare
+JAX weak types and device placement, TensorFlow signed zero and subnormal
+values, NumPy strides and writeability, integer boundaries, subclass behavior
+and warnings. The numbers above measure this local proposal.
+
 ## Replay
+
+To compare another reviewed implementation, set `PYTHONPATH` to its `src`
+directory and add `--outputs-only` to each applicable equivalence command.
+For NumPy the command is
+`PYTHONPATH="$OTHER/src" "$PY" "$CASE/equivalence.py" numpy "$BASE" --outputs-only`.
+This keeps the result, warning and exception checks, including lengths 15, 16
+and 17. It skips only the expected `_tensorize` call counts specific to the
+local change. Omit that flag for the checks below. The local comparison passed
+all 676 cases in both modes. Those are two runs over the same inputs.
 
 Follow the [checkout instructions](../README.md#replay). Provide absolute
 `PY` and `TF` paths to two interpreters with the project's test dependencies.

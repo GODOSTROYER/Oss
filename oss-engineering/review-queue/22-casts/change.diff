@@ -1,12 +1,14 @@
 diff --git a/arrow-cast/src/cast/binary.rs b/arrow-cast/src/cast/binary.rs
-index cb459eb..794cc1c 100644
+index cb459eb..bc27f42 100644
 --- a/arrow-cast/src/cast/binary.rs
 +++ b/arrow-cast/src/cast/binary.rs
-@@ -6,7 +6,7 @@
+@@ -5,8 +5,8 @@
+ //! Cast support for binary, fixed-size binary and byte-view arrays.
  
  use arrow_array::{builder::*, cast::*, types::*, *};
- use arrow_buffer::{Buffer, OffsetBuffer};
+-use arrow_buffer::{Buffer, OffsetBuffer};
 -use arrow_data::{ArrayData, ByteView};
++use arrow_buffer::{Buffer, NullBuffer, OffsetBuffer};
 +use arrow_data::{ArrayData, ByteView, MAX_INLINE_VIEW_LEN};
  use arrow_schema::{ArrowError, DataType};
  use num_traits::{NumCast, ToPrimitive};
@@ -34,7 +36,7 @@ index cb459eb..794cc1c 100644
      let mut builder = GenericBinaryBuilder::<O>::with_capacity(array.len(), array.len());
  
      for i in 0..array.len() {
-@@ -89,9 +105,45 @@ pub(crate) fn cast_fixed_size_binary_to_binary<O: OffsetSizeTrait>(
+@@ -89,9 +105,87 @@ pub(crate) fn cast_fixed_size_binary_to_binary<O: OffsetSizeTrait>(
      Ok(Arc::new(builder.finish()))
  }
  
@@ -49,6 +51,47 @@ index cb459eb..794cc1c 100644
 +    len < u32::MAX as usize && can_share_buffer(len, capacity)
 +}
 +
++// The builder can split a large input across blocks, but one value must fit in
++// a single block. At exactly u32::MAX bytes an append would panic on flush.
++fn check_binary_view_lengths(
++    offsets: &OffsetBuffer<i64>,
++    nulls: Option<&NullBuffer>,
++) -> Result<(), ArrowError> {
++    let limit = u32::MAX as i64;
++    if offsets.last() - offsets.first() < limit {
++        return Ok(());
++    }
++    for (row, pair) in offsets.windows(2).enumerate() {
++        let len = pair[1] - pair[0];
++        if len >= limit && nulls.is_none_or(|mask| mask.is_valid(row)) {
++            return Err(ArrowError::InvalidArgumentError(format!(
++                "BinaryView value at row {row} has {len} bytes, expected fewer than {limit}"
++            )));
++        }
++    }
++    Ok(())
++}
++
++// Inline values are already in the views. Only compare the shared capacity
++// with the bytes that a builder would keep out of line. For wide inputs the
++// worst-case inline total is small enough to avoid scanning the offsets.
++fn worth_sharing_text(offsets: &[i64], len: usize, capacity: usize) -> bool {
++    let inline = MAX_INLINE_VIEW_LEN as usize;
++    let max_inline = (offsets.len() - 1).saturating_mul(inline);
++    if len <= max_inline {
++        return false;
++    }
++    if can_share_buffer(len - max_inline, capacity) {
++        return true;
++    }
++    let out_of_line = offsets
++        .windows(2)
++        .map(|pair| (pair[1] - pair[0]) as usize)
++        .filter(|&width| width > inline)
++        .sum();
++    can_share_buffer(out_of_line, capacity)
++}
++
 +pub(super) fn cast_large_utf8_to_binary_view(
 +    array: &LargeStringArray,
 +) -> Result<ArrayRef, ArrowError> {
@@ -58,12 +101,13 @@ index cb459eb..794cc1c 100644
 +    // off-slice bytes or null payloads, or attaching a block for all-inline data.
 +    if array.null_count() == 0
 +        && offsets[0] == 0
-+        && offsets[array.len()] as usize == values.len()
-+        && values.len() > array.len().saturating_mul(MAX_INLINE_VIEW_LEN as usize)
++        && usize::try_from(offsets[array.len()]) == Ok(values.len())
 +        && can_share_view_buffer(values.len(), values.capacity())
++        && worth_sharing_text(offsets, values.len(), values.capacity())
 +    {
 +        return Ok(Arc::new(StringViewArray::from(array).to_binary_view()));
 +    }
++    check_binary_view_lengths(array.offsets(), array.nulls())?;
 +    let mut builder = BinaryViewBuilder::with_capacity(array.len());
 +    for value in array {
 +        match value {
@@ -81,7 +125,7 @@ index cb459eb..794cc1c 100644
  ) -> Result<ArrayRef, ArrowError> {
      let array = array
          .as_any()
-@@ -99,6 +151,19 @@ pub(crate) fn cast_fixed_size_binary_to_binary_view(
+@@ -99,6 +193,19 @@ pub(crate) fn cast_fixed_size_binary_to_binary_view(
          .unwrap();
  
      let mut builder = BinaryViewBuilder::with_capacity(array.len());
@@ -101,14 +145,50 @@ index cb459eb..794cc1c 100644
      for i in 0..array.len() {
          if array.is_null(i) {
              builder.append_null();
-@@ -196,3 +261,20 @@ where
+@@ -196,3 +303,56 @@ where
  
      Ok(Arc::new(byte_array_builder.finish()))
  }
 +
 +#[cfg(test)]
 +mod tests {
-+    use super::can_share_view_buffer;
++    use super::{can_share_view_buffer, check_binary_view_lengths};
++    use arrow_buffer::{NullBuffer, OffsetBuffer};
++    use arrow_schema::ArrowError;
++
++    #[test]
++    fn test_binary_view_value_length_limits() {
++        let max = u32::MAX as i64;
++        let check = |offsets: Vec<i64>, nulls: Option<&NullBuffer>| {
++            check_binary_view_lengths(&OffsetBuffer::new(offsets.into()), nulls)
++        };
++        check(vec![0, max - 1], None).unwrap();
++        for len in [max, max + 1] {
++            assert!(matches!(
++                check(vec![0, len], None),
++                Err(ArrowError::InvalidArgumentError(_))
++            ));
++        }
++
++        // Only a single value is subject to the limit, even on a slice.
++        check(vec![0, 13, max], None).unwrap();
++        check(vec![7, 20, max + 19], None).unwrap();
++        let offsets = vec![7, 20, max + 20, max + 33];
++        let nulls = NullBuffer::from(vec![true, false, true]);
++        check(offsets.clone(), Some(&nulls)).unwrap();
++        assert!(check(offsets, Some(&NullBuffer::new_valid(3))).is_err());
++
++        // A sliced validity mask can hide multiple oversized ranges. Continue
++        // through them so a later non-null value is still checked.
++        let offsets = vec![9, 9 + max, 10 + 2 * max, 10 + 3 * max, 23 + 3 * max];
++        let mask = NullBuffer::from(vec![true, false, false, false, true, true]).slice(1, 4);
++        check(offsets.clone(), Some(&mask)).unwrap();
++        let mask = NullBuffer::from(vec![true, false, false, true, true, true]).slice(1, 4);
++        assert!(matches!(
++            check(offsets, Some(&mask)),
++            Err(ArrowError::InvalidArgumentError(message)) if message.contains("row 2 ")
++        ));
++    }
 +
 +    #[test]
 +    fn test_view_buffer_sharing_limits() {
@@ -142,7 +222,7 @@ index 818a2fb..61a2de0 100644
              Time32(TimeUnit::Millisecond) => {
                  parse_string::<Time32MillisecondType, i64>(array, cast_options)
 diff --git a/arrow-cast/tests/cast/binary.rs b/arrow-cast/tests/cast/binary.rs
-index 3fd66ec..6459cb1 100644
+index 3fd66ec..7ba2fbd 100644
 --- a/arrow-cast/tests/cast/binary.rs
 +++ b/arrow-cast/tests/cast/binary.rs
 @@ -13,7 +13,7 @@ use arrow_array::{
@@ -216,7 +296,7 @@ index 3fd66ec..6459cb1 100644
  #[test]
  fn test_fixed_size_binary_to_binary() {
      let bytes_1 = b"Hiiii".as_slice();
-@@ -593,3 +648,75 @@ fn test_binary_dicts_to_string_view() {
+@@ -593,3 +648,93 @@ fn test_binary_dicts_to_string_view() {
          assert_eq!(casted.as_ref(), &expected);
      }
  }
@@ -267,6 +347,24 @@ index 3fd66ec..6459cb1 100644
 +            }
 +        }
 +    }
++}
++
++#[test]
++fn test_large_utf8_mostly_inline_values() {
++    // The average length is over 12 bytes, but only one value needs a block.
++    let mut rows = vec!["abcdefghijkl"; 128];
++    rows[0] = "abcdefghijklm";
++    let values = Buffer::from_vec(rows.concat().into_bytes());
++    assert!(values.capacity() <= 2 * values.len());
++    let offsets = OffsetBuffer::from_lengths(rows.iter().map(|s| s.len()));
++    let input = LargeStringArray::new(offsets, values, None);
++    let output = cast(&input, &DataType::BinaryView).unwrap();
++    let views = output.as_binary_view();
++    assert!(views.iter().eq(rows.iter().map(|s| Some(s.as_bytes()))));
++    assert_eq!(
++        views.data_buffers().iter().map(Buffer::len).sum::<usize>(),
++        13
++    );
 +}
 +
 +#[test]

@@ -33,11 +33,11 @@ a comparison and an unresolved finding. Evidence reflects the linked version.
 | 15 | [Ballista · pipeline backpressure](../review-queue/15-ballista/) | Checkpoint | 524,288 fixture rows checked. Rust build interrupted. |
 | 16 | [Ray v1 · repeated demands](../review-queue/16-ray-demand/) | Review | 67 passed. Two seeds each matched 10,009 cases. Identical warning counts traced to the mocks and clock. |
 | 17 | [Arrow Rust · Base64](../review-queue/17-base64/) | Comparison | 490 passed. A separate strict engine rejected the saved two-byte output buffer. |
-| 18 | [Arrow Rust · ListView concatenation](../review-queue/18-listview/) | Checkpoint | 650 passed. The 32-piece case retained 1/32 of the child elements. |
-| 19 | [Arrow Rust · run-end extension](../review-queue/19-run-ends/) | Checkpoint | 113 passed. Whole-array controls sometimes regressed. |
+| 18 | [Arrow Rust · ListView concatenation](../review-queue/18-listview/) | Checkpoint | 652 tests and seven length controls passed. The 32-slice child shrank from 8,388,608 to 262,144 elements. |
+| 19 | [Arrow Rust · run-end extension](../review-queue/19-run-ends/) | Checkpoint | 115 tests plus 648,960 independent range requests per version. Wide Int64 tails passed on x86-64. |
 | 20 | [Arrow Rust · dense unions](../review-queue/20-union/) | Review | 138 tests plus 896 slice checks per version. Repeated-offset allocations fell from 296.53 to 4.38 MB per pass. |
-| 21 | [Arrow Rust · dictionary comparisons and LIKE](../review-queue/21-dictionary/) | Checkpoint | 836 passed. Release build interrupted. |
-| 22 | [Arrow Rust · binary casts](../review-queue/22-casts/) | Checkpoint | 491 passed. Short BinaryView results were mixed. |
+| 21 | [Arrow Rust · dictionary comparisons and LIKE](../review-queue/21-dictionary/) | Checkpoint | 836 tests and 526,386 expected rows checked per version. |
+| 22 | [Arrow Rust · binary casts](../review-queue/22-casts/) | Checkpoint | 496 tests and 200 IPC round trips. All 90 pairs with differing excluded bytes matched. |
 | 23 | [Ray v2 · placement groups](../review-queue/23-ray-groups/) | Review | 633 tests passed. Both trace sets and the two targeted selector retries matched. |
 | 24 | [Airflow · reuse masking decisions and task reads](../review-queue/24-airflow-cache/) | Review | Five reads decoded once. Six fields reused sensitivity decisions. |
 

@@ -1,20 +1,28 @@
 # Arrow Rust · limit dictionary work for scalar predicates
 
-**Paused handoff · rank 21 · 28 December 2026**
+**Checkpoint · release comparison pending** · Rank 21 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip)
 
-[Queue status](../HANDOFF.md) · [Candidate patch](change.diff) · [Saved logs](checks.zip)
+**Base** · [39b2dd79476c45c1500820fcf873ecce716c9dcd](https://github.com/apache/arrow-rs/tree/39b2dd79476c45c1500820fcf873ecce716c9dcd)
 
-Upstream base [39b2dd79476c45c1500820fcf873ecce716c9dcd](https://github.com/apache/arrow-rs/tree/39b2dd79476c45c1500820fcf873ecce716c9dcd).
+## Draft for discussion
 
-## Evidence at the pause
+A short slice can retain a large dictionary. Scalar predicates can spend more time computing a result for every dictionary entry than for the few referenced by the slice.
 
-836 package tests passed, including doc tests. Focused Clippy passed. The comparison and string suites passed. The paired release build stopped before any validated timing file was produced.
+For scalar comparisons, this patch normalizes keys when the dictionary contains at least 1,024 entries and the entry count is at least the row count times the number of bits in `usize`. It leaves run-end expansion on the existing path. For scalar string predicates the minimum is 1,024 entries and eight times the key count. Those predicates iterate original keys, caching results by key for strings longer than 256 bytes. The two thresholds reflect different temporary storage costs.
 
-## Remaining work
+AI assistance was used for the implementation, tests, measurements and draft.
 
-Complete both release builds before making performance claims. Compare repeated long strings, scattered keys and workloads near the sparse threshold. Check the cost of normalizing keys versus a dictionary-wide bitmask. Include null keys, null values, LIKE patterns and scalar comparisons in both directions.
+## Verified locally
 
-## Resume
+The `arrow-ord` and `arrow-string` suites passed 836 tests including doc tests. Focused Clippy passed. An [independent check](oracle.rs) computed expected outputs from the source vectors using Rust comparisons, explicit null handling and string predicates. It checked 90 arrays, 7,470 calls and 526,386 rows on each implementation. Coverage includes signed and unsigned keys with unused payloads in null slots, nullable dictionary values, nested slices, a nonzero scalar key, empty and all-null inputs, three string representations and both sides of the 256-byte cache boundary. The check used `rustc` directly with the same cached debug dependencies for both sides.
+
+The paired release run is still pending. The original 40,000-entry, 8,192-key example falls below both thresholds.
+
+## Owner decision
+
+Measure around both thresholds and include repeated long keys, long shared prefixes and scattered keys. Unique long strings can grow the cache. Case-insensitive matching can still inspect dictionary-wide ASCII status. Avoid extrapolating the sparse case to the original workload.
+
+## Replay
 
 Use the [checkout instructions](../README.md#replay) first. Use [the shared Arrow prerequisites](../HANDOFF.md#arrow-rust-replays). The probe is a local Cargo example and stays outside the patch.
 
@@ -28,12 +36,10 @@ export CARGO_PROFILE_RELEASE_OPT_LEVEL=2 CARGO_PROFILE_RELEASE_CODEGEN_UNITS=64
 for side in base after; do
   tree="$OUT/$side"
   mkdir -p "$tree/arrow/examples"
+  cp "$CASE/oracle.rs" "$tree/arrow/examples/queue_21_oracle.rs"
+  (cd "$tree" && CARGO_TARGET_DIR="$OUT/$side-test" cargo run --locked -p arrow --example queue_21_oracle)
   cp "$CASE/probe.rs" "$tree/arrow/examples/queue_21.rs"
   (cd "$tree" && CARGO_TARGET_DIR="$OUT/$side-target" cargo build --locked --release -p arrow --example queue_21)
 done
 python3 "$CASE/../paired.py" "$OUT/measurements.json" "$OUT/base-target/release/examples/queue_21" "$OUT/after-target/release/examples/queue_21" --cpu 3
 ```
-
-## Draft status
-
-This is an AI-assisted working copy for owner review. No upstream submission was made.

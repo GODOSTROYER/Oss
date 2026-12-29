@@ -13,7 +13,7 @@ Rank 24 groups two patches. Count it once.
 |---|---|---:|---|
 | Review | 1, 3, 6, 9, 13, 14, 16, 20, 23, 24 | 10 | A patch, local checks, evidence, draft and owner decision are available. |
 | Comparison | 8, 11, 17 | 3 | The measurements are useful, but another contributor has overlapping work. Coordinate first. |
-| Checkpoint | 2, 4, 5, 7, 10, 12, 15, 18, 19, 21, 22 | 11 | The last saved package has a concrete next check. Its evidence predates the current verification pass. |
+| Checkpoint | 2, 4, 5, 7, 10, 12, 15, 18, 19, 21, 22 | 11 | The patch has a specific check pending. See its evidence and next step below. |
 
 ## All 24 contributions
 
@@ -39,11 +39,11 @@ and limitations. Smaller is better for operation counts. Timings are workload-sp
 | 15 | [Ballista · pipeline backpressure](15-ballista/) | Checkpoint | 524,288 fixture rows checked. Rust build interrupted. | Build and run the benchmark and skew test. This package covers instrumentation and tests only. |
 | 16 | [Ray v1 · repeated demands](16-ray-demand/) | Review | 67 passed. Two seeds each matched 10,009 cases. Identical warning counts traced to the mocks and clock. | Confirm continued v1 interest. Distinct shapes kept the same fit count and had mixed timings. |
 | 17 | [Arrow Rust · Base64](17-base64/) | Comparison | 490 passed. A separate strict engine rejected the saved two-byte output buffer. | Do not submit this diff. Coordinate on [PR 12910](https://github.com/apache/arrow-rs/pull/12910) and check the engine’s capacity contract. |
-| 18 | [Arrow Rust · ListView concatenation](18-listview/) | Checkpoint | 650 passed. The 32-piece case retained 1/32 of the child elements. | Review the unrun limit tests and randomized controls. |
-| 19 | [Arrow Rust · run-end extension](19-run-ends/) | Checkpoint | 113 passed. Whole-array controls sometimes regressed. | Review small and whole-array costs independently. |
+| 18 | [Arrow Rust · ListView concatenation](18-listview/) | Checkpoint | 652 tests and seven length controls passed. The 32-slice child shrank from 8,388,608 to 262,144 elements. | Measure smaller and full-span inputs with the expanded release probe. |
+| 19 | [Arrow Rust · run-end extension](19-run-ends/) | Checkpoint | 115 tests plus 648,960 independent range requests per version. Wide Int64 tails passed on x86-64. | Measure the revised whole, small and scattered range controls. |
 | 20 | [Arrow Rust · dense unions](20-union/) | Review | 138 tests plus 896 slice checks per version. Repeated-offset allocations fell from 296.53 to 4.38 MB per pass. | Assess the 5.3% near-full allocation increase and coordinate with [PR #12235](https://github.com/apache/arrow-rs/pull/12235). |
-| 21 | [Arrow Rust · dictionary comparisons and LIKE](21-dictionary/) | Checkpoint | 836 passed. Release build interrupted. | Finish the paired run including long repeated values. |
-| 22 | [Arrow Rust · binary casts](22-casts/) | Checkpoint | 491 passed. Short BinaryView results were mixed. | Review parent buffer retention and small-value controls. |
+| 21 | [Arrow Rust · dictionary comparisons and LIKE](21-dictionary/) | Checkpoint | 836 tests and 526,386 expected rows checked per version. | Measure sparse thresholds, long repeated keys and the cost of the cache. |
+| 22 | [Arrow Rust · binary casts](22-casts/) | Checkpoint | 496 tests and 200 IPC round trips. All 90 pairs with differing excluded bytes matched. | Measure dense and fallback cases under the new capacity limit. |
 | 23 | [Ray v2 · placement groups](23-ray-groups/) | Review | 633 tests passed. Both trace sets and the two targeted selector retries matched. | Confirm a cluster workload and recheck [PR 68679](https://github.com/ray-project/ray/pull/68679) before integration. |
 | 24 | [Airflow · reuse masking decisions and task reads](24-airflow-cache/) | Review | Five reads decoded once. Six fields reused sensitivity decisions. | Review the two patches independently. |
 

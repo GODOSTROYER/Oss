@@ -1,20 +1,38 @@
 # Arrow Rust · trim ListView children before concatenation
 
-**Paused handoff · rank 18 · 28 December 2026**
+**Checkpoint · release comparison pending** · Rank 18 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip) · [Paired measurements](measurements.json)
 
-[Queue status](../HANDOFF.md) · [Candidate patch](change.diff) · [Saved logs](checks.zip) · [Measurements](measurements.json)
+**Base** · [39b2dd79476c45c1500820fcf873ecce716c9dcd](https://github.com/apache/arrow-rs/tree/39b2dd79476c45c1500820fcf873ecce716c9dcd)
 
-Upstream base [39b2dd79476c45c1500820fcf873ecce716c9dcd](https://github.com/apache/arrow-rs/tree/39b2dd79476c45c1500820fcf873ecce716c9dcd).
+## Draft for discussion
 
-## Evidence at the pause
+A ListView slice can retain an entire child array. Concatenating many slices then copies that child repeatedly. This change copies the interval from the least nonempty offset through the largest end of each input, rebasing its offsets with checked arithmetic. It preserves overlapping and out-of-order views, including nonempty null views. It leaves gaps inside an interval in place and does not deduplicate across inputs.
 
-650 package tests passed, including doc tests. Focused Clippy passed. The 32-piece case reduced retained Int32 child elements from 8,388,608 to 262,144. It ran faster in all six pairs. The two-piece case ran slower in four pairs and eight pieces gave mixed results. A sparse span can still pin unused values.
+AI assistance was used for the implementation, tests, measurements and draft.
 
-## Remaining work
+## Verified locally
 
-Review the [untested offset-limit and run-end cases](proposals/extra-tests.rs). Compare compact, random and broad overlapping spans using the [unrun alternative probe](proposals/controls.rs). Keep its output separate. Verify empty and null rows and overflow when rebasing offsets.
+The `arrow-select` suite passed 652 tests including doc tests. Focused Clippy passed. The [boundary cases](proposals/extra-tests.rs) are now covered in the patch. The tests exercise the last representable nonempty offset, a zero-size row following it and the first unrepresentable offset, plus two windows of a run-end encoded child whose full length would overflow a combined Int16 run end.
 
-## Resume
+The [expanded probe](proposals/controls.rs) passed on both debug builds. All seven workloads ran full validation and compared the logical slices. A separate physical check preserved the payload of a null view while reducing two eight-element children to ten elements total. Reversing the side labels failed as expected.
+
+| Input | Original child elements | Patched child elements |
+|---|---:|---:|
+| Two slices | 524,288 | 262,144 |
+| Eight slices | 2,097,152 | 262,144 |
+| 32 slices | 8,388,608 | 262,144 |
+| Local random views, eight slices | 2,097,152 | 262,144 |
+| Full-span random views, eight slices | 2,097,152 | 2,097,152 |
+| Two unsliced inputs | 524,288 | 524,288 |
+| Compact mixed views | 32,820 | 32,820 |
+
+The [saved measurements](measurements.json) used the [original probe](probe.rs) and showed mixed times on smaller cases. A release comparison with the expanded probe is pending.
+
+## Owner decision
+
+Compare the extra scan and allocation cost on the compact and full-span controls. Treat these child counts as physical lengths, separate from retained allocation sizes and process memory. The extreme offset tests establish in-memory arithmetic only.
+
+## Replay
 
 Use the [checkout instructions](../README.md#replay) first. Use [the shared Arrow prerequisites](../HANDOFF.md#arrow-rust-replays). The probe is a local Cargo example and stays outside the patch.
 
@@ -28,12 +46,8 @@ export CARGO_PROFILE_RELEASE_OPT_LEVEL=2 CARGO_PROFILE_RELEASE_CODEGEN_UNITS=64
 for side in base after; do
   tree="$OUT/$side"
   mkdir -p "$tree/arrow-select/examples"
-  cp "$CASE/probe.rs" "$tree/arrow-select/examples/queue_18.rs"
+  cp "$CASE/proposals/controls.rs" "$tree/arrow-select/examples/queue_18.rs"
   (cd "$tree" && CARGO_TARGET_DIR="$OUT/$side-target" cargo build --locked --release -p arrow-select --example queue_18)
 done
-python3 "$CASE/../paired.py" "$OUT/measurements.json" "$OUT/base-target/release/examples/queue_18" "$OUT/after-target/release/examples/queue_18" --cpu 3
+python3 "$CASE/../paired.py" "$OUT/measurements.json" "$OUT/base-target/release/examples/queue_18 base" "$OUT/after-target/release/examples/queue_18 after" --cpu 3
 ```
-
-## Draft status
-
-This is an AI-assisted working copy for owner review. No upstream submission was made.

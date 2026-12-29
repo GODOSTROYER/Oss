@@ -1,5 +1,5 @@
 //! Output child lengths in Int32 elements and mean microseconds per concat.
-//! Prepare and validate each case outside the timed loop.
+//! Pass base or after. Prepare and validate each case outside the timed loop.
 use arrow_array::{Array, Int32Array, ListViewArray, cast::AsArray};
 use arrow_schema::{DataType, Field};
 use arrow_select::concat::concat;
@@ -19,6 +19,19 @@ fn measure(name: &str, inputs: &[&dyn Array]) {
     }
     assert_eq!(check.len(), start);
     let output_len = check.as_list_view::<i32>().values().len();
+    let original: usize = inputs
+        .iter()
+        .map(|input| input.as_list_view::<i32>().values().len())
+        .sum();
+    // The local slices partition one parent. Each wide random slice
+    // deliberately spans the full child. Compact and whole inputs already fit.
+    let expected = match std::env::args().nth(1).as_deref() {
+        Some("base") => original,
+        Some("after") if name.starts_with("slices-") || name == "random-local-8" => CHILD as usize,
+        Some("after") => original,
+        _ => panic!("specify base or after"),
+    };
+    assert_eq!(output_len, expected, "child length for {name}");
     if let Some(pieces) = name.strip_prefix("slices-") {
         println!("child-{pieces} {output_len}");
     } else {
@@ -79,8 +92,40 @@ fn random(full: bool) -> ListViewArray {
     )
 }
 
+// Logical equality ignores the size and contents of a null view. Check the
+// actual offsets, sizes, validity and child values before measuring anything.
+fn check_nonempty_null(field: Arc<Field>) {
+    let input = ListViewArray::new(
+        field,
+        vec![4, 1].into(),
+        vec![2, 1].into(),
+        Arc::new(Int32Array::from_iter_values(0..8)),
+        Some(vec![true, false].into()),
+    );
+    let result = concat(&[&input, &input]).unwrap();
+    result.to_data().validate_full().unwrap();
+    let output = result.as_list_view::<i32>();
+    assert_eq!(output.value_sizes(), &[2, 1, 2, 1]);
+    for i in 0..4 {
+        assert_eq!(output.is_valid(i), i % 2 == 0);
+        assert_eq!(output.value(i).as_ref(), input.value(i % 2).as_ref());
+    }
+    match std::env::args().nth(1).as_deref() {
+        Some("base") => {
+            assert_eq!(output.values().len(), 16);
+            assert_eq!(output.value_offsets(), &[4, 1, 12, 9]);
+        }
+        Some("after") => {
+            assert_eq!(output.values().len(), 10);
+            assert_eq!(output.value_offsets(), &[3, 0, 8, 5]);
+        }
+        _ => panic!("specify base or after"),
+    }
+}
+
 fn main() {
     let field = Arc::new(Field::new_list_field(DataType::Int32, true));
+    check_nonempty_null(field.clone());
     let parent = ListViewArray::new(
         field.clone(),
         (0..N as i32).map(|x| 4 * x).collect(),

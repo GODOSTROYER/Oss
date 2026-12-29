@@ -769,11 +769,18 @@
     "folder": "18-listview",
     "checks": {
       "18-tests.log": [
-        "629 passed; 0 failed",
+        "631 passed; 0 failed",
         "21 passed; 0 failed"
       ],
       "18-clippy.log": [
         "Finished"
+      ],
+      "18-controls.log": [
+        "base passed all seven cases",
+        "after passed all seven cases",
+        "child-32 8388608",
+        "child-32 262144",
+        "Negative controls passed."
       ]
     },
     "patches": {
@@ -782,17 +789,17 @@
           "arrow-select/src/concat.rs": "18be20918a3224576a08defbd4667c85f4be150b5dfd57383348978623f6a2fe"
         },
         "after": {
-          "arrow-select/src/concat.rs": "2de4cc95eaeaecfa6427369ce50262acb62e7f837f4830385947eae47307c179"
+          "arrow-select/src/concat.rs": "ec34826e80f4a6aaf9410fbc9cacccc1ae134e09e1ad6a354083afdbcbc8c8bc"
         }
       }
     },
     "files": {
-      "README.md": "73bdde91f0267e825d6bf6d9a74e9756d8cb792dca69063fd3a5895fcbd2199b",
-      "change.diff": "e65dca2588e9ef93ca7e74475e2a9ceda4f890a2bcc35c4d5fdc61f065b3534e",
-      "checks.zip": "c0e8c90332ea3413a4f01f37ab42b2c4dc821c78951318c77ad30b4c78f7fc1d",
+      "README.md": "62ddf7f421b1d0c316fe7bef731ab77d61b0655a25f7a0e2fe5dbdf1be7b13b6",
+      "change.diff": "2e58539c16d1e28ead9e33224c6ee574f10a198d87280e7f400e4e989b831abd",
+      "checks.zip": "9fb4e6da34e9065f9d7784df16c2d06f8e52bcb7b1a69f03f87b4cd326e94477",
       "measurements.json": "c2433d0dc11ff78fbc26ee493722b009349f95e64b0281406fd823f56363ca36",
       "probe.rs": "0d2f5b5db55782fa78639c2b181f2a6c522529cfd76583de0d8957efdc64eaa5",
-      "proposals/controls.rs": "e0d7ac58f74b06408d2cf632d6a4e6993a970326f64cde75a32dbd898233f62c",
+      "proposals/controls.rs": "eca132b64b6aecf9569ebdfb7fbaae3867c6b1e1fa33df64ac398b142da51881",
       "proposals/extra-tests.rs": "7c2ea59c590d348630a424909fdf5a8b7f765112a36791b3fd8f35a4fffe23dc"
     }
   },
@@ -803,11 +810,16 @@
     "folder": "19-run-ends",
     "checks": {
       "19-tests.log": [
-        "100 passed; 0 failed",
+        "102 passed; 0 failed",
         "13 passed; 0 failed"
       ],
       "19-clippy.log": [
         "Finished"
+      ],
+      "19-oracle.log": [
+        "Both versions passed all assertions",
+        "Int64 9472 outputs, 216320 requests, 329732 rows",
+        "Wide Int64 tail passed on 64-bit target"
       ]
     },
     "patches": {
@@ -816,16 +828,18 @@
           "arrow-data/src/transform/run.rs": "fe76479a10c4b7fda2e31d9485bfa38fe7fea35100d98694f324686a844e36b3"
         },
         "after": {
-          "arrow-data/src/transform/run.rs": "d3a0c58f3ff88e236c5078c37976c1ca3ed730658a5c110521441085ca8f2c5c"
+          "arrow-data/src/transform/run.rs": "ebcae37d6233d7ab29f532bb863b476c53b44af50a6598fd0c53b33b917e68ec"
         }
       }
     },
     "files": {
-      "README.md": "0c517b410982dffedc9f2d100c4755d1117c60d43688b58051214a6a61ae6058",
-      "change.diff": "16c23f10de33738da1709b8a3dec6120a6f9d841967aa11790a9e38724431892",
-      "checks.zip": "60bc6c51c7132569eef347a1ce283e5e9a48885c34a0cbc9052915b21992d857",
+      "README.md": "8f0245ad114322d1c914172e6723712986fd80f3bc91e0a10172e24d9377ada8",
+      "change.diff": "a140b92297602b87c8b8b3a90b91eba2c1ee716ce2811dd9c1f868ce4ee192d9",
+      "checks.zip": "6dc0e6ee6a93895b5424529bcfc7c8eb9c962c0f81cac553946babdd3d2e1528",
       "measurements.json": "ffbdeb54ebf32125bca625e482d94745d5f613d625c39ebfb3e703a8cebe72da",
-      "probe.rs": "f68e96468f8d3c247c92b3d90ac9c8fac29e1f925de50866cf618c4a324fa23f"
+      "oracle.rs": "46e654bcb87ce058ae090de622e8703910d5b1c304c3c8927940427f3d9f9bff",
+      "probe.rs": "3150f0122eaa5c82163470d6588b454b6af1b8126a9f44071ead4aadc2e96c2f",
+      "wide_tail.rs": "dab3739c58adb5b348b2c13e6a5acc2bdaa77b66c2a8b6de18d85f706bfd0ba8"
     }
   },
   {
@@ -882,6 +896,12 @@
       ],
       "21-clippy.log": [
         "Finished"
+      ],
+      "21-oracle.log": [
+        "Original",
+        "Candidate",
+        "ok arrays=90 calls=7470 row_assertions=526386",
+        "Both exited successfully."
       ]
     },
     "patches": {
@@ -897,9 +917,10 @@
       }
     },
     "files": {
-      "README.md": "ac8b80b05362c2240088d6f41d155331b84cb549d931eca1d5061bf6a9997ff2",
+      "README.md": "af6682503059247c2703063fb8a8fe87e50d50fc94a5d7a0e623516f6594e835",
       "change.diff": "b9b259fb820bd9a79a24bb2e63006e7ed33ddbef4084531c729905c928e2236d",
-      "checks.zip": "87fa61f9dfe958a185b2f23de409d9da3876fd6074c06f74354013761d7af1b6",
+      "checks.zip": "6984d88257d41333326ca10ac4b5f7b5bd329785ed7fb1f906b334b5d5bffcb9",
+      "oracle.rs": "46c12bf5a3d8f68391969cb957ef3e48301dc085dab96b4844645c3aac37f929",
       "probe.rs": "71730d82b1e9379e360cd4782c7de1160d6a58b33d607e9a1d560458ed9f7fd3"
     }
   },
@@ -910,12 +931,16 @@
     "folder": "22-casts",
     "checks": {
       "22-tests.log": [
-        "90 passed; 0 failed",
-        "383 passed; 0 failed",
+        "91 passed; 0 failed",
+        "387 passed; 0 failed",
         "18 passed; 0 failed"
       ],
       "22-clippy.log": [
         "Finished"
+      ],
+      "22-oracle.log": [
+        "90 byte-identical IPC pairs",
+        "200 casts and IPC stream round trips, 40 shared, 160 unshared"
       ]
     },
     "patches": {
@@ -926,18 +951,19 @@
           "arrow-cast/tests/cast/binary.rs": "d8e8bfeeedbb135b593e4eacad76ba3b2ae29cf1bb103d302fe5f28426b2dc24"
         },
         "after": {
-          "arrow-cast/src/cast/binary.rs": "bd4a5c89dd4376768e9c88b416f30689b85fed08cbd22506ea7ec2a3ebd57af6",
-          "arrow-cast/src/cast/mod.rs": "bc7b5914496329f7801d7d6f4b6ee5ed1e47630d1ce3281a9f7a0a120e0c5bf6",
-          "arrow-cast/tests/cast/binary.rs": "6805287367c2ed7953de891f048b7056242bb599e5bd72c62e6bc588bb44324b"
+          "arrow-cast/src/cast/binary.rs": "44fa98e3ecbc1ec1915c31f91b4a7105b3187aa49ac1ebf80852213dd1da96cd",
+          "arrow-cast/src/cast/mod.rs": "bbb304d453b8c78ccae3e4f9fd94c2ea96886e8b3d22af100e7c04fd5b8c30b4",
+          "arrow-cast/tests/cast/binary.rs": "615f4f82b6d747ec534e9596d32255daf1d082d94fd73c95dd82b69eb80f3432"
         }
       }
     },
     "files": {
-      "README.md": "3e1decc7d4320a4780e2a83471a82392d670e2d0184df8f7b7b1ead4b3e47e5b",
-      "change.diff": "02c01806898b97c25c0dfb40cfbf3361f0c3c4ea1e80c9fd45a07f824c599af1",
-      "checks.zip": "0c3a866c82f20d023243390d51107250f4d9202c1b9943c53f6c53fb70c7667b",
+      "README.md": "e0a40452b4002d8d0010cf28f85884f281dda9d3c3e78b7c8dec6aa0e0d82430",
+      "change.diff": "0c65046821d05a8025af368937d5629a618c884b197da8f7efd9b96a3eac93d8",
+      "checks.zip": "30415333f2f21fb56a3a2f9e05e81d6f9b816f27dff26dc26c69b35dfe7b837e",
       "measurements.json": "81db31db49831185fe57ae6931695eab66e86a31409807e8b99e6e541d231525",
-      "probe.rs": "36cd1f53b990f758c70338aa1345c08337f59a31056680d2d50b62a66e6ca115"
+      "oracle.rs": "0c289d5daa3d0d8d2a666b7ee753e7225a6bee8cd12ccdc3592739938e65e15b",
+      "probe.rs": "d360055c2724330dcb32c24029282d95ebfab3235e5a71f56683f00963f7edf6"
     }
   },
   {

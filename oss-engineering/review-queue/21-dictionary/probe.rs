@@ -262,4 +262,71 @@ fn main() {
             input.run(&format!("{name}-like"), 1, |a| like::like(a, &pattern));
         }
     }
+
+    // Three keys cycle just beyond a two-entry cache. Check both LIKE
+    // matching and ordering against values sharing a long common prefix.
+    let prefix = "x".repeat(16_384);
+    let scalar = StringArray::new_scalar(format!("{prefix}992"));
+    let d = 1024 * usize::BITS as usize;
+    let data: ArrayRef = Arc::new(StringArray::from_iter_values((0..d).map(|i| {
+        if i < d - 3 {
+            format!("{i:06}")
+        } else {
+            format!("{prefix}99{}", d - i)
+        }
+    })));
+    let keys = Int32Array::from_iter_values((0..1024).map(|i| (d - 1 - i % 3) as i32));
+    let dict = DictionaryArray::new(keys, data.clone());
+    let decoded = take(data.as_ref(), dict.keys(), None).unwrap();
+    let cycling = Input { dict, decoded };
+    cycling.run("three-hot-like", 1, |a| like::like(a, &pattern));
+    cycling.run("three-hot-lt", 1, |a| cmp::lt(a, &scalar));
+
+    // Nulls may hide an invalid key or a long value. Compare all-null
+    // results with an explicitly constructed array of null strings.
+    let long = StringArray::new_scalar(format!("{prefix}991"));
+    for null_key in [true, false] {
+        let (keys, values, name) = if null_key {
+            let keys = Int32Array::new(vec![-1; 1024].into(), Some(vec![false; 1024].into()));
+            (keys, data.clone(), "hidden-null-key")
+        } else {
+            let keys = Int32Array::from(vec![(d - 1) as i32; 1024]);
+            let mut valid = vec![true; d];
+            valid[d - 1] = false;
+            let masked: ArrayRef = Arc::new(StringArray::from(
+                data.to_data()
+                    .into_builder()
+                    .nulls(Some(valid.into()))
+                    .build()
+                    .unwrap(),
+            ));
+            (keys, masked, "hidden-null-value")
+        };
+        let input = Input {
+            dict: DictionaryArray::new(keys, values),
+            decoded: Arc::new(StringArray::new_null(1024)),
+        };
+        input.dict.to_data().validate_full().unwrap();
+        assert_eq!(input.dict.logical_null_count(), 1024);
+        input.run(name, 1, |a| cmp::eq(a, &long));
+    }
+
+    // A selective ordered LIKE can repeatedly examine a 256-byte value.
+    // The 257-byte neighbor uses the hash cache on the sparse path.
+    let ordered = arrow_array::StringViewArray::new_scalar(format!("{}%", "%ab".repeat(32)));
+    for d in [8191, 8192] {
+        for bytes in [256, 257] {
+            let mut hot = "ab".repeat(128);
+            if bytes == 257 {
+                hot.push('x');
+            }
+            let values = arrow_array::StringViewArray::from_iter_values(
+                (0..d - 1).map(|i| format!("{i:04}")).chain([hot]),
+            );
+            let input = Input::new(1024, Arc::new(values), Shape::LongRepeated);
+            input.run(&format!("repeat-ordered-l{bytes}-d{d}"), 1, |a| {
+                like::like(a, &ordered)
+            });
+        }
+    }
 }

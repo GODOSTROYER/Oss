@@ -1319,6 +1319,11 @@
       "20-fingerprints.log": [
         "upstream revision 39b2dd79476c45c1500820fcf873ecce716c9dcd",
         "PASS source, patch, probe and row-library fingerprints"
+      ],
+      "20-rows.log": [
+        "PASS both executions including whole-row and logical-value assertions",
+        "PASS identical complete streams including workload headers",
+        "PASS byte-for-byte equality cases=13 slices=502 rows=851966"
       ]
     },
     "patches": {
@@ -1332,16 +1337,17 @@
       }
     },
     "files": {
-      "README.md": "0b8e75b619abaa8eee5d0c582fd6b28f61e76cdb6a08aa773d574985d9b5aeb9",
+      "README.md": "a23f73ae54fe7ca78010a8d4bbb666fda148b65ed9ef28c1908aff312dbbd190",
       "allocation-plus.rs": "b27c03b4b2038a91e7916a6b0be72cacfd8f3b7ef25af8535f3b6a4bc37c7da7",
       "change.diff": "f314bca6b53fe5ff9e26dc117b3decaf06950be4df5d080ec9e158d81c2c7869",
-      "checks.zip": "3bba2266adc7bd84a1eac96a5040f9f099afde9fd6ccb9bc5af5c5009586cde7",
+      "checks.zip": "bb3302ba14a2ca7048bb5169a6e9c321b9552987cad0b9e5cce0edf55acaa46a",
       "diagnostic.rs": "df921dfa48b4ce48f21193a92322c0924c40b2bf9655c65665188a1b55ff0112",
       "earlier-measurements.json": "4e64902b917d7a43632c30dee1e5ebaf43fc9831b6723dd328e5a87dfc2e927a",
       "measurements.json": "6909ed0de98a95acc9715e7ed63042c329ac3127e9c37a4ac388b8a21b5f9233",
       "oracle.rs": "68bf0026b7a268d12cd4c71e72600d153acebaeac8a6752d7c1bc574120837ba",
       "probe.rs": "67ac73036fc7c4bbd57afa7e41392a783794b4cae27cf5a6f54d1dde492789aa",
-      "ree.rs": "c26dab0d975b0511c08ca08b5f9124a47f0fb0627facb6921b5b57267d8ababd"
+      "ree.rs": "c26dab0d975b0511c08ca08b5f9124a47f0fb0627facb6921b5b57267d8ababd",
+      "rows.py": "05bd59214e94b94e1b1b793339a151997d618f62524c91e5db1e112818a779a4"
     }
   },
   {
@@ -1350,26 +1356,39 @@
     "source_key": "arrow",
     "folder": "21-dictionary",
     "checks": {
-      "21-edges.log": [
-        "Original",
-        "Candidate",
-        "ok additional calls=320 rows=20800"
-      ],
-      "21-tests.log": [
-        "279 passed; 0 failed",
-        "540 passed; 0 failed",
+      "21d-tests.log": [
+        "280 passed; 0 failed",
+        "541 passed; 0 failed",
         "7 passed; 0 failed",
-        "10 passed; 0 failed"
+        "10 passed; 0 failed",
+        "test_dictionary_like_cache_boundary ... ok"
       ],
-      "21-clippy.log": [
+      "21d-clippy.log": [
         "Finished"
       ],
       "21-oracle.log": [
-        "Original",
-        "Candidate",
         "ok arrays=90 calls=7470 row_assertions=526386",
-        "Both exited successfully.",
-        "4 additional comparisons sharing a 16 KiB prefix, 4096 row checks"
+        "4 additional comparisons sharing a 16 KiB prefix, 4096 row checks",
+        "PASS both executions and expected output counts"
+      ],
+      "21-edge-oracle.log": [
+        "ok additional calls=320 rows=20800",
+        "PASS both executions and expected output counts"
+      ],
+      "21-sentinel.log": [
+        "null-u64-max rows=1024 logical_nulls=1024",
+        "null-value rows=1024 logical_nulls=1024 masked_one_bits=0",
+        "ordered-d8192-l256 rows=1024 matched=1024",
+        "PASS both executions and expected output counts"
+      ],
+      "21-ordered.log": [
+        "base d=8192 rows=1024 true=256 null=512 evaluations=8192 searches=8254",
+        "after d=8192 rows=1024 true=256 null=512 evaluations=2 searches=64 packed_lookups=512",
+        "after d=32768 rows=1024 true=256 null=512 evaluations=2 searches=64 packed_lookups=512",
+        "after d=32769 rows=1024 true=256 null=512 evaluations=2 searches=64 packed_lookups=0 map_lookups=512"
+      ],
+      "21-fingerprints.log": [
+        "PASS source snapshots, patch, unmodified probes and shared dependency fingerprints"
       ]
     },
     "patches": {
@@ -1379,18 +1398,25 @@
           "arrow-string/src/like.rs": "2be2a0e090b94d0b5938d55dfd26328b706442f45504be38dad27b93b0319722"
         },
         "after": {
-          "arrow-ord/src/cmp.rs": "b74a6c42890d8822e6581583d7b5d47495790cfbb0ac10d720f856fe358910bf",
-          "arrow-string/src/like.rs": "7ae8b48f9f53052526d331ff8f852af0f9e752e960a4ac4ca1859fa1159073d6"
+          "arrow-ord/src/cmp.rs": "a8a26e318fa3e1e9781fb425391f731ece3a11ebe2887669c876e7f0dc058d86",
+          "arrow-string/src/like.rs": "6b5318c48131190ab30f0c037640b3c8ce8df85a426b434931eaa85309815db8"
         }
       }
     },
     "files": {
-      "README.md": "be7bc14bff72ae16b26066ef2bd4964055977b49180e276f919b2dd1563b07f8",
-      "change.diff": "b9b259fb820bd9a79a24bb2e63006e7ed33ddbef4084531c729905c928e2236d",
-      "checks.zip": "86ceb7b998b974d652c702acf6be8b947fdc29ba0411a43384504ec5cbfeb8fd",
+      "README.md": "b4cc824a1b1bcdc130dfb13dd2a759fd81fc0bca1288570296dabbe0605302d3",
+      "change.diff": "fcd8c8216279745519c77ffdba9b679d4a55e501993902eefb32d3816110fa41",
+      "checks.zip": "1fb42c2bd08f3e89893040afe20ec5098cce4a32cff16dbf1197dbaa9ab41e4a",
+      "deps.sha256": "be6b52ca9abbc0091c9336e952fa158dd8d173119be92cc6f072d7a231726e79",
       "edge_oracle.rs": "2a826d469d3c5ce3d59436ca3edfa8bb899239025592b6deecfe97fa91a48515",
       "oracle.rs": "509dc0c680eed034161b90a1d26d436216bfe593367a259952f0b0c0935cb671",
-      "probe.rs": "54e7be3ade482018b3cf288798731cfbdd530beda8f1eb020ae10084ea44b07f"
+      "order_count.py": "cea9229dd26505028534619aa1dcf1171511b99b549bc8ea3e9b724ce16b59c4",
+      "ordered.rs": "c0f90e7fe3e634b9a7eafb6d0341cd74f15cb2b462bf304af139b99f42c7301c",
+      "pattern_oracle.py": "25cfc14f5a9441eb24c1a9142320de31260aa3211621d2721b4244380a43d8cd",
+      "patterns.rs": "cda83b79d83ec49f9f70d2b571b36c9eb1a6d4c40b3bc7fe97e4a02f127fa500",
+      "probe.rs": "9e3b8852bf78437d3636655bc9b09ab1c9a20398e5900c16f5c0dcebaa0b8e1d",
+      "sentinel.rs": "3c1f0a70f89bc3eca66f8d2327c3aeb075268258c921f77c75187370bb9080f1",
+      "subject.rs": "283a491f860b6f7052c3d0aeb1b485f9a632235f796102d15cbd0026a8ad9388"
     }
   },
   {

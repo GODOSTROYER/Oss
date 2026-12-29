@@ -1,13 +1,13 @@
 diff --git a/arrow-ord/src/cmp.rs b/arrow-ord/src/cmp.rs
-index 371bbbb..2d447fd 100644
+index 371bbbb..32d20d5 100644
 --- a/arrow-ord/src/cmp.rs
 +++ b/arrow-ord/src/cmp.rs
-@@ -393,6 +393,35 @@ impl SideInfo<'_> {
+@@ -393,6 +393,55 @@ impl SideInfo<'_> {
      fn has_indirection(&self) -> bool {
          self.dict.is_some() || self.ree.is_some()
      }
 +
-+    fn sparse_keys(&self) -> Option<Vec<usize>> {
++    fn sparse_dictionary(&self) -> Option<&dyn AnyDictionaryArray> {
 +        let dict = self.dict?;
 +        // One normalized key must cost no more than the result bitmap
 +        // entries it replaces. Run-end encoded keys still need expansion.
@@ -15,55 +15,155 @@ index 371bbbb..2d447fd 100644
 +        (self.ree.is_none()
 +            && dict.values().len() >= 1024
 +            && dict.values().len() >= dict.len().saturating_mul(ratio))
-+        .then(|| dict.normalized_keys())
++        .then_some(dict)
 +    }
 +}
 +
 +fn compare_keys<T: ArrayOrd>(
 +    op: Op,
-+    keys: &[usize],
-+    pair: impl Fn(usize) -> (T::Item, T::Item),
++    dict: &dyn AnyDictionaryArray,
++    scalar: T::Item,
++    pair: impl Fn(usize, T::Item) -> (T::Item, T::Item),
 +) -> BooleanBuffer {
++    let keys = dict.normalized_keys();
++    let key_nulls = dict.nulls();
++    let value_nulls = dict.values().nulls();
++    // Avoid rescanning long common prefixes on constant or alternating keys.
++    // Scalars shorter than the cutoff and fixed-width primitives skip the cache.
++    let cache = T::cache_scalar(scalar);
++    let mut recent: [Option<(usize, bool)>; 2] = [None; 2];
 +    collect_bool(keys.len(), false, |i| {
-+        let (left, right) = pair(keys[i]);
-+        match op {
++        let key = keys[i];
++        // The caller applies the validity mask, including DISTINCT semantics.
++        if key_nulls.is_some_and(|n| n.is_null(i)) || value_nulls.is_some_and(|n| n.is_null(key)) {
++            return false;
++        }
++        if cache && let Some((_, result)) = recent.iter().flatten().find(|(k, _)| *k == key) {
++            return *result;
++        }
++        let (left, right) = pair(key, scalar);
++        let result = match op {
 +            Op::Equal | Op::NotDistinct => T::is_eq(left, right),
 +            Op::NotEqual | Op::Distinct => !T::is_eq(left, right),
 +            Op::Less => T::is_lt(left, right),
 +            Op::LessEqual => !T::is_lt(right, left),
 +            Op::Greater => T::is_lt(right, left),
 +            Op::GreaterEqual => !T::is_lt(left, right),
++        };
++        if cache {
++            recent = [Some((key, result)), recent[0]];
 +        }
++        result
 +    })
  }
  
  /// Longest constant whose length and bytes both fit a view's low 64 bits
-@@ -479,6 +508,21 @@ fn apply<T: ArrayOrd>(
+@@ -479,6 +528,25 @@ fn apply<T: ArrayOrd>(
              .is_scalar
              .then(|| scalar_index(r_info.dict, r_info.ree));
  
 +        // For a small batch backed by a large dictionary, compare only the
 +        // referenced entries. Logical nulls are handled by the caller.
 +        if let (None, Some(i)) = (l_s, r_s)
-+            && let Some(keys) = l_info.sparse_keys()
++            && let Some(dict) = l_info.sparse_dictionary()
 +        {
 +            let scalar = r.value(i);
-+            return Some(compare_keys::<T>(op, &keys, |k| (l.value(k), scalar)));
++            return Some(compare_keys::<T>(op, dict, scalar, |k, scalar| {
++                (l.value(k), scalar)
++            }));
 +        }
 +        if let (Some(i), None) = (l_s, r_s)
-+            && let Some(keys) = r_info.sparse_keys()
++            && let Some(dict) = r_info.sparse_dictionary()
 +        {
 +            let scalar = l.value(i);
-+            return Some(compare_keys::<T>(op, &keys, |k| (scalar, r.value(k))));
++            return Some(compare_keys::<T>(op, dict, scalar, |k, scalar| {
++                (scalar, r.value(k))
++            }));
 +        }
 +
          let buffer = match op {
              Op::Equal | Op::NotDistinct => apply_op(l, l_s, r, r_s, false, T::is_eq),
              Op::NotEqual | Op::Distinct => apply_op(l, l_s, r, r_s, true, T::is_eq),
-@@ -1188,6 +1232,35 @@ mod tests {
+@@ -578,7 +646,7 @@ fn take_bits(v: &dyn AnyDictionaryArray, buffer: BooleanBuffer) -> BooleanBuffer
+ ///
+ /// This is similar to [`arrow_buffer::MutableBuffer::collect_bool`] but with
+ /// the option to efficiently negate the result
+-fn collect_bool(len: usize, neg: bool, f: impl Fn(usize) -> bool) -> BooleanBuffer {
++fn collect_bool(len: usize, neg: bool, mut f: impl FnMut(usize) -> bool) -> BooleanBuffer {
+     let mut buffer = Vec::with_capacity(ceil(len, 64));
+ 
+     let chunks = len / 64;
+@@ -736,6 +804,10 @@ trait ArrayOrd {
+     /// Safe if `idx < self.len()`
+     unsafe fn value_unchecked(&self, idx: usize) -> Self::Item;
+ 
++    fn cache_scalar(_value: Self::Item) -> bool {
++        false
++    }
++
+     fn is_eq(l: Self::Item, r: Self::Item) -> bool;
+ 
+     fn is_lt(l: Self::Item, r: Self::Item) -> bool;
+@@ -784,6 +856,10 @@ impl<T: ArrowNativeTypeOp> ArrayOrd for &[T] {
+ impl<'a, T: ByteArrayType> ArrayOrd for &'a GenericByteArray<T> {
+     type Item = &'a [u8];
+ 
++    fn cache_scalar(value: Self::Item) -> bool {
++        value.len() > 256
++    }
++
+     fn len(&self) -> usize {
+         Array::len(self)
+     }
+@@ -806,6 +882,10 @@ impl<'a, T: ByteViewType> ArrayOrd for &'a GenericByteViewArray<T> {
+     /// Item.0 is the array, Item.1 is the index
+     type Item = (&'a GenericByteViewArray<T>, usize);
+ 
++    fn cache_scalar((array, index): Self::Item) -> bool {
++        array.views()[index] as u32 > 256
++    }
++
+     #[inline(always)]
+     fn is_eq(l: Self::Item, r: Self::Item) -> bool {
+         let l_view = unsafe { l.0.views().get_unchecked(l.1) };
+@@ -907,6 +987,10 @@ impl<'a, T: ByteViewType> ArrayOrd for &'a GenericByteViewArray<T> {
+ impl<'a> ArrayOrd for &'a FixedSizeBinaryArray {
+     type Item = &'a [u8];
+ 
++    fn cache_scalar(value: Self::Item) -> bool {
++        value.len() > 256
++    }
++
+     fn len(&self) -> usize {
+         Array::len(self)
+     }
+@@ -1188,6 +1272,58 @@ mod tests {
          neq(&col.slice(0, col.len() - 1), &col.slice(1, col.len() - 1)).unwrap();
      }
  
++    #[test]
++    fn sparse_keys_skip_nulls_and_reuse_long_comparisons() {
++        let words = ["a".repeat(257), "b".repeat(257)];
++        let values =
++            StringArray::from(vec![Some(words[0].as_str()), Some(words[1].as_str()), None]);
++        let keys = Int32Array::new(
++            vec![0, 0, 1, -1, 2, 0, 1, 0, 1].into(),
++            Some(NullBuffer::from(vec![
++                true, true, true, false, true, true, true, true, true,
++            ])),
++        );
++        let dict = DictionaryArray::new(keys, Arc::new(values.clone()));
++        let calls = std::cell::Cell::new(0);
++        let result =
++            compare_keys::<&StringArray>(Op::Equal, &dict, words[0].as_bytes(), |key, scalar| {
++                calls.set(calls.get() + 1);
++                assert!(values.is_valid(key));
++                (values.value(key).as_bytes(), scalar)
++            });
++        assert_eq!(calls.get(), 2);
++        assert_eq!(result.count_set_bits(), 4);
++    }
++
 +    #[test]
 +    fn test_sliced_dictionary_scalar_comparisons() {
 +        let plain = Int32Array::from(vec![Some(30), None, None, Some(20), Some(10), Some(30)]);
@@ -96,7 +196,7 @@ index 371bbbb..2d447fd 100644
      #[test]
      fn test_nested_dictionary_eq_returns_error() {
          let inner = DictionaryArray::new(
-@@ -1555,6 +1628,19 @@ mod tests {
+@@ -1555,6 +1691,19 @@ mod tests {
          );
      }
  
@@ -117,18 +217,22 @@ index 371bbbb..2d447fd 100644
      fn test_ree_mixed() {
          let a = ree_str(&[(Some("a"), 3), (Some("b"), 2)]);
 diff --git a/arrow-string/src/like.rs b/arrow-string/src/like.rs
-index 6c74847..51222aa 100644
+index 6c74847..1bb9a56 100644
 --- a/arrow-string/src/like.rs
 +++ b/arrow-string/src/like.rs
-@@ -17,6 +17,7 @@ use arrow_array::*;
- use arrow_buffer::ArrowNativeType;
+@@ -14,9 +14,10 @@ use arrow_array::builder::BooleanBuilder;
+ use arrow_array::cast::AsArray;
+ use arrow_array::types::{ArrowDictionaryKeyType, RunEndIndexType};
+ use arrow_array::*;
+-use arrow_buffer::ArrowNativeType;
++use arrow_buffer::{ArrowNativeType, BooleanBufferBuilder};
  use arrow_schema::*;
  use arrow_select::take::take;
 +use std::collections::HashMap;
  use std::sync::Arc;
  
  use crate::binary_like::binary_apply;
-@@ -468,21 +469,50 @@ fn string_apply<'a, T: StringArrayType<'a> + 'a>(
+@@ -468,21 +469,72 @@ fn string_apply<'a, T: StringArrayType<'a> + 'a>(
  }
  
  #[inline(never)]
@@ -163,19 +267,41 @@ index 6c74847..51222aa 100644
 +        && l.len() >= dict.len().saturating_mul(8)
 +    {
 +        // Iterate the original keys instead of allocating a usize per row.
-+        // Cache long strings by key so a repeated large value is scanned once.
-+        let mut long_values = HashMap::new();
++        // A pattern can require many searches even on a short string.
++        // Cache these predicates and long values once per referenced key.
++        let cache_pattern = matches!(
++            &predicate,
++            Predicate::OrderedLiterals { .. } | Predicate::Regex(_)
++        );
++        // Two bits per dictionary value (seen, result) when that fits in
++        // one word per requested row. Keep very sparse slices key-based.
++        let packed_len = l
++            .len()
++            .checked_mul(2)
++            .filter(|&bits| bits <= dict.len().saturating_mul(usize::BITS as usize));
++        let mut packed = BooleanBufferBuilder::new(0);
++        let mut sparse = HashMap::new();
 +        let mut evaluate = |key: usize| {
 +            if l.is_null(key) {
 +                return None;
 +            }
 +            let value = l.value(key);
 +            let test = || predicate.evaluate(value) != neg;
-+            Some(if value.len() > 256 {
-+                *long_values.entry(key).or_insert_with(test)
-+            } else {
-+                test()
-+            })
++            if !cache_pattern && value.len() <= 256 {
++                return Some(test());
++            }
++            let Some(len) = packed_len else {
++                return Some(*sparse.entry(key).or_insert_with(test));
++            };
++            if packed.is_empty() {
++                packed.advance(len);
++            }
++            let seen = key * 2;
++            if !packed.get_bit(seen) {
++                packed.set_bit(seen + 1, test());
++                packed.set_bit(seen, true);
++            }
++            Some(packed.get_bit(seen + 1))
 +        };
 +        let dict: &dyn Array = dict;
 +        return downcast_dictionary_array!(
@@ -188,7 +314,7 @@ index 6c74847..51222aa 100644
      Ok(match l_v {
          Some(v) => take(&r, v.keys(), None)?.as_boolean().clone(),
          None => r,
-@@ -1725,6 +1755,52 @@ mod tests {
+@@ -1725,6 +1777,70 @@ mod tests {
          assert!(result.is_null(0));
      }
  
@@ -236,6 +362,24 @@ index 6c74847..51222aa 100644
 +            predicate(&dict, &pattern).unwrap(),
 +            predicate(&plain, &pattern).unwrap()
 +        );
++    }
++
++    #[test]
++    fn test_dictionary_like_cache_boundary() {
++        let rows = 64;
++        let boundary = rows * usize::BITS as usize / 2;
++        let pattern = StringArray::new_scalar("%ab%cd%");
++        for size in [boundary, boundary + 1] {
++            let mut values = vec![Some("ab"); size];
++            values[1] = None;
++            values[size - 1] = Some("abcd");
++            let last = (size - 1) as i32;
++            let keys = Int32Array::from([Some(last), Some(0), None, Some(1)].repeat(rows / 4));
++            let dict = DictionaryArray::new(keys, Arc::new(StringArray::from(values)));
++            let expected =
++                BooleanArray::from([Some(true), Some(false), None, None].repeat(rows / 4));
++            assert_eq!(like(&dict, &pattern).unwrap(), expected);
++        }
 +    }
 +
      #[test]

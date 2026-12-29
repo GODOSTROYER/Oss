@@ -2,18 +2,20 @@
 
 **29 December 2026 · [codex/finish-arrow-sort](https://github.com/GODOSTROYER/Oss/tree/codex/finish-arrow-sort)**
 
-**11** ready for owner review, **4** for comparison, **9** awaiting updated evidence. **Zero upstream submissions or merges** are recorded for this work.
+**10** ready for owner review, **1** partly ready, **5** for comparison, **8** awaiting updated evidence. **Zero upstream submissions or merges** are recorded for this work.
 
 The [inventory](../research/repository-inventory.md) covers 83 screenings of
 81 repositories. The [ranking](../research/ranked-opportunities.md) records
 46 leads and **24 qualified contributions**, including profiling discoveries.
-Rank 24 groups two patches. Count it once.
+Rank 24 groups two patches. Count it once. See the [upstream references](UPSTREAM.md)
+for overlapping work and prior proposals.
 
 | Stage | Ranks | Count | Meaning |
 |---|---|---:|---|
-| Review | 1, 2, 3, 6, 7, 9, 13, 14, 16, 20, 23 | 11 | A patch, checks, evidence and draft are ready for the owner's decision. |
-| Comparison | 4, 8, 11, 17 | 4 | The measurements are useful, but another contributor has overlapping work. Coordinate first. |
-| Checkpoint | 5, 10, 12, 15, 18, 19, 21, 22, 24 | 9 | The patch has a specific check pending. See its evidence and next step below. |
+| Review | 1, 2, 6, 7, 9, 13, 14, 16, 20, 23 | 10 | A patch, checks, evidence and draft are ready for the owner's decision. |
+| Split | 24 | 1 | Rank 24 has two independent patches. Review log masking. Use task reads for comparison only. |
+| Comparison | 3, 4, 8, 11, 17 | 5 | The measurements are useful, but another contributor has overlapping work. Coordinate first. |
+| Checkpoint | 5, 10, 12, 15, 18, 19, 21, 22 | 8 | The patch has a specific check pending. See its evidence and next step below. |
 
 ## All 24 contributions
 
@@ -24,16 +26,16 @@ and limitations. Smaller is better for operation counts. Timings are workload-sp
 |---|---|---|---|---|
 | 1 | [Arrow Rust · sort sliced List and LargeList arrays](../pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md) | Review | 8,912 tests passed and 34 were ignored. Sort indices matched for 400,000 arrays. | Keep ListView separate. The broader version slowed some unsliced inputs. |
 | 2 | [Calcite · join planning](02-calcite/) | Review | Six native tests passed. All 13 matrix estimates matched. Four-table expressions fell from 80,812 to 26,363. | Review sort sharing and limit-rule selection separately. Check populated queries. |
-| 3 | [Datasets · format nested lists for NumPy, JAX and TensorFlow](03-datasets/) | Review | 676 formatter comparisons matched across three backends. | Review backend-specific conversion limits and whether to split the change. |
+| 3 | [Datasets · format nested lists for NumPy, JAX and TensorFlow](03-datasets/) | Comparison | 676 formatter comparisons matched across three backends. | Coordinate with [PR 9426](https://github.com/huggingface/datasets/pull/9426) and [PR 9416](https://github.com/huggingface/datasets/pull/9416). Compare edge cases. |
 | 4 | [Polars · LazyFrame serialization](04-polars/) | Comparison | 109 library tests and 12 override cases passed. Full plan releases are still building. | Coordinate with [PR 31832](https://github.com/pola-rs/polars/pull/31832) first. Compare complete plans in both directions. |
-| 5 | [Vortex · dictionary takes](05-vortex/) | Checkpoint | Narrower ALP, ZigZag and FoR rule. ALP-RD keeps its original path. | Verify revised library, dispatch and error controls, then 52 release workloads. |
+| 5 | [Vortex · dictionary takes](05-vortex/) | Checkpoint | Narrower ALP, ZigZag and FoR rule. Chunked ALP replacements have a validity guard. | Run the revised suites, error and dispatch controls, then 52 release workloads. |
 | 6 | [Dagster · avoid repeated cron freshness validation](06-dagster/) | Review | 295 tests passed. Repeated cron sampling fell. | Review the UTC lower bound and avoid duplicating cache work. |
 | 7 | [Pinot · nullable scans](07-pinot/) | Review | 17 modules built and 99 invocations passed. Selective reads fell from 235,721 to 2,353 for 1,180 rows. | Discuss part 2 scope with the Pinot maintainers before submission. |
 | 8 | [Tokenizers · scratch buffers](08-tokenizers/) | Comparison | 234 default, 234 minimal and 297 all-feature tests passed. The 6 MiB repeat slowed in six of six pairs. | [PR 2929](https://github.com/huggingface/tokenizers/pull/2929) covers scratch retention. Separate the word-cache tradeoff. |
 | 9 | [Zarr · raw format 2 chunks](09-zarr/) | Review | 3,363 tests passed. Raw reads avoided 233 worker submissions. All 361 writes and 128 codec reads kept theirs. | Review the read-only scope. Repeat latency tests on a quiet host because even the identical-code control varied. |
-| 10 | [Spark · nested SQL expressions](10-spark/) | Checkpoint | 388 tests passed versus 385. All 124 boundary and shape outcomes matched. Project size fell from 5,117 nodes to 82. | Finish scalar, SQL and extended growth comparisons. Aggregate count stayed at 6,141. |
+| 10 | [Spark · nested SQL expressions](10-spark/) | Checkpoint | 388 tests passed versus 385. Matched 185 expression and SQL outcomes. The integer control fell from 1,023 additions to one. | Complete extended growth checks. Typed nulls and Double casts still had 1,023 additions. |
 | 11 | [Parquet · wide dictionary pages](11-parquet/) | Comparison | 2,442 tests passed, nine ignored. Six paired runs across 24 workloads found a repeated UTF-8 slowdown. | [PR #12947](https://github.com/apache/arrow-rs/pull/12947) covers binary dictionaries. Coordinate before further work. |
-| 12 | [Delta Kernel · incremental scan keys](12-delta/) | Checkpoint | 11,030 native tests passed with 15 ignored. An independent replay checked 1,000 path and version pairs at three widths. | Verify three batch caps on the engine and five heap comparisons. |
+| 12 | [Delta Kernel · incremental scan keys](12-delta/) | Checkpoint | 11,030 tests passed with 15 ignored. Both builds matched paths and epochs and rejected stale tags. | Compare five workloads for retained bytes and allocation calls. |
 | 13 | [Karpenter · reduce termination polling](13-karpenter/) | Review | 123 Kubernetes specs, 13 interval cases and 60 simulations. | Decide how much extra cleanup delay is acceptable. |
 | 14 | [Airflow · scan socket fragments once](14-airflow-reader/) | Review | 11 tests and 22,500 matching reader traces. | Keep the socket reader independent of trigger finalization. |
 | 15 | [Ballista · pipeline backpressure](15-ballista/) | Checkpoint | 524,288 fixture rows and ten checker tests passed. The patch includes a Hive directory control. | Run both native regressions, nine benchmark cases and error controls. |
@@ -42,10 +44,10 @@ and limitations. Smaller is better for operation counts. Timings are workload-sp
 | 18 | [Arrow Rust · ListView concatenation](18-listview/) | Checkpoint | 652 tests and seven controls passed. Overflow rejected. A sliced child fell from 8,388,608 to 262,144 elements. | Measure release workloads including unsliced controls. |
 | 19 | [Arrow Rust · run-end extension](19-run-ends/) | Checkpoint | 115 tests plus 648,960 independent range requests per version. Wide Int64 tails passed on x86-64. | Measure the revised whole, small and scattered range controls. |
 | 20 | [Arrow Rust · dense unions](20-union/) | Review | 138 tests plus 896 slice checks per version. Repeated-offset allocations fell from 296.53 to 4.38 MB per pass. | Assess the 5.3% near-full allocation increase and coordinate with [PR #12235](https://github.com/apache/arrow-rs/pull/12235). |
-| 21 | [Arrow Rust · dictionary comparisons and LIKE](21-dictionary/) | Checkpoint | 836 tests passed. Both implementations matched 526,386 row checks plus 4,096 long-prefix comparisons. | Measure sparse cases and the threshold. The reported workload falls below it. |
+| 21 | [Arrow Rust · dictionary comparisons and LIKE](21-dictionary/) | Checkpoint | 836 tests passed. Both implementations matched 551,282 row checks, including signed zeros and NaNs. | Measure 65 release cases including long, distinct keys and both thresholds. |
 | 22 | [Arrow Rust · binary casts](22-casts/) | Checkpoint | 496 tests and 202 IPC round trips passed, including mixed-width strings. | Rerun release measurements with the buffer retention guards. |
 | 23 | [Ray v2 · placement groups](23-ray-groups/) | Review | 633 tests passed. Both trace sets and the two targeted selector retries matched. | Confirm a cluster workload and recheck [PR 68679](https://github.com/ray-project/ray/pull/68679) before integration. |
-| 24 | [Airflow · reuse masking decisions and task reads](24-airflow-cache/) | Checkpoint | 222 masking and 81 task tests passed. The focused fix passed four retained-row scenarios. | Verify compressed and overlapping reads plus paired runs. |
+| 24 | [Airflow · reuse masking decisions and task reads](24-airflow-cache/) | Split | 303 passed, one expected failure and 52 compressed repeats. Masker substitutions fell from 384 to 12. Five task reads needed one decode. | Review log masking. Compare the cache with [PR 80068](https://github.com/apache/airflow/pull/80068). |
 
 ## How to review
 

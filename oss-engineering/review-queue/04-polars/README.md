@@ -6,7 +6,7 @@
 
 ## Draft for discussion
 
-The saved experiment replaces integer-by-integer MessagePack encoding of embedded IPC data with binary chunks. It uses a default chunk size of 16 MiB, keeps a reader for the earlier integer sequences and checks the chunk layout. The intent is to avoid per-byte work and high-bit expansion. The input to the benchmark is a serialized `DslPlan::DataFrameScan`, so these timings do not isolate the chunk encoder.
+For [Polars #25707](https://github.com/pola-rs/polars/issues/25707), the saved experiment replaces integer-by-integer MessagePack encoding of embedded IPC data with binary chunks. It uses a default chunk size of 16 MiB, keeps a reader for the earlier integer sequences and checks the chunk layout. The intent is to avoid per-byte work and high-bit expansion. The input to the benchmark is a serialized `DslPlan::DataFrameScan`, so these timings do not isolate the chunk encoder.
 
 AI assistance was used for the implementation, tests, measurements and draft.
 

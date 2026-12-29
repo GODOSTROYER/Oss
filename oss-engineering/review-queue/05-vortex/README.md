@@ -6,7 +6,7 @@
 
 ## Draft for discussion
 
-When a dictionary take expands a short table into many output rows, pushing the gather into a wrapper can repeat a decode for every result. Allow a kernel to leave an expanding take with the dictionary executor. It can decode the smaller value table first. The default stays off. The revised proposal opts in ZigZag and ALP for canonical descendants and frame of reference (FoR) for canonical or bit-packed descendants. ALP-RD stays on its original path.
+When a dictionary take expands a short table into many output rows, pushing the gather into a wrapper can repeat a decode for every result. Allow a kernel to leave an expanding take with the dictionary executor. It can decode the smaller value table first. The default stays off. The revised proposal opts in ZigZag and ALP for canonical descendants and frame of reference (FoR) for canonical or bit-packed descendants. For chunked ALP patches on nullable input, require both the encoded values and the replacements to be known valid. Full chunked decoding otherwise trusts the encoded bitmap, while taking patches first can replace validity at patched positions. ALP-RD stays on its original path.
 
 The guard checks the entire subtree, including deferred validity. Decoding every dictionary value up front could otherwise fail on an invalid entry that no output row references. A longer output alone is a weak cost signal. For example, a 65-row output with one null code can reference at most 64 distinct entries, even before accounting for repeated keys.
 

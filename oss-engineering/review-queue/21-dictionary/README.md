@@ -16,7 +16,9 @@ AI assistance was used for the implementation, tests, measurements and draft.
 
 The `arrow-ord` and `arrow-string` suites passed 836 tests including doc tests. Focused Clippy passed. An [independent check](oracle.rs) computed expected outputs from the source vectors using Rust comparisons, explicit null handling and string predicates. It checked 90 arrays, 7,470 calls and 526,386 rows on each implementation. Coverage includes signed and unsigned keys with unused payloads in null slots, nullable dictionary values, nested slices, a nonzero scalar key, empty and all-null inputs, three string representations and both sides of the 256-byte cache boundary. Four more comparisons with a shared 16 KiB prefix matched 4,096 expected row results, including a scalar on either side of the dictionary. They exercise equality and ordering at the comparison threshold. The check used `rustc` directly with the same cached debug dependencies for both sides.
 
-The paired release run is still pending. The original 40,000-entry, 8,192-key example falls below both thresholds.
+An [additional oracle](edge_oracle.rs) matched 20,800 more row results in 320 calls per version, including signed zeros, infinities, distinct NaN payloads, run-encoded dictionaries and null pattern keys. The combined total is 551,282 row checks per version.
+
+The paired release run is still pending. The probe tests 8,192 distinct scattered keys at dictionary sizes 65,535 and 65,536 and lengths 256 and 257. This checks the cost of a cache with no hits across both boundaries. The original [40,000-entry, 8,192-key example](../../investigations/arrow-rs-hunt/results/parquet-e2e.md) falls below both thresholds.
 
 ## Owner decision
 
@@ -38,6 +40,8 @@ for side in base after; do
   mkdir -p "$tree/arrow/examples"
   cp "$CASE/oracle.rs" "$tree/arrow/examples/queue_21_oracle.rs"
   (cd "$tree" && CARGO_TARGET_DIR="$OUT/$side-test" cargo run --locked -p arrow --example queue_21_oracle)
+  cp "$CASE/edge_oracle.rs" "$tree/arrow/examples/queue_21_edges.rs"
+  (cd "$tree" && CARGO_TARGET_DIR="$OUT/$side-test" cargo run --locked -p arrow --example queue_21_edges)
   cp "$CASE/probe.rs" "$tree/arrow/examples/queue_21.rs"
   (cd "$tree" && CARGO_TARGET_DIR="$OUT/$side-target" cargo build --locked --release -p arrow --example queue_21)
 done

@@ -38,6 +38,9 @@ still accumulates a whole line. The probe excludes kernel latency, JSON handling
 log sinks and task completion. It cannot show that the intermittent log loss in
 [#66158](https://github.com/apache/airflow/issues/66158) is fixed. Coordinate
 with the separate [trigger finalization work](https://github.com/apache/airflow/pull/79253).
+Credit korex-f’s [earlier cursor change](https://github.com/apache/airflow/pull/71669).
+That closed proposal also changed EOF behavior. The current patch keeps the
+existing EOF behavior.
 
 ## Replay
 

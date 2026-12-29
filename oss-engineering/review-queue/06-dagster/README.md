@@ -38,6 +38,10 @@ AI assistance was used for the implementation, tests, benchmarks and draft.
 **Owner decision.** This addresses repeated validation work. The [reported cache
 growth](https://github.com/dagster-io/dagster/issues/34675) has a wider scope.
 The patch leaves croniter's cache intact and establishes no process memory bound.
+[PR 34679](https://github.com/dagster-io/dagster/pull/34679) targets timestamp retention.
+[PR 34478](https://github.com/dagster-io/dagster/pull/34478) may reduce duplicate objects
+and [PR 33952](https://github.com/dagster-io/dagster/pull/33952) changes tick generation.
+Recheck all three before estimating the benefit on a newer checkout.
 Ask whether a separate performance change is useful. Review the UTC assumption
 against the existing call without an explicit timezone, the midnight wrap, the
 special-date fallback and the timezone-specific tests before proposing it.

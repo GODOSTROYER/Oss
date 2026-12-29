@@ -1,6 +1,6 @@
 # Datasets · Convert uniform Python lists in one formatter call
 
-**Ready for owner review** · [Change](change.diff) · [Checks](checks.zip) · [NumPy and JAX samples](measurements.json) · [TensorFlow samples](tf-measurements.json) · [Investigation](../../research/dossiers/hf-datasets-formatters.md)
+**Comparison only** · [Change](change.diff) · [Checks](checks.zip) · [NumPy and JAX samples](measurements.json) · [TensorFlow samples](tf-measurements.json) · [Investigation](../../research/dossiers/hf-datasets-formatters.md)
 
 **Source** · huggingface/datasets [adb6f8cb62607f6f13440a474a4b02877f81fc72](https://github.com/huggingface/datasets/tree/adb6f8cb62607f6f13440a474a4b02877f81fc72)
 
@@ -45,8 +45,11 @@ The JAX four-item and mixed-type controls took more CPU in four pairs each.
 The NumPy string control had a 20× outlier. The Python-only stream also varied
 substantially. Treat small differences as unresolved.
 
-**Owner decision.** Ask the maintainers whether they want one change across
-backends or separate proposals. Confirm weak typing on the supported JAX
+**Owner decision.** [PR 9426](https://github.com/huggingface/datasets/pull/9426)
+by suraajsamanta covers all three formatters. [PR 9416](https://github.com/huggingface/datasets/pull/9416)
+by 0xtoward overlaps NumPy and also handles object arrays. Use this harness
+to compare edge cases before offering additional tests. Avoid a duplicate
+implementation. Confirm weak typing on the supported JAX
 versions and on accelerators. These are local CPU examples. They exclude
 training, real tokenizer throughput, downloads and device transfer.
 

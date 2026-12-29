@@ -1,37 +1,52 @@
 diff --git a/encodings/alp/src/alp/compute/take.rs b/encodings/alp/src/alp/compute/take.rs
-index d713ccd..448cc72 100644
+index d713ccd..4d90b8d 100644
 --- a/encodings/alp/src/alp/compute/take.rs
 +++ b/encodings/alp/src/alp/compute/take.rs
-@@ -13,6 +13,14 @@ use crate::ALPArrayExt;
+@@ -13,6 +13,25 @@ use crate::ALPArrayExt;
  use crate::ALPArraySlotsExt;
  
  impl TakeExecute for ALP {
 +    fn can_decode_before_expanding_take(array: ArrayView<'_, Self>) -> bool {
-+        array
++        if !array
 +            .array()
 +            .depth_first_traversal()
 +            .skip(1)
 +            .all(|child| child.is_canonical())
++        {
++            return false;
++        }
++
++        // Chunked decoding keeps the encoded validity. Taking the patches first drops
++        // their chunk offsets, so decoding also replaces validity at each patched row.
++        if !array.dtype().is_nullable() || array.patch_chunk_offsets().is_none() {
++            return true;
++        }
++        let known_valid = |a: &ArrayRef| a.validity().is_ok_and(|v| v.definitely_no_nulls());
++        known_valid(array.encoded()) && array.patch_values().is_some_and(known_valid)
 +    }
 +
      fn take(
          array: ArrayView<'_, Self>,
          indices: &ArrayRef,
-@@ -38,10 +46,13 @@ mod test {
+@@ -38,10 +57,17 @@ mod test {
      use vortex_array::IntoArray;
      use vortex_array::VortexSessionExecute;
      use vortex_array::arrays::PrimitiveArray;
 +    use vortex_array::assert_arrays_eq;
      use vortex_array::compute::conformance::take::test_take_conformance;
++    use vortex_array::patches::Patches;
++    use vortex_array::validity::Validity;
      use vortex_buffer::buffer;
 +    use vortex_error::VortexResult;
      use vortex_session::VortexSession;
  
++    use crate::ALP;
 +    use crate::ALPArrayExt;
++    use crate::Exponents;
      use crate::alp_encode;
  
      static SESSION: LazyLock<VortexSession> = LazyLock::new(|| {
-@@ -62,6 +73,22 @@ mod test {
+@@ -62,6 +88,60 @@ mod test {
          test_take_conformance(&alp.into_array(), &mut ctx);
      }
  
@@ -46,20 +61,58 @@ index d713ccd..448cc72 100644
 +        let expected =
 +            PrimitiveArray::from_option_iter([Some(3e100f64), None, Some(1.25), None, Some(3e100)]);
 +        let taken = alp.take(codes.into_array())?;
-+        assert!(ctx.try_execute_parent(&taken)?.is_none());
++        // This encoded table contains a null. Its bitmap alone cannot prove that
++        // every patched row is valid.
++        assert!(ctx.try_execute_parent(&taken)?.is_some());
 +        assert_arrays_eq!(taken, expected, &mut ctx);
++        Ok(())
++    }
++
++    #[rstest]
++    #[case::null_patch(Validity::AllValid, Validity::from_iter([false, true]), None, false)]
++    #[case::null_encoded(Validity::from_iter([false, true]), Validity::AllValid, Some(90.0), false)]
++    #[case::all_valid(Validity::AllValid, Validity::AllValid, Some(90.0), true)]
++    fn expanding_take_preserves_patch_validity(
++        #[case] encoded_validity: Validity,
++        #[case] patch_validity: Validity,
++        #[case] first: Option<f32>,
++        #[case] safe_chunked: bool,
++        #[values(true, false)] chunked: bool,
++    ) -> VortexResult<()> {
++        let mut ctx = SESSION.create_execution_ctx();
++        let encoded = PrimitiveArray::new(buffer![1i32, 2], encoded_validity);
++        let replacements = PrimitiveArray::new(buffer![90f32, 91.0], patch_validity);
++        let patches = Patches::new(
++            2,
++            0,
++            buffer![0u32, 1].into_array(),
++            replacements.into_array(),
++            chunked.then(|| buffer![0u32].into_array()),
++            &mut ctx,
++        )?;
++        let alp = ALP::try_new(
++            encoded.into_array(),
++            Exponents { e: 0, f: 0 },
++            Some(patches),
++        )?;
++        let taken = alp.take(buffer![0u8, 1, 0].into_array())?;
++        let deferred = ctx.try_execute_parent(&taken)?.is_none();
++        let result = taken.execute::<PrimitiveArray>(&mut ctx)?;
++        let expected = PrimitiveArray::from_option_iter([first, Some(91.0), first]);
++        assert_arrays_eq!(result, expected, &mut ctx);
++        assert_eq!(deferred, !chunked || safe_chunked);
 +        Ok(())
 +    }
 +
      /// A take of rows of a chunked fixed-size list of ALP elements with patches gives the
      /// rows of the decoded array, for long runs that read little of each chunk and for short
      /// runs.
-@@ -71,12 +98,9 @@ mod test {
+@@ -71,12 +151,8 @@ mod test {
      fn test_take_chunked_fsl_of_alp_with_patches(#[case] list_size: u32, #[case] rows: &[u32]) {
          use vortex_array::arrays::ChunkedArray;
          use vortex_array::arrays::FixedSizeListArray;
 -        use vortex_array::assert_arrays_eq;
-         use vortex_array::validity::Validity;
+-        use vortex_array::validity::Validity;
          use vortex_buffer::Buffer;
  
 -        use crate::ALPArrayExt;

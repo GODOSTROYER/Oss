@@ -158,7 +158,7 @@
       }
     },
     "files": {
-      "README.md": "f2d3c319a527d0c3b7075f7cfc1a111c45195da36988fe3a154c349c6cb2cd05",
+      "README.md": "64186293f6dd580c11e8b8dadf5e1b0d1ff14896e78b9b9637e9c4b4b20e4b92",
       "change.diff": "83f8993c2d072fd9d27690052c4d6b862d001178906d78684f0b7126c7c151a9",
       "checks.zip": "d44fbc13b9782f9d4fdd4cc8f58fed3df841f5f2447ccc09e69fdb723664213f",
       "equivalence.py": "272c67e85c9f6ea3d1c627e34c1520d796be5b1aa1c2d7134895071fc3200fce",
@@ -205,7 +205,7 @@
       }
     },
     "files": {
-      "README.md": "5f6f7be272d352cd30920e1b889d758cbc595804d3fec5be34116916eaeb60ef",
+      "README.md": "e5a57d461b28414cb43a9a051482e8e5136a9e27b3dcb984e980c1b47b2096c7",
       "change.diff": "22a10f353bc898fbd820fadbb6e0fb85963e100fca5978404caf18ed0bd0700c",
       "checks.zip": "d7b8751b80fb333c580ea5a3f5878c3ce4caba85232c6c2a9edafbefc364f2b7",
       "compat/README.md": "280b01c03cb79d2f164c66e56d70ef7686e985f9d761b0109633e06adf9f550e",
@@ -238,7 +238,7 @@
           "vortex-array/src/arrays/widen/tests/compute.rs": "054d9cbbee0f41f1ba6b4e48276b06c6324db285502af1b2204fb7e08023bbfe"
         },
         "after": {
-          "encodings/alp/src/alp/compute/take.rs": "a71d47f18b4ca980a1a9150f5951835a9b23a9b2d8308269a7d52b97bb875388",
+          "encodings/alp/src/alp/compute/take.rs": "acaa71f924a527da49568d213e2ca7f55f5f3e1b8e30a83eade9ff5f3e7ded03",
           "encodings/fastlanes/src/for_/compute/mod.rs": "1c1f932b5fbe202f787d9d69b39f8db092e4481a79a06847d93de8a6ede6534e",
           "encodings/zigzag/src/compute/mod.rs": "2f713e2ed6c9a4bde04869eccfc44cceb822f1976b16edf7bbccc551467b3696",
           "vortex-array/src/arrays/dict/take.rs": "50359133124b3db9ab0504079126395cc138cefdc61c665efc133343cd5d03dd",
@@ -248,8 +248,8 @@
     },
     "files": {
       "Cargo.toml": "14c057e1414ab438f7e4e4dbea4a91d3a03f18e66cb56a3eacf016ac476047b0",
-      "README.md": "aa3a3292b2aa29e30c192c1c6b97fa26308f268300898403d3939ba8a97af6b0",
-      "change.diff": "501ee0484199dbb92d73ed29ca848243c5dd52b24d9e15cbf09aeaeaf6a47bf2",
+      "README.md": "d774c1d7b2ba8ffdfac474a4c1137a8843217b10a101e766cd58b14f8ad06b9d",
+      "change.diff": "1473a149e6466a4935c58845de2d7da122365da13e29c52aa3a7f64f983e6e2c",
       "checks.zip": "495060f5f520c5334203e0f3fe335f6f23efe3f57fd241022d6545dc1a9719d3",
       "dispatch.rs": "152f5268142ba207b244e385e5f69e1ed46141c6c2ab15fcd36edc12fca95b26",
       "probe.rs": "4e51d3079bfb9f04e8cfaf9d2adca185c7634996492ca7b0983de792ca0cf44d",
@@ -292,7 +292,7 @@
       }
     },
     "files": {
-      "README.md": "5992f3d249def954eb0ad18d0efde7c91bc9a61a07cb4b1657951419ae66fcdf",
+      "README.md": "7e21e1b6c9d449e5d258d7fe0d53a59ca4006f8deb868d3e2652f75a43516ddd",
       "change.diff": "21b00e3a9efb96a33341145ce2b692c8993f5ad9e16a32712e764f85a6dbe8bf",
       "checks.zip": "0fd8373cd9c81f751593d80b0259efa2c3f123b1d792da8a6b06647f06ba5efd",
       "measurements.json": "86a336a53fb96f2d342b251ec1ec68710dca4388a84dac0e5f1a7b0b9b5a46b5",
@@ -496,6 +496,29 @@
     "source_key": "spark-full",
     "folder": "10-spark",
     "checks": {
+      "10-v5-sql.log": [
+        "13 suites, 388 candidate tests passed",
+        "Matched 84 boundary outcomes, 13 sanity and 40 shape outcomes",
+        "after 13 [true]"
+      ],
+      "10-v5-collapse.log": [
+        "ADDS typed-null 10 1023 0 0 null",
+        "ADDS double-cast 10 1023 1023 0 1024.0",
+        "ADDS int-control 10 1 1 0 1024"
+      ],
+      "10-v5-scalar-checks.log": [
+        "Matched 48 expected",
+        "20 lower, 0 unchanged",
+        "Rejected 422 invalid mutations"
+      ],
+      "10-v5-ScalarChecks-base.log": [
+        "PEAK branch between-if 8 2562",
+        "SCALAR true if-null ERR"
+      ],
+      "10-v5-ScalarChecks-after.log": [
+        "PEAK branch between-if 8 92",
+        "SCALAR true if-null ERR"
+      ],
       "10-v5-compile.log": [
         "Compiled base",
         "Compiled after",
@@ -547,18 +570,20 @@
     },
     "files": {
       "Boundary.scala": "ee128cac981d70b114591bf70bf7adc4521a9429fe68a98c04bbf3fd083af30d",
-      "README.md": "679f98f3f1f79e348f3f9e62ae7d88a876ddb2c709099be002499274cef8055e",
+      "CollapseDiagnostics.scala": "93ed0ae8b3131983dad2d4edd83c0c8489452cb9a10a51461f8c7f29191b5a36",
+      "README.md": "fcf2f9f22348505c76df8dc504c691a77bf8f75aa32d31cc3c957c66a65bf1a1",
       "ScalarChecks.scala": "bb37cfe30649450c98197d5af95239229936b16a62184a3eba903e40d750fe02",
       "ShapeChecks.scala": "4b0df43ca2366405c1a1eb80f0cc271bf01c7c59b1b630948297ce066104f471",
       "build.sh": "dc1202df39d9cd6824c266c3fbb9a848261a1c04e6be2eee15687c17575f73eb",
       "change.diff": "039c03ff178759de4b80fc0f803c3bfe454d3c49129b061c695a1343a5164cb0",
       "check_runtime.py": "4eae9e2062e5c6acb14e47144a4bb8fbf4a84d2fd68a67484cb44dc77461cbaf",
-      "checks.zip": "899c298b8782ebbed319e24c0162cb1bf12aaff3d3219525d569d75c946ae881",
+      "checks.zip": "8e5e41bfac1066cd4e8d87578e5ac5cd67dbfdd71b2443c3ad32b103e20657c3",
       "compare.py": "76aba7cdac207061c3e95e4c8f698f870009297f034f855dec3fec13c51e744a",
       "compare_growth.py": "cb0a67b2d420d6c909c4af90f0ccb4048be12186ca25f6cc2378930d9983f08a",
       "compare_scalar.py": "e0b9088452e9bb395e741a904fbb7dd9ddf60cf5d94042eeab3f25634dfb858d",
       "dependencies.xml": "ee1a16832a2390412953ef6853c06d78af16c8c39992b87d50902339be9c06f5",
       "replay.sh": "e326bd803ec2ce4447ffee631a385794c58fa082e0059fb2a71d14c88c7e6fda",
+      "run-collapse.sh": "5f9808e59dfffd5213a06f5f0ac97d54ad13c2b9e2df04594f990d6bf74af34a",
       "run.sh": "51ad08981f581c2a28e49c05ca6238958e693720976abc3e63112cdb821319d9",
       "runtime-check.log": "d93e4761b587d7858db226bade36ea13d21694d01721dbfc6ca9f2ca31d5421f",
       "runtime.json": "f0212781e92b5ed869d7498794f0dd4e56f05308780643d5f3f3e4216add6bd7",
@@ -608,6 +633,18 @@
     "source_key": "delta",
     "folder": "12-delta",
     "checks": {
+      "12-retag.log": [
+        "Testing base",
+        "Testing after",
+        "width=1 batches=1000 widest=1",
+        "width=251 batches=8 widest=251",
+        "width=1000 batches=2 widest=1000 selected=1000 exact_tags=1000"
+      ],
+      "12-controls.log": [
+        "base-probe accepted original, rejected stale epoch and swapped paths",
+        "after-probe accepted original, rejected stale epoch and swapped paths",
+        "after-probe verified 2,000 Adds and 2,000 Removes from 4,002 DV actions"
+      ],
       "12-native.log": [
         "10964 passed; 0 failed; 15 ignored",
         "66 passed; 0 failed",
@@ -640,16 +677,18 @@
       }
     },
     "files": {
-      "README.md": "ef58739e6fed2e0ae13c8d04db1f0a12c94f45a0f2079f64a507ba7bc8081926",
+      "README.md": "f8a4d11a5b97d113223f6d685276b3495b01f3ee48bfef60f749caa1393cc07d",
       "change.diff": "13daa7e2472044371017bb41c4a2803ad0e2fe35aef72e26074e0e1b8725857a",
-      "checks.zip": "19baed009182bf03e3268f949ae5046863e55bb059dea4e93b01ba12f56a7591",
+      "checks.zip": "fdb657f76c5379f009574b9de5516cd629e9b5117dfea843df08698154e9510e",
       "heap/README.md": "f5e0f5310d9db5fc7837867d5b0d9660da301c0ed0205b9d953bfa18c21cde50",
       "heap/build.sh": "69a32b6350d3d376f7bb648da6f910cd9dae3a6e859ec38269162a4966965493",
       "heap/check_retag.py": "d8f85962c4bfd4bd081a4278dffc50c1233c7430455776afd715a3614d5ce61f",
       "heap/fixtures.py": "3015dcffbdca0a99ebf97c93253cdca63c086509baaf2fece2cd785a170c12b7",
       "heap/prepare.sh": "cdf06f3f3973dd6d3fab83a08f137746bdc8adf47beb59cef6c84ab3983f056c",
       "heap/probe.rs": "faf90a3985e0d1f775ad681c316d74673969209012672856a62755533b60b12d",
-      "heap/sample.sh": "c7b3932a5872846612db30a49814c72eed6d1b0cf6a4413893b8a304b80bc9d6"
+      "heap/retag_controls.py": "4d670b11d9df7fcb79b5140bb73c1e97f016281d8294eefdf808c926979f624b",
+      "heap/sample.sh": "c7b3932a5872846612db30a49814c72eed6d1b0cf6a4413893b8a304b80bc9d6",
+      "heap/verify_samples.py": "97be6b269bcf37123fab445c67fde8d2fe248d8a99b7717d27029d73b644e9ed"
     }
   },
   {
@@ -735,7 +774,7 @@
       }
     },
     "files": {
-      "README.md": "f5975aac390c0d548fb19ae4c1a8bd06981d7a4cbd17217e3220eac52df6e563",
+      "README.md": "e944511d0ea9696965ecced3fda0937aee54292308d7bdcfc4ef24dbc893d3aa",
       "change.diff": "6a0da9f3cdfa471bd5f42b9aaf7daf68ef8ebcd969d11943172cf6c62fc78303",
       "checks.zip": "1539bdb77a32af282af6d532cfe4acaedeb27b0d1d83f3aa52d857cec17137b0",
       "equivalence.py": "60634a681e9a26921b17bf515ea07596f2934379c0603cd3c739c9d6bc85ae09",
@@ -749,6 +788,11 @@
     "source_key": "ballista",
     "folder": "15-ballista",
     "checks": {
+      "15-fixture.log": [
+        "Verified 4 files",
+        "524288 rows per task",
+        "part-3.parquet matches benchmark fixture byte for byte"
+      ],
       "15-interrupted.log": [
         "Compiling arrow-string"
       ],
@@ -774,7 +818,7 @@
       "README.md": "969c417870b4b29a2b2c8fe93de6a370d9f513ee9f5c5396574bc26dce0e628f",
       "change.diff": "80dca28292e90fe19fae4a68bba9fd0805fc8d487d7c3c8ab3da8bf7b988831f",
       "check.py": "da42a08ac725cf27e0153ba2891e1043a8e776f2dfe5ccb541d42ebe8c3743d6",
-      "checks.zip": "be0342dd632f9cfd83d39dfa04e0c28da5bcca5bea2cd92ca4423d35c17b49ba",
+      "checks.zip": "d644b6405c7814a77b54f0a8abe6c6a146e35913827634d87919a369a2497e84",
       "errors.sh": "cb977f8117b11a4c08f4f71b207f17ed6c1884e108ba4dfb779398a0f94c4900",
       "fixtures.py": "0f2c85d5cd661c659c4d7a27b32dc938725bd1add016cbd780589dbc531cfbad",
       "replay.sh": "a669543aeb185ff718757e352d2c7fdb056fe626c3266ca6fbe6304a1bc5716a",
@@ -1005,6 +1049,11 @@
     "source_key": "arrow",
     "folder": "21-dictionary",
     "checks": {
+      "21-edges.log": [
+        "Original",
+        "Candidate",
+        "ok additional calls=320 rows=20800"
+      ],
       "21-tests.log": [
         "279 passed; 0 failed",
         "540 passed; 0 failed",
@@ -1035,11 +1084,12 @@
       }
     },
     "files": {
-      "README.md": "9985c8393f4169f062f16fc9607cac32240c0067a2bfaddb34128972e714ddb2",
+      "README.md": "be7bc14bff72ae16b26066ef2bd4964055977b49180e276f919b2dd1563b07f8",
       "change.diff": "b9b259fb820bd9a79a24bb2e63006e7ed33ddbef4084531c729905c928e2236d",
-      "checks.zip": "2a46c6381c63905240514a2bcde482f03ae626e35d4940bdffb1d7d1a1852e18",
+      "checks.zip": "86ceb7b998b974d652c702acf6be8b947fdc29ba0411a43384504ec5cbfeb8fd",
+      "edge_oracle.rs": "2a826d469d3c5ce3d59436ca3edfa8bb899239025592b6deecfe97fa91a48515",
       "oracle.rs": "509dc0c680eed034161b90a1d26d436216bfe593367a259952f0b0c0935cb671",
-      "probe.rs": "453c230e748ac91bfb7b293e13b20944ac6c638e171444a5434342f567ddf55f"
+      "probe.rs": "54e7be3ade482018b3cf288798731cfbdd530beda8f1eb020ae10084ea44b07f"
     }
   },
   {
@@ -1162,6 +1212,17 @@
         "test_read_only_latest_rejects_late_version_fill[immediate] PASSED",
         "test_read_only_latest_ignores_stale_decoded_data[writable] PASSED"
       ],
+      "24-revised-sequences.log": [
+        "base immediate latest=after explicit=before forced=after",
+        "after immediate latest=after explicit=after forced=after",
+        "after after-latest-read latest=after explicit=after forced=after",
+        "after explicit latest_first=True stale_row=before retained=after latest=after explicit=after forced=after cleared=after",
+        "after writable latest_first=False stale_row=before retained=after latest=after explicit=after forced=after cleared=after"
+      ],
+      "24-revised-compressed.log": [
+        "52 passed",
+        "test_read_only_latest_ignores_stale_decoded_data[version] PASSED"
+      ],
       "24-base.log": [
         "7 failed",
         "Called 2 times"
@@ -1224,12 +1285,13 @@
       }
     },
     "files": {
-      "README.md": "308659d268b8ad963a289d060c6f4895daeb8d44eb9f54a180d7f7127b2ec0a8",
+      "README.md": "3c8d00f427a14a74a645319da51f8fe0ced172b6c582443ad05726fe952d0e33",
       "check.sh": "e32491c352f1e3159378f0c662e7bc99729c984e85701c945bb7aba1630c0a94",
-      "checks.zip": "207027e426b5c3465867f5d848bea133de9d3563c17ab0dd68ca6ec1b8b5b621",
+      "checks.zip": "e3b8a7884bb12acb87933c92260a077396ccf705d14c5dd69b523c31bd3fa7e8",
+      "earlier-measurements.json": "8ec1b5774fb44021781f8c99f98d0f10979ec1568c722c68d8995750515bf7ec",
       "log-fields.diff": "f8a453b18b67866f3b8dc30da24f708a9f36adfeddd65ca099d941b9b89b59b9",
       "mask_equivalence.py": "860b598e9b4a61c4b770e085a2e2e0f2b92b56d71da5a2ef14abb23f8a3d1285",
-      "measurements.json": "8ec1b5774fb44021781f8c99f98d0f10979ec1568c722c68d8995750515bf7ec",
+      "measurements.json": "d2242283c80ac357507cb9490df8cce18d43c1c9f1d6d9587e521687a3013e0b",
       "overlap.py": "c3bcf8bc942608e9d3d3c4ede6ccc987fb045221e604bc34f7fcea1b6d36b0c8",
       "probe.py": "145bfcceab6e876c43d281581e70e9d40571d22e275614da1256353a05263a7e",
       "retained.py": "a8509976c5fd9c1335a9ce0c9a41bee3c320be76c53b1525bc1cc56ae261d9d8",

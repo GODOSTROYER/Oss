@@ -151,6 +151,21 @@ impl Input {
     }
 }
 
+// An odd multiplier permutes a power-of-two batch. Both dictionary sizes
+// expose the same scattered keys, each used exactly once, even after slicing.
+fn unique_text(d: usize, bytes: usize) -> Input {
+    let pad = "x".repeat(bytes - 6);
+    let values = StringArray::from_iter_values((0..d).map(|i| {
+        let prefix = if (i / 8) % 2 == 0 { 'x' } else { 'y' };
+        format!("{prefix}{pad}{i:05}")
+    }));
+    let keys =
+        Int32Array::from_iter_values((0..BATCH + 6).map(|i| ((i * 7919 % BATCH) * 8 + 1) as i32));
+    let dict = DictionaryArray::new(keys, Arc::new(values)).slice(3, BATCH);
+    let decoded = take(dict.values().as_ref(), dict.keys(), None).unwrap();
+    Input { dict, decoded }
+}
+
 fn main() {
     let parent = Input::text(65_536, 32_768, Shape::Uniform);
     for k in [1, 8, 16, 64, 128, 256] {
@@ -231,5 +246,20 @@ fn main() {
         batch.run(&format!("int32-d{d}-lt-scalar-left"), 1, |a| {
             cmp::lt(&midpoint, a)
         });
+    }
+
+    // A cache gets no hits on distinct keys. Cross both the admission and
+    // value-length boundaries for cheap checks and a full substring search.
+    let first = StringArray::new_scalar("x");
+    for d in [BATCH * 8 - 1, BATCH * 8] {
+        for bytes in [256, 257] {
+            let input = unique_text(d, bytes);
+            let name = format!("unique-l{bytes}-d{d}");
+            input.run(&format!("{name}-prefix"), 1, |a| {
+                like::starts_with(a, &first)
+            });
+            input.run(&format!("{name}-like-eq"), 1, |a| like::like(a, &first));
+            input.run(&format!("{name}-like"), 1, |a| like::like(a, &pattern));
+        }
     }
 }

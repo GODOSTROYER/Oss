@@ -1,6 +1,6 @@
 # Contribution log
 
-**[Engineering record for all 24 ranks](../review-queue/HANDOFF.md)** · **11** ready for owner review, **4** for comparison, **9** awaiting updated evidence.
+**[Engineering record for all 24 ranks](../review-queue/HANDOFF.md)** · **10** ready for owner review, **1** partly ready, **5** for comparison, **8** awaiting updated evidence.
 
 The single record of what has and has not been done. Update a row on the day its status changes. Every CV line, profile text or application answer takes its status word from here.
 
@@ -10,7 +10,7 @@ Links in the tables below that point to an upstream issue point to **other peopl
 
 ## Owner review record
 
-Updated 29 December 2026. **11** ready for owner review, **4** for comparison, **9** awaiting updated evidence. These are AI-assisted local proposals.
+Updated 29 December 2026. **10** ready for owner review, **1** partly ready, **5** for comparison, **8** awaiting updated evidence. These are AI-assisted local proposals.
 The [full queue](../review-queue/HANDOFF.md) distinguishes a review package,
 a comparison and an unresolved finding. Evidence reflects the linked version.
 
@@ -18,16 +18,16 @@ a comparison and an unresolved finding. Evidence reflects the linked version.
 |---|---|---|---|
 | 1 | [Arrow Rust · sort sliced List and LargeList arrays](../pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md) | Review | 8,912 tests passed and 34 were ignored. Sort indices matched for 400,000 arrays. |
 | 2 | [Calcite · join planning](../review-queue/02-calcite/) | Review | Six native tests passed. All 13 matrix estimates matched. Four-table expressions fell from 80,812 to 26,363. |
-| 3 | [Datasets · format nested lists for NumPy, JAX and TensorFlow](../review-queue/03-datasets/) | Review | 676 formatter comparisons matched across three backends. |
+| 3 | [Datasets · format nested lists for NumPy, JAX and TensorFlow](../review-queue/03-datasets/) | Comparison | 676 formatter comparisons matched across three backends. |
 | 4 | [Polars · LazyFrame serialization](../review-queue/04-polars/) | Comparison | 109 library tests and 12 override cases passed. Full plan releases are still building. |
-| 5 | [Vortex · dictionary takes](../review-queue/05-vortex/) | Checkpoint | Narrower ALP, ZigZag and FoR rule. ALP-RD keeps its original path. |
+| 5 | [Vortex · dictionary takes](../review-queue/05-vortex/) | Checkpoint | Narrower ALP, ZigZag and FoR rule. Chunked ALP replacements have a validity guard. |
 | 6 | [Dagster · avoid repeated cron freshness validation](../review-queue/06-dagster/) | Review | 295 tests passed. Repeated cron sampling fell. |
 | 7 | [Pinot · nullable scans](../review-queue/07-pinot/) | Review | 17 modules built and 99 invocations passed. Selective reads fell from 235,721 to 2,353 for 1,180 rows. |
 | 8 | [Tokenizers · scratch buffers](../review-queue/08-tokenizers/) | Comparison | 234 default, 234 minimal and 297 all-feature tests passed. The 6 MiB repeat slowed in six of six pairs. |
 | 9 | [Zarr · raw format 2 chunks](../review-queue/09-zarr/) | Review | 3,363 tests passed. Raw reads avoided 233 worker submissions. All 361 writes and 128 codec reads kept theirs. |
-| 10 | [Spark · nested SQL expressions](../review-queue/10-spark/) | Checkpoint | 388 tests passed versus 385. All 124 boundary and shape outcomes matched. Project size fell from 5,117 nodes to 82. |
+| 10 | [Spark · nested SQL expressions](../review-queue/10-spark/) | Checkpoint | 388 tests passed versus 385. Matched 185 expression and SQL outcomes. The integer control fell from 1,023 additions to one. |
 | 11 | [Parquet · wide dictionary pages](../review-queue/11-parquet/) | Comparison | 2,442 tests passed, nine ignored. Six paired runs across 24 workloads found a repeated UTF-8 slowdown. |
-| 12 | [Delta Kernel · incremental scan keys](../review-queue/12-delta/) | Checkpoint | 11,030 native tests passed with 15 ignored. An independent replay checked 1,000 path and version pairs at three widths. |
+| 12 | [Delta Kernel · incremental scan keys](../review-queue/12-delta/) | Checkpoint | 11,030 tests passed with 15 ignored. Both builds matched paths and epochs and rejected stale tags. |
 | 13 | [Karpenter · reduce termination polling](../review-queue/13-karpenter/) | Review | 123 Kubernetes specs, 13 interval cases and 60 simulations. |
 | 14 | [Airflow · scan socket fragments once](../review-queue/14-airflow-reader/) | Review | 11 tests and 22,500 matching reader traces. |
 | 15 | [Ballista · pipeline backpressure](../review-queue/15-ballista/) | Checkpoint | 524,288 fixture rows and ten checker tests passed. The patch includes a Hive directory control. |
@@ -36,10 +36,10 @@ a comparison and an unresolved finding. Evidence reflects the linked version.
 | 18 | [Arrow Rust · ListView concatenation](../review-queue/18-listview/) | Checkpoint | 652 tests and seven controls passed. Overflow rejected. A sliced child fell from 8,388,608 to 262,144 elements. |
 | 19 | [Arrow Rust · run-end extension](../review-queue/19-run-ends/) | Checkpoint | 115 tests plus 648,960 independent range requests per version. Wide Int64 tails passed on x86-64. |
 | 20 | [Arrow Rust · dense unions](../review-queue/20-union/) | Review | 138 tests plus 896 slice checks per version. Repeated-offset allocations fell from 296.53 to 4.38 MB per pass. |
-| 21 | [Arrow Rust · dictionary comparisons and LIKE](../review-queue/21-dictionary/) | Checkpoint | 836 tests passed. Both implementations matched 526,386 row checks plus 4,096 long-prefix comparisons. |
+| 21 | [Arrow Rust · dictionary comparisons and LIKE](../review-queue/21-dictionary/) | Checkpoint | 836 tests passed. Both implementations matched 551,282 row checks, including signed zeros and NaNs. |
 | 22 | [Arrow Rust · binary casts](../review-queue/22-casts/) | Checkpoint | 496 tests and 202 IPC round trips passed, including mixed-width strings. |
 | 23 | [Ray v2 · placement groups](../review-queue/23-ray-groups/) | Review | 633 tests passed. Both trace sets and the two targeted selector retries matched. |
-| 24 | [Airflow · reuse masking decisions and task reads](../review-queue/24-airflow-cache/) | Checkpoint | 222 masking and 81 task tests passed. The focused fix passed four retained-row scenarios. |
+| 24 | [Airflow · reuse masking decisions and task reads](../review-queue/24-airflow-cache/) | Split | 303 passed, one expected failure and 52 compressed repeats. Masker substitutions fell from 384 to 12. Five task reads needed one decode. |
 
 ## Earlier selection notes
 

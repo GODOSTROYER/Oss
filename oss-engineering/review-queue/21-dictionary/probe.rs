@@ -263,28 +263,34 @@ fn main() {
         }
     }
 
-    // Three keys cycle just beyond a two-entry cache. Check both LIKE
-    // matching and ordering against values sharing a long common prefix.
+    // Cycle through keys on either side of the eight-entry cache limit.
+    // Check ordered LIKE and comparison with a long common prefix.
     let prefix = "x".repeat(16_384);
     let scalar = StringArray::new_scalar(format!("{prefix}992"));
     let d = 1024 * usize::BITS as usize;
-    let data: ArrayRef = Arc::new(StringArray::from_iter_values((0..d).map(|i| {
-        if i < d - 3 {
-            format!("{i:06}")
-        } else {
-            format!("{prefix}99{}", d - i)
-        }
-    })));
-    let keys = Int32Array::from_iter_values((0..1024).map(|i| (d - 1 - i % 3) as i32));
-    let dict = DictionaryArray::new(keys, data.clone());
-    let decoded = take(data.as_ref(), dict.keys(), None).unwrap();
-    let cycling = Input { dict, decoded };
-    cycling.run("three-hot-like", 1, |a| like::like(a, &pattern));
-    cycling.run("three-hot-lt", 1, |a| cmp::lt(a, &scalar));
+    let make_data = |cycle: usize| -> ArrayRef {
+        Arc::new(StringArray::from_iter_values((0..d).map(|i| {
+            if i < d - cycle {
+                format!("{i:06}")
+            } else {
+                format!("{prefix}99{}", d - i)
+            }
+        })))
+    };
+    for (name, cycle) in [("three", 3), ("eight", 8), ("nine", 9)] {
+        let data = make_data(cycle);
+        let keys = Int32Array::from_iter_values((0..1024).map(|i| (d - 1 - i % cycle) as i32));
+        let dict = DictionaryArray::new(keys, data.clone());
+        let decoded = take(data.as_ref(), dict.keys(), None).unwrap();
+        let cycling = Input { dict, decoded };
+        cycling.run(&format!("{name}-hot-like"), 1, |a| like::like(a, &pattern));
+        cycling.run(&format!("{name}-hot-lt"), 1, |a| cmp::lt(a, &scalar));
+    }
 
     // Nulls may hide an invalid key or a long value. Compare all-null
     // results with an explicitly constructed array of null strings.
     let long = StringArray::new_scalar(format!("{prefix}991"));
+    let data = make_data(3);
     for null_key in [true, false] {
         let (keys, values, name) = if null_key {
             let keys = Int32Array::new(vec![-1; 1024].into(), Some(vec![false; 1024].into()));
@@ -312,7 +318,7 @@ fn main() {
     }
 
     // A selective ordered LIKE can repeatedly examine a 256-byte value.
-    // The 257-byte neighbor uses the hash cache on the sparse path.
+    // Check the neighboring width under the same ordered pattern.
     let ordered = arrow_array::StringViewArray::new_scalar(format!("{}%", "%ab".repeat(32)));
     for d in [8191, 8192] {
         for bytes in [256, 257] {

@@ -27,8 +27,10 @@ def prepare(tree, example, side):
         ("        let Some(position) = finder.find(&haystack[cursor..]) else {", "SEARCHES"),
     ])
     instrument(src / "like.rs", example / "like.rs", [
-        ("            let seen = key * 2;", "PACKED"),
-        ("                return Some(*sparse.entry(key).or_insert_with(test));", "SPARSE"),
+        ("                let seen = key * 2;", "BITMAP_LOOKUPS"),
+        ("                    packed.set_bit(seen, true);", "BITMAP_MISSES"),
+        ("                return Some(*result);", "FIFO_HITS"),
+        ("            recent[next] = Some((key, result));", "FIFO_MISSES"),
     ] if side == "after" else [])
     shutil.copyfile(Path(__file__).with_name("ordered.rs"), example / "main.rs")
 

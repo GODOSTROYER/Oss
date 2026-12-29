@@ -1356,14 +1356,14 @@
     "source_key": "arrow",
     "folder": "21-dictionary",
     "checks": {
-      "21d-tests.log": [
+      "21f-tests.log": [
         "280 passed; 0 failed",
         "541 passed; 0 failed",
         "7 passed; 0 failed",
         "10 passed; 0 failed",
         "test_dictionary_like_cache_boundary ... ok"
       ],
-      "21d-clippy.log": [
+      "21f-clippy.log": [
         "Finished"
       ],
       "21-oracle.log": [
@@ -1377,15 +1377,18 @@
       ],
       "21-sentinel.log": [
         "null-u64-max rows=1024 logical_nulls=1024",
-        "null-value rows=1024 logical_nulls=1024 masked_one_bits=0",
+        "null-value rows=1024 logical_nulls=1024",
         "ordered-d8192-l256 rows=1024 matched=1024",
         "PASS both executions and expected output counts"
       ],
       "21-ordered.log": [
-        "base d=8192 rows=1024 true=256 null=512 evaluations=8192 searches=8254",
-        "after d=8192 rows=1024 true=256 null=512 evaluations=2 searches=64 packed_lookups=512",
-        "after d=32768 rows=1024 true=256 null=512 evaluations=2 searches=64 packed_lookups=512",
-        "after d=32769 rows=1024 true=256 null=512 evaluations=2 searches=64 packed_lookups=0 map_lookups=512"
+        "base d=8191 keys=2 rows=1024 true=256 null=512 evaluations=8191 searches=8253",
+        "after d=8191 keys=2 rows=1024 true=256 null=512 evaluations=8191 searches=8253",
+        "after d=8192 keys=2 rows=1024 true=256 null=512 evaluations=2 searches=64 bitmap_hits=510 bitmap_misses=2",
+        "after d=8192 keys=9 rows=1024 true=569 null=0 evaluations=9 searches=288 bitmap_hits=1015 bitmap_misses=9",
+        "after d=32768 keys=9 rows=1024 true=569 null=0 evaluations=9 searches=288",
+        "after d=32769 keys=9 rows=1024 true=569 null=0 evaluations=1024 searches=32768",
+        "PASS 24 records matched the independent set and FIFO model, 12,288 checked rows per side."
       ],
       "21-fingerprints.log": [
         "PASS source snapshots, patch, unmodified probes and shared dependency fingerprints"
@@ -1398,24 +1401,39 @@
           "arrow-string/src/like.rs": "2be2a0e090b94d0b5938d55dfd26328b706442f45504be38dad27b93b0319722"
         },
         "after": {
-          "arrow-ord/src/cmp.rs": "a8a26e318fa3e1e9781fb425391f731ece3a11ebe2887669c876e7f0dc058d86",
-          "arrow-string/src/like.rs": "6b5318c48131190ab30f0c037640b3c8ce8df85a426b434931eaa85309815db8"
+          "arrow-ord/src/cmp.rs": "35f1239cb9071b76a51c34550b4423e4fe2d786a607c082c007523c2a488efed",
+          "arrow-string/src/like.rs": "f2893ae33ee710c0b5e85fd1b28bfff3bcf8d312bc3917d34df79f1d106f53a8"
         }
       }
     },
     "files": {
-      "README.md": "b4cc824a1b1bcdc130dfb13dd2a759fd81fc0bca1288570296dabbe0605302d3",
-      "change.diff": "fcd8c8216279745519c77ffdba9b679d4a55e501993902eefb32d3816110fa41",
-      "checks.zip": "1fb42c2bd08f3e89893040afe20ec5098cce4a32cff16dbf1197dbaa9ab41e4a",
+      "README.md": "b40ed3bfe8f93ad6765521c60e863fc4a7996a3a9b163c56a4f9505f0dcc7a5b",
+      "change.diff": "279696db5bcf1e77d3dd72314aaff9cd03351b59855899bf6ddcb9e49bbf5498",
+      "check_counts.py": "ff0ffb41b9f7e2a739fa609c30dd1afa95458c04f1199c36f307c799fa16f0b9",
+      "checks.zip": "2fdda0fc3539bfd6a9bac1270a04235bd7ea9da9e624f118440ca42ed0b1058f",
       "deps.sha256": "be6b52ca9abbc0091c9336e952fa158dd8d173119be92cc6f072d7a231726e79",
       "edge_oracle.rs": "2a826d469d3c5ce3d59436ca3edfa8bb899239025592b6deecfe97fa91a48515",
       "oracle.rs": "509dc0c680eed034161b90a1d26d436216bfe593367a259952f0b0c0935cb671",
-      "order_count.py": "cea9229dd26505028534619aa1dcf1171511b99b549bc8ea3e9b724ce16b59c4",
-      "ordered.rs": "c0f90e7fe3e634b9a7eafb6d0341cd74f15cb2b462bf304af139b99f42c7301c",
+      "order_count.py": "1c82dc164ca41e0143dc139d07469e2e5171391ab02da965c6ad577608e2c30c",
+      "ordered.rs": "f51d17b4c4d3626fd61f3d96af338a54fcb8eaf24a5724b94b669d57d0f15af2",
       "pattern_oracle.py": "25cfc14f5a9441eb24c1a9142320de31260aa3211621d2721b4244380a43d8cd",
       "patterns.rs": "cda83b79d83ec49f9f70d2b571b36c9eb1a6d4c40b3bc7fe97e4a02f127fa500",
-      "probe.rs": "9e3b8852bf78437d3636655bc9b09ab1c9a20398e5900c16f5c0dcebaa0b8e1d",
+      "previous-measurements.json": "f5ea39fc68d7f3fd57d94e1ab63b76cd4894c49d1696b1d72ca74dc052479733",
+      "previous-pattern-measurements.json": "814272a17380ed4fd58a2dde503ccf1f2be0d3d00722414bf72cbeb79ab3e17d",
+      "probe.rs": "09a2d80fed8e6aac0b37a9413d4ecff2d8f061233514caa3d9ae24cc345914a2",
       "sentinel.rs": "3c1f0a70f89bc3eca66f8d2327c3aeb075268258c921f77c75187370bb9080f1",
+      "sparse/21-sparse.log": "e5a598b3b853fddf44044c350b682e57dc4e34a260e655a666b40cae20a46024",
+      "sparse/README.md": "94dada66844b94b92af7c2eca195a71d9ec33b95fae8357a7f16deb894e57b2e",
+      "sparse/SHA256SUMS": "3c1006b1b4443ff4ed34d77881bfcb0713c00c421514acb77b601e864577524c",
+      "sparse/compare.py": "624c4562470b6bdbcd0240d7e1d52cb99e18938c2146b76d05e74772b98f8340",
+      "sparse/compile.sh": "51162dedb57c5c4d5a6500cd790d5cbb2b7ef5d132266954ce7baec446f240e0",
+      "sparse/dependencies.sha256": "c040a55cb37e44d44819d16cc71cc558591c1ff8206c1d4c7315228f38d28c05",
+      "sparse/lib.rs": "231f8e440651d4deb6832de19a42ba8df1359a029c85debf7b5ae00cfd5f0524",
+      "sparse/raw/after.log": "8ce4e955c0eee62e9d322f2d8417a4efa9265b795ef694d07c5a62d0472e5c40",
+      "sparse/raw/base.log": "2d7c0ea38d1fc698cb2b77d4cb35824a2e013ef849a685e270e71f0f91a056a7",
+      "sparse/replay.sh": "3937f08623a834842024b69ae74a7a8cb535444f1256bd0daa89bd2cb98c2fd2",
+      "sparse/results.csv": "d04d7c076c83ae8df2f71ec9b42eba97f94375a22914608216a79719dde1615c",
+      "sparse/sparse.rs": "7feea905e9db7564ba2b58944b7d2a6d6002cd40eeda77c67aec89db43f85cb2",
       "subject.rs": "283a491f860b6f7052c3d0aeb1b485f9a632235f796102d15cbd0026a8ad9388"
     }
   },

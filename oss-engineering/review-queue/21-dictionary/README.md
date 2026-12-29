@@ -8,22 +8,25 @@
 
 A short slice can retain a large dictionary. Scalar predicates can spend more time computing a result for every dictionary entry than for the few referenced by the slice.
 
-Consider the following two paths for dictionaries with at least 1,024 entries.
+Both paths require a dictionary with at least 1,024 entries.
 
-- **Scalar comparisons** normalize the requested keys when there are at least
-  `usize::BITS` dictionary entries per key. On this host that requires
-  64 entries per key. Run-end expansion stays on its existing path. Skip
-  masked keys and null values. For variable-width byte scalars longer than
-  256 bytes, keep the two most recently computed comparison results to
-  limit repeated prefix scans. A hit does not change their order.
-- **Scalar string predicates** traverse the original keys when there are
-  at least eight entries per key. Cache results for ordered and regex
-  patterns and for values over 256 bytes. Two bits per dictionary entry
-  track whether a result is present and whether it matched. Allocate them
-  on first use if the payload fits in one machine word per requested key.
-  Otherwise use a hash map of the referenced keys. Allocator rounding can
-  exceed the bit budget. A case-insensitive match can still examine the
-  dictionary to check whether all values are ASCII.
+- **Scalar comparisons** compare only the requested keys when there are at
+  least `usize::BITS` dictionary entries per key (64 on this host).
+  Run-end expansion stays on the original path. Skip masked keys and null
+  values. For byte scalars over 256 bytes, keep the eight most recently
+  computed results to limit repeated prefix scans.
+- **Scalar string predicates** use the original keys when there are at
+  least eight entries per key. Cache ordered and regex results, even for
+  short strings. For other predicates, cache only on values longer than
+  256 bytes when the pattern is also that long or uses substring search.
+  Case-insensitive matching can still scan the dictionary for ASCII text.
+
+The string cache uses two bits per entry (seen, result) when those bits
+fit in one machine word per requested row. It allocates on first use.
+Allocator rounding can increase that size. Sparser inputs use the same
+eight-entry limit as comparisons. Both fixed caches evict in insertion
+order. A hit leaves the order unchanged. This bounds memory on slices
+where every key is distinct.
 
 AI assistance was used for the implementation, tests, measurements and draft.
 
@@ -44,50 +47,69 @@ full packages.
 
 ### How many searches run?
 
-[An instrumented copy](order_count.py) counts the ordered predicate and
-its substring searches on 1,024 rows with two alternating 256-byte values,
-null keys and a null dictionary value. All cases returned 256 true,
-256 false and 512 null results. The counters are outside the timed probes.
-See [the fixture](ordered.rs) and `21-ordered.log`.
+The [instrumented copy](order_count.py) and [fixture](ordered.rs) count
+ordered LIKE evaluations and substring searches outside the timed probe.
+Each of 12 fixtures has 1,024 rows. The two-key fixture includes nulls.
+It returned 256 true, 256 false and 512 null values. The others cycle
+through eight or nine valid keys. [A separate model](check_counts.py)
+checked every counter for both versions. See `21-ordered.log` in the
+checks archive.
 
-| Dictionary entries | Evaluations before → after | Searches before → after | Cache lookups after |
-|---:|---:|---:|---|
-| 8,191 | 8,191 → 8,191 | 8,253 → 8,253 | None |
-| 8,192 | 8,192 → 2 | 8,254 → 64 | 512 in the bitmap |
-| 32,768 | 32,768 → 2 | 32,830 → 64 | 512 in the bitmap |
-| 32,769 | 32,769 → 2 | 32,831 → 64 | 512 in the map |
+| Entries | Keys | Evaluations before → after | Searches before → after | Cache hits |
+|---:|---:|---:|---:|---|
+| 8,191 | 2 | 8,191 → 8,191 | 8,253 → 8,253 | No cache |
+| 8,192 | 2 | 8,192 → 2 | 8,254 → 64 | 510 bitmap |
+| 8,192 | 9 | 8,192 → 9 | 8,471 → 288 | 1,015 bitmap |
+| 32,768 | 9 | 32,768 → 9 | 33,047 → 288 | 1,015 bitmap |
+| 32,769 | 8 | 32,769 → 8 | 33,017 → 256 | 1,016 fixed |
+| 32,769 | 9 | 32,769 → 1,024 | 33,048 → 32,768 | 0 fixed |
 
-The last two rows straddle the bitmap cutoff on a 64-bit host. The
-fixture derives that boundary from the target word size. The direct Rust
-build used the same checked dependencies as the row comparisons.
+The last two dictionary sizes straddle the bitmap cutoff on a 64-bit
+host. A cycle of nine distinct values can miss on every fixed-cache
+lookup. In this fixture that almost eliminates the search savings.
+Longer patterns can cost more than a dictionary scan. The boundary
+depends on the target word size.
+
+### Distinct keys
+
+[All 48 allocation checks](sparse/) passed. They compare Utf8 and
+Utf8View, 256- and 257-byte values, four predicates and three dictionary
+sizes. None of the 1,024 keys repeat. Requested bytes fell on 40 fixtures
+and rose by 5,328 on eight. The increases were ordered and regex cases
+at 32,768 entries. Short equality and prefix predicates requested 1,576
+bytes on every revised fixture. This probe used isolated optimized
+Rust modules. [Raw counts](sparse/results.csv) include positive
+reallocation growth and exclude setup and assertions.
 
 ### Release results
 
-The [73-workload probe](probe.rs) and the [24 pattern cases](patterns.rs)
-are awaiting paired release results. The pattern cases vary one, two and
-1,024 distinct keys, two pattern kinds, two byte widths and two dictionary
-sizes. The [Python check](pattern_oracle.py) models segment matching
-independently and checks every output label. Each `-us` number is the
-mean elapsed time for a pass over all slices in that workload. Each
-`-bytes` number counts requested allocation bytes and positive reallocation
-growth for a separate verification pass. It does not measure peak or
-retained memory.
+The [77-workload probe](probe.rs) and the [24 pattern cases](patterns.rs)
+are awaiting the revised release comparison. Each `-us` value is the
+mean elapsed time for one pass over all slices in that workload. Each
+`-bytes` value counts requested allocation bytes and positive reallocation
+growth for a separate verification pass. Neither measures peak memory.
 
-For `repeat-ordered-l256` and `repeat-ordered-l257`, both widths use a full
-scan at 8,191 entries and a packed cache at 8,192. The hash cache comment
-in the benchmark source describes an earlier implementation.
-
-The probe tests 8,192 distinct scattered keys at dictionary sizes 65,535 and 65,536 and lengths 256 and 257. This checks the cost of a cache with no hits across both boundaries. The original [40,000-entry, 8,192-key example](../../investigations/arrow-rs-hunt/results/parquet-e2e.md) falls below both thresholds.
+The [previous revision](https://github.com/GODOSTROYER/Oss/tree/4e62729bc7f4a4146d9209d213d682e7eb332a4e/oss-engineering/review-queue/21-dictionary)
+used a hash map for very sparse string inputs. Its
+[73 workloads](previous-measurements.json) and
+[24 pattern cases](previous-pattern-measurements.json) are retained
+for comparison. With 8,192 rows and 524,288 entries, the LIKE probe
+requested 569,780 bytes against 67,928 on the reference. The revised
+patch replaces that map with bounded storage.
 
 ## Owner decision
 
-Measure around both thresholds and include repeated long keys, long shared prefixes and scattered keys. Unique long strings can grow the cache. Case-insensitive matching can still inspect dictionary-wide ASCII status. Avoid extrapolating the sparse case to the original workload.
+Weigh scan savings against the extra bitmap and the eight-result limit.
+The [original 40,000-entry, 8,192-key workload](../../investigations/arrow-rs-hunt/results/parquet-e2e.md)
+falls below both ratio thresholds. Do not extrapolate the sparse results
+to that case.
 
 ## Replay
 
 Use the [checkout instructions](../README.md#replay) first. Use [the shared Arrow prerequisites](../HANDOFF.md#arrow-rust-replays). The probe is a local Cargo example and stays outside the patch.
 
 ```bash
+set -euo pipefail
 (
   cd "$AFTER"
   cargo test --locked -p arrow-ord -p arrow-string
@@ -108,7 +130,9 @@ for side in base after; do
   (cd "$tree" && CARGO_TARGET_DIR="$OUT/$side-target" cargo build --locked --release -p arrow --example queue_21 --example queue_21_patterns)
   "$OUT/$side-target/release/examples/queue_21_patterns" > "$OUT/patterns-$side.log"
 done
-python3 -B "$CASE/order_count.py" "$OUT"
+python3 -B "$CASE/order_count.py" "$OUT" > "$OUT/order-counts.log"
+python3 -B "$CASE/check_counts.py" "$OUT/order-counts.log"
+bash "$CASE/sparse/replay.sh" "$BASE" "$AFTER" "$OUT/sparse"
 python3 -B "$CASE/pattern_oracle.py" "$OUT/patterns-base.log" "$OUT/patterns-after.log"
 python3 "$CASE/../paired.py" "$OUT/pattern-measurements.json" "$OUT/base-target/release/examples/queue_21_patterns" "$OUT/after-target/release/examples/queue_21_patterns" --cpu 3
 python3 "$CASE/../paired.py" "$OUT/measurements.json" "$OUT/base-target/release/examples/queue_21" "$OUT/after-target/release/examples/queue_21" --cpu 3

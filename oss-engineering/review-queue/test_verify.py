@@ -1,5 +1,6 @@
 """Offline tests for paired results and review package evidence."""
 
+import hashlib
 import json
 import tempfile
 import unittest
@@ -51,7 +52,7 @@ class PairedTests(unittest.TestCase):
                 paired.summarize(rows)
 
 
-def check_package(filename, data, markers=("started", "passed")):
+def check_package(filename, data, markers=("started", "passed"), *, receipts=""):
     with tempfile.TemporaryDirectory() as tmp, patch.object(verify, "ROOT", Path(tmp)):
         folder = Path(tmp) / "02-example"
         folder.mkdir()
@@ -61,15 +62,20 @@ def check_package(filename, data, markers=("started", "passed")):
             "diff --git a/x b/x\n--- a/x\n+++ b/x\n@@ -1 +1 @@\n-old\n+new\n"
         )
         (folder / filename).write_text(json.dumps(data))
+        checks = {}
         with zipfile.ZipFile(folder / "checks.zip", "w") as logs:
+            if receipts:
+                logs.writestr("fingerprints.log", "recorded\n" + receipts)
+                checks["fingerprints.log"] = ["recorded"]
+            checks["run.log"] = markers
             logs.writestr("run.log", "started\npassed\n")
-        # Recompute digests so a tampered summary reaches the semantic check.
+        # Recompute outer digests to exercise the summary and receipt checks.
         verify.check_case(
             {
                 "folder": folder.name,
                 "revision": revision,
                 "files": {p.name: verify.digest(p) for p in folder.iterdir()},
-                "checks": {"run.log": markers},
+                "checks": checks,
                 "patches": {
                     "change.diff": {"before": {"x": "1" * 64}, "after": {"x": "2" * 64}}
                 },
@@ -100,6 +106,29 @@ class PackageTests(unittest.TestCase):
                 check_package("interleaved.json", {**data, name: bad})
         with self.assertRaisesRegex(ValueError, "Unexpected comparisons"):
             check_package("interleaved.json", {"comparison": measurement()})
+
+    def test_exact_log_receipts(self):
+        readme = hashlib.sha256(b"a" * 40).hexdigest()
+        run = hashlib.sha256(b"started\npassed\n").hexdigest()
+        receipts = [
+            "Upstream revision " + "a" * 40,
+            f"{readme}  README.md",
+            f"sha256 {run} run.log",
+            "1" * 64 + " *base/x",
+            "2" * 64 + "  after/x",
+            # Unknown labels and unrelated local commits are outside the package.
+            "0" * 64 + "  ../README.md",
+            "0" * 64 + "  shared/run.log",
+            "local snapshot commit " + "b" * 40,
+        ]
+        check_package("measurements.json", measurement(), receipts="\r\n".join(receipts))
+
+    def test_altered_log_receipts(self):
+        for label in ("README.md", "run.log", "base/x", "after/x"):
+            with self.subTest(label=label), self.assertRaisesRegex(ValueError, "Stale SHA-256"):
+                check_package("measurements.json", measurement(), receipts="0" * 64 + "  " + label)
+        with self.assertRaisesRegex(ValueError, "Stale upstream revision"):
+            check_package("measurements.json", measurement(), receipts="upstream revision " + "b" * 40)
 
     def test_log_requires_every_marker(self):
         check_package("measurements.json", measurement())

@@ -56,11 +56,11 @@ are more reliable than small timing differences. Reported timings apply only
 to the supplied inputs and implementations.
 
 [paired.py](paired.py) starts two processes per round, alternating which
-runs first. Six rounds give three runs in each order. Both commands must
+runs first. The default six rounds give three runs in each order. Both commands must
 emit the same names and positive finite numbers. Use an unused file as the
 output path. On a different machine choose an available Linux CPU or omit
 `--cpu`. Each measurement file includes the observations in execution order.
-`base` and `after` are separate medians. `ratio` is the median of the six
+`base` and `after` are separate medians. `ratio` is the median of the paired
 after/base ratios. `min` and `max` bound those ratios, and `higher` counts
 rounds in which the candidate number was larger. These ranges describe
 observations, not confidence intervals.

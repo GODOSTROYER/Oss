@@ -765,6 +765,13 @@
         "replay_inputs=219556 split_replacements=155856",
         "selection_and_summary_differences=0",
         "both_visitors_stale_vs_filtered_target=24278"
+      ],
+      "12-width-one.log": [
+        "Testing base on all 100 commits",
+        "Testing after on all 100 commits",
+        "retag width=1 batches=1000 widest=1 selected=1000 exact_tags=1000",
+        "retag_allocation_calls 68282534",
+        "retag_allocation_calls 68187954"
       ]
     },
     "patches": {
@@ -782,10 +789,10 @@
       }
     },
     "files": {
-      "README.md": "9346e3bf898850ca0994e04fd50be81a68d9acf4a6e77f56e9d80d522d6bedbe",
+      "README.md": "5408266942204f53cb6e571f61f74045013adc67f3036e34d01ee1aaef066b8e",
       "change.diff": "13daa7e2472044371017bb41c4a2803ad0e2fe35aef72e26074e0e1b8725857a",
-      "checks.zip": "1d3026f913842a3167ed0f0b97b9081c21f9440511a38aecb169b0b48c56efcd",
-      "heap/README.md": "f5e0f5310d9db5fc7837867d5b0d9660da301c0ed0205b9d953bfa18c21cde50",
+      "checks.zip": "35b57767c6c53ee8719238c7df7fb35ff27064343b2a208642b0b54d2b94bc64",
+      "heap/README.md": "5097bded3c2dc798017bb24b8e03f4b0b8e1963e11dba00409416b1536244fd1",
       "heap/build.sh": "69a32b6350d3d376f7bb648da6f910cd9dae3a6e859ec38269162a4966965493",
       "heap/check_retag.py": "d8f85962c4bfd4bd081a4278dffc50c1233c7430455776afd715a3614d5ce61f",
       "heap/fixtures.py": "3015dcffbdca0a99ebf97c93253cdca63c086509baaf2fece2cd785a170c12b7",

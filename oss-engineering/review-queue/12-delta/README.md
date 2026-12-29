@@ -16,9 +16,23 @@ AI assistance was used for the implementation, tests, measurements and draft.
 
 The [heap harness](heap/README.md) generated five workloads over four tables. The new `retag` fixture has 100,000 actions on 2,000 paths. The [independent Python replay](heap/check_retag.py) matched the 1,000 selected paths and their version tags at input widths 1, 251 and 1,000. The middle width creates 100 partial input batches. Selecting older matching actions would admit 500 removed and 500 pruned paths and give all 1,000 selected paths stale tags.
 
-The Rust library passed 10,964 tests with 15 ignored. All 66 incremental scan tests passed, including pruned newest Adds, deletion vectors and commits split across batches. See `12-native.log`. Both engine builds produced all 1,000 selected paths and numeric epochs at caps of 1, 251 and 1,000 rows on four commits and at 251 and 1,000 on 100 commits. The emitted batches had at most the requested number of rows. The larger fixture produced eight output batches at 251 and two at 1,000. See `12-retag.log`. The Python check validates the fixture separately from the engine.
+The Rust library passed 10,964 tests with 15 ignored. All 66 incremental scan tests passed, including pruned newest Adds, deletion vectors and commits split across batches. See `12-native.log`.
 
-On the four-commit fixture, both Rust probes rejected stale epoch numbers and swapped paths despite unchanged totals. Both accepted `04` as numeric epoch 4. The Python check additionally requires canonical tag strings. Both probes also matched 2,000 Adds and 2,000 Removes in a separate 4,002-action deletion-vector case with duplicate keys. See [mutation controls](heap/retag_controls.py).
+Both builds returned all 1,000 selected paths with their expected numeric
+epochs at caps of 1, 251 and 1,000 rows on both the four-commit and
+100-commit tables. Neither engine exceeded the cap.
+
+| Input commits | Cap of 1 | Cap of 251 | Cap of 1,000 |
+|---|---:|---:|---:|
+| 4 | 1,000 batches | 8 batches | 2 batches |
+| 100 | 1,000 batches | 8 batches | 2 batches |
+
+See `12-retag.log` and `12-width-one.log` in the test archive. The latter
+records the 100-commit run at a one-row cap. These are correctness checks
+with an explicit limit. The paired measurements below use the default cap.
+The Python check validates the fixture separately from the engine.
+
+On the four-commit fixture, both Rust probes rejected stale epoch numbers and swapped expected states for a live path and a pruned path despite unchanged totals. Both accepted `04` as numeric epoch 4. The Python check additionally requires canonical tag strings. Both probes also matched 2,000 Adds and 2,000 Removes in a separate 4,002-action deletion-vector case with duplicate keys. See [mutation controls](heap/retag_controls.py).
 
 The [six paired runs](measurements.json) used fresh dev-profile processes
 and the default batch cap. All five workloads requested fewer live bytes

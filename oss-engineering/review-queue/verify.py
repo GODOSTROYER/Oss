@@ -86,6 +86,41 @@ def check_measurements(path):
         require(paired.summarize(group["rows"]) == group["summary"], f"Stale summary in {path} ({name})")
 
 
+# Portable receipts use either sha256sum output or "sha256 HASH NAME".
+FINGERPRINT = re.compile(r"^(?:sha256 )?([0-9a-f]{64})[ \t]+\*?([^\r\n]+)\r?$", re.I | re.M)
+UPSTREAM = re.compile(r"^upstream revision ([0-9a-f]{40})\r?$", re.I | re.M)
+
+
+def check_logs(case, archive):
+    """Compare explicit receipts with packaged bytes and catalogued patch images."""
+    known = dict(case["files"])
+
+    def remember(label, digest):
+        require(known.setdefault(label, digest) == digest, f"Conflicting hashes for {label}")
+
+    for images in case["patches"].values():
+        for prefix, side in (("base", "before"), ("after", "after")):
+            for path, expected in images[side].items():
+                remember(f"{prefix}/{path}", expected)
+
+    receipts = []
+    for name, markers in case["checks"].items():
+        relative(name)
+        raw = archive.read(name)
+        remember(name, hashlib.sha256(raw).hexdigest())
+        data = raw.decode()
+        require(markers and all(text and text in data for text in markers), f"Missing evidence in {name}")
+        for revision in UPSTREAM.findall(data):
+            require(revision.lower() == case["revision"], f"Stale upstream revision in {name}")
+        receipts.extend((name, digest, label) for digest, label in FINGERPRINT.findall(data))
+
+    # Logs may name later archive members or dependencies outside this package.
+    # Match exact labels only. Never resolve or open a path supplied by a log.
+    for name, digest, label in receipts:
+        if label in known:
+            require(digest.lower() == known[label], f"Stale SHA-256 in {name} for {label}")
+
+
 def check_case(case, source=None):
     folder = ROOT / relative(case["folder"])
     require(re.fullmatch(r"[0-9a-f]{40}", case["revision"]), "Invalid revision")
@@ -105,10 +140,7 @@ def check_case(case, source=None):
         require(z.testzip() is None, f"Invalid archive in {folder}")
         require(len(z.namelist()) == len(set(z.namelist())), "Duplicate logs")
         require(set(z.namelist()) == set(case["checks"]), f"Unexpected logs in {folder}")
-        for name, markers in case["checks"].items():
-            relative(name)
-            data = z.read(name).decode()
-            require(markers and all(text and text in data for text in markers), f"Missing evidence in {name}")
+        check_logs(case, z)
     for name, images in case["patches"].items():
         patch = folder / relative(name)
         paths = changes(patch)

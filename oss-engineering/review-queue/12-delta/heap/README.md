@@ -78,8 +78,9 @@ This checks the fixture and expected results separately from the Rust engine.
 For a separate Rust correctness run, pass a positive maximum batch size.
 The probe checks the size of every returned batch and reports how many it saw
 on standard error. Empty outputs may be suppressed by the scan. These counts
-are separate from the Python model's input chunk counts. Use a smaller table
-for the one-row cap to keep the number of batches manageable.
+are separate from the Python model's input chunk counts. Run the smaller table
+first. Skip its generation command if the four-commit fixture already exists.
+At one row per batch, the full 100-commit check takes substantially longer.
 
 ```bash
 python3 "$H/fixtures.py" "$R/small" --commits 4
@@ -87,6 +88,7 @@ for side in base after; do
     for width in 1 251 1000; do
         "$R/$side-probe" retag "$R/small/retag" "$width"
     done
+    "$R/$side-probe" retag "$R/tables/retag" 1
     "$R/$side-probe" retag "$R/tables/retag" 251
     "$R/$side-probe" retag "$R/tables/retag" 1000
 done

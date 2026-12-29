@@ -77,8 +77,13 @@ spelling and benchmark guidance before submission.
 From this directory, run `python3 verify.py` with Python 3.10+ and Git.
 It checks ranks 2–24 against [the catalog](catalog.json), validates log
 archives, compares stored checksums, parses patch paths and recomputes
-paired measurement summaries. Run `python3 -B -m unittest -v test_verify`
-for six offline checks of invalid or incomplete results and missing log records. To check a patch against one unmodified
+paired measurement summaries. It also checks explicit upstream revisions and
+SHA-256 records that name a package file, an archived log or a known source
+file under `base/` or `after/`. It does not verify external dependencies
+or rerun experiments. Run `python3 -B -m unittest -v test_verify` for eight
+offline checks, including cases with missing or inconsistent evidence.
+
+To check a patch against one unmodified
 checkout, run `python3 verify.py --case 10 --source "$BASE"` with the
 corresponding rank and base. The verifier copies only touched files to a
 temporary directory, applies the patch and checks the resulting file hashes.

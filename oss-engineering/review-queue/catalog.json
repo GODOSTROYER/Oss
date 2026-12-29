@@ -327,7 +327,7 @@
       }
     },
     "files": {
-      "README.md": "8864863eec7c98e45af4e65ea46e199c2370a638979260167b4eb42603437666",
+      "README.md": "49ea5006717f1e8220f4412a554361556d4a4c553d387a1c6e04af80e91a2995",
       "change.diff": "a17469b081dab07cdb237833af93a436a7a700e1043321f203d7ba616f7008b1",
       "checks.zip": "3c647c0944f638ee20f74de97c571270cb8147e7e7ac53adca495f5dacbe1661",
       "measurements.json": "2fae7585eb03594db80459cc36a3b9827b522a3bca561c20031e209a94f8cf68",
@@ -650,6 +650,18 @@
       ],
       "16-p16-focused.log": [
         "7 passed, 60 deselected"
+      ],
+      "16-alternate.log": [
+        "seed=20261229",
+        "matched cases=10009"
+      ],
+      "16-ray-full-replay.log": [
+        "6 passed, 126 warnings",
+        "Worker JSON warnings [('default-head', 2), ('default-min', 2), ('default-workers', 2)]"
+      ],
+      "16-p16-replay.log": [
+        "6 passed, 126 warnings",
+        "Worker JSON warnings [('default-head', 2), ('default-min', 2), ('default-workers', 2)]"
       ]
     },
     "patches": {
@@ -665,9 +677,10 @@
       }
     },
     "files": {
-      "README.md": "1da462377de007ca9f599c76731b905467fd0d421035a7ba5d14215a6e16e9db",
+      "16-docker-replay.py": "b2e32c2509c51800c5faa31676105a534ac06378cd05985f653fc403e6096401",
+      "README.md": "7db1afee03f4a4cb9d55d7cb0d22c5645203c50c4245709c4637a635f9d0187a",
       "change.diff": "619b3f55a19bc8f0977638a75d9a44aaa41664ec917bfc963a42c57ae223b920",
-      "checks.zip": "04206065676b8f9a25c7caf2f0feb5baad5f33af3a42b64400d784b6b55d5869",
+      "checks.zip": "eb6b9d8cfb287a3f53a1ed1fd5d5f2e41a1c6439106b68349a8d00f9a73073c5",
       "differential.py": "9c6f488110094c729a8c120430ef0aedf81172e08410cf11bd06ab0ad1379f7b",
       "measurements.json": "f5816c14ea7e5723323a477dd38de2e57ddd7f175df767edaa227df16d1fd1d9",
       "workload.py": "c871e6f415994bfe1cc3cabe010911fadffe9669dad8339e70a0d3446e4eddb6"

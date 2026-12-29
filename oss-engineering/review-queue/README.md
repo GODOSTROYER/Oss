@@ -1,18 +1,11 @@
 # Owner review packages
 
-**[Paused handoff for all 24 contributions](HANDOFF.md)** · The six previously prepared reviews are listed below. The handoff tracks 18 additional working copies, their saved evidence, open findings and exact next steps. Use [the integrity verifier](HANDOFF.md#checking-the-handoff-itself) to audit the checkpoint without running the upstream suites.
+**[All 24 contributions and remaining decisions](HANDOFF.md)** · **7** ready for owner review, **1** for comparison, **16** awaiting updated evidence.
 
-The numbers follow the [ranked opportunities](../research/ranked-opportunities.md).
-The [List and LargeList sorting proposal](../pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md)
-has its own review package at rank 1.
-
-| Rank | Proposal | Main evidence | Owner decision |
-|---|---|---|---|
-| 3 | [Datasets formatters](03-datasets/) | 676 comparisons matched across three backends | Consider splitting the backends |
-| 6 | [Dagster freshness](06-dagster/) | 295 tests passed and repeated cron sampling fell | Review the UTC lower bound |
-| 13 | [Karpenter termination polling](13-karpenter/) | 123 Kubernetes test specs, 13 interval cases and 60 simulated comparisons | Agree on the acceptable delay before cleanup |
-| 14 | [Airflow socket reader](14-airflow-reader/) | 11 tests and 22,500 equivalent reader traces | Keep separate from trigger finalization |
-| 24 | [Airflow task reads and masking](24-airflow-cache/) | Five reads decoded once. Six fields reused sensitivity decisions | Review the two patches separately |
+The [ranked opportunities](../research/ranked-opportunities.md) use the same numbers.
+Rank 1 has its own [List and LargeList review package](../pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md).
+The [integrity verifier](HANDOFF.md#checking-the-handoff-itself) covers ranks 2–24.
+The stand-alone Ray setup is in [RAY.md](RAY.md).
 
 ## Replay
 

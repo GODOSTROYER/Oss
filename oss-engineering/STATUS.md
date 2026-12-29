@@ -1,6 +1,6 @@
 # Status of GODOSTROYER/Oss
 
-**Portfolio work paused on 28 December 2026.** The [handoff for all 24 proposals](review-queue/HANDOFF.md) lists six previously prepared owner reviews and 18 work items saved in progress. No builds are running. The Arrow status below concerns rank 1.
+**[Portfolio status on 29 December 2026](review-queue/HANDOFF.md)** · **7** ready for owner review, **1** for comparison, **16** awaiting updated evidence. The detailed Arrow report below covers rank 1.
 
 **Ready for owner review as of December 28, 2026.** Start with the
 [Apache Arrow Rust contribution report](pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md).

@@ -1,6 +1,6 @@
 # Oss
 
-**[All 24 contributions and the paused handoff](oss-engineering/review-queue/HANDOFF.md)** · Six packages were ready for owner review at the pause. The other 18 include working patches, saved evidence and remaining checks.
+**[All 24 contributions](oss-engineering/review-queue/HANDOFF.md)** · **7** ready for owner review, **1** for comparison, **16** awaiting updated evidence.
 
 Open-source performance investigations, measurements and contribution drafts.
 

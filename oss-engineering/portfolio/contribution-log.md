@@ -1,12 +1,50 @@
 # Contribution log
 
-**Local checkpoint, 28 December 2026.** See [the handoff](../review-queue/HANDOFF.md) for the latest engineering state of all 24 ranks. The six prepared reviews and 18 unfinished checkpoints are local work. The earlier selection notes below retain their historical context.
+**[Engineering record for all 24 ranks](../review-queue/HANDOFF.md)** · **7** ready for owner review, **1** for comparison, **16** awaiting updated evidence.
 
 The single record of what has and has not been done. Update a row on the day its status changes. Every CV line, profile text or application answer takes its status word from here.
 
-**State on 2026-12-28 UTC.** No upstream issue, comment, pull request, review, vote or merge is recorded for this workspace. GitHub lists the research repository as public. This log does not establish the owner's activity outside the workspace.
+**State on 2026-12-29 UTC.** No upstream issue, comment, pull request, review, vote or merge is recorded for this workspace. GitHub lists the research repository as public. This log does not establish the owner's activity outside the workspace.
 
 Links in the tables below that point to an upstream issue point to **other people's** issues. They show the topic, not our work.
+
+## Owner review record
+
+Updated 29 December 2026. **7** ready for owner review, **1** for comparison, **16** awaiting updated evidence. These are AI-assisted local proposals.
+The [full queue](../review-queue/HANDOFF.md) distinguishes a review package,
+a comparison and an unresolved finding. Evidence reflects the linked version.
+
+| Rank | Work | Stage | Evidence |
+|---|---|---|---|
+| 1 | [Arrow Rust · sort sliced List and LargeList arrays](../pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md) | Review | List and LargeList checked on sliced and whole inputs. |
+| 2 | [Calcite · join planning](../review-queue/02-calcite/) | Checkpoint | Gradle test passed. Four-table expressions fell from 80,812 to 23,714. |
+| 3 | [Datasets · format nested lists for NumPy, JAX and TensorFlow](../review-queue/03-datasets/) | Review | 676 formatter comparisons matched across three backends. |
+| 4 | [Polars · LazyFrame serialization](../review-queue/04-polars/) | Checkpoint | 66 plan and 43 utility tests passed, plus wire checks. |
+| 5 | [Vortex · dictionary takes](../review-queue/05-vortex/) | Checkpoint | 6,879 tests passed, one ignored. |
+| 6 | [Dagster · avoid repeated cron freshness validation](../review-queue/06-dagster/) | Review | 295 tests passed. Repeated cron sampling fell. |
+| 7 | [Pinot · nullable scans](../review-queue/07-pinot/) | Checkpoint | Review draft, 99 tests and 15 workload shapes. |
+| 8 | [Tokenizers · scratch buffers](../review-queue/08-tokenizers/) | Comparison | 234 default, 234 minimal and 297 all-feature tests passed. The 6 MiB repeat slowed in six of six pairs. |
+| 9 | [Zarr · raw format 2 chunks](../review-queue/09-zarr/) | Checkpoint | 2,768 passed. All six repeated F-order write pairs showed longer timer gaps. |
+| 10 | [Spark · nested SQL expressions](../review-queue/10-spark/) | Checkpoint | Earlier 386-test pass, then two ANSI mismatches in 84 queries. Latest production sources compiled. |
+| 11 | [Parquet · wide dictionary pages](../review-queue/11-parquet/) | Checkpoint | 2,442 passed. Some full reads were slower. |
+| 12 | [Delta Kernel · incremental scan keys](../review-queue/12-delta/) | Checkpoint | Test executable built and heap fixtures generated. |
+| 13 | [Karpenter · reduce termination polling](../review-queue/13-karpenter/) | Review | 123 Kubernetes specs, 13 interval cases and 60 simulations. |
+| 14 | [Airflow · scan socket fragments once](../review-queue/14-airflow-reader/) | Review | 11 tests and 22,500 matching reader traces. |
+| 15 | [Ballista · pipeline backpressure](../review-queue/15-ballista/) | Checkpoint | 524,288 fixture rows checked. Rust build interrupted. |
+| 16 | [Ray v1 · repeated demands](../review-queue/16-ray-demand/) | Review | 67 passed. Two seeds each matched 10,009 cases. Identical warning counts traced to the mocks and clock. |
+| 17 | [Arrow Rust · Base64](../review-queue/17-base64/) | Checkpoint | 490 passed. Slice and sparse buffer reductions measured. |
+| 18 | [Arrow Rust · ListView concatenation](../review-queue/18-listview/) | Checkpoint | 650 passed. The 32-piece case retained 1/32 of the child elements. |
+| 19 | [Arrow Rust · run-end extension](../review-queue/19-run-ends/) | Checkpoint | 113 passed. Whole-array controls sometimes regressed. |
+| 20 | [Arrow Rust · dense unions](../review-queue/20-union/) | Checkpoint | 138 passed. Near-full allocation grew about 5.3%. |
+| 21 | [Arrow Rust · dictionary comparisons and LIKE](../review-queue/21-dictionary/) | Checkpoint | 836 passed. Release build interrupted. |
+| 22 | [Arrow Rust · binary casts](../review-queue/22-casts/) | Checkpoint | 491 passed. Short BinaryView results were mixed. |
+| 23 | [Ray v2 · placement groups](../review-queue/23-ray-groups/) | Checkpoint | 633 passed. 1,006 matching traces including retries. |
+| 24 | [Airflow · reuse masking decisions and task reads](../review-queue/24-airflow-cache/) | Review | Five reads decoded once. Six fields reused sensitivity decisions. |
+
+## Earlier selection notes
+
+The following rankings and selection decisions record the earlier research phase.
+The table above gives the current state of the engineering work.
 
 ## 1. Active work
 

@@ -1,81 +1,64 @@
 # Contribution handoff
 
-**Paused on 28 December 2026 at 20:04 UTC.** The owner asked to save the
-work on `codex/finish-arrow-sort` and pause. All local builds and worker
-assignments have stopped. Nothing is scheduled to run automatically.
+**29 December 2026 · [codex/finish-arrow-sort](https://github.com/GODOSTROYER/Oss/tree/codex/finish-arrow-sort)**
 
-The [inventory](../research/repository-inventory.md) covers 83 screenings
-of 81 repositories. The [ranking](../research/ranked-opportunities.md)
-records 46 leads and **24 qualified contributions**. The ranking also
-includes discoveries from profiling. Rank 24 groups two separate patches.
+**7** ready for owner review, **1** for comparison, **16** awaiting updated evidence. **Zero upstream submissions or merges** are recorded for this work.
 
-| State at pause | Ranks | Count |
-|---|---|---:|
-| Already packaged for owner review | 1, 3, 6, 13, 14, 24 | 6 |
-| Local checks passed, further review or measurement pending | 2, 4, 5, 7, 8, 9, 11, 16–23 | 15 |
-| Earlier tests passed, latest edit awaits a rerun | 10 | 1 |
-| Build or test run interrupted before a suite result | 12, 15 | 2 |
+The [inventory](../research/repository-inventory.md) covers 83 screenings of
+81 repositories. The [ranking](../research/ranked-opportunities.md) records
+46 leads and **24 qualified contributions**, including profiling discoveries.
+Rank 24 groups two patches. Count it once.
 
-**22** ranks have a passing focused run on at least one version. The latest
-Spark edit is excluded from the **21** with a passing run on the saved
-version. These counts measure local work. There are no upstream submissions
-or merges recorded for this work. See the [contribution log](../portfolio/contribution-log.md).
+| Stage | Ranks | Count | Meaning |
+|---|---|---:|---|
+| Review | 1, 3, 6, 13, 14, 16, 24 | 7 | A patch, local checks, evidence, draft and owner decision are available. |
+| Comparison | 8 | 1 | The measurements are useful, but another contributor has overlapping work. Coordinate first. |
+| Checkpoint | 2, 4, 5, 7, 9, 10, 11, 12, 15, 17, 18, 19, 20, 21, 22, 23 | 16 | The last saved package has a concrete next check. Its evidence predates the current verification pass. |
 
-## Previously packaged
+## All 24 contributions
 
-These six retain their existing review records. There is no new engineering
-handoff for them.
+Open a contribution to see its exact revision, patch, test results, replay instructions
+and limitations. Smaller is better for operation counts. Timings are workload-specific.
 
-| Rank | Review |
-|---|---|
-| 1 | [Arrow Rust · sort sliced List and LargeList arrays](../pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md) |
-| 3 | [Datasets · format nested lists for NumPy, JAX and TensorFlow](03-datasets/) |
-| 6 | [Dagster · avoid repeated cron freshness validation](06-dagster/) |
-| 13 | [Karpenter · reduce termination polling](13-karpenter/) |
-| 14 | [Airflow · scan socket fragments once](14-airflow-reader/) |
-| 24 | [Airflow · reuse masking decisions and task reads](24-airflow-cache/) |
+| Rank | Contribution | Stage | Evidence | Decision or next check |
+|---|---|---|---|---|
+| 1 | [Arrow Rust · sort sliced List and LargeList arrays](../pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md) | Review | List and LargeList checked on sliced and whole inputs. | Keep ListView separate. The broader version slowed some unsliced inputs. |
+| 2 | [Calcite · join planning](02-calcite/) | Checkpoint | Gradle test passed. Four-table expressions fell from 80,812 to 23,714. | Recheck the historical three-way top-down plan difference. |
+| 3 | [Datasets · format nested lists for NumPy, JAX and TensorFlow](03-datasets/) | Review | 676 formatter comparisons matched across three backends. | Review backend-specific conversion limits and whether to split the change. |
+| 4 | [Polars · LazyFrame serialization](04-polars/) | Checkpoint | 66 plan and 43 utility tests passed, plus wire checks. | Finish both release builds and compare round trips. |
+| 5 | [Vortex · dictionary takes](05-vortex/) | Checkpoint | 6,879 tests passed, one ignored. | Finish the paired run and check error behavior on unused nested values. |
+| 6 | [Dagster · avoid repeated cron freshness validation](06-dagster/) | Review | 295 tests passed. Repeated cron sampling fell. | Review the UTC lower bound and avoid duplicating cache work. |
+| 7 | [Pinot · nullable scans](07-pinot/) | Checkpoint | Review draft, 99 tests and 15 workload shapes. | Confirm part 2 scope and repeat with a native reactor build and real segments. |
+| 8 | [Tokenizers · scratch buffers](08-tokenizers/) | Comparison | 234 default, 234 minimal and 297 all-feature tests passed. The 6 MiB repeat slowed in six of six pairs. | [PR 2929](https://github.com/huggingface/tokenizers/pull/2929) covers scratch retention. Separate the word-cache tradeoff. |
+| 9 | [Zarr · raw format 2 chunks](09-zarr/) | Checkpoint | 2,768 passed. All six repeated F-order write pairs showed longer timer gaps. | Narrow or defer inline writes and repeat the responsiveness checks. |
+| 10 | [Spark · nested SQL expressions](10-spark/) | Checkpoint | Earlier 386-test pass, then two ANSI mismatches in 84 queries. Latest production sources compiled. | Rerun all suites and boundary queries on the saved edit. |
+| 11 | [Parquet · wide dictionary pages](11-parquet/) | Checkpoint | 2,442 passed. Some full reads were slower. | Recheck binary and UTF-8 cutoff behavior with an idle CPU. |
+| 12 | [Delta Kernel · incremental scan keys](12-delta/) | Checkpoint | Test executable built and heap fixtures generated. | Finish both test targets and run the four heap workloads. |
+| 13 | [Karpenter · reduce termination polling](13-karpenter/) | Review | 123 Kubernetes specs, 13 interval cases and 60 simulations. | Decide how much extra cleanup delay is acceptable. |
+| 14 | [Airflow · scan socket fragments once](14-airflow-reader/) | Review | 11 tests and 22,500 matching reader traces. | Keep the socket reader independent of trigger finalization. |
+| 15 | [Ballista · pipeline backpressure](15-ballista/) | Checkpoint | 524,288 fixture rows checked. Rust build interrupted. | Build and run the benchmark and skew test. This package covers instrumentation and tests only. |
+| 16 | [Ray v1 · repeated demands](16-ray-demand/) | Review | 67 passed. Two seeds each matched 10,009 cases. Identical warning counts traced to the mocks and clock. | Confirm continued v1 interest. Distinct shapes kept the same fit count and had mixed timings. |
+| 17 | [Arrow Rust · Base64](17-base64/) | Checkpoint | 490 passed. Slice and sparse buffer reductions measured. | Check strict engine output capacity on two-byte unpadded input. |
+| 18 | [Arrow Rust · ListView concatenation](18-listview/) | Checkpoint | 650 passed. The 32-piece case retained 1/32 of the child elements. | Review the unrun limit tests and randomized controls. |
+| 19 | [Arrow Rust · run-end extension](19-run-ends/) | Checkpoint | 113 passed. Whole-array controls sometimes regressed. | Review small and whole-array costs independently. |
+| 20 | [Arrow Rust · dense unions](20-union/) | Checkpoint | 138 passed. Near-full allocation grew about 5.3%. | Review the extra pass and retained ranges. |
+| 21 | [Arrow Rust · dictionary comparisons and LIKE](21-dictionary/) | Checkpoint | 836 passed. Release build interrupted. | Finish the paired run including long repeated values. |
+| 22 | [Arrow Rust · binary casts](22-casts/) | Checkpoint | 491 passed. Short BinaryView results were mixed. | Review parent buffer retention and small-value controls. |
+| 23 | [Ray v2 · placement groups](23-ray-groups/) | Checkpoint | 633 passed. 1,006 matching traces including retries. | Review mutation isolation and overlap with PR 68679. |
+| 24 | [Airflow · reuse masking decisions and task reads](24-airflow-cache/) | Review | Five reads decoded once. Six fields reused sensitivity decisions. | Review the two patches independently. |
 
-## Remaining work by rank
+## How to review
 
-Every link opens the patch, base revision, evidence and replay instructions.
-The first priorities on resumption are the Spark result mismatch and the
-two incomplete builds. Keep the Zarr responsiveness finding visible when
-reviewing throughput.
+1. Start with one rank. Keep this repository available because some replay scripts use the earlier investigation harnesses.
+2. Follow the [checkout steps](README.md#replay) and set `CASE` to that directory. Apply only its patches in a disposable checkout. Rank 1 has separate instructions.
+3. Read the test scope, expected negative controls and measured regressions. Rerun in a fresh output directory. The included CPU, allocation and timing measures cannot predict production performance.
+4. Review each changed line and check current issue ownership, competing work, project rules and credit. Keep the AI disclosure. This repository contains owner review materials. No upstream issues, comments or pull requests were created.
 
-| Rank | Working copy | Evidence saved | First outstanding check or decision |
-|---|---|---|---|
-| 2 | [Calcite · join planning](02-calcite/) | Gradle test passed. Four-table expressions fell from 80,812 to 23,714. | Recheck the historical three-way top-down plan difference. |
-| 4 | [Polars · LazyFrame serialization](04-polars/) | 66 plan and 43 utility tests passed, plus wire checks. | Finish both release builds and compare round trips. |
-| 5 | [Vortex · dictionary takes](05-vortex/) | 6,879 tests passed, one ignored. | Finish the paired run and check error behavior on unused nested values. |
-| 7 | [Pinot · nullable scans](07-pinot/) | Review draft, 99 tests and 15 workload shapes. | Confirm part 2 scope and repeat with a native reactor build and real segments. |
-| 8 | [Tokenizers · scratch buffers](08-tokenizers/) | Three feature configurations passed. Allocator bytes and RSS diverged. | Check the retained-memory and repeat-input tradeoff before making an RSS claim. |
-| 9 | [Zarr · raw format 2 chunks](09-zarr/) | 2,768 passed. All six repeated F-order write pairs showed longer timer gaps. | Narrow or defer inline writes and repeat the responsiveness checks. |
-| 10 | [Spark · nested SQL expressions](10-spark/) | Earlier 386-test pass, then two ANSI mismatches in 84 queries. Latest production sources compiled. | Rerun all suites and boundary queries on the saved edit. |
-| 11 | [Parquet · wide dictionary pages](11-parquet/) | 2,442 passed. Some full reads were slower. | Recheck binary and UTF-8 cutoff behavior with an idle CPU. |
-| 12 | [Delta Kernel · incremental scan keys](12-delta/) | Test executable built and heap fixtures generated. | Finish both test targets and run the four heap workloads. |
-| 15 | [Ballista · pipeline backpressure](15-ballista/) | 524,288 fixture rows checked. Rust build interrupted. | Build and run the benchmark and skew test. This package covers instrumentation and tests only. |
-| 16 | [Ray v1 · repeated demands](16-ray-demand/) | 67 passed with warnings. 10,009 comparisons matched. | Recheck v1 interest, prior work and thread warnings. |
-| 17 | [Arrow Rust · Base64](17-base64/) | 490 passed. Slice and sparse buffer reductions measured. | Check strict engine output capacity on two-byte unpadded input. |
-| 18 | [Arrow Rust · ListView concatenation](18-listview/) | 650 passed. The 32-piece case retained 1/32 of the child elements. | Review the unrun limit tests and randomized controls. |
-| 19 | [Arrow Rust · run-end extension](19-run-ends/) | 113 passed. Whole-array controls sometimes regressed. | Review small and whole-array costs independently. |
-| 20 | [Arrow Rust · dense unions](20-union/) | 138 passed. Near-full allocation grew about 5.3%. | Review the extra pass and retained ranges. |
-| 21 | [Arrow Rust · dictionary comparisons and LIKE](21-dictionary/) | 836 passed. Release build interrupted. | Finish the paired run including long repeated values. |
-| 22 | [Arrow Rust · binary casts](22-casts/) | 491 passed. Short BinaryView results were mixed. | Review parent buffer retention and small-value controls. |
-| 23 | [Ray v2 · placement groups](23-ray-groups/) | 633 passed. 1,006 matching traces including retries. | Review mutation isolation and overlap with PR 68679. |
-
-## How to resume
-
-1. Pick a single rank. Keep the entire repository available because some replay scripts use the earlier investigation harnesses.
-2. Use the [checkout steps](README.md#replay) with that directory as `CASE`. Each folder contains the pinned upstream Git revision and one or more patch files. Only those patches belong in a disposable upstream checkout.
-3. Read that rank's results and limitations. Run its commands in a new output directory. Preserve the saved results separately when changing the patch. In particular, the previous Spark logs and earlier Zarr timings describe earlier versions.
-4. Review the owner decision, project rules, attribution, current issue status and overlapping work before any external action. These AI-assisted materials are for the owner's review. Publishing to this repository did not contact any upstream project.
-
-The original request called for three independent assignments per remaining
-rank. 63 of 69 assignments started in waves with three worker slots. The
-last wave on rank 18 stopped at the pause. Its unrun suggestions are under
-`proposals/`. The two sets of three reviews for ranks 19 and 22 had not
-started. They cover implementation, test cases and measurement quality.
-This is separate from the local builds and tests already recorded for both.
+The earlier [paused checkpoint](https://github.com/GODOSTROYER/Oss/tree/9c70c98da618e2b8621a254589ff8a6c55e10ec9/oss-engineering/review-queue)
+preserves the original handoff. On resumption, all 69 worker assignments across
+ranks 2–24 had been launched in waves by the end of the initial review pass.
+Three workers could run concurrently. Additional verification is recorded by
+rank. See the [contribution log](../portfolio/contribution-log.md).
 
 ## Arrow Rust replays
 

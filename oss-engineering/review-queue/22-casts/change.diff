@@ -1,5 +1,5 @@
 diff --git a/arrow-cast/src/cast/binary.rs b/arrow-cast/src/cast/binary.rs
-index cb459eb..59a5564 100644
+index cb459eb..ee011e4 100644
 --- a/arrow-cast/src/cast/binary.rs
 +++ b/arrow-cast/src/cast/binary.rs
 @@ -5,8 +5,8 @@
@@ -36,7 +36,7 @@ index cb459eb..59a5564 100644
      let mut builder = GenericBinaryBuilder::<O>::with_capacity(array.len(), array.len());
  
      for i in 0..array.len() {
-@@ -89,9 +105,70 @@ pub(crate) fn cast_fixed_size_binary_to_binary<O: OffsetSizeTrait>(
+@@ -89,16 +105,107 @@ pub(crate) fn cast_fixed_size_binary_to_binary<O: OffsetSizeTrait>(
      Ok(Arc::new(builder.finish()))
  }
  
@@ -94,7 +94,7 @@ index cb459eb..59a5564 100644
 +    let mut builder = BinaryViewBuilder::with_capacity(array.len());
 +    for value in array {
 +        match value {
-+            Some(text) => builder.try_append_value(text.as_bytes())?,
++            Some(text) => builder.try_append_value(text)?,
 +            None => builder.append_null(),
 +        }
 +    }
@@ -108,15 +108,32 @@ index cb459eb..59a5564 100644
  ) -> Result<ArrayRef, ArrowError> {
      let array = array
          .as_any()
-@@ -99,6 +176,19 @@ pub(crate) fn cast_fixed_size_binary_to_binary_view(
+         .downcast_ref::<FixedSizeBinaryArray>()
          .unwrap();
  
-     let mut builder = BinaryViewBuilder::with_capacity(array.len());
 +    let width = byte_width as u32;
-+    // Inline views need no buffer. Keep the builder fallback when a single
-+    // block cannot address the input or would retain hidden null payloads.
-+    if width > MAX_INLINE_VIEW_LEN
-+        && array.null_count() == 0
++    if width <= MAX_INLINE_VIEW_LEN {
++        // All views are inline. Clear hidden payloads and copy just the
++        // selected validity bits so a tiny slice can release its parent.
++        let views = array
++            .iter()
++            .map(|v| v.map_or(0, |bytes| make_view(bytes, 0, 0)))
++            .collect();
++        let mut mask = NullBufferBuilder::new(array.len());
++        if let Some(nulls) = array.nulls() {
++            mask.append_buffer(nulls);
++        }
++        return Ok(Arc::new(BinaryViewArray::try_new(
++            views,
++            vec![],
++            mask.build(),
++        )?));
++    }
++
+     let mut builder = BinaryViewBuilder::with_capacity(array.len());
++    // Keep the builder fallback when a single block cannot address the
++    // input or would retain hidden null payloads.
++    if array.null_count() == 0
 +        && can_share_view_buffer(array.values().len(), array.values().capacity())
 +    {
 +        let block = builder.append_block(array.values().clone());
@@ -128,7 +145,7 @@ index cb459eb..59a5564 100644
      for i in 0..array.len() {
          if array.is_null(i) {
              builder.append_null();
-@@ -196,3 +286,56 @@ where
+@@ -196,3 +303,56 @@ where
  
      Ok(Arc::new(byte_array_builder.finish()))
  }
@@ -205,7 +222,7 @@ index 818a2fb..61a2de0 100644
              Time32(TimeUnit::Millisecond) => {
                  parse_string::<Time32MillisecondType, i64>(array, cast_options)
 diff --git a/arrow-cast/tests/cast/binary.rs b/arrow-cast/tests/cast/binary.rs
-index 3fd66ec..a410d59 100644
+index 3fd66ec..3950f10 100644
 --- a/arrow-cast/tests/cast/binary.rs
 +++ b/arrow-cast/tests/cast/binary.rs
 @@ -13,7 +13,7 @@ use arrow_array::{
@@ -217,7 +234,7 @@ index 3fd66ec..a410d59 100644
  use arrow_cast::display::FormatOptions;
  use arrow_cast::{CastOptions, can_cast_types, cast, cast_with_options};
  use arrow_data::ByteView;
-@@ -75,6 +75,61 @@ fn test_cast_binary_to_fixed_size_binary() {
+@@ -75,6 +75,84 @@ fn test_cast_binary_to_fixed_size_binary() {
      assert!(array_ref.is_err());
  }
  
@@ -252,6 +269,29 @@ index 3fd66ec..a410d59 100644
 +}
 +
 +#[test]
++fn test_fixed_inline_views_compact_nullable_slice() {
++    for width in 0..=12 {
++        let len = 4096;
++        let bytes: Vec<_> = (0..len * width as usize).map(|i| i as u8).collect();
++        let mask = (0..len).map(|i| i != 10).collect();
++        let input =
++            FixedSizeBinaryArray::try_new_with_len(width, Buffer::from_vec(bytes), Some(mask), len)
++                .unwrap()
++                .slice(9, 3);
++
++        let out = cast(&input, &DataType::BinaryView).unwrap();
++        let views = out.as_binary_view();
++        assert!(views.iter().eq(input.iter()));
++        assert!(views.data_buffers().is_empty());
++        assert_eq!(views.views()[1], 0);
++        let bits = views.nulls().unwrap();
++        assert_eq!(bits.offset(), 0);
++        assert!(bits.buffer().capacity() < input.nulls().unwrap().buffer().capacity());
++        views.to_data().validate_full().unwrap();
++    }
++}
++
++#[test]
 +fn test_large_utf8_slice_to_binary_view() {
 +    let text = "a long string with café";
 +    let input = LargeStringArray::from(vec![Some("prefix"), Some(text), None, Some("x")]);
@@ -279,7 +319,7 @@ index 3fd66ec..a410d59 100644
  #[test]
  fn test_fixed_size_binary_to_binary() {
      let bytes_1 = b"Hiiii".as_slice();
-@@ -593,3 +648,115 @@ fn test_binary_dicts_to_string_view() {
+@@ -593,3 +671,115 @@ fn test_binary_dicts_to_string_view() {
          assert_eq!(casted.as_ref(), &expected);
      }
  }

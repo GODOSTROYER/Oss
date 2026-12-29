@@ -271,53 +271,64 @@
         "case_1_null_patch::chunked_1_true ... FAILED",
         "4 passed; 2 failed"
       ],
-      "05-narrow-tests.log": [
+      "05b-tests.log": [
         "243 passed; 0 failed",
         "5341 passed; 0 failed; 1 ignored",
-        "1251 passed; 0 failed",
+        "1252 passed; 0 failed",
         "51 passed; 0 failed",
         "expanding_take_skips_unreferenced_dictionary_codes ... ok",
         "case_2_null_encoded::chunked_1_true ... ok",
-        "case_1_null_patch::chunked_1_true ... ok"
+        "case_1_null_patch::chunked_1_true ... ok",
+        "expanding_take_preserves_packed_code_lookup ... ok"
       ],
-      "05-control-report.log": [
+      "05b-control-report.log": [
         "all seven witnesses passed",
         "prototype ZigZag bounds error, two chunked ALP mismatches, four ALP passes",
         "Exit codes verified"
-      ],
-      "05-cand-unused.log": [
-        "5 passed; 0 failed",
-        "6 passed; 0 failed"
-      ],
-      "05-base-unused.log": [
-        "5 passed; 0 failed",
-        "6 passed; 0 failed"
-      ],
-      "05-pairs.log": [
-        "PASS two complete sets, 12 alternating pairs, 104 metrics per process, 2496 observations retained."
-      ],
-      "05-verify-pairs.log": [
-        "Verified 12 pairs, 104 ordered measurements per process and 104 summaries",
-        "36 ordinary defer",
-        "16 ordinary unchanged"
-      ],
-      "05-v1-dispatch-summary.log": [
-        "Across 54 inputs, 36 expanding takes deferred and 18 equal-size takes pushed down."
-      ],
-      "05-dispatch-v1.log": [
-        "3 passed; 0 failed",
-        "v1 vortex.alp cases=18 deferred=12",
-        "v1 fastlanes.for.v2 cases=18 deferred=12",
-        "v1 vortex.zigzag cases=18 deferred=12"
-      ],
-      "05-allocations-v1.log": [
-        "Two independent process launches emitted the same 520 records byte for byte."
       ],
       "05b-base-integration.log": [
         "base vortex.alp cases=18 deferred=0",
         "base fastlanes.for.v2 cases=18 deferred=0",
         "base vortex.zigzag cases=18 deferred=0",
-        "3 passed; 0 failed"
+        "3 passed; 0 failed",
+        "5 passed; 0 failed",
+        "6 passed; 0 failed"
+      ],
+      "05b-after-integration.log": [
+        "after vortex.alp cases=18 deferred=10",
+        "after fastlanes.for.v2 cases=18 deferred=10",
+        "after vortex.zigzag cases=18 deferred=10",
+        "3 passed; 0 failed",
+        "5 passed; 0 failed",
+        "6 passed; 0 failed"
+      ],
+      "structural.log": [
+        "sequence_values_keep_pushdown ... ok",
+        "sparse_values_keep_pushdown ... ok",
+        "2 passed; 0 failed"
+      ],
+      "structural-proof.log": [
+        "Source and direct input hashes identical before and after execution.",
+        "Checked first rewrite and normal execution for 12 cases including 8 expanding takes."
+      ],
+      "05b-twelve-pairs.log": [
+        "PASS 12 pairs, 104 metrics per process, 2,496 observations matched the original traces."
+      ],
+      "05b-ratios-twelve-pairs.log": [
+        "PASS 12 pairs, 56 metrics per process, 1,344 observations matched the original traces."
+      ],
+      "05b-verify-pairs.log": [
+        "Verified 12 pairs, 104 ordered measurements per process and 104 summaries",
+        "23 ordinary predicted defer",
+        "29 ordinary predicted unchanged"
+      ],
+      "05b-baseline-receipt.log": [
+        "Six identical-baseline pairs per study",
+        "ratio-control-measurements.json"
+      ],
+      "05b-stability.log": [
+        "52 ordinary times and 52 staged checked",
+        "28 ordinary times and 28 staged checked"
       ]
     },
     "patches": {
@@ -331,30 +342,50 @@
         },
         "after": {
           "encodings/alp/src/alp/compute/take.rs": "acaa71f924a527da49568d213e2ca7f55f5f3e1b8e30a83eade9ff5f3e7ded03",
-          "encodings/fastlanes/src/for_/compute/mod.rs": "1c1f932b5fbe202f787d9d69b39f8db092e4481a79a06847d93de8a6ede6534e",
+          "encodings/fastlanes/src/for_/compute/mod.rs": "eceb7ee68b1c5029f02f4675e1570cbc641d4e0cda9a0b13802a14c79570eda3",
           "encodings/zigzag/src/compute/mod.rs": "2f713e2ed6c9a4bde04869eccfc44cceb822f1976b16edf7bbccc551467b3696",
-          "vortex-array/src/arrays/dict/take.rs": "50359133124b3db9ab0504079126395cc138cefdc61c665efc133343cd5d03dd",
+          "vortex-array/src/arrays/dict/take.rs": "9dac97c9db3939dc5dbb862f21fd820a1cbe49024b786bab740148812b610a73",
           "vortex-array/src/arrays/widen/tests/compute.rs": "4e6ba1fa4d9f8d210332956246ccf377ca3c51274806d6eed6e0a68c1dd583af"
         }
       }
     },
     "files": {
       "Cargo.toml": "14c057e1414ab438f7e4e4dbea4a91d3a03f18e66cb56a3eacf016ac476047b0",
-      "README.md": "4880859de124763581630feb868ef7de870815b7ac5c82f7cb3321fd9f7b7c0c",
+      "README.md": "69870980bf3cf55daa2c2bfc2ddfcc9606d02d323c6b3eedc65296515db927e5",
+      "after-ratios.log": "60f8f16bb2ab10c7b62e8468776ad503b4a54b6ff621798dab99cb2452382e75",
+      "after-ratios.tsv": "10b864765663b830123768ef6013b5c4217fb2c5ff71c0ec633e021fe87bf195",
+      "allocations-after.tsv": "e10e99d098a37f3d89fc316f9bd097235105a604219a608c6433f687c9792b92",
       "allocations-base.tsv": "e8655c5c79d62505de45e933d6dc6807ae6bcbf995b763735e48aa8ec026889c",
       "allocations-v1.tsv": "f002c68880bd1c11d57c38bda1015c19894466b745275552079342101ca6b8f0",
-      "allocations.csv": "3583ec12a251f17ee0041e4f1bb36566ee6e4f745b602bdf3e12effe464419c0",
+      "allocations.csv": "36c91a57a953c09465ccbbda0a100845bdf0135a7d939572a30b952325d6121c",
       "allocations.py": "83424860401b71c2dcc91c6653561a223dbc1af1280e1e9c4bb922eaffa49ca3",
-      "change.diff": "1473a149e6466a4935c58845de2d7da122365da13e29c52aa3a7f64f983e6e2c",
-      "checks.zip": "be56e4446f5f8a605c8f62ea04032cab7e170571c5bad948ddb82a8f0d238982",
+      "base-ratios.log": "22e004c91580b2864911d0dfbca278543bb02db2f020282768c8daeba36a4c80",
+      "base-ratios.tsv": "979f64ce6e52e29eeeac47be9c91519291892dbac9ef59dec2cb2750bfcdd348",
+      "change.diff": "3083c933e5ca88a1acb31c0beb3fdd06192950a32c3494aaaca129f62f5745a4",
+      "check_ratios.py": "9122fdfe6a846aa1b2abf20433980f7f4b37b4fa3890052ba996401c7a2a0db6",
+      "checks.zip": "8ccdeca46d6f9f35adeb3b496d52fe76f0043d67d03887b3946a550b0b92d24f",
+      "compare_versions.py": "dde4b124f49517074943587a9424f20008e9bfad35e900b798c931f398796bed",
+      "control-measurements.json": "afb0dcc39f5a7345bf8298b04e1a8f1ca11c7bed9dff416e8af17628ca2919aa",
+      "control.csv": "0296d37e04adb713cfe15b20dbd29b66599d7f8f71460c87fe6d2a1be6b4b3b2",
+      "control.py": "4c8fd5f46a64dcd8d88ae8b7caa0f2b13282a945c9183916945cf7f2205cc14c",
       "dispatch.rs": "152f5268142ba207b244e385e5f69e1ed46141c6c2ab15fcd36edc12fca95b26",
       "dispatch_plus.rs": "d7ef3ac6e10c491edcf311ab4ebe20e503163b2b62010eb57599d7be1636fa9c",
-      "measurements.json": "4c2be96cb47f4683354e34af8f8ec04c377a1956d126a2999d81d74657bf3207",
-      "pairs.csv": "1148d44c92cab2519c036d8eabf38f6f562a826a4c13ec64194deeff642c595d",
+      "measurements.json": "b5deb9f0d33481372e28957adb2fa310310be734c85b30ee5bb64874d7893ba5",
+      "pairs.csv": "6e96b2e416c5a0084d0508cc39c0b8354d9c17ec83e915511684619d6cd055b1",
+      "previous-allocations.csv": "3583ec12a251f17ee0041e4f1bb36566ee6e4f745b602bdf3e12effe464419c0",
+      "previous-measurements.json": "4c2be96cb47f4683354e34af8f8ec04c377a1956d126a2999d81d74657bf3207",
+      "previous-pairs.csv": "1148d44c92cab2519c036d8eabf38f6f562a826a4c13ec64194deeff642c595d",
       "probe.rs": "4e51d3079bfb9f04e8cfaf9d2adca185c7634996492ca7b0983de792ca0cf44d",
+      "ratio-allocations.csv": "421f9e58a5812be805989c56d397fdb8cb5504ce54d292d529adcc3a8a39d76f",
+      "ratio-control-measurements.json": "cfd5c469eeac38d72b207b502a3e44d8478d1b70fb8e8facbda1eb75f73e8895",
+      "ratio-details.csv": "d499e0bc957a22c1f8155a2cdbd95d103b679ce75d0cafce9e29766b5e2f6a88",
+      "ratio-measurements.json": "235d1a22e27ac4c9acbb89348b8cc108eee1c92853ee4651c8629c9e4afb3e19",
+      "ratios.py": "94523a5c824354807d7f7b235db12070e551584275d3af7c3f82a2908c961947",
+      "structural.rs": "7a074610585133cb9412a6c75d7769a52865fdfa185c69866a31b7488895c5e6",
+      "test_pairs.py": "3b05e09702fab998aa8074ecc126c6db878f32a49b2a1903557e5329437ea79c",
       "unused.rs": "d361d2f6912acbb0aa91f7285962d219c50b9dbb2ace6fc74e8263a904d04b14",
       "verify_controls.py": "b4bdd122425f88cc6a0e824c3ae3a1cf9233a9b6abf0dc8d6a9ce746adaef2d9",
-      "verify_pairs.py": "257a50b8bb2373e4051549d1308d526c3f2847590f71a5df10148a3de5927fc6"
+      "verify_pairs.py": "56f1b9c7502e398f7fe17473b66e64e615466a6f9e6ba3b945ee7f498f7e3699"
     }
   },
   {
@@ -1574,31 +1605,83 @@
     "source_key": "arrow",
     "folder": "22-casts",
     "checks": {
-      "22-tests.log": [
+      "22b-tests.log": [
         "92 passed; 0 failed",
-        "389 passed; 0 failed",
+        "390 passed; 0 failed",
         "test_binary_view_value_length_limits ... ok",
         "test_large_utf8_mostly_inline_values ... ok",
         "test_large_utf8_mixed_view_payload ... ok",
-        "18 passed; 0 failed"
+        "18 passed; 0 failed",
+        "test_fixed_inline_views_compact_nullable_slice ... ok"
       ],
-      "22-clippy.log": [
+      "22b-clippy.log": [
         "Finished"
       ],
-      "22-guard-oracle.log": [
+      "22b-oracle.log": [
         "90 byte-identical IPC pairs",
         "200 casts and IPC stream round trips, 40 shared, 160 unshared",
         "4 additional mixed-width LargeUtf8 IPC round trips, 0 shared, 4 unshared"
       ],
-      "22-wire-check.log": [
+      "22b-wire-check.log": [
         "13 cases passed, 4 shared after, no IPC growth"
       ],
-      "22-pairs.log": [
-        "PASS two complete sets, 12 alternating pairs, 72 metrics per process, 1728 observations retained."
-      ],
-      "22-control-report.log": [
+      "22b-control-report.log": [
         "PASS 12 alternating pairs, 36 timings, 34 stable retained sizes, two 13-byte payloads",
         "All 72 paired summaries match. No retained array estimate reached 4 MiB."
+      ],
+      "inline-receipts.log": [
+        "PASS 12 pairs, 72 metrics per process, 1,728 observations matched the original traces."
+      ],
+      "22c-tests.log": [
+        "92 passed; 0 failed",
+        "390 passed; 0 failed",
+        "test_binary_view_value_length_limits ... ok",
+        "test_large_utf8_mostly_inline_values ... ok",
+        "test_large_utf8_mixed_view_payload ... ok",
+        "18 passed; 0 failed",
+        "test_fixed_inline_views_compact_nullable_slice ... ok"
+      ],
+      "22c-clippy.log": [
+        "Finished"
+      ],
+      "22c-oracle.log": [
+        "90 byte-identical IPC pairs",
+        "200 casts and IPC stream round trips, 40 shared, 160 unshared",
+        "4 additional mixed-width LargeUtf8 IPC round trips, 0 shared, 4 unshared"
+      ],
+      "22c-wire-check.log": [
+        "13 cases passed, 4 shared after, no IPC growth"
+      ],
+      "22c-control-report.log": [
+        "PASS 12 alternating pairs, 36 timings, 34 stable retained sizes, two 13-byte payloads",
+        "All 72 paired summaries match. No retained array estimate reached 4 MiB."
+      ],
+      "preliminary-receipts.log": [
+        "PASS 12 pairs, 72 metrics per process, 1,728 observations matched the original traces."
+      ],
+      "inline-as-bytes.patch": [
+        "builder.try_append_value(text.as_bytes())?",
+        "test_fixed_inline_views_compact_nullable_slice"
+      ],
+      "22d-twelve-pairs.log": [
+        "PASS 12 pairs, 72 metrics per process, 1,728 observations matched the original traces."
+      ],
+      "22d-control-report.log": [
+        "PASS 12 alternating pairs, 36 timings, 34 stable retained sizes, two 13-byte payloads",
+        "All 72 paired summaries match. No retained array estimate reached 4 MiB."
+      ],
+      "22c-aa-check.log": [
+        "PASS 6 alternating pairs",
+        "All 72 paired summaries match."
+      ],
+      "22c-stability.log": [
+        "Identical baseline control (6 pairs, 36 timings)",
+        "Final (12 pairs, 36 timings)",
+        "Preliminary (12 pairs, 36 timings)"
+      ],
+      "22c-baseline-receipt.log": [
+        "Six identical-baseline pairs, CPU 3.",
+        "baseline-control-measurements.json"
       ]
     },
     "patches": {
@@ -1609,24 +1692,30 @@
           "arrow-cast/tests/cast/binary.rs": "d8e8bfeeedbb135b593e4eacad76ba3b2ae29cf1bb103d302fe5f28426b2dc24"
         },
         "after": {
-          "arrow-cast/src/cast/binary.rs": "cc215b17fd1a5e685f2dd1d1f7f007c23b021eb2ddc6e45a6ab22ab46be993a8",
+          "arrow-cast/src/cast/binary.rs": "cea1a1b3503f123f4e51d28eb59592dae24e3f977ee7256569676cb4d2a0d533",
           "arrow-cast/src/cast/mod.rs": "bbb304d453b8c78ccae3e4f9fd94c2ea96886e8b3d22af100e7c04fd5b8c30b4",
-          "arrow-cast/tests/cast/binary.rs": "54b4926e3e53d2d4c7f3d08137c09ad97f7ebcf2b0812cd21b815f090453662a"
+          "arrow-cast/tests/cast/binary.rs": "8f394e3420f7d8dcd75bd56bea97116882456d93602a67f6cf80c28811ee193a"
         }
       }
     },
     "files": {
-      "README.md": "8e61706ebccbb9ab0401c8ee6659534916cdd7aa3da075b3107933618feaa0e0",
+      "README.md": "e29a9b87872bdceefcd28e6c622e3dd9754adb509f9b43a32dee65523d82c867",
       "after-wire.csv": "bea2eb6be1b703f3475cadf9385fdd13af0333e3b649bd1ff8454a914e5c9e22",
       "base-wire.csv": "b3a1c3482b1ce40da0dcca1bd3dfc5c75f0d221a2ffb291c9fd0ce251ce1d9d6",
-      "change.diff": "4a9028d2ef4dbdebd52c6348cdd2fd5111b79fbe07e8b60a1690959fcb788c84",
+      "baseline-control-measurements.json": "1c55fbec44e13f86232419f0491252e3a0f25dac93ba1738132f7b305a3d7f40",
+      "change.diff": "8153a4a33c2aabb6c7498dbb458f7c02b892ef19a2fc9e81993a42efd5a33c85",
       "check.py": "e6daa66fd3171e55a618bb858ae0ae5614fc53604d4b529ee869bf9100c84d28",
-      "checks.zip": "1de0bc19249b5a7c88b23e6c6b08de8eaf84f1bae08eaa029b8fbda434c29b88",
+      "checks.zip": "dc0fbe7a16b710def5858e5067e565b483b19595e41f5d8210c1b84c6cd63023",
       "compare-wire.py": "7f805ecbb26d2d7007d71d8395296ee19cc9a5dea5bb718456899c8a812bc99c",
       "earlier-measurements.json": "81db31db49831185fe57ae6931695eab66e86a31409807e8b99e6e541d231525",
-      "measurements.json": "88d0ad3cac591f95ed49184cf3b5def8a160f787fee2426bd8767f7fb8f6ff8c",
+      "inline-measurements.json": "fe200e29cbce6498bcb776136ef8a237c503f08631d58972e3a20d532dfc2648",
+      "measurements.json": "8e25ab4374cc2af968d4e25a918ded190f508c50809bc0d5a72cdd1525aae40e",
       "oracle.rs": "01f2b8442958681bb53254236f5e5b283a84a1547762e2416c75a9f2ec88ce2c",
+      "preliminary-measurements.json": "ef1c5f34d1a45625ad93e4ca11263fa73e7e27209a46dc879f81a3dfdd9608dd",
       "probe.rs": "19704d70f38a653d0e4ec94034c0e91c77c0215e3ff85d225e396c2dd136500a",
+      "stability.csv": "8c925ed414b5da001f28a53f785aa83c2e4fa8dd47ff632e20a2aacda31d9d95",
+      "stability.py": "6ab19681f637bcbdd4ca070d515aa55f22f664ef9258f01ae233a620bc9e16ac",
+      "strict-measurements.json": "88d0ad3cac591f95ed49184cf3b5def8a160f787fee2426bd8767f7fb8f6ff8c",
       "wire-comparison.csv": "001d50a3f11c22c8185f9050c5eae15371939d8c7e6ad1768a1b2c5f28bdf399",
       "wire.rs": "e411b12bc0a27aae8a41ed3c97e8dd611750ae49477c7e766d5014528d37b69a"
     }

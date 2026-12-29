@@ -1,6 +1,6 @@
 # Arrow Rust · share values in binary and string casts
 
-**Checkpoint · short inline values under review** · Rank 22 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip) · [Paired measurements](measurements.json)
+**Ready for owner review** · Rank 22 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip) · [Paired measurements](measurements.json)
 
 **Base** · [39b2dd79476c45c1500820fcf873ecce716c9dcd](https://github.com/apache/arrow-rs/tree/39b2dd79476c45c1500820fcf873ecce716c9dcd)
 
@@ -8,13 +8,24 @@
 
 Generate repeated offsets for non-null FixedSizeBinary to Binary or LargeBinary casts. Share the payload only when its visible length is nonzero and its reported capacity is nonzero and at most twice the visible bytes. External owners can retain more memory than the buffer reports. Otherwise copy the visible span. Inputs containing nulls keep the path that discards null payloads.
 
-BinaryView casts can also reuse eligible non-inline fixed-size values and certain LargeUtf8 blocks. A shared block must be strictly smaller than `u32::MAX`. LargeUtf8 must have no nulls, cover the entire values buffer and contain only empty strings or values longer than 12 bytes. Even one nonempty inline value takes the builder path. Otherwise IPC would serialize that value in both the view and the shared block. The block must have a nonzero reported capacity at most twice the out-of-line payload. Inline values already fit in their views. A 32,768-row input with 32,767 twelve-byte strings and one thirteen-byte string therefore needs only thirteen payload bytes. Our earlier experimental average-width guard would retain all 393,217 bytes. The upstream builder keeps only the 13 payload bytes. The builder handles partial inputs, arrays with nulls and all-inline inputs and any block outside the size or reported-capacity bounds.
+For FixedSizeBinary to BinaryView, write widths 0 through 12 directly
+into the views. Null rows get a zero view. Copy only the selected
+validity bits, so a small slice can release the original bitmap. Wider
+values can share a single eligible block if no rows are null. Other wide
+cases keep the builder.
+
+LargeUtf8 to BinaryView can reuse certain blocks. A shared block must be strictly smaller than `u32::MAX`. LargeUtf8 must have no nulls, cover the entire values buffer and contain only empty strings or values longer than 12 bytes. Even one nonempty inline value takes the builder path. Otherwise IPC would serialize that value in both the view and the shared block. The block must have a nonzero reported capacity at most twice the out-of-line payload. Inline values already fit in their views. A 32,768-row input with 32,767 twelve-byte strings and one thirteen-byte string therefore needs only thirteen payload bytes. Our earlier experimental average-width guard would retain all 393,217 bytes. The upstream builder keeps only the 13 payload bytes. For LargeUtf8 the builder handles partial inputs, arrays with nulls,
+all-inline inputs and blocks outside the size or reported-capacity
+bounds. The fallback passes each valid `&str` directly to the byte
+builder. Its `AsRef<[u8]>` conversion preserves the same bytes.
 
 AI assistance was used for the implementation, tests, measurements and draft.
 
 ## Verified locally
 
-The `arrow-cast` suite passed 499 tests including doc tests. Focused Clippy passed. Tests cover both offset widths, null payloads, tiny slices, empty arrays and view limits. Synthetic offsets check the boundary without a 4 GiB allocation. A single valid LargeUtf8 value at least `u32::MAX` bytes long returns an error before the builder can panic. A larger total across multiple valid rows is allowed. Null rows are ignored, including sliced validity masks.
+The `arrow-cast` suite passed 500 tests including doc tests. The new test
+checks all 13 inline widths on a slice starting between bitmap byte
+boundaries, including a null and a dropped parent. Focused Clippy passed. Tests cover both offset widths, null payloads, tiny slices, empty arrays and view limits. Synthetic offsets check the boundary without a 4 GiB allocation. A single valid LargeUtf8 value at least `u32::MAX` bytes long returns an error before the builder can panic. A larger total across multiple valid rows is allowed. Null rows are ignored, including sliced validity masks.
 
 ### Buffer ownership and IPC
 
@@ -46,49 +57,86 @@ and all-thirteen layouts and stayed unchanged in the other 11. See the
 
 ### Release measurements
 
-The [earlier measurements](earlier-measurements.json) predate the retention
-guards. The [new run](measurements.json) uses two sets of six alternating
-process pairs on the same CPU. The revised [probe](probe.rs)
-covers 36 timing cases, 34 retained sizes and two payload counts.
+The [probe](probe.rs) covers 36 timings, 34 retained sizes and two
+out-of-line payload counts. Each timing is the median of five batch
+means in microseconds per cast, including output disposal. The
+[final run](measurements.json) comprises two groups of six alternating
+process pairs on CPU 3. Ratios are medians of the 12 paired times.
+A ratio below 1 favors the revision. The last column repeats the
+original executable on both sides in six separate [control
+pairs](baseline-control-measurements.json).
+
+| Input | Output | Revised / original | Faster pairs | Original / original |
+|---|---|---:|---:|---:|
+| Fixed, 128 bytes, no nulls | Binary | 0.018 | 12/12 | 1.212 |
+| Fixed, 128 bytes, no nulls | LargeBinary | 0.020 | 12/12 | 1.176 |
+| Fixed, 128 bytes, no nulls | BinaryView | 0.797 | 9/12 | 1.117 |
+| Fixed, 128 bytes, regular nulls | Binary | 1.127 | 3/12 | 0.977 |
+| Fixed, 128 bytes, regular nulls | BinaryView | 1.031 | 5/12 | 1.360 |
+| Fixed, 128 bytes, random nulls | Binary | 1.124 | 2/12 | 1.252 |
+| Fixed, 128 bytes, random nulls | LargeBinary | 1.081 | 2/12 | 1.135 |
+| Fixed, 128 bytes, random nulls | BinaryView | 0.979 | 6/12 | 1.182 |
+| Fixed, 8 bytes, no nulls | BinaryView | 0.710 | 10/12 | 0.948 |
+| Fixed, 8 bytes, random nulls | BinaryView | 0.677 | 11/12 | 1.015 |
+| Fixed, 12 bytes, no nulls | BinaryView | 0.525 | 11/12 | 1.187 |
+| LargeUtf8, 128 bytes, no nulls | BinaryView | 0.455 | 11/12 | 1.160 |
+| LargeUtf8, three 128-byte values from 4 MiB | BinaryView | 1.003 | 6/12 | 0.953 |
+
+Median times fell in 29 of 36 cases. The median fell in both groups
+of six in 26 cases. Nine improved in every pair. Short fixed values
+converted to BinaryView faster in 32 of the 36 pairs across the three
+inline cases. Fixed inputs with 128-byte values and nulls warrant
+separate review. Those Binary and LargeBinary paths still use the builder.
+
+The [stability table](stability.csv) reports each half, both builds and
+the control. In 17 of 36 controls, the median ratio differed from 1 by
+more than 10% even with the same executable. In the final comparison
+18 of 24 processes used less than 98% of elapsed time on CPU. Treat
+small timing differences as inconclusive. The [preliminary
+run](preliminary-measurements.json) used the same executables while
+other builds were active. Its 35 lower medians include large changes
+in the baseline alone. The final run started after the builds finished.
+All pairs are preserved separately.
+
+### Memory and earlier versions
+
 Retained sizes use `get_array_memory_size` after dropping the input.
-This is Arrow's array memory estimate. It does not measure process RSS
-or the lifetime of external allocations. The three-row inputs include
-ordinary slices and separate rewrapped text blocks. The latter contribute
-timings only. Empty slices contribute memory estimates only.
+They measure Arrow's estimate for each array. They exclude process RSS
+and the lifetime of external allocations. Three-row inputs include
+ordinary slices and separately rewrapped text blocks. Rewrapped blocks
+contribute timings only. Empty slices contribute memory estimates only.
 
-All 34 retained size estimates were stable for each build. Three fell,
-six rose and 25 were unchanged. Neither build retained the entire
-4 MiB parent of a three-row or empty slice. For three 128-byte values
-from a five-row input, the FixedSizeBinary to BinaryView result fell
-from 16,544 to 800 bytes. Binary rose from 648 to 824. For the same
-selection from a 4 MiB parent, Binary fell to 568 bytes and BinaryView
-stayed at 16,544. Both mostly inline text workloads retained just 13
-out-of-line payload bytes in each version.
+All 34 retained size estimates were stable within each build. Three
+fell, eight rose and 23 were unchanged. Neither build retained the
+entire 4 MiB parent of a three-row or empty slice. The two three-row
+BinaryView outputs for eight-byte fixed inputs rose from 160 to 176
+bytes. For three 128-byte values from a five-row input, BinaryView
+fell from 16,544 to 800 bytes and Binary rose from 648 to 824. For
+the same selection from a 4 MiB parent, Binary fell to 568 bytes and
+BinaryView stayed at 16,544. Both mostly inline text workloads kept
+just 13 out-of-line payload bytes in each version.
 
-Each timing is the median of five batch means per process, including
-output disposal. Median times fell in 25 of 36 comparisons, with 12
-improving in every pair. The table shows median paired elapsed-time
-ratios. Eight of the 24 processes used less than 98% of elapsed time
-on CPU. All observations were retained.
-
-| Input | Output | Revised / original | Faster pairs |
-|---|---|---:|---:|
-| Fixed, 128 bytes, no nulls | Binary | 0.015 | 12/12 |
-| Fixed, 128 bytes, no nulls | LargeBinary | 0.028 | 12/12 |
-| Fixed, 128 bytes, no nulls | BinaryView | 0.928 | 10/12 |
-| Fixed, 128 bytes, random nulls | BinaryView | 1.132 | 1/12 |
-| Fixed, 8 bytes, no nulls | BinaryView | 1.373 | 1/12 |
-| Fixed, 8 bytes, random nulls | BinaryView | 1.202 | 0/12 |
-| Fixed, 12 bytes, no nulls | BinaryView | 1.368 | 0/12 |
-| LargeUtf8, 128 bytes, no nulls | BinaryView | 0.682 | 11/12 |
-| LargeUtf8, three 128-byte values from 4 MiB | BinaryView | 0.949 | 10/12 |
+- The [initial measurements](earlier-measurements.json) predate the
+  retention guards.
+- The [guarded version](https://github.com/GODOSTROYER/Oss/tree/838bc2460d1db46834c18ddd84e66fe1b3567c31/oss-engineering/review-queue/22-casts)
+  fixed retention and IPC growth. Its [measurements](strict-measurements.json)
+  showed slower short fixed-to-view casts in 35 of 36 pairs.
+- An [intermediate variant](inline-measurements.json) built inline views
+  directly but passed `text.as_bytes()` to the LargeUtf8 fallback. It
+  improved short fixed-to-view casts in 33 of 36 pairs. The final patch
+  passes `text` directly. The compiler may generate different code for
+  these generic calls. Separate runs cannot isolate that effect.
+  The full alternative patch is `inline-as-bytes.patch` in
+  [checks.zip](checks.zip). Apply it to the same original checkout
+  in place of the main patch when comparing the variants.
 
 ## Owner decision
 
-Short fixed-width values converting to BinaryView were slower in 35
-of 36 pairs across the three inline cases. Check whether constructing
-inline views directly recovers that cost. Review inputs with nulls
-separately and keep the wire-size and hidden-payload controls.
+Review reuse of dense binary payloads and direct inline construction
+separately. Weigh the 16-byte increase on small inline outputs against
+the lower times on the larger inline inputs. Keep the hidden-payload
+and wire-size checks. Repeat wide nullable cases on a quiet host before
+making a speed claim for those workloads.
 
 ## Replay
 
@@ -117,4 +165,7 @@ python3 "$CASE/compare-wire.py" "$OUT/base-wire.csv" "$OUT/after-wire.csv" > "$O
 cat "$OUT/wire-check.log"
 python3 "$CASE/../paired.py" "$OUT/measurements.json" "$OUT/base-target/release/examples/queue_22" "$OUT/after-target/release/examples/queue_22" --cpu 3 --rounds 12
 python3 -B "$CASE/check.py" "$OUT/measurements.json"
+base="$OUT/base-target/release/examples/queue_22"
+python3 -B "$CASE/../paired.py" "$OUT/baseline-control-measurements.json" "$base" "$base" --cpu 3 --rounds 6
+python3 -B "$CASE/stability.py" "$OUT/measurements.json" "$OUT/baseline-control-measurements.json" > "$OUT/stability.csv"
 ```

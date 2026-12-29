@@ -2,7 +2,7 @@
 
 **29 December 2026 · [codex/finish-arrow-sort](https://github.com/GODOSTROYER/Oss/tree/codex/finish-arrow-sort)**
 
-**16** ready for owner review, **1** partly ready, **5** for comparison, **2** awaiting updated evidence. **Zero upstream submissions or merges** are recorded for this work.
+**18** ready for owner review, **1** partly ready, **5** for comparison. **Zero upstream submissions or merges** are recorded for this work.
 
 The [inventory](../research/repository-inventory.md) covers 83 screenings of
 81 repositories. The [ranking](../research/ranked-opportunities.md) records
@@ -12,10 +12,9 @@ for overlapping work and prior proposals.
 
 | Stage | Ranks | Count | Meaning |
 |---|---|---:|---|
-| Review | 1, 2, 6, 7, 9, 10, 12, 13, 14, 15, 16, 18, 19, 20, 21, 23 | 16 | A patch, checks, evidence and draft are ready for the owner's decision. |
+| Review | 1, 2, 5, 6, 7, 9, 10, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23 | 18 | A patch, checks, evidence and draft are ready for the owner's decision. |
 | Split | 24 | 1 | Rank 24 has two independent patches. Review log masking. Use task reads for comparison only. |
 | Comparison | 3, 4, 8, 11, 17 | 5 | The measurements are useful, but another contributor has overlapping work. Coordinate first. |
-| Checkpoint | 5, 22 | 2 | The patch has a specific check pending. See its evidence and next step below. |
 
 ## All 24 contributions
 
@@ -28,7 +27,7 @@ and limitations. Smaller is better for operation counts. Timings are workload-sp
 | 2 | [Calcite · join planning](02-calcite/) | Review | Six native tests and 11 populated queries passed. All 13 matrix estimates matched. Four-table expressions fell from 80,812 to 26,363. | Review sort sharing and limit-rule selection separately. |
 | 3 | [Datasets · format nested lists for NumPy, JAX and TensorFlow](03-datasets/) | Comparison | 676 formatter comparisons matched across three backends. | Coordinate with [PR 9426](https://github.com/huggingface/datasets/pull/9426) and [PR 9416](https://github.com/huggingface/datasets/pull/9416). Compare edge cases. |
 | 4 | [Polars · LazyFrame serialization](04-polars/) | Comparison | 109 library tests and 12 override cases passed. All 28 plan reads passed. PyArrow checked 2,958,755 rows. Five nonempty fixtures improved both ways in all 12 pairs. | Coordinate with [PR 31832](https://github.com/pola-rs/polars/pull/31832) and follow the project’s policy on human authorship. |
-| 5 | [Vortex · dictionary takes](05-vortex/) | Checkpoint | 6,886 library tests passed, one ignored. Each build passed 14 additional tests. Of 36 eligible expansions, 24 had lower median times and 15 requested more bytes. | Retest with the packed nonnullable lookup preserved. Compare all codecs across matching expansion ratios. |
+| 5 | [Vortex · dictionary takes](05-vortex/) | Review | 6,887 library tests passed, one ignored. Both builds passed 14 release tests. In the matched sweep, all five patched ALP expansions ran faster in every pair. | Review patched ALP first. Near-equal plain ALP and ZigZag can cost more memory. The sweep does not establish a universal threshold. |
 | 6 | [Dagster · avoid repeated cron freshness validation](06-dagster/) | Review | 295 tests passed. Both builds agreed at six time-zone boundaries and rejected all six durations one microsecond over the limit. | Review the existing UTC-only validation and avoid duplicating cache work. |
 | 7 | [Pinot · nullable scans](07-pinot/) | Review | 17 modules built and all 99 invocations passed. With a 1% index, reads fell from 235,721 to 2,353 for 1,180 rows. A guard kept mixed scans at ten reads. | Discuss part 2 scope with the Pinot maintainers before submission. |
 | 8 | [Tokenizers · scratch buffers](08-tokenizers/) | Comparison | 234 default, 234 minimal and 297 all-feature tests passed. The 6 MiB repeat slowed in six of six pairs. | [PR 2929](https://github.com/huggingface/tokenizers/pull/2929) covers scratch retention. Separate the word-cache tradeoff. |
@@ -45,7 +44,7 @@ and limitations. Smaller is better for operation counts. Timings are workload-sp
 | 19 | [Arrow Rust · run-end extension](19-run-ends/) | Review | 115 tests passed. Both builds matched 648,960 requests on x86-64 and WASI. The 32-bit wide-tail failure was fixed. Six workloads were faster in all 12 pairs. | Review the early repeated range, slower in 8 of 12 pairs. The 32-bit test used WASI. |
 | 20 | [Arrow Rust · dense unions](20-union/) | Review | 139 tests passed. Both builds matched 896 dictionary slices and 851,966 other encoded rows. Seven of 13 release inputs requested fewer bytes. Six, including the near-full case, matched. | Review the two-to-one cutoff. Coordinate with [PR #12235](https://github.com/apache/arrow-rs/pull/12235) on child nulls. |
 | 21 | [Arrow Rust · dictionary comparisons and LIKE](21-dictionary/) | Review | 838 tests passed and 551,282 row checks matched per build. In 12 pairs, 42 of 77 main workloads improved every time. All 24 ordered-search records matched the model. | Check the bitmap cost, distinct LIKE regressions and the nine-key cycle beyond the eight-result cache. |
-| 22 | [Arrow Rust · binary casts](22-casts/) | Checkpoint | 499 tests and 204 IPC round trips passed. No IPC growth in 13 layouts. None of the 34 memory checks retained an entire 4 MiB parent. | Check the inline fixed-width path, slower in 35 of 36 pairs for 8- and 12-byte values. |
+| 22 | [Arrow Rust · binary casts](22-casts/) | Review | 500 tests passed. No IPC growth in 13 layouts. Short inline views ran faster in 32 of 36 pairs. Three-row inline outputs grew by 16 bytes. | Review dense buffer sharing and inline construction separately. Repeat wide nullable workloads on a quiet host. |
 | 23 | [Ray v2 · placement groups](23-ray-groups/) | Review | 633 tests passed. Both trace sets, two selector retries and five ownership checks passed on the pinned scheduler. | Confirm a cluster workload and recheck [PR 68679](https://github.com/ray-project/ray/pull/68679) before integration. |
 | 24 | [Airflow · reuse masking decisions and task reads](24-airflow-cache/) | Split | 303 passed, one expected failure and 52 compressed repeats. Masker substitutions fell from 384 to 12. Five task reads needed one decode. | Review log masking. Compare the cache with [PR 80068](https://github.com/apache/airflow/pull/80068). |
 

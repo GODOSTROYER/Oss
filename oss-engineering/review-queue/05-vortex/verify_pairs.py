@@ -1,7 +1,8 @@
-"""Check the 52 pinned Vortex fixtures and both strategies in paired.py output.
+"""Check paired.py output for 52 Vortex fixtures and two strategies per fixture.
 
 Use Python 3.10 or newer. A CSV row describes one fixture. Its predicted dispatch
-is from the pinned source, not instrumentation. Ratios are paired after/base times.
+comes from the revised guard. Ratios are paired after/base times. Check recorder
+provenance separately. A raw timing file cannot identify the measured binaries.
 """
 
 import argparse
@@ -14,6 +15,7 @@ from pathlib import Path
 from statistics import median
 
 PROBE = "4e51d3079bfb9f04e8cfaf9d2adca185c7634996492ca7b0983de792ca0cf44d"
+PATCH = "3083c933e5ca88a1acb31c0beb3fdd06192950a32c3494aaaca129f62f5745a4"
 SHAPES = [
     ("16x", 65536, 4096),
     ("2x", 65536, 32768),
@@ -85,7 +87,13 @@ def fixtures():
             distinct = set(selected)
             value_nulls = selected.count(7) if stem.endswith("_both_nulls") else 0
             patch = codec == "ALP-patched"
-            changed = n > size and codec in {"FoR", "ZigZag", "ALP", "ALP-patched"}
+            # Among these fixtures only _nn codes are noncanonical, unsigned,
+            # nonnullable and free of fallible scalar expressions. The _valid
+            # inputs are nullable even though their masks contain no nulls.
+            changed = (
+                n > size and codes != "packed"
+                and codec in {"FoR", "ZigZag", "ALP", "ALP-patched"}
+            )
             yield {
                 "name": name,
                 "codec": codec,
@@ -138,6 +146,7 @@ def validate(data, cases, rounds):
             a = [r["base"][key] for r in rows]
             b = [r["after"][key] for r in rows]
             ratios = [after / base for base, after in zip(a, b, strict=True)]
+            require(all(math.isfinite(r) and r > 0 for r in ratios), f"invalid ratio {key}")
             summary = {
                 "base": median(a),
                 "after": median(b),
@@ -163,13 +172,21 @@ def main():
     )
     parser.add_argument("--rounds", type=int, default=6)
     parser.add_argument("--probe", type=Path, action="append", default=[])
+    parser.add_argument("--patch", type=Path, help="check the revised patch fingerprint")
     args = parser.parse_args()
+    if args.patch:
+        require(
+            hashlib.sha256(args.patch.read_bytes()).hexdigest() == PATCH,
+            "unexpected patch, expected the revised nonnullable-code guard",
+        )
     for path in args.probe:
         require(
             hashlib.sha256(path.read_bytes()).hexdigest() == PROBE,
             f"unexpected probe {path}",
         )
     cases = list(fixtures())
+    require(len(cases) == 52 and sum(c["ordinary_expected"] == "defer" for c in cases) == 23,
+            "expected 23 predicted deferrals and 29 controls")
     if args.measurements:
         data = json.loads(
             args.measurements.read_text(), object_pairs_hook=distinct_fields
@@ -185,7 +202,7 @@ def main():
     for expected in ("defer", "unchanged"):
         group = [r for r in cases if r["ordinary_expected"] == expected]
         print(
-            f"{len(group)} ordinary {expected}, {sum(r['values'] == 64 for r in group)} small",
+            f"{len(group)} ordinary predicted {expected}, {sum(r['values'] == 64 for r in group)} small",
             file=sys.stderr,
         )
         if args.measurements:
@@ -200,4 +217,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (ValueError, AttributeError, OverflowError, TypeError, KeyError, OSError) as exc:
+        sys.exit(f"Invalid input: {exc}")

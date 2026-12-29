@@ -121,7 +121,7 @@ index d713ccd..4d90b8d 100644
          let chunk_rows = 16_384 / list_size;
          let chunk_len = chunk_rows * list_size;
 diff --git a/encodings/fastlanes/src/for_/compute/mod.rs b/encodings/fastlanes/src/for_/compute/mod.rs
-index 45276bd..83f6736 100644
+index 45276bd..371e945 100644
 --- a/encodings/fastlanes/src/for_/compute/mod.rs
 +++ b/encodings/fastlanes/src/for_/compute/mod.rs
 @@ -16,12 +16,21 @@ use vortex_array::arrays::filter::FilterReduce;
@@ -164,10 +164,29 @@ index 45276bd..83f6736 100644
      use vortex_session::VortexSession;
  
      use crate::FoR;
-@@ -110,6 +124,33 @@ mod test {
+@@ -110,6 +124,52 @@ mod test {
      fn test_take_for_conformance(#[case] for_array: FoRArray) {
          test_take_conformance(&for_array.into_array(), &mut SESSION.create_execution_ctx());
      }
++
++    #[test]
++    fn expanding_take_preserves_packed_code_lookup() -> VortexResult<()> {
++        let mut ctx = SESSION.create_execution_ctx();
++        let values = fa(buffer![0u32, 2, 5].into_array(), Scalar::from(10u32));
++        let keys = buffer![2u8, 0, 2, 1].into_array();
++        let codes = crate::BitPacked::encode(&keys, 2, &mut ctx)?;
++        let taken = values.take(codes.into_array())?;
++        let pushed = ctx
++            .try_execute_parent(&taken)?
++            .vortex_expect("expected pushdown");
++        assert!(pushed.is::<FoR>());
++        assert_arrays_eq!(
++            taken,
++            PrimitiveArray::from_iter([15u32, 10, 15, 12]),
++            &mut ctx
++        );
++        Ok(())
++    }
 +
 +    #[test]
 +    fn test_take_decodes_before_gather_only_when_expanding() -> VortexResult<()> {
@@ -317,7 +336,7 @@ index b047a32..629139e 100644
      fn filter_zigzag() -> VortexResult<()> {
          let zigzag = zigzag_encode(
 diff --git a/vortex-array/src/arrays/dict/take.rs b/vortex-array/src/arrays/dict/take.rs
-index 10bbfc5..af5e47f 100644
+index 10bbfc5..c964708 100644
 --- a/vortex-array/src/arrays/dict/take.rs
 +++ b/vortex-array/src/arrays/dict/take.rs
 @@ -45,6 +45,14 @@ pub trait TakeReduce: VTable {
@@ -335,17 +354,27 @@ index 10bbfc5..af5e47f 100644
      /// Take elements from an array at the given indices, potentially reading buffers.
      ///
      /// Unlike [`TakeReduce`], this trait is for take implementations that may need to read
-@@ -203,6 +211,14 @@ where
+@@ -203,6 +211,24 @@ where
          if has_fallible_scalar_fn(array.array()) {
              return Ok(None);
          }
-+        // Let Dict decode each value once and evaluate the codes itself. Keep pushing the
-+        // take through fallible children so that unreferenced values cannot fail.
++        // Decode the smaller table only when unused entries are safe to read.
 +        if parent.len() > array.len()
 +            && !array.is_empty()
 +            && V::can_decode_before_expanding_take(array)
 +        {
-+            return Ok(None);
++            let codes = parent.codes();
++            // A take on primitive values can fuse decoding unsigned, non-nullable
++            // compressed codes with lookup. Preserve that opportunity without
++            // materializing the codes to query block support. Leave fallible
++            // code expressions with Dict so they still run if the take is declined.
++            if codes.is_canonical()
++                || codes.dtype().is_nullable()
++                || !codes.dtype().is_unsigned_int()
++                || contains_fallible_scalar_fn(codes)
++            {
++                return Ok(None);
++            }
 +        }
          let codes = evaluate_fallible_codes(array.is_empty(), parent.codes(), ctx)?;
          if let Some(result) = short_circuit::<V>(array, &codes) {

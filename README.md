@@ -1,6 +1,6 @@
 # Oss
 
-**[All 24 contributions](oss-engineering/review-queue/HANDOFF.md)** · **16** ready for owner review, **1** partly ready, **5** for comparison, **2** awaiting updated evidence.
+**[All 24 contributions](oss-engineering/review-queue/HANDOFF.md)** · **18** ready for owner review, **1** partly ready, **5** for comparison.
 
 Open-source performance investigations, measurements and contribution drafts.
 

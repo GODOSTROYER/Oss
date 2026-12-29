@@ -1,6 +1,6 @@
 # Arrow Rust · limit dictionary work for scalar predicates
 
-**Checkpoint · release comparison pending** · Rank 21 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip)
+**Ready for owner review** · Rank 21 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip)
 
 **Base** · [39b2dd79476c45c1500820fcf873ecce716c9dcd](https://github.com/apache/arrow-rs/tree/39b2dd79476c45c1500820fcf873ecce716c9dcd)
 
@@ -52,8 +52,10 @@ ordered LIKE evaluations and substring searches outside the timed probe.
 Each of 12 fixtures has 1,024 rows. The two-key fixture includes nulls.
 It returned 256 true, 256 false and 512 null values. The others cycle
 through eight or nine valid keys. [A separate model](check_counts.py)
-checked every counter for both versions. See `21-ordered.log` in the
-checks archive.
+checked every counter for both versions. The full Cargo replay
+reproduced the 24 counter records byte for byte, including 12,288
+checked rows per side. See `21-ordered.log` and `21f-ordered-cargo.log`
+in the checks archive.
 
 | Entries | Keys | Evaluations before → after | Searches before → after | Cache hits |
 |---:|---:|---:|---:|---|
@@ -83,11 +85,48 @@ reallocation growth and exclude setup and assertions.
 
 ### Release results
 
-The [77-workload probe](probe.rs) and the [24 pattern cases](patterns.rs)
-are awaiting the revised release comparison. Each `-us` value is the
-mean elapsed time for one pass over all slices in that workload. Each
-`-bytes` value counts requested allocation bytes and positive reallocation
-growth for a separate verification pass. Neither measures peak memory.
+The [77-workload probe](probe.rs) and [24 pattern cases](patterns.rs)
+each ran twice in six alternating pairs on one CPU. Each `-us` value
+is the mean time for a pass over all slices. Each `-bytes` value counts
+requested bytes and positive reallocation growth in a separate
+verification pass. It does not measure peak memory. All 4,848 observations
+are retained. Group throttling occurred during 17 of 24 main processes
+and eight of 24 pattern processes. The paired ratios below are medians
+across all 12 pairs, including outliers.
+
+In the [main comparison](measurements.json), median times fell on 65 of
+77 workloads. Only 42 improved in all 12 pairs. Requested bytes fell
+on 35, rose on 15 and stayed unchanged on 27. Based on the source
+thresholds, 50 workloads qualify. Of those, 47 had lower median times
+and 40 were faster in every pair. The table includes controls. The 40,000-entry batch, for example, uses the existing path
+on both builds. All six distinct-key probes at 65,535 entries had
+higher median times despite staying below the cutoff. This variability
+limits the conclusions we can draw from small changes.
+
+| Workload | Patched / original time | Faster pairs | Requested bytes before → after |
+|---|---:|---:|---:|
+| 8,192 rows, 40,000 values, LIKE | 0.971 | 7/12 | 7,392 → 7,392 |
+| 8,192 rows, 524,288 values, equality | 0.139 | 12/12 | 66,776 → 66,616 |
+| 8,192 rows, 524,288 values, LIKE | 0.072 | 12/12 | 67,928 → 12,584 |
+| Eight cycling keys, LIKE | 0.013 | 12/12 | 9,688 → 2,728 |
+| Nine cycling keys, LIKE | 0.409 | 11/12 | 9,688 → 2,728 |
+| Eight cycling keys, less than | 0.026 | 12/12 | 8,536 → 8,376 |
+| Nine cycling keys, less than | 1.004 | 6/12 | 8,536 → 8,376 |
+| Null key hiding an invalid index | 0.041 | 12/12 | 8,536 → 8,376 |
+| Distinct 256-byte values, LIKE `'x'` | 1.460 | 2/12 | 9,432 → 11,432 |
+| Distinct 257-byte values, LIKE `'x'` | 1.271 | 1/12 | 9,432 → 11,432 |
+
+The cycling and null-key rows use 1,024 keys. The final two rows use
+8,192 distinct keys. All seven use 65,536 dictionary entries.
+The less-than comparison with nine cycling keys was slower in the first
+set and slightly faster in the second. The distinct-key LIKE equality
+checks were slower in both sets.
+In the [pattern comparison](pattern-measurements.json), 19 of 24
+medians were lower, three in every pair. Nine of 12 at 8,192
+entries had lower medians. All 12 requested 2,256 more bytes. At that size, single-key and
+alternating ordered patterns took about one eighth as long, while
+distinct-key regex medians rose 21% and 16% at 256 and 257 bytes.
+The [pattern model](pattern_oracle.py) checked 24,576 rows separately.
 
 The [previous revision](https://github.com/GODOSTROYER/Oss/tree/4e62729bc7f4a4146d9209d213d682e7eb332a4e/oss-engineering/review-queue/21-dictionary)
 used a hash map for very sparse string inputs. Its
@@ -134,6 +173,6 @@ python3 -B "$CASE/order_count.py" "$OUT" > "$OUT/order-counts.log"
 python3 -B "$CASE/check_counts.py" "$OUT/order-counts.log"
 bash "$CASE/sparse/replay.sh" "$BASE" "$AFTER" "$OUT/sparse"
 python3 -B "$CASE/pattern_oracle.py" "$OUT/patterns-base.log" "$OUT/patterns-after.log"
-python3 "$CASE/../paired.py" "$OUT/pattern-measurements.json" "$OUT/base-target/release/examples/queue_21_patterns" "$OUT/after-target/release/examples/queue_21_patterns" --cpu 3
-python3 "$CASE/../paired.py" "$OUT/measurements.json" "$OUT/base-target/release/examples/queue_21" "$OUT/after-target/release/examples/queue_21" --cpu 3
+python3 "$CASE/../paired.py" "$OUT/pattern-measurements.json" "$OUT/base-target/release/examples/queue_21_patterns" "$OUT/after-target/release/examples/queue_21_patterns" --cpu 3 --rounds 12
+python3 "$CASE/../paired.py" "$OUT/measurements.json" "$OUT/base-target/release/examples/queue_21" "$OUT/after-target/release/examples/queue_21" --cpu 3 --rounds 12
 ```

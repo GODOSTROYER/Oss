@@ -1,6 +1,6 @@
 # Contribution log
 
-**[Engineering record for all 24 ranks](../review-queue/HANDOFF.md)** · **13** ready for owner review, **1** partly ready, **5** for comparison, **5** awaiting updated evidence.
+**[Engineering record for all 24 ranks](../review-queue/HANDOFF.md)** · **15** ready for owner review, **1** partly ready, **5** for comparison, **3** awaiting updated evidence.
 
 The single record of what has and has not been done. Update a row on the day its status changes. Every CV line, profile text or application answer takes its status word from here.
 
@@ -10,7 +10,7 @@ Links in the tables below that point to an upstream issue point to **other peopl
 
 ## Owner review record
 
-Updated 29 December 2026. **13** ready for owner review, **1** partly ready, **5** for comparison, **5** awaiting updated evidence. These are AI-assisted local proposals.
+Updated 29 December 2026. **15** ready for owner review, **1** partly ready, **5** for comparison, **3** awaiting updated evidence. These are AI-assisted local proposals.
 The [full queue](../review-queue/HANDOFF.md) distinguishes a review package,
 a comparison and an unresolved finding. Evidence reflects the linked version.
 
@@ -33,10 +33,10 @@ a comparison and an unresolved finding. Evidence reflects the linked version.
 | 15 | [Ballista · pipeline backpressure](../review-queue/15-ballista/) | Review | Both native tests and ten checker tests passed. Nine runs, 128 partition triples and 11 controls checked twice. |
 | 16 | [Ray v1 · repeated demands](../review-queue/16-ray-demand/) | Review | 67 passed. Two seeds each matched 10,009 cases. Identical warning counts traced to the mocks and clock. |
 | 17 | [Arrow Rust · Base64](../review-queue/17-base64/) | Comparison | 492 native tests passed. Both widths accepted the strict decoder and matched all 24 error cases per build. |
-| 18 | [Arrow Rust · ListView concatenation](../review-queue/18-listview/) | Checkpoint | 652 tests passed. Nine public workloads matched on x86-64 and 32-bit WASI. Joining 32 slices used 262,144 child elements versus 8,388,608. |
+| 18 | [Arrow Rust · ListView concatenation](../review-queue/18-listview/) | Review | 652 tests passed. Nine workloads matched on x86-64 and 32-bit WASI. Joining 32 slices cut child length by 32× and ran faster in all 12 pairs. |
 | 19 | [Arrow Rust · run-end extension](../review-queue/19-run-ends/) | Review | 115 tests passed. Both builds matched 648,960 requests on x86-64 and WASI. The 32-bit wide-tail failure was fixed. Six workloads were faster in all 12 pairs. |
 | 20 | [Arrow Rust · dense unions](../review-queue/20-union/) | Checkpoint | 139 tests passed. Both builds matched 896 dictionary slices and 851,966 other encoded rows. All 30 dictionary allocation checks matched. |
-| 21 | [Arrow Rust · dictionary comparisons and LIKE](../review-queue/21-dictionary/) | Checkpoint | 838 tests passed. Each build matched 551,282 row checks. Allocations fell in 40 of 48 distinct-key cases. At 8,192 entries a nine-key cycle used 288 searches versus 8,471. |
+| 21 | [Arrow Rust · dictionary comparisons and LIKE](../review-queue/21-dictionary/) | Review | 838 tests passed and 551,282 row checks matched per build. In 12 pairs, 42 of 77 main workloads improved every time. All 24 ordered-search records matched the model. |
 | 22 | [Arrow Rust · binary casts](../review-queue/22-casts/) | Checkpoint | 498 tests and 204 IPC round trips passed. Both size boundaries and mostly inline text are covered. |
 | 23 | [Ray v2 · placement groups](../review-queue/23-ray-groups/) | Review | 633 tests passed. Both trace sets, two selector retries and five ownership checks passed on the pinned scheduler. |
 | 24 | [Airflow · reuse masking decisions and task reads](../review-queue/24-airflow-cache/) | Split | 303 passed, one expected failure and 52 compressed repeats. Masker substitutions fell from 384 to 12. Five task reads needed one decode. |

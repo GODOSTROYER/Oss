@@ -1,6 +1,6 @@
 # Arrow Rust · trim ListView children before concatenation
 
-**Checkpoint · release comparison pending** · Rank 18 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip) · [Paired measurements](measurements.json)
+**Ready for owner review** · Rank 18 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip) · [Paired measurements](measurements.json)
 
 **Base** · [39b2dd79476c45c1500820fcf873ecce716c9dcd](https://github.com/apache/arrow-rs/tree/39b2dd79476c45c1500820fcf873ecce716c9dcd)
 
@@ -28,7 +28,7 @@ The [expanded probe](proposals/controls.rs) passed on both debug builds. All nin
 | 1,024 windows of 64 from 65 elements | 66,560 | 65,536 |
 | 1,024 inputs already trimmed to 64 | 65,536 | 65,536 |
 
-A null row with a nonzero size at the maximum representable source offset
+On the candidate, a null row with a nonzero size at the maximum representable source offset
 passed for both offset widths on x86-64. In an empty ListView over Utf8View
 the child count fell from two to zero, but both versions kept the same
 1 MiB out-of-line buffer. Child lengths alone cannot establish memory savings.
@@ -45,11 +45,39 @@ The candidate rejected the child-length overflow on 32-bit WASI too.
 The 65 dependencies matched the pinned lockfile. See `18-public32.log`.
 The package test suite ran on x86-64. No native i686 run was performed.
 
-The [saved measurements](measurements.json) used the [original probe](probe.rs) and showed mixed times on smaller cases. A release comparison with the expanded probe is pending.
+### Release comparison
+
+The [expanded measurements](measurements.json) cover two consecutive sets
+of six alternating process pairs pinned to the same CPU. Every process
+checked all nine child lengths and reported mean microseconds per complete
+concatenation, including output disposal. The table gives medians across
+processes and the median of the 12 paired time ratios.
+
+| Input | Original µs | Revised µs | Revised / original | Faster pairs |
+|---|---:|---:|---:|---:|
+| Two slices | 689 | 978 | 1.390 | 3/12 |
+| Eight slices | 1,546 | 885 | 0.640 | 11/12 |
+| 32 slices | 24,918 | 906 | 0.0395 | 12/12 |
+| Local random views | 1,546 | 1,370 | 1.024 | 5/12 |
+| Full-span random views | 1,590 | 2,062 | 1.251 | 5/12 |
+| Two unsliced inputs | 1,306 | 1,594 | 1.230 | 4/12 |
+| Compact mixed views | 556 | 972 | 1.857 | 3/12 |
+| 1,024 windows of 64 from 65 | 772 | 936 | 1.428 | 2/12 |
+| 1,024 inputs already trimmed to 64 | 736 | 644 | 1.006 | 6/12 |
+
+The biggest gain came from 32 slices repeating the same large child.
+With nearly full windows the patch saved just 1,024 of 66,560 elements
+and ran slower in ten pairs. Even an eightfold reduction in child length
+did not yield a consistent win for randomly ordered local views.
+Timings varied widely on this shared machine. Eight of 24 processes
+saw CPU throttling in the shared group or used less than 98% of elapsed
+time on CPU. All observations are included in the results. See
+`18-pairs.log` in the checks and the [earlier run](earlier-measurements.json)
+with the [original probe](probe.rs).
 
 ## Owner decision
 
-Compare the extra scan and allocation cost on the compact and full-span controls. Treat these child counts as physical lengths, separate from retained allocation sizes and process memory. The extreme offset tests establish in-memory arithmetic only.
+Decide whether avoiding repeated large children and run-end overflow justifies the extra scan and slice cost on compact and nearly full inputs. Treat these child counts as physical lengths, separate from retained allocation sizes and process memory. The extreme offset tests establish in-memory arithmetic only.
 
 ## Replay
 
@@ -69,7 +97,7 @@ for side in base after; do
   cp "$CASE/proposals/controls.rs" "$tree/arrow-select/examples/queue_18.rs"
   (cd "$tree" && CARGO_TARGET_DIR="$OUT/$side-target" cargo build --locked --release -p arrow-select --example queue_18)
 done
-python3 "$CASE/../paired.py" "$OUT/measurements.json" "$OUT/base-target/release/examples/queue_18 base" "$OUT/after-target/release/examples/queue_18 after" --cpu 3
+python3 "$CASE/../paired.py" "$OUT/measurements.json" "$OUT/base-target/release/examples/queue_18 base" "$OUT/after-target/release/examples/queue_18 after" --cpu 3 --rounds 12
 ```
 
 For the optional 32-bit replay, follow the [WASI setup](../19-run-ends/wasm/). The first command checks both extracted code paths. The second builds rank 18 against its two Arrow trees.

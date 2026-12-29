@@ -1192,6 +1192,9 @@
         "child-32 8388608",
         "child-32 262144",
         "PASS public 32-bit WASI checks for rank 18"
+      ],
+      "18-pairs.log": [
+        "PASS two complete sets, 12 alternating pairs, 18 metrics per process, 432 observations retained."
       ]
     },
     "patches": {
@@ -1205,10 +1208,11 @@
       }
     },
     "files": {
-      "README.md": "f5b6b5939df65942e6cfff0ef8176126f757554fc698e8fb2a6830ad2e202f3a",
+      "README.md": "814da624a92e70ef025d976e7f85e9f84d7ea2833f52589390890ab06256d024",
       "change.diff": "2e58539c16d1e28ead9e33224c6ee574f10a198d87280e7f400e4e989b831abd",
-      "checks.zip": "88b9e3d52414ccdb0dc6994a6e07416732df3f60a15fb189dcbfefe489d0bfb7",
-      "measurements.json": "c2433d0dc11ff78fbc26ee493722b009349f95e64b0281406fd823f56363ca36",
+      "checks.zip": "1a8e5203a040497d247cb80c3a3a8fa92b469f23f6b2a002c8fdca45efe5cc36",
+      "earlier-measurements.json": "c2433d0dc11ff78fbc26ee493722b009349f95e64b0281406fd823f56363ca36",
+      "measurements.json": "f044fa6c170a77a530646af7182c3df0fe8e15ad92d49520b80b7f7c731d62fd",
       "probe.rs": "0d2f5b5db55782fa78639c2b181f2a6c522529cfd76583de0d8957efdc64eaa5",
       "proposals/bounds.py": "e659b7b3569f1678845bc3ad47f8cbae34f0cc9b13c3848f8a049bf5b15f4f04",
       "proposals/controls.rs": "8fcad4a471e8b0dc5664f330d22cb88acaf3dd2df4eca3bc83e989ff4d080e7e",
@@ -1408,6 +1412,27 @@
       ],
       "21-fingerprints.log": [
         "PASS source snapshots, patch, unmodified probes and shared dependency fingerprints"
+      ],
+      "21f-ordered-cargo.log": [
+        "after d=8192 keys=9 rows=1024 true=569 null=0 evaluations=9 searches=288",
+        "after d=32769 keys=9 rows=1024 true=569 null=0 evaluations=1024 searches=32768"
+      ],
+      "21f-twelve-pairs.log": [
+        "PASS 12 pairs, 154 metrics per process, 3,696 observations matched the original traces."
+      ],
+      "21f-pattern-twelve-pairs.log": [
+        "PASS 12 pairs, 48 metrics per process, 1,152 observations matched the original traces."
+      ],
+      "21f-pat-base.log": [
+        "single-ordered-l256-d8191-us"
+      ],
+      "21f-pat-after.log": [
+        "single-ordered-l256-d8191-us"
+      ],
+      "21f-pattern-oracle.log": [
+        "Model passed 24 fixtures and 24,576 logical rows.",
+        "21f-pat-base.log passed all 48 metric checks",
+        "21f-pat-after.log passed all 48 metric checks"
       ]
     },
     "patches": {
@@ -1423,15 +1448,17 @@
       }
     },
     "files": {
-      "README.md": "b40ed3bfe8f93ad6765521c60e863fc4a7996a3a9b163c56a4f9505f0dcc7a5b",
+      "README.md": "a2313f1da359d751319bfa2f71bae8a6ab864f55fd4e1955c48e384cf3405fcc",
       "change.diff": "279696db5bcf1e77d3dd72314aaff9cd03351b59855899bf6ddcb9e49bbf5498",
       "check_counts.py": "ff0ffb41b9f7e2a739fa609c30dd1afa95458c04f1199c36f307c799fa16f0b9",
-      "checks.zip": "2fdda0fc3539bfd6a9bac1270a04235bd7ea9da9e624f118440ca42ed0b1058f",
+      "checks.zip": "9f8f21a24ca13386544cac1e1b11e7c1f7f1ea1ac2c45417612202520c434024",
       "deps.sha256": "be6b52ca9abbc0091c9336e952fa158dd8d173119be92cc6f072d7a231726e79",
       "edge_oracle.rs": "2a826d469d3c5ce3d59436ca3edfa8bb899239025592b6deecfe97fa91a48515",
+      "measurements.json": "72f5bed3b981f839989d8d1d4ad3c27a9bbf25bd349540c5ada78ebf6cb98d15",
       "oracle.rs": "509dc0c680eed034161b90a1d26d436216bfe593367a259952f0b0c0935cb671",
       "order_count.py": "1c82dc164ca41e0143dc139d07469e2e5171391ab02da965c6ad577608e2c30c",
       "ordered.rs": "f51d17b4c4d3626fd61f3d96af338a54fcb8eaf24a5724b94b669d57d0f15af2",
+      "pattern-measurements.json": "b3344bf42b94e2bce74f8da628d9fde39cb165c2a1a2ade13fb2504e44521737",
       "pattern_oracle.py": "25cfc14f5a9441eb24c1a9142320de31260aa3211621d2721b4244380a43d8cd",
       "patterns.rs": "cda83b79d83ec49f9f70d2b571b36c9eb1a6d4c40b3bc7fe97e4a02f127fa500",
       "previous-measurements.json": "f5ea39fc68d7f3fd57d94e1ab63b76cd4894c49d1696b1d72ca74dc052479733",

@@ -699,6 +699,12 @@
       ],
       "17-clippy.log": [
         "Finished"
+      ],
+      "17-strict.log": [
+        "estimate=3 supplied=10",
+        "strict x",
+        "estimate=3 supplied=2",
+        "strict rejected output capacity"
       ]
     },
     "patches": {
@@ -712,12 +718,13 @@
       }
     },
     "files": {
-      "README.md": "59eaa76d49be2b36687aa3f0525725009042fb00a9532da3d58fc45506f90187",
+      "README.md": "d2aea6a40493c57bfd1258a41e7a0cb6390f4c97dbab52ebbb027a52be97c595",
       "change.diff": "487c02ddb73127c4fcc111bca999f4ca0dafd1c38aa5ba766cef6abb446855e0",
-      "checks.zip": "24d051897b3e46edb7528863a8f1a1c841e915cc5c66d6a9160be2d5b6efb3d6",
+      "checks.zip": "f5f429b00bbdb180802652c2147e09c6b66e47db2e11df094d0f91ebd1d61c66",
       "measurements.json": "ce381f8292c9a8e1d255c5d3a00e44c809a2d70284db0925f5ba2f60741fbab0",
       "probe.rs": "67d884612a8457c9c5bb92dee661b4a07de60c76a56f4d86d0de37a8bd3dc6ec",
-      "proposals/extra-tests.rs": "479208e7a22b477f268ae838ee0bbcbf0acf17496fdf55aec5b83f5c5236938b"
+      "proposals/extra-tests.rs": "479208e7a22b477f268ae838ee0bbcbf0acf17496fdf55aec5b83f5c5236938b",
+      "strict.rs": "0cab465eec80f2bfd45429e82f6fc88704e78be4508afa524f0b69371ed3736a"
     }
   },
   {
@@ -907,6 +914,22 @@
       ],
       "23-ray-full.log": [
         "cases=1006 groups=3036"
+      ],
+      "23-p23-alternate.log": [
+        "seed=20261229 cases=1006 groups=3061 failed_and_retried=1742",
+        "trace_sha256 032388db905cea013e6daeeb7ba4066a4b8c9274d4f3089003a9ed5571221f72"
+      ],
+      "23-ray-full-alternate.log": [
+        "seed=20261229 cases=1006 groups=3061 failed_and_retried=1742",
+        "trace_sha256 032388db905cea013e6daeeb7ba4066a4b8c9274d4f3089003a9ed5571221f72"
+      ],
+      "23-ray-full-retry.log": [
+        "Fallback equal to fresh trial",
+        "Two targeted selector retry checks passed"
+      ],
+      "23-p23-retry.log": [
+        "Fallback equal to fresh trial",
+        "Two targeted selector retry checks passed"
       ]
     },
     "patches": {
@@ -926,11 +949,12 @@
       }
     },
     "files": {
-      "README.md": "b2e830d4bbc12b24d9866a0cc6269532e2453c3482795629c8ce7ee507f95f78",
+      "README.md": "701b5742fd63078bd03c1b79aa9f6b412d01c489791fd6061e494c80ce548f67",
       "change.diff": "8b21502616b03db5f5580529805994dc08976af6d6a40e79241e1aa42e2ddd0f",
-      "checks.zip": "790bb3345c80a982f165feb4e24fba097b1c6cf3710e898ed02f87c60a79e7ed",
+      "checks.zip": "89a2136386c81368d9b09f4bc75f4bd032dcbc3c03b58706dc928690b8475d76",
       "differential.py": "2da2bcf620aa3b92dc83c79b7b795ccd5c489369ba57fb2dc05b50c5807d6398",
       "measurements.json": "e4ca3f6f2816c3e88a7c83d61e5fee91ca3fa377e60bef56f8d42737e0028ae9",
+      "retry.py": "14953f52e15e83328216eda24d4d2c74ac07449d0cca5a1ae76bc5d5a63aeb7c",
       "workload.py": "38a3b4cf42032fde2d76c560b0a35584c6ab0acce45e3f0ade61412b3b22d662"
     }
   },

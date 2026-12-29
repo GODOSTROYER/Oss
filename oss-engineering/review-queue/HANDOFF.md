@@ -2,7 +2,7 @@
 
 **29 December 2026 · [codex/finish-arrow-sort](https://github.com/GODOSTROYER/Oss/tree/codex/finish-arrow-sort)**
 
-**7** ready for owner review, **1** for comparison, **16** awaiting updated evidence. **Zero upstream submissions or merges** are recorded for this work.
+**8** ready for owner review, **2** for comparison, **14** awaiting updated evidence. **Zero upstream submissions or merges** are recorded for this work.
 
 The [inventory](../research/repository-inventory.md) covers 83 screenings of
 81 repositories. The [ranking](../research/ranked-opportunities.md) records
@@ -11,9 +11,9 @@ Rank 24 groups two patches. Count it once.
 
 | Stage | Ranks | Count | Meaning |
 |---|---|---:|---|
-| Review | 1, 3, 6, 13, 14, 16, 24 | 7 | A patch, local checks, evidence, draft and owner decision are available. |
-| Comparison | 8 | 1 | The measurements are useful, but another contributor has overlapping work. Coordinate first. |
-| Checkpoint | 2, 4, 5, 7, 9, 10, 11, 12, 15, 17, 18, 19, 20, 21, 22, 23 | 16 | The last saved package has a concrete next check. Its evidence predates the current verification pass. |
+| Review | 1, 3, 6, 13, 14, 16, 23, 24 | 8 | A patch, local checks, evidence, draft and owner decision are available. |
+| Comparison | 8, 17 | 2 | The measurements are useful, but another contributor has overlapping work. Coordinate first. |
+| Checkpoint | 2, 4, 5, 7, 9, 10, 11, 12, 15, 18, 19, 20, 21, 22 | 14 | The last saved package has a concrete next check. Its evidence predates the current verification pass. |
 
 ## All 24 contributions
 
@@ -38,13 +38,13 @@ and limitations. Smaller is better for operation counts. Timings are workload-sp
 | 14 | [Airflow · scan socket fragments once](14-airflow-reader/) | Review | 11 tests and 22,500 matching reader traces. | Keep the socket reader independent of trigger finalization. |
 | 15 | [Ballista · pipeline backpressure](15-ballista/) | Checkpoint | 524,288 fixture rows checked. Rust build interrupted. | Build and run the benchmark and skew test. This package covers instrumentation and tests only. |
 | 16 | [Ray v1 · repeated demands](16-ray-demand/) | Review | 67 passed. Two seeds each matched 10,009 cases. Identical warning counts traced to the mocks and clock. | Confirm continued v1 interest. Distinct shapes kept the same fit count and had mixed timings. |
-| 17 | [Arrow Rust · Base64](17-base64/) | Checkpoint | 490 passed. Slice and sparse buffer reductions measured. | Check strict engine output capacity on two-byte unpadded input. |
+| 17 | [Arrow Rust · Base64](17-base64/) | Comparison | 490 passed. A separate strict engine rejected the saved two-byte output buffer. | Do not submit this diff. Coordinate on [PR 12910](https://github.com/apache/arrow-rs/pull/12910) and check the engine’s capacity contract. |
 | 18 | [Arrow Rust · ListView concatenation](18-listview/) | Checkpoint | 650 passed. The 32-piece case retained 1/32 of the child elements. | Review the unrun limit tests and randomized controls. |
 | 19 | [Arrow Rust · run-end extension](19-run-ends/) | Checkpoint | 113 passed. Whole-array controls sometimes regressed. | Review small and whole-array costs independently. |
 | 20 | [Arrow Rust · dense unions](20-union/) | Checkpoint | 138 passed. Near-full allocation grew about 5.3%. | Review the extra pass and retained ranges. |
 | 21 | [Arrow Rust · dictionary comparisons and LIKE](21-dictionary/) | Checkpoint | 836 passed. Release build interrupted. | Finish the paired run including long repeated values. |
 | 22 | [Arrow Rust · binary casts](22-casts/) | Checkpoint | 491 passed. Short BinaryView results were mixed. | Review parent buffer retention and small-value controls. |
-| 23 | [Ray v2 · placement groups](23-ray-groups/) | Checkpoint | 633 passed. 1,006 matching traces including retries. | Review mutation isolation and overlap with PR 68679. |
+| 23 | [Ray v2 · placement groups](23-ray-groups/) | Review | 633 tests passed. Both trace sets and the two targeted selector retries matched. | Confirm a cluster workload and recheck [PR 68679](https://github.com/ray-project/ray/pull/68679) before integration. |
 | 24 | [Airflow · reuse masking decisions and task reads](24-airflow-cache/) | Review | Five reads decoded once. Six fields reused sensitivity decisions. | Review the two patches independently. |
 
 ## How to review

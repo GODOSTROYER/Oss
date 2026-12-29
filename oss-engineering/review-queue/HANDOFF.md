@@ -27,20 +27,20 @@ and limitations. Smaller is better for operation counts. Timings are workload-sp
 | 1 | [Arrow Rust · sort sliced List and LargeList arrays](../pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md) | Review | 8,912 tests passed and 34 were ignored. Sort indices matched for 200,000 List and LargeList inputs and 200,000 ListView controls. | Keep ListView separate. The broader version slowed some unsliced inputs. |
 | 2 | [Calcite · join planning](02-calcite/) | Review | Six native tests and 11 populated queries passed. All 13 matrix estimates matched. Four-table expressions fell from 80,812 to 26,363. | Review sort sharing and limit-rule selection separately. |
 | 3 | [Datasets · format nested lists for NumPy, JAX and TensorFlow](03-datasets/) | Comparison | 676 formatter comparisons matched across three backends. | Coordinate with [PR 9426](https://github.com/huggingface/datasets/pull/9426) and [PR 9416](https://github.com/huggingface/datasets/pull/9416). Compare edge cases. |
-| 4 | [Polars · LazyFrame serialization](04-polars/) | Comparison | 109 library tests and 12 override cases passed. Full plan releases are still building. | Coordinate with [PR 31832](https://github.com/pola-rs/polars/pull/31832) first. Compare complete plans in both directions. |
+| 4 | [Polars · LazyFrame serialization](04-polars/) | Comparison | 109 library tests and 12 override cases passed. All 28 plan reads passed. PyArrow checked 2,958,755 rows. Five nonempty fixtures improved both ways in all 12 pairs. | Coordinate with [PR 31832](https://github.com/pola-rs/polars/pull/31832) and follow the project’s policy on human authorship. |
 | 5 | [Vortex · dictionary takes](05-vortex/) | Checkpoint | 6,886 library tests passed, one ignored. Each build passed 14 additional tests. Of 36 eligible expansions, 24 had lower median times and 15 requested more bytes. | Retest with the packed nonnullable lookup preserved. Compare all codecs across matching expansion ratios. |
 | 6 | [Dagster · avoid repeated cron freshness validation](06-dagster/) | Review | 295 tests passed. Both builds agreed at six time-zone boundaries and rejected all six durations one microsecond over the limit. | Review the existing UTC-only validation and avoid duplicating cache work. |
 | 7 | [Pinot · nullable scans](07-pinot/) | Review | 17 modules built and all 99 invocations passed. With a 1% index, reads fell from 235,721 to 2,353 for 1,180 rows. A guard kept mixed scans at ten reads. | Discuss part 2 scope with the Pinot maintainers before submission. |
 | 8 | [Tokenizers · scratch buffers](08-tokenizers/) | Comparison | 234 default, 234 minimal and 297 all-feature tests passed. The 6 MiB repeat slowed in six of six pairs. | [PR 2929](https://github.com/huggingface/tokenizers/pull/2929) covers scratch retention. Separate the word-cache tradeoff. |
 | 9 | [Zarr · raw format 2 chunks](09-zarr/) | Review | 3,363 tests passed. Raw reads avoided 233 worker submissions. All 361 writes and 128 codec reads kept theirs. | Review the read-only scope. Repeat latency tests on a quiet host because even the identical-code control varied. |
-| 10 | [Spark · nested SQL expressions](10-spark/) | Review | 388 tests passed. All 185 outcomes matched. Of 64 growth measurements, 29 fell and 35 were unchanged. | Review supported scalar expressions. Failing CASE and column DELETE still grow exponentially. The Spark runtime is a separate snapshot. |
+| 10 | [Spark · nested SQL expressions](10-spark/) | Review | 388 ScalaTest cases passed on an optimizer overlay. All 185 outcomes matched. Of 64 growth measurements, 29 fell and 35 were unchanged. | Review supported scalar expressions. Failing CASE and column DELETE still grow exponentially. The Spark runtime is a separate snapshot. |
 | 11 | [Parquet · wide dictionary pages](11-parquet/) | Comparison | 2,442 tests passed, nine ignored. Six paired runs across 24 workloads found a repeated UTF-8 slowdown. | [PR #12947](https://github.com/apache/arrow-rs/pull/12947) covers binary dictionaries. Coordinate before further work. |
 | 12 | [Delta Kernel · incremental scan keys](12-delta/) | Review | 11,030 tests passed, 15 ignored. Median live bytes fell 5.2% to 49.9% across five workloads. Allocation calls fell in all 30 pairs. | Review the additional lookups and pruned re-adds in [issue 4683](https://github.com/delta-io/delta-kernel-rs/issues/4683). |
 | 13 | [Karpenter · reduce termination polling](13-karpenter/) | Review | 123 Kubernetes specs, 13 interval checks and 60 paired simulations. Peak observed added cleanup lag was 29.012 seconds. | Decide how much cleanup delay is acceptable. The polling cap leaves queue delays unbounded. |
 | 14 | [Airflow · scan socket fragments once](14-airflow-reader/) | Review | 12 tests passed, including EOF consumer retries. All 22,500 reader traces matched. | Keep the socket reader independent of trigger finalization. |
 | 15 | [Ballista · pipeline backpressure](15-ballista/) | Review | Both native tests and ten checker tests passed. Nine runs, 128 partition triples and 11 controls checked twice. | Decide whether to propose the skew benchmark and delivery tests independently of changes to the writer. |
 | 16 | [Ray v1 · repeated demands](16-ray-demand/) | Review | 67 passed. Two seeds each matched 10,009 cases. Identical warning counts traced to the mocks and clock. | Confirm continued v1 interest. Distinct shapes kept the same fit count and had mixed timings. |
-| 17 | [Arrow Rust · Base64](17-base64/) | Comparison | 492 native tests passed. Both widths accepted the strict decoder and matched all 24 error cases per build. | Recheck release costs and coordinate with [PR #12910](https://github.com/apache/arrow-rs/pull/12910). |
+| 17 | [Arrow Rust · Base64](17-base64/) | Comparison | 492 native tests passed. The strict decoder accepted both offset widths. Sparse encode, sparse decode and sliced decode ran faster in all 12 pairs. | Coordinate with [PR #12910](https://github.com/apache/arrow-rs/pull/12910). Review strict engine errors and slower dense and alternating decodes. |
 | 18 | [Arrow Rust · ListView concatenation](18-listview/) | Review | 652 tests passed. Nine workloads matched on x86-64 and 32-bit WASI. Joining 32 slices cut child length by 32× and ran faster in all 12 pairs. | Weigh this against the compact and near-full cases, slower in 9 and 10 pairs respectively. |
 | 19 | [Arrow Rust · run-end extension](19-run-ends/) | Review | 115 tests passed. Both builds matched 648,960 requests on x86-64 and WASI. The 32-bit wide-tail failure was fixed. Six workloads were faster in all 12 pairs. | Review the early repeated range, slower in 8 of 12 pairs. The 32-bit test used WASI. |
 | 20 | [Arrow Rust · dense unions](20-union/) | Review | 139 tests passed. Both builds matched 896 dictionary slices and 851,966 other encoded rows. Seven of 13 release inputs requested fewer bytes. Six, including the near-full case, matched. | Review the two-to-one cutoff. Coordinate with [PR #12235](https://github.com/apache/arrow-rs/pull/12235) on child nulls. |
@@ -48,6 +48,24 @@ and limitations. Smaller is better for operation counts. Timings are workload-sp
 | 22 | [Arrow Rust · binary casts](22-casts/) | Checkpoint | 498 tests and 204 IPC round trips passed. Both size boundaries and mostly inline text are covered. | Compare release timings and retained memory including three-row slices and mixed widths. |
 | 23 | [Ray v2 · placement groups](23-ray-groups/) | Review | 633 tests passed. Both trace sets, two selector retries and five ownership checks passed on the pinned scheduler. | Confirm a cluster workload and recheck [PR 68679](https://github.com/ray-project/ray/pull/68679) before integration. |
 | 24 | [Airflow · reuse masking decisions and task reads](24-airflow-cache/) | Split | 303 passed, one expected failure and 52 compressed repeats. Masker substitutions fell from 384 to 12. Five task reads needed one decode. | Review log masking. Compare the cache with [PR 80068](https://github.com/apache/airflow/pull/80068). |
+
+## Build and test coverage
+
+All 24 ranks have executed tests. The scope differs by project.
+
+- **16 compiled project or module builds** cover ranks 1, 2, 4, 5, 7, 8, 11,
+  12, 13, 15 and 17–22. Rank 1 includes a complete Rust workspace test run.
+  The other ranks use selected packages, suites or individual tests.
+- **Three Python projects** ran pytest from source for ranks 3, 6 and 9.
+- **Three sets of modified source files** ran against separately built
+  runtimes. Rank 10 compiled the Scala optimizer changes against Spark
+  snapshot JARs. Ranks 14 and 24 ran the Airflow changes in installed
+  environments.
+- **Two Ray scheduler changes** at ranks 16 and 23 used project tests
+  with a pinned binary distribution.
+
+Review status includes the measured tradeoffs and any known upstream
+overlap. No rank is marked as having passed a project's full upstream CI.
 
 ## How to review
 

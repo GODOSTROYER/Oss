@@ -1,0 +1,362 @@
+{
+  "rows": [
+    {
+      "base": {
+        "dense-encode-capacity": 360448.0,
+        "dense-decode-capacity": 262144.0,
+        "dense-encode": 384.63094888178915,
+        "dense-decode": 402.22143143812707,
+        "mixed-encode-capacity": 360448.0,
+        "mixed-decode-capacity": 262144.0,
+        "mixed-encode": 380.40916455696197,
+        "mixed-decode": 151.68509595959594,
+        "sparse-encode-capacity": 5603328.0,
+        "sparse-decode-capacity": 4194304.0,
+        "sparse-encode": 4321.274857142857,
+        "sparse-decode": 209.43189179755672,
+        "sliced-encode-capacity": 2752.0,
+        "sliced-decode-capacity": 1048576.0,
+        "sliced-encode": 1.5734859829015002,
+        "sliced-decode": 21.122409362900388
+      },
+      "after": {
+        "dense-encode-capacity": 360448.0,
+        "dense-decode-capacity": 262144.0,
+        "dense-encode": 359.04261492537313,
+        "dense-decode": 349.47601744186045,
+        "mixed-encode-capacity": 180224.0,
+        "mixed-decode-capacity": 131072.0,
+        "mixed-encode": 217.93675317604357,
+        "mixed-decode": 221.30532228360957,
+        "sparse-encode-capacity": 175104.0,
+        "sparse-decode-capacity": 131072.0,
+        "sparse-encode": 174.61394912790698,
+        "sparse-decode": 235.8822278978389,
+        "sliced-encode-capacity": 2752.0,
+        "sliced-decode-capacity": 2048.0,
+        "sliced-encode": 2.648787656719054,
+        "sliced-decode": 1.9240378232775899
+      }
+    },
+    {
+      "after": {
+        "dense-encode-capacity": 360448.0,
+        "dense-decode-capacity": 262144.0,
+        "dense-encode": 353.8218117647059,
+        "dense-decode": 362.67683081571,
+        "mixed-encode-capacity": 180224.0,
+        "mixed-decode-capacity": 131072.0,
+        "mixed-encode": 128.35555935828876,
+        "mixed-decode": 197.3899786535304,
+        "sparse-encode-capacity": 175104.0,
+        "sparse-decode-capacity": 131072.0,
+        "sparse-encode": 156.19041742522757,
+        "sparse-decode": 135.30471364148818,
+        "sliced-encode-capacity": 2752.0,
+        "sliced-decode-capacity": 2048.0,
+        "sliced-encode": 2.3724417666712796,
+        "sliced-decode": 2.3478571540372917
+      },
+      "base": {
+        "dense-encode-capacity": 360448.0,
+        "dense-decode-capacity": 262144.0,
+        "dense-encode": 306.15949109414754,
+        "dense-decode": 397.3097161716172,
+        "mixed-encode-capacity": 360448.0,
+        "mixed-decode-capacity": 262144.0,
+        "mixed-encode": 310.9654677002584,
+        "mixed-decode": 180.45431278195488,
+        "sparse-encode-capacity": 5603328.0,
+        "sparse-decode-capacity": 4194304.0,
+        "sparse-encode": 4475.335888888889,
+        "sparse-decode": 218.76027322404371,
+        "sliced-encode-capacity": 2752.0,
+        "sliced-decode-capacity": 1048576.0,
+        "sliced-encode": 2.490126745657903,
+        "sliced-decode": 22.338441734921815
+      }
+    },
+    {
+      "base": {
+        "dense-encode-capacity": 360448.0,
+        "dense-decode-capacity": 262144.0,
+        "dense-encode": 404.1679292929293,
+        "dense-decode": 543.7418597285068,
+        "mixed-encode-capacity": 360448.0,
+        "mixed-decode-capacity": 262144.0,
+        "mixed-encode": 430.18183870967744,
+        "mixed-decode": 271.9606504424779,
+        "sparse-encode-capacity": 5603328.0,
+        "sparse-decode-capacity": 4194304.0,
+        "sparse-encode": 6115.15095,
+        "sparse-decode": 265.85353421633556,
+        "sliced-encode-capacity": 2752.0,
+        "sliced-decode-capacity": 1048576.0,
+        "sliced-encode": 2.265490683229814,
+        "sliced-decode": 24.370615353371242
+      },
+      "after": {
+        "dense-encode-capacity": 360448.0,
+        "dense-decode-capacity": 262144.0,
+        "dense-encode": 414.9230206896551,
+        "dense-decode": 376.4623072100314,
+        "mixed-encode-capacity": 180224.0,
+        "mixed-decode-capacity": 131072.0,
+        "mixed-encode": 225.21303377110692,
+        "mixed-decode": 205.61814383561645,
+        "sparse-encode-capacity": 175104.0,
+        "sparse-decode-capacity": 131072.0,
+        "sparse-encode": 140.89805046948356,
+        "sparse-decode": 123.20445174537987,
+        "sliced-encode-capacity": 2752.0,
+        "sliced-decode-capacity": 2048.0,
+        "sliced-encode": 2.6080520081717813,
+        "sliced-decode": 2.1009702365320306
+      }
+    },
+    {
+      "after": {
+        "dense-encode-capacity": 360448.0,
+        "dense-decode-capacity": 262144.0,
+        "dense-encode": 393.0534869281046,
+        "dense-decode": 423.06600704225355,
+        "mixed-encode-capacity": 180224.0,
+        "mixed-decode-capacity": 131072.0,
+        "mixed-encode": 188.34848746081502,
+        "mixed-decode": 212.19705300353357,
+        "sparse-encode-capacity": 175104.0,
+        "sparse-decode-capacity": 131072.0,
+        "sparse-encode": 188.01319561815336,
+        "sparse-decode": 167.63881424581007,
+        "sliced-encode-capacity": 2752.0,
+        "sliced-decode-capacity": 2048.0,
+        "sliced-encode": 2.6054175821789918,
+        "sliced-decode": 2.2374069685637057
+      },
+      "base": {
+        "dense-encode-capacity": 360448.0,
+        "dense-decode-capacity": 262144.0,
+        "dense-encode": 575.6355747663551,
+        "dense-decode": 470.828937254902,
+        "mixed-encode-capacity": 360448.0,
+        "mixed-decode-capacity": 262144.0,
+        "mixed-encode": 640.1363826530612,
+        "mixed-decode": 686.0084751381215,
+        "sparse-encode-capacity": 5603328.0,
+        "sparse-decode-capacity": 4194304.0,
+        "sparse-encode": 5834.732047619047,
+        "sparse-decode": 237.7890316831683,
+        "sliced-encode-capacity": 2752.0,
+        "sliced-decode-capacity": 1048576.0,
+        "sliced-encode": 2.4953176269988147,
+        "sliced-decode": 20.879156173913042
+      }
+    },
+    {
+      "base": {
+        "dense-encode-capacity": 360448.0,
+        "dense-decode-capacity": 262144.0,
+        "dense-encode": 342.0785071225071,
+        "dense-decode": 362.9038398791541,
+        "mixed-encode-capacity": 360448.0,
+        "mixed-decode-capacity": 262144.0,
+        "mixed-encode": 331.31198898071625,
+        "mixed-decode": 215.01268336314848,
+        "sparse-encode-capacity": 5603328.0,
+        "sparse-decode-capacity": 4194304.0,
+        "sparse-encode": 3438.4630857142856,
+        "sparse-decode": 182.75063318112632,
+        "sliced-encode-capacity": 2752.0,
+        "sliced-decode-capacity": 1048576.0,
+        "sliced-encode": 1.87983531236293,
+        "sliced-decode": 22.605163495950272
+      },
+      "after": {
+        "dense-encode-capacity": 360448.0,
+        "dense-decode-capacity": 262144.0,
+        "dense-encode": 307.3356010230179,
+        "dense-decode": 320.4962933333333,
+        "mixed-encode-capacity": 180224.0,
+        "mixed-decode-capacity": 131072.0,
+        "mixed-encode": 161.21627382550335,
+        "mixed-decode": 207.81746020761244,
+        "sparse-encode-capacity": 175104.0,
+        "sparse-decode-capacity": 131072.0,
+        "sparse-encode": 173.6823921852388,
+        "sparse-decode": 142.90253333333334,
+        "sliced-encode-capacity": 2752.0,
+        "sliced-decode-capacity": 2048.0,
+        "sliced-encode": 3.084065484451298,
+        "sliced-decode": 2.387884287817885
+      }
+    },
+    {
+      "after": {
+        "dense-encode-capacity": 360448.0,
+        "dense-decode-capacity": 262144.0,
+        "dense-encode": 1112.051814159292,
+        "dense-decode": 358.81465671641786,
+        "mixed-encode-capacity": 180224.0,
+        "mixed-decode-capacity": 131072.0,
+        "mixed-encode": 184.63858000000002,
+        "mixed-decode": 184.93701076923077,
+        "sparse-encode-capacity": 175104.0,
+        "sparse-decode-capacity": 131072.0,
+        "sparse-encode": 118.44108374384236,
+        "sparse-decode": 123.75387731958763,
+        "sliced-encode-capacity": 2752.0,
+        "sliced-decode-capacity": 2048.0,
+        "sliced-encode": 2.3409052923160956,
+        "sliced-decode": 1.9330799800251297
+      },
+      "base": {
+        "dense-encode-capacity": 360448.0,
+        "dense-decode-capacity": 262144.0,
+        "dense-encode": 358.9694895522388,
+        "dense-decode": 371.8501919504644,
+        "mixed-encode-capacity": 360448.0,
+        "mixed-decode-capacity": 262144.0,
+        "mixed-encode": 352.5809560117302,
+        "mixed-decode": 186.35770852713176,
+        "sparse-encode-capacity": 5603328.0,
+        "sparse-decode-capacity": 4194304.0,
+        "sparse-encode": 4543.658481481481,
+        "sparse-decode": 227.6561190926276,
+        "sliced-encode-capacity": 2752.0,
+        "sliced-decode-capacity": 1048576.0,
+        "sliced-encode": 2.5184532099309536,
+        "sliced-decode": 24.282618170781063
+      }
+    }
+  ],
+  "summary": {
+    "dense-encode-capacity": {
+      "base": 360448.0,
+      "after": 360448.0,
+      "ratio": 1.0,
+      "min": 1.0,
+      "max": 1.0,
+      "higher": 0
+    },
+    "dense-decode-capacity": {
+      "base": 262144.0,
+      "after": 262144.0,
+      "ratio": 1.0,
+      "min": 1.0,
+      "max": 1.0,
+      "higher": 0
+    },
+    "dense-encode": {
+      "base": 371.800219217014,
+      "after": 376.0480509267388,
+      "ratio": 0.98004173807476,
+      "min": 0.6828165321221523,
+      "max": 3.097900647618859,
+      "higher": 3
+    },
+    "dense-decode": {
+      "base": 399.76557380487213,
+      "after": 360.7457437660639,
+      "ratio": 0.8908497542419245,
+      "min": 0.69235483800714,
+      "max": 0.9649441212718721,
+      "higher": 0
+    },
+    "mixed-encode-capacity": {
+      "base": 360448.0,
+      "after": 180224.0,
+      "ratio": 0.5,
+      "min": 0.5,
+      "max": 0.5,
+      "higher": 0
+    },
+    "mixed-decode-capacity": {
+      "base": 262144.0,
+      "after": 131072.0,
+      "ratio": 0.5,
+      "min": 0.5,
+      "max": 0.5,
+      "higher": 0
+    },
+    "mixed-encode": {
+      "base": 366.4950602843461,
+      "after": 186.49353373040753,
+      "ratio": 0.5050647140238385,
+      "min": 0.2942318114777354,
+      "max": 0.5729009011385424,
+      "higher": 0
+    },
+    "mixed-decode": {
+      "base": 200.68519594514012,
+      "after": 206.71780202161443,
+      "ratio": 0.9794561605853198,
+      "min": 0.3093213286626082,
+      "max": 1.4589786879428037,
+      "higher": 2
+    },
+    "sparse-encode-capacity": {
+      "base": 5603328.0,
+      "after": 175104.0,
+      "ratio": 0.03125,
+      "min": 0.03125,
+      "max": 0.03125,
+      "higher": 0
+    },
+    "sparse-decode-capacity": {
+      "base": 4194304.0,
+      "after": 131072.0,
+      "ratio": 0.03125,
+      "min": 0.03125,
+      "max": 0.03125,
+      "higher": 0
+    },
+    "sparse-encode": {
+      "base": 4509.497185185185,
+      "after": 164.93640480523317,
+      "ratio": 0.033561687044232694,
+      "min": 0.023040813157602195,
+      "max": 0.05051163495307935,
+      "higher": 0
+    },
+    "sparse-decode": {
+      "base": 223.20819615833565,
+      "after": 139.10362348741074,
+      "ratio": 0.6617482352074543,
+      "min": 0.463429805846115,
+      "max": 1.1262956461561733,
+      "higher": 1
+    },
+    "sliced-encode-capacity": {
+      "base": 2752.0,
+      "after": 2752.0,
+      "ratio": 1.0,
+      "min": 1.0,
+      "max": 1.0,
+      "higher": 0
+    },
+    "sliced-decode-capacity": {
+      "base": 1048576.0,
+      "after": 2048.0,
+      "ratio": 0.001953125,
+      "min": 0.001953125,
+      "max": 0.001953125,
+      "higher": 0
+    },
+    "sliced-encode": {
+      "base": 2.3778087144438587,
+      "after": 2.6067347951753863,
+      "ratio": 1.0976655335966052,
+      "min": 0.9295012045827424,
+      "max": 1.6833881493082656,
+      "higher": 4
+    },
+    "sliced-decode": {
+      "base": 22.471802615436044,
+      "after": 2.169188602547868,
+      "ratio": 0.09809688780655958,
+      "min": 0.07960755987800269,
+      "max": 0.10715983682133572,
+      "higher": 0
+    }
+  }
+}

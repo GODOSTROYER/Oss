@@ -212,6 +212,22 @@
       ],
       "04-override-256.log": [
         "4 passed; 0 failed"
+      ],
+      "04-verified-plans.log": [
+        "base to base passed 7 complete plans",
+        "base to after passed 7 complete plans",
+        "after to base passed 7 complete plans",
+        "after to after passed 7 complete plans",
+        "per reader 7 format rejections, 2 probe rejections",
+        "all full-plan checks passed",
+        "Verified 7 plan pairs and 2958755 rows with PyArrow 27.0.0"
+      ],
+      "04-pairs.log": [
+        "PASS 12 alternating pairs, 18 metrics per process, 432 observations retained."
+      ],
+      "04-check-plans.log": [
+        "PASS 12 alternating pairs, 18 summaries, six timed plan sizes per side",
+        "PASS PyArrow records for seven plan pairs and 2,958,755 rows"
       ]
     },
     "patches": {
@@ -227,13 +243,16 @@
       }
     },
     "files": {
-      "README.md": "b7c6f3ea579007a107115f46c29898f53b3ee2148fa0cb24cd2b1a6d8defae93",
+      "README.md": "92689464067e0901c5e2345e8a194c18540d71951b9d6bd4b903e0c40c990043",
       "change.diff": "22a10f353bc898fbd820fadbb6e0fb85963e100fca5978404caf18ed0bd0700c",
-      "checks.zip": "d7b8751b80fb333c580ea5a3f5878c3ce4caba85232c6c2a9edafbefc364f2b7",
+      "check_plans.py": "e32808647523ac9642f04296e2b374c499703298bca97add2518fd581e56687c",
+      "checks.zip": "d74b18e3d6c1486fe31a510a78dd188af7b07c47e80699723877840663c0663d",
       "compat/README.md": "280b01c03cb79d2f164c66e56d70ef7686e985f9d761b0109633e06adf9f550e",
       "compat/checks.rs": "2aff072eb876c172830a900cf02ee191165f92d1caf5a30d75fe16b61a22d619",
       "compat/replay.py": "614aa660df4d49e55ccffdc0664c95e69b1c37a9bb2847c44df1a415d0541dde",
-      "cross.py": "9f58892af1a630246b1123d173605c411b7efeae00c72f5ee3c7d16a55dd0824",
+      "cross.py": "2b6bd46fbe6e89e967f6c6ad6e577e7b939d89a6aeaf9075dc2438c1073767e0",
+      "inspect_wire.py": "4aed1877bb0bf4fe8955f1a1d82c07fdf4d6e13333d9ac569ca10122a53d6ea6",
+      "measurements.json": "5f254be409b68061a4dfd3f5659e04e0a5f8ee771b6584c96933d7d1189de8ed",
       "probe.rs": "c5986f1ffd02ee8702f8e7c4d8dbadec85a887104e556ec1895d8d41645c5bc1"
     }
   },
@@ -1166,6 +1185,14 @@
         "DecodeError: Invalid last symbol 0x42",
         "PASS strict one-slot widths=2 valid=2 malformed=4",
         "PASS both executions"
+      ],
+      "17-twelve-pairs.log": [
+        "PASS 12 pairs, 16 metrics per process, 384 observations matched the original traces."
+      ],
+      "17-comparison.log": [
+        "12 alternating pairs. Capacity in bytes.",
+        "sparse-encode | 5,603,328 / 175,104",
+        "sliced-decode | 1,048,576 / 2,048"
       ]
     },
     "patches": {
@@ -1179,12 +1206,14 @@
       }
     },
     "files": {
-      "README.md": "c4016706f4d0c5a26db462020c53f5c1084664ea1b9bb77b25d674f69f9cc749",
+      "README.md": "55eea58c2c2d96971433c05d950f6a6137d1005a5d32bd98fa4ad1a94a264ac2",
       "bare.rs": "fdc08d77d5fade27678efa1e7bd919fece1698bd035a956070e2f0247f87fc96",
       "change.diff": "a781a4d45184aabb7ed3b9eb86620d461ed4cc56b2d8c34d2db664b4392fc30d",
-      "checks.zip": "1b6de19c4af62bebdcb46813237b9c17ada666b3bc6ed930b0795f68cc7d1f17",
+      "check.py": "21b5014b38bcaf8765976fc0cf9f386aeb3c2f9005f59c82e96bd0ccff746159",
+      "checks.zip": "bc7c617ac679f135946c73aacb3ebcf2e4d8ba85f3584420e7d79817c16727b8",
       "differential.rs": "02cc0cdc7333636afb4f7a9097e8e40e8a378a8b23388f8239149f090c991e8d",
-      "measurements.json": "ce381f8292c9a8e1d255c5d3a00e44c809a2d70284db0925f5ba2f60741fbab0",
+      "earlier-measurements.json": "ce381f8292c9a8e1d255c5d3a00e44c809a2d70284db0925f5ba2f60741fbab0",
+      "measurements.json": "8f766370592f976647a071063d4c49c5b3a352c9700032de9da6472d386dd3f7",
       "probe.rs": "67d884612a8457c9c5bb92dee661b4a07de60c76a56f4d86d0de37a8bd3dc6ec",
       "proposals/extra-tests.rs": "479208e7a22b477f268ae838ee0bbcbf0acf17496fdf55aec5b83f5c5236938b",
       "strict.rs": "0cab465eec80f2bfd45429e82f6fc88704e78be4508afa524f0b69371ed3736a"

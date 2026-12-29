@@ -126,8 +126,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("base", type=Path)
     parser.add_argument("after", type=Path)
+    parser.add_argument("--check-ipc", action="store_true", help="inspect every IPC stream with PyArrow")
     args = parser.parse_args()
-    binaries = {name: path.resolve(strict=True) for name, path in vars(args).items()}
+    binaries = {name: getattr(args, name).resolve(strict=True) for name in ("base", "after")}
     for label, binary in binaries.items():
         with binary.open("rb") as f:
             digest = hashlib.sha256()
@@ -135,7 +136,12 @@ def main():
                 digest.update(block)
             print(f"{label} binary sha256={digest.hexdigest()}", flush=True)
     with tempfile.TemporaryDirectory(prefix="polars-cross-") as work:
-        check(binaries, Path(work))
+        root = Path(work)
+        check(binaries, root)
+        if args.check_ipc:
+            from inspect_wire import inspect
+
+            inspect(root / "base", root / "after")
 
 
 if __name__ == "__main__":

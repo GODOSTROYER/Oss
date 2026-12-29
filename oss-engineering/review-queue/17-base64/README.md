@@ -1,6 +1,6 @@
 # Arrow Rust · skip hidden Base64 payloads
 
-**Comparison only · strict decoder fixed** · Rank 17 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip) · [Earlier paired measurements](measurements.json)
+**Comparison only · strict decoder fixed** · Rank 17 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip) · [Paired measurements](measurements.json)
 
 **Base** · [39b2dd79476c45c1500820fcf873ecce716c9dcd](https://github.com/apache/arrow-rs/tree/39b2dd79476c45c1500820fcf873ecce716c9dcd)
 
@@ -19,8 +19,8 @@ AI assistance was used for the implementation, tests, measurements and draft.
 
 The revised patch passed 93 unit, 381 integration and 18 documentation
 tests in `arrow-cast`. Focused Clippy passed. Two additional native tests
-adapt the [earlier suggestions](proposals/extra-tests.rs). The original
-two-byte capacity limit is too small for the strict engine below.
+adapt the [earlier suggestions](proposals/extra-tests.rs). The first patch’s
+two-byte workspace is too small for the strict engine below.
 
 ### Unpadded input and custom engines
 
@@ -48,22 +48,34 @@ the revised workspace, `eA` decoded to `x`, `A` reported invalid length
 and `AB` reported invalid trailing bits. The 24 error comparisons above
 use larger retained buffers. See `17-bare.log`.
 
-### Earlier release results
+### Release results
 
-The [saved measurements](measurements.json) apply to the first patch.
-The [workload](probe.rs) checks round trips and reports the capacity
-of each returned value buffer. A revised release run is pending.
+The [workload](probe.rs) checks round trips, null counts and visible
+decoded values. It times encoding and decoding separately. Decode uses
+a string of `A` bytes at each valid input slot. All timed widths are
+divisible by four. The [12 paired runs](measurements.json) therefore
+match the returned buffer capacities of the [first patch](earlier-measurements.json).
+The strict engine cases above exercise the workspace change separately.
 
-| Workload | Original bytes | First patch bytes |
-|---|---:|---:|
-| Sparse encode, one valid 1,024-byte slot in 32 | 5,603,328 | 175,104 |
-| Sparse decode, same shape | 4,194,304 | 131,072 |
-| Decode eight 256-byte slots from a 1 MiB parent | 1,048,576 | 2,048 |
-| Encode the same slice | 2,752 | 2,752 |
+| Layout and operation | Baseline capacity | Revised capacity | Median time ratio | Faster pairs |
+|---|---:|---:|---:|---:|
+| Dense encode | 360,448 | 360,448 | 1.025 | 5/12 |
+| Dense decode | 262,144 | 262,144 | 1.101 | 4/12 |
+| Alternating nulls, encode | 360,448 | 180,224 | 0.582 | 11/12 |
+| Alternating nulls, decode | 262,144 | 131,072 | 1.122 | 3/12 |
+| Sparse encode | 5,603,328 | 175,104 | 0.027 | 12/12 |
+| Sparse decode | 4,194,304 | 131,072 | 0.606 | 12/12 |
+| Sliced encode | 2,752 | 2,752 | 0.987 | 7/12 |
+| Sliced decode | 1,048,576 | 2,048 | 0.102 | 12/12 |
 
-The last case ran slower in four of six pairs, with a median time ratio
-of 1.098. The probe uses regular masks and fixed widths. These numbers
-do not establish total memory consumption.
+The sparse layout has one valid 1,024-byte slot in 32. The slice covers
+eight 256-byte slots from a 1 MiB parent. Capacities count bytes in the
+returned value buffer. They exclude temporary space and other allocations.
+Ratios compare elapsed time per call, including output disposal, within
+each pair. The dense and alternating decodes were slower in eight and
+nine pairs respectively. Timing varied on this shared host. See
+`17-comparison.log` and `17-twelve-pairs.log` in the checks archive for
+ranges and resource counters.
 
 ## Owner decision
 
@@ -98,6 +110,7 @@ for side in base after; do
   cp "$CASE/probe.rs" "$tree/arrow-cast/examples/queue_17.rs"
   (cd "$tree" && CARGO_TARGET_DIR="$OUT/$side-target" cargo build --locked --release -p arrow-cast --example queue_17)
 done
-python3 "$CASE/../paired.py" "$OUT/measurements.json" "$OUT/base-target/release/examples/queue_17" "$OUT/after-target/release/examples/queue_17" --cpu 3
+python3 "$CASE/../paired.py" "$OUT/measurements.json" "$OUT/base-target/release/examples/queue_17" "$OUT/after-target/release/examples/queue_17" --cpu 3 --rounds 12
+python3 -B "$CASE/check.py" "$OUT/measurements.json" --pairs 12 --earlier "$CASE/earlier-measurements.json"
 )
 ```

@@ -25,8 +25,15 @@ and copy helper on 33,600 nonempty ranges. Physical child ranges and
 run-end bytes matched the interval reference, including 9,630 requests
 with a wide visible end. All three signed destination widths rejected
 overflow. A deliberately narrowed search chose the wrong child, confirming
-that the test covers the width issue. The full Arrow runtime was tested
-on x86-64 only.
+that the test covers the width issue.
+
+A second [WASI check](wasm/#public-arrow-apis-on-wasi) built the public
+Arrow crates. Both versions passed all 648,960 ordinary requests on
+`wasm32-wasip1`. The wide-tail example uses an Int64 run end larger than
+a 32-bit index. The original conversion panicked at `run.rs:90:53` on
+`Option::unwrap()`. The revised build returned the expected five values,
+including two nulls. The checker requires that specific failure on the
+original tree. See `19-public32.log`. Full package tests ran on x86-64.
 
 ## Owner decision
 
@@ -59,8 +66,9 @@ done
 python3 "$CASE/../paired.py" "$OUT/measurements.json" "$OUT/base-target/release/examples/queue_19" "$OUT/after-target/release/examples/queue_19" --cpu 3
 ```
 
-For the optional 32-bit replay, follow the [WASI setup](wasm/) and run the shared test once for ranks 18 and 19.
+For the optional 32-bit replay, follow the [WASI setup](wasm/). The first command checks both extracted code paths. The second builds rank 19 against its two Arrow trees.
 
 ```bash
 python3 -B "$CASE/wasm/wasm32.py" "$BASE" "$CASE/.." "$OUT/arrow-wasi"
+python3 -B "$CASE/wasm/public32.py" "$CASE" "$BASE" "$AFTER" "$OUT/public32"
 ```

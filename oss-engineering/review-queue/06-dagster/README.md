@@ -35,6 +35,15 @@ AI assistance was used for the implementation, tests, benchmarks and draft.
   Time-window policies also moved in both directions. The samples measure local
   construction and decoding, excluding gRPC, serialization and daemon refresh.
 
+The [time-zone replay](timezones.py) passed on both source trees. Six
+policies constructed at the limit and survived serialization. Adding one
+microsecond produced identical errors. The dates cover both New York
+clock changes, Lord Howe, Kathmandu, Apia and Chatham. The pinned code
+samples in UTC even for zoned policies. Both versions accepted 24 hours
+at 02:00 where sampling in local time returned a minimum of 23 hours in
+New York and 23½ hours on Lord Howe. This remains a limitation of the
+existing validation rule.
+
 **Owner decision.** This addresses repeated validation work. The [reported cache
 growth](https://github.com/dagster-io/dagster/issues/34675) has a wider scope.
 The patch leaves croniter's cache intact and establishes no process memory bound.
@@ -49,7 +58,7 @@ special-date fallback and the timezone-specific tests before proposing it.
 ## Replay
 
 Use the [checkout instructions](../README.md#replay) with `BASE`, `AFTER` and
-`CASE`. Use a Dagster test environment. The recorded run used Python 3.12.14,
+`CASE`. Use a Dagster test environment with IANA time-zone data and the shared `OUT` directory. The recorded run used Python 3.12.14,
 the 1.13.35 Dagster, shared and pipes dependency set, pytest 9.2.0 and the
 three local source directories first on `PYTHONPATH`. The focused tests do
 not start the full integration fixture stack.
@@ -60,6 +69,9 @@ modules() {
     local p="$1/python_modules"
     printf '%s' "$p/dagster:$p/libraries/dagster-shared:$p/dagster-pipes"
 }
+PYTHONPATH="$(modules "$BASE")" python -B "$CASE/timezones.py" base > "$OUT/zones-base.log"
+PYTHONPATH="$(modules "$AFTER")" python -B "$CASE/timezones.py" after > "$OUT/zones-after.log"
+cmp "$OUT/zones-base.log" "$OUT/zones-after.log"
 suite="$AFTER/python_modules/dagster/dagster_tests"
 # The first invocation is the negative control. Expect six failures.
 PYTHONPATH="$(modules "$BASE")" python -m pytest -q -o addopts= --import-mode=importlib \

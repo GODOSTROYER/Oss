@@ -29,8 +29,8 @@ utility specs. The new Go test also passed all 13 interval cases.
 
 [The replay](replay.py) exercises the actual controllers with a fake client,
 a deterministic asynchronous provider and a virtual clock. It checks finalizer
-behavior, removal, polling bounds and the exact call and lag schedule for
-20 durations on each of three paths. All 60 paired comparisons passed.
+behavior, removal, polling bounds, exact provider call and reconcile counts,
+and final lag for 20 durations on each of three paths. All 60 paired comparisons passed.
 Time starts at the first Delete. Lag runs from modeled provider disappearance
 to observed NodeClaim cleanup.
 
@@ -56,6 +56,18 @@ scheduled final lifecycle pass. It excludes provider latency, failures,
 restarts and queue contention. Counted calls do not establish cloud API
 request counts, dollar savings or a 10–50× improvement.
 
+The [timing model](timing.py) checks the saved maximum and illustrates why
+a polling cap alone cannot predict cleanup time. Kubernetes timestamps
+serialize at whole-second precision. Assume a Ready node disappears
+150 seconds after the first Delete. With zero service latency and no
+watch events, moving the initial transition from 159 to 160 milliseconds
+into a second changes the modeled lag from 29.998 seconds to 0.003.
+At 159 milliseconds, a Node update at 150.025 seconds can bring cleanup
+forward to 25 milliseconds after disappearance. Without that event, if
+workers are unavailable from second 179 to 183, the modeled lag reaches
+33 seconds. These are hypothetical schedules separate from the controller
+measurements.
+
 ## Replay
 
 Prepare both checkouts using the [queue instructions](../README.md#replay).
@@ -68,6 +80,7 @@ for the tested configuration.
 ```bash
 python3 "$CASE/replay.py" "$BASE" "$AFTER" --output "$OUT/counts.json"
 cmp "$CASE/counts.json" "$OUT/counts.json"
+python3 "$CASE/timing.py" "$OUT/counts.json"
 cd "$AFTER"
 go build -mod=readonly ./...
 pkgs=(./pkg/controllers/node/termination ./pkg/controllers/nodeclaim/lifecycle ./pkg/utils/nodeclaim)

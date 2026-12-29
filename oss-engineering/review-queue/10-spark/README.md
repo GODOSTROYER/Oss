@@ -8,7 +8,7 @@
 
 [SPARK-62350](https://issues.apache.org/jira/browse/SPARK-62350) concerns rapid expression growth as optimizer rules copy repeated definitions. This change evaluates a restricted set of repeated scalar expressions before duplicating them during project collapse or at selected `With` inlining sites. Preserve nullability, inherited metadata and deferred branch errors. Avoid early evaluation for unsupported or impure producers. A failed fold leaves the original expression available at its evaluation site.
 
-The patch includes targeted checks for nested `NULLIF` and `BETWEEN`, null propagation before ANSI division, metadata, conditional errors and impure expressions.
+The patch includes targeted checks for nested `NULLIF` and `BETWEEN`, null propagation before ANSI division, metadata, conditional errors and impure expressions. Both examples use the default `spark.sql.alwaysInlineCommonExpr=false`. When it is true, `NULLIF` and `BETWEEN` duplicate their operands directly and bypass the new `With` logic. Counts describe expression occurrences. An unsuccessful fold can add an evaluation attempt before the original expression runs.
 
 AI assistance was used for the implementation, tests, measurements and draft.
 

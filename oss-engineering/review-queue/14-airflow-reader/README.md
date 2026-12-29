@@ -11,7 +11,7 @@
 The socket reader searches the whole buffered prefix each time another fragment
 arrives. Keep a cursor at the first unsearched byte and advance a separate line
 start as the consumer receives complete lines. Copy the remaining tail once per
-read. Advance the persistent cursor only when processing succeeds. Reset it on EOF.
+read. Advance the persistent cursor only when processing succeeds. Clear it before passing the mutable tail to the consumer on EOF.
 This keeps delivery order, seed data, early consumer termination and close-handler
 ownership intact.
 
@@ -19,19 +19,23 @@ AI assistance was used for the implementation, tests, benchmarks and draft.
 
 ## Verified locally
 
-- The Task SDK reader test class passed **11 tests** with the patched supervisor.
+- The Task SDK reader test class passed **12 tests** with the patched supervisor.
   The clean supervisor failed the new scan assertion. The 65,536-byte record plus
   six seed bytes required 33,593,350 bytes of search spans before and 65,542 after.
+  A synthetic retry checks a consumer that clears the final buffer and raises
+  `BlockingIOError`. It preserves callback behavior when retried with new data.
+  A real socket cannot supply more bytes after EOF.
 - [Differential replay](equivalence.py) matched 22,500 traces across 2,500 seeded
   inputs, nine consumer behaviors, socket errors, repeated EOF and reads after EOF.
   The test class imports the SDK. The replay and [probe](probe.py) compile the
   reader function from each checkout in isolation.
 - With 4 KiB reads, the total search span for one 8 MiB line fell from 8,594,128,896
-  to 8,388,608 bytes. Median process CPU fell from 211 to 17 ms over six pairs.
+  to 8,388,608 bytes. Median process CPU fell from 523 to 23 ms over six pairs.
   The 1 MiB line also improved in all six. For 20,000 short lines the candidate
-  consumed more CPU in two pairs. Timing ratios ranged from 0.18 to 2.76 there,
+  consumed more CPU in two pairs. Timing ratios ranged from 0.54 to 2.70 there,
   too noisy to promise a short-line improvement. The spans count the bytes
-  offered to `find` up to each match, rather than hardware memory traffic.
+  offered to `find` up to each match. They do not measure memory traffic.
+  The CPU measurements ran alongside other builds.
 
 **Owner decision.** Present this as a narrow reader performance change. The reader
 still accumulates a whole line. The probe excludes kernel latency, JSON handling,

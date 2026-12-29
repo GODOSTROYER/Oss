@@ -1,5 +1,5 @@
 diff --git a/task-sdk/src/airflow/sdk/execution_time/supervisor.py b/task-sdk/src/airflow/sdk/execution_time/supervisor.py
-index 10d7c67..d270e80 100644
+index 10d7c67..2754035 100644
 --- a/task-sdk/src/airflow/sdk/execution_time/supervisor.py
 +++ b/task-sdk/src/airflow/sdk/execution_time/supervisor.py
 @@ -2941,16 +2941,23 @@ def make_buffered_socket_reader(
@@ -31,7 +31,7 @@ index 10d7c67..d270e80 100644
          return buffer
  
      # Flush any complete lines that arrived before the selector was running.
-@@ -2958,7 +2965,7 @@ def make_buffered_socket_reader(
+@@ -2958,13 +2965,15 @@ def make_buffered_socket_reader(
          buffer = process(buffer)
  
      def cb(sock: socket):
@@ -40,16 +40,16 @@ index 10d7c67..d270e80 100644
          # Read up to `buffer_size` bytes of data from the socket
          n_received = sock.recv_into(read_buffer)
  
-@@ -2969,6 +2976,7 @@ def make_buffered_socket_reader(
+         if not n_received:
+             # If no data is returned, the connection is closed. Return whatever is left in the buffer
+             if len(buffer):
++                # The consumer can modify the tail even if delivery raises.
++                search_from = 0
+                 with suppress(StopIteration):
                      gen.send(buffer)
                  # EOF can be seen again (e.g. by a select taken before the socket was drained).
-                 buffer = bytearray()
-+                search_from = 0
-             return False
- 
-         buffer.extend(read_buffer[:n_received])
 diff --git a/task-sdk/tests/task_sdk/execution_time/test_supervisor.py b/task-sdk/tests/task_sdk/execution_time/test_supervisor.py
-index 68844ee..8bfbb0f 100644
+index 68844ee..d80eca4 100644
 --- a/task-sdk/tests/task_sdk/execution_time/test_supervisor.py
 +++ b/task-sdk/tests/task_sdk/execution_time/test_supervisor.py
 @@ -32,6 +32,7 @@ import time
@@ -60,7 +60,7 @@ index 68844ee..8bfbb0f 100644
  from operator import attrgetter
  from random import randint
  from textwrap import dedent
-@@ -7194,6 +7195,61 @@ class TestMakeBufferedSocketReader:
+@@ -7194,6 +7195,76 @@ class TestMakeBufferedSocketReader:
          finally:
              r.close()
  
@@ -105,6 +105,21 @@ index 68844ee..8bfbb0f 100644
 +        assert cb(sock) is False
 +        assert cb(sock) is False
 +        assert received == [b"partial\n", b"next\n", b"abc\n", b"\n", b"tail"]
++
++    def test_eof_consumer_mutates_tail_then_raises(self):
++        def consume():
++            line = yield
++            line.clear()
++            raise BlockingIOError
++
++        cb, _ = make_buffered_socket_reader(consume(), data=b"prefix", on_close=MagicMock())
++        sock = MagicMock(spec=socket.socket, recv_into=BytesIO().readinto)
++        with pytest.raises(BlockingIOError):
++            cb(sock)
++
++        # A synthetic retry must still detect the newline and the stopped consumer.
++        sock.recv_into = BytesIO(b"x\n").readinto
++        assert cb(sock) is False
 +
 +    def test_consumer_stops_during_pre_seeding(self):
 +        received: list[bytes] = []

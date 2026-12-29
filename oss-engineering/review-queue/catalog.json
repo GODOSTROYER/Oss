@@ -297,6 +297,20 @@
       "06-ruff.log": [
         "All checks passed!",
         "3 files already formatted"
+      ],
+      "06-base-zones.log": [
+        "Australia/Lord_Howe",
+        "Asia/Kathmandu",
+        "Pacific/Apia",
+        "Pacific/Chatham",
+        "PASS 6 constructions, 6 round trips, 6 rejections, 2 explicit local sampled minima"
+      ],
+      "06-after-zones.log": [
+        "Australia/Lord_Howe",
+        "Asia/Kathmandu",
+        "Pacific/Apia",
+        "Pacific/Chatham",
+        "PASS 6 constructions, 6 round trips, 6 rejections, 2 explicit local sampled minima"
       ]
     },
     "patches": {
@@ -314,11 +328,12 @@
       }
     },
     "files": {
-      "README.md": "7e21e1b6c9d449e5d258d7fe0d53a59ca4006f8deb868d3e2652f75a43516ddd",
+      "README.md": "0f408bbe88a7caef71bc51a2acd09f7368bbfcc50e139f0ade8fcfd12d7de119",
       "change.diff": "21b00e3a9efb96a33341145ce2b692c8993f5ad9e16a32712e764f85a6dbe8bf",
-      "checks.zip": "0fd8373cd9c81f751593d80b0259efa2c3f123b1d792da8a6b06647f06ba5efd",
+      "checks.zip": "15d2e18cfd5fa59b3ade65a49270a475f36bef0bc4d383eb147414c999b48a37",
       "measurements.json": "86a336a53fb96f2d342b251ec1ec68710dca4388a84dac0e5f1a7b0b9b5a46b5",
-      "probe.py": "15aeee520c08a630fbd6d2f0915cebb6543543ad604ce34d05dd4a0a8179172d"
+      "probe.py": "15aeee520c08a630fbd6d2f0915cebb6543543ad604ce34d05dd4a0a8179172d",
+      "timezones.py": "d3aa720f7bd19709048bbd199eef9236ca35a9f51c31b57804efb58406160917"
     }
   },
   {
@@ -626,7 +641,7 @@
     "files": {
       "Boundary.scala": "ee128cac981d70b114591bf70bf7adc4521a9429fe68a98c04bbf3fd083af30d",
       "CollapseDiagnostics.scala": "93ed0ae8b3131983dad2d4edd83c0c8489452cb9a10a51461f8c7f29191b5a36",
-      "README.md": "81c367a05a0f4e76d6663e31e6bc6fd58b21dd62bca865cc6d1bd2fcd510386c",
+      "README.md": "881da4445f632928e9f89396802b3d91ab46e7eea42f4649e3136d9a4f9fb66a",
       "ScalarChecks.scala": "bb37cfe30649450c98197d5af95239229936b16a62184a3eba903e40d750fe02",
       "ShapeChecks.scala": "4b0df43ca2366405c1a1eb80f0cc271bf01c7c59b1b630948297ce066104f471",
       "build.sh": "dc1202df39d9cd6824c266c3fbb9a848261a1c04e6be2eee15687c17575f73eb",
@@ -785,6 +800,12 @@
       ],
       "13-replay.log": [
         "Verified 60 paired scenarios across both controller paths."
+      ],
+      "13-timing.log": [
+        "Saved max lag and max added lag (ns) 29999611937 29011611937",
+        "29.998003400 s",
+        "0.002963866 s",
+        "33.000000000 s"
       ]
     },
     "patches": {
@@ -804,12 +825,13 @@
       }
     },
     "files": {
-      "README.md": "25cbbff0614e32a51193031b592a2cb3c57a3245258f276559c941cb654ba099",
+      "README.md": "dc32709d0d74c726fb83568b7ed42c808e2430f10e7b35684f55e54550c4c557",
       "change.diff": "65893990148f92bb2a7c1362f807b99bccf19c6ee4644bf78faca25efa2dbcf1",
-      "checks.zip": "007aed213de627d351aa7adb333d468a32e1a3613e3632cc1db268cf23bcace4",
+      "checks.zip": "86f26237b9ef9c9cb084d30b822d531e7477de5a00b75ac8b67c0e22d781ce2f",
       "counts.json": "218902b4606fbde0be10e40a8d23b8b1d4cc793efcd67bc4f04674b90a7c3c37",
       "probe_test.go": "f95d099cc730db55aa32568db28f5c4057604adefc136e40509db6dca577b096",
-      "replay.py": "3e5d51d45a84ae49e285794fe9039cec4f5e8b845e1cafd8b4770933f18bc39a"
+      "replay.py": "3e5d51d45a84ae49e285794fe9039cec4f5e8b845e1cafd8b4770933f18bc39a",
+      "timing.py": "ccd493dceca5f3a0dec162dfccf8590c8d3534f34027d8946d77b2c52883664f"
     }
   },
   {
@@ -819,11 +841,12 @@
     "folder": "14-airflow-reader",
     "checks": {
       "14-airflow-full-tests.log": [
-        "1 failed, 10 passed",
-        "33593350 == (6 + 65536)"
+        "1 failed, 11 passed",
+        "33593350 == (6 + 65536)",
+        "test_fragmented_line_is_searched_once"
       ],
       "14-pair14-tests.log": [
-        "11 passed"
+        "12 passed"
       ],
       "14-equivalence.log": [
         "22500 reader traces matched, seed 66158"
@@ -836,17 +859,17 @@
           "task-sdk/tests/task_sdk/execution_time/test_supervisor.py": "62c76938623a8753d0653e7a7f5dea3f4123e8cca4c318c6be0c7bfd1757ef95"
         },
         "after": {
-          "task-sdk/src/airflow/sdk/execution_time/supervisor.py": "ad2227afe90fffd71315e65522453a3cb13773a5bde3304085d0cc277b7acaba",
-          "task-sdk/tests/task_sdk/execution_time/test_supervisor.py": "18d1c3aef5f311dc6db821c8ef1eae7151910e9ea53338abe7b324e3e8e08a09"
+          "task-sdk/src/airflow/sdk/execution_time/supervisor.py": "7d8b4cf8666496eb6cc14ca80c19044c1167705871977174c26abe7999a20b01",
+          "task-sdk/tests/task_sdk/execution_time/test_supervisor.py": "f682a434b2e96bef6c163a53e5edd3d26417cc13e45075165e8ce52334bd4861"
         }
       }
     },
     "files": {
-      "README.md": "e944511d0ea9696965ecced3fda0937aee54292308d7bdcfc4ef24dbc893d3aa",
-      "change.diff": "6a0da9f3cdfa471bd5f42b9aaf7daf68ef8ebcd969d11943172cf6c62fc78303",
-      "checks.zip": "1539bdb77a32af282af6d532cfe4acaedeb27b0d1d83f3aa52d857cec17137b0",
+      "README.md": "27f5affd7a4f966112fe2b0b03053e21d4bef0170d981fd1188c24678a698c33",
+      "change.diff": "408eb8b573938078f7fd5b2d2fd18822fa7c266a1fbae138936683ec52ed8495",
+      "checks.zip": "c820bec8c0fae69f1cd018b2a02315173b78945e7a2497e6063b669380381c84",
       "equivalence.py": "60634a681e9a26921b17bf515ea07596f2934379c0603cd3c739c9d6bc85ae09",
-      "measurements.json": "74e25f0e4e1874ad31502ab06731710f577bbd5c4932ef99897758098e3439ed",
+      "measurements.json": "78b30287ddfd2a408e93ddeb1c97eb678d72e300bc20123e9015b63121a71893",
       "probe.py": "840c3a25e525aaa164d649f4d2e91fc4cf10508b07cc33b1f8c63e8ed2d07298"
     }
   },
@@ -1157,6 +1180,15 @@
         "target=wasm32-wasip1 usize_bits=32",
         "nonempty_calls=33600 visible_wide_ends=9630 bytes_and_ranges=matched",
         "checked_overflow=Int16,Int32,Int64 child=0 narrowed_search_control=2"
+      ],
+      "19-public32.log": [
+        "base/runs exit 0",
+        "base/wide exit 1",
+        "Observed the base run-end conversion panic at run.rs:90:53",
+        "after/runs exit 0",
+        "after/wide exit 0",
+        "Wide Int64 tail passed on 32-bit target",
+        "PASS public 32-bit WASI checks for rank 19"
       ]
     },
     "patches": {
@@ -1170,15 +1202,16 @@
       }
     },
     "files": {
-      "README.md": "e16f93e5a92df2d1e577e120faf35aa27dc123fd1923d011f522cc9243e57ad0",
+      "README.md": "17269f3f9ac0d139292347d9f48c1a3340bd6fc2a1ccbee814ae5555354a8479",
       "change.diff": "a140b92297602b87c8b8b3a90b91eba2c1ee716ce2811dd9c1f868ce4ee192d9",
-      "checks.zip": "2cc40452dbaa0ffec58c1cac7766b4ad77cc9224fbde363b25e0ed387b43cbec",
+      "checks.zip": "56369f8d20b393d8062b3f06192a9c3d5c12b34462d6a6944dfb7e03b6fc9f82",
       "measurements.json": "ffbdeb54ebf32125bca625e482d94745d5f613d625c39ebfb3e703a8cebe72da",
       "model32.py": "c4e52b20efe6faf8029fc2e2a2871a854ef8a77c2b6c12458c5f4664dd892faa",
       "oracle.rs": "46e654bcb87ce058ae090de622e8703910d5b1c304c3c8927940427f3d9f9bff",
       "probe.rs": "3150f0122eaa5c82163470d6588b454b6af1b8126a9f44071ead4aadc2e96c2f",
-      "wasm/README.md": "8f84f2655def80f036629090ac429dfd9d29e9ad5dfc311c8a83aeb6f2d39c4e",
+      "wasm/README.md": "bedc9b1b6f270c5816cdd9ce1afc8eb87d152371f951b01a0108ac682a366e96",
       "wasm/check32.rs": "3b1459d914c9d3557c12211af31b3e1e950214b3f8b86e391448247b294fdd21",
+      "wasm/public32.py": "fb1468024f0e5c003542b87fa3a4f2becec67a28f08d3e9aea352e10023d4962",
       "wasm/wasm32.py": "ddcab6049c360f3d751edb8cfc44353733f5c102e6d26dbde1d7ca45e2a6af64",
       "wide_tail.rs": "dab3739c58adb5b348b2c13e6a5acc2bdaa77b66c2a8b6de18d85f706bfd0ba8"
     }

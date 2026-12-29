@@ -75,6 +75,14 @@
         "base 13/13",
         "after 13/13",
         "Both assertion-enabled runs match"
+      ],
+      "02-populated.log": [
+        "PASS BAG rows=17 distinct=10 nullRows=15",
+        "CONTROLS rejected duplicate-count and null-order changes",
+        "pureSortMatches=false",
+        "pureSortMatches=true",
+        "PASS MERGE_PAGE rows=7",
+        "All 11 populated query checks passed on both top-down builds."
       ]
     },
     "patches": {
@@ -93,15 +101,17 @@
     },
     "files": {
       "PlannerOrderCheck.java": "a8fa5c444337f824ea8919643bdf056d1620ea8c30b867c8383273c044f8816a",
-      "README.md": "a61fb975333412404f72e19b8b7b44f349ce56e590e0387d1f96e06f9309bad1",
+      "PopulatedOrderCheck.java": "486c2100f539654e155c2a180f49ecb767e144039dac1a0397581ba0552d4494",
+      "README.md": "d40f12decf209f2686c9209f6840c15666d48bc12652616531197ff72284600c",
       "SharedEnforcerTest.java": "26042c533c9de38969528774c56ef50f6b66e486e68ce376a0dee8aa5da88c0c",
       "assertion-chain.sh": "698e465b3eef249f4d8c1caeb0513f3db7c8e0dd61b16db073011ab8a4498079",
       "assertion-matrix.sh": "07a5c7d4d59c5d9866e2a59f9bcfa34c90de90735dd3d32d1d15c3da6dd09531",
       "change.diff": "1172122d5d7151cf85869976547463bc709ddfe49a345a4d2cf9b8e022debea7",
-      "checks.zip": "deef5db160796136777ab6b2db24262dc7659f014de130ebe9b13c56367faf36",
+      "checks.zip": "0611c2c2bdefc7132cb7cc4449205a87277ff997b70c326c543dc35b9a35751c",
       "compare.py": "94d67245699401c95cb2c0da08606e5d384149e8b04529c50489ec1d47d71669",
       "dependencies.xml": "2a7dada870ef0eb9dea71fa2ff0ecb4ddc548c5d43ab3ca06a358e16ef939cab",
       "negative.py": "e90d75bd36189372eb7e4a64c5424a8b2dcb5d58fbabdc90e7c069187affe4c7",
+      "populated.sh": "3ddabdcc54d2036c5f2f6a409851444c777f3549b36a30de37964afb4b249c7b",
       "proof.py": "4e7158c8c7efa10f23157d3142a1783175adcb688bb0260d2c32fc41bb38745c",
       "replay.sh": "69aec499379854ad686bdaee275e0410597495dbdba413772b3a3ac721d98b67",
       "topdown.gradle": "be175cb28bdd1c030360c0255cdfdc194359e23f788098819620a59b24e142cc",
@@ -705,6 +715,11 @@
         "100 commits, 24500 missing upper bounds",
         "width=251, 100 partial batches",
         "stale epochs for 1000"
+      ],
+      "12-verified.log": [
+        "append_live_bytes 30681061.5 15358762.0 -49.939%",
+        "dv_live_bytes 37455323.0 19558684.5 -47.782%",
+        "retag_allocation_calls 292851.5 192712.0 -34.190%"
       ]
     },
     "patches": {
@@ -722,9 +737,9 @@
       }
     },
     "files": {
-      "README.md": "f8a4d11a5b97d113223f6d685276b3495b01f3ee48bfef60f749caa1393cc07d",
+      "README.md": "363b89be39c48a8d5f3dc3259e8169c305438419669f14b890ac4f09027b28ee",
       "change.diff": "13daa7e2472044371017bb41c4a2803ad0e2fe35aef72e26074e0e1b8725857a",
-      "checks.zip": "fdb657f76c5379f009574b9de5516cd629e9b5117dfea843df08698154e9510e",
+      "checks.zip": "fac4e1bf1fdcc60c6ecf8f1f7b7319df4c40419388153fd2c037708e1a7892c9",
       "heap/README.md": "f5e0f5310d9db5fc7837867d5b0d9660da301c0ed0205b9d953bfa18c21cde50",
       "heap/build.sh": "69a32b6350d3d376f7bb648da6f910cd9dae3a6e859ec38269162a4966965493",
       "heap/check_retag.py": "d8f85962c4bfd4bd081a4278dffc50c1233c7430455776afd715a3614d5ce61f",
@@ -733,7 +748,8 @@
       "heap/probe.rs": "faf90a3985e0d1f775ad681c316d74673969209012672856a62755533b60b12d",
       "heap/retag_controls.py": "4d670b11d9df7fcb79b5140bb73c1e97f016281d8294eefdf808c926979f624b",
       "heap/sample.sh": "c7b3932a5872846612db30a49814c72eed6d1b0cf6a4413893b8a304b80bc9d6",
-      "heap/verify_samples.py": "97be6b269bcf37123fab445c67fde8d2fe248d8a99b7717d27029d73b644e9ed"
+      "heap/verify_samples.py": "97be6b269bcf37123fab445c67fde8d2fe248d8a99b7717d27029d73b644e9ed",
+      "measurements.json": "c4a351773f66d5f74b48abaacb154bbbf3c95267faf8d286a5bf0e11b258aac4"
     }
   },
   {
@@ -1048,12 +1064,22 @@
         "Finished"
       ],
       "18-controls.log": [
-        "base passed all seven cases",
-        "after passed all seven cases",
+        "base passed all nine cases",
+        "after passed all nine cases",
         "child-32 8388608",
         "child-32 262144",
+        "child-near-full-1024 66560",
+        "child-pretrimmed-1024 65536",
+        "1,048,576-byte data buffer",
         "Negative controls passed.",
         "Candidate rejected overflow of cumulative ListView child length"
+      ],
+      "18-bounds.log": [
+        "usize32 i32 176374 cases",
+        "usize32 i64 33761 cases",
+        "usize64 i32 257257 cases",
+        "usize64 i64 176374 cases",
+        "toy exhaustive 113036 cases"
       ]
     },
     "patches": {
@@ -1067,12 +1093,13 @@
       }
     },
     "files": {
-      "README.md": "84e01cefa569601baa981b03a00828b022004000719c524bc77434016071ee78",
+      "README.md": "b67445acd5725e28cd799ed2442ab93f825153f64bafc02542e3a16eb3b463e7",
       "change.diff": "2e58539c16d1e28ead9e33224c6ee574f10a198d87280e7f400e4e989b831abd",
-      "checks.zip": "53c61cbd141d4d1487ba216afca6a083d917b4220315f6ba1be2c418c0f97438",
+      "checks.zip": "9837adff9266013be6fd345133e9db4b2fb2172fb6f7731e362b06eb6a7c9ef0",
       "measurements.json": "c2433d0dc11ff78fbc26ee493722b009349f95e64b0281406fd823f56363ca36",
       "probe.rs": "0d2f5b5db55782fa78639c2b181f2a6c522529cfd76583de0d8957efdc64eaa5",
-      "proposals/controls.rs": "0c39117f1506780b3b1bc947455dc3fb620e75fdbb89788b5ffed161e92671fd",
+      "proposals/bounds.py": "e659b7b3569f1678845bc3ad47f8cbae34f0cc9b13c3848f8a049bf5b15f4f04",
+      "proposals/controls.rs": "8fcad4a471e8b0dc5664f330d22cb88acaf3dd2df4eca3bc83e989ff4d080e7e",
       "proposals/extra-tests.rs": "7c2ea59c590d348630a424909fdf5a8b7f765112a36791b3fd8f35a4fffe23dc"
     }
   },
@@ -1140,6 +1167,11 @@
         "Candidate",
         "ok sort_pairs=64 slices=896 whole_rows=270080 sliced_rows=277696",
         "Both exited successfully."
+      ],
+      "20-dictionary-original.log": [
+        "view-null 842966 8192",
+        "view-null 35213106 8192",
+        "view-mixed 4928306 22528"
       ]
     },
     "patches": {
@@ -1153,9 +1185,10 @@
       }
     },
     "files": {
-      "README.md": "73d849c7e77df55745bc7e5d48edbf3098588cebcd7a8374088a6b12f81ba0cf",
+      "README.md": "de553b6271a5b5197a880a54cbfffc6c5496077280e1f518d22624d9cf9d4950",
       "change.diff": "369144915ddde0eca54f7ce942f56e935ae9c92162c34dc68800250ca512065f",
-      "checks.zip": "d148d365651ed69311e0c9d221ebdf5c83a36e43891146d9364ff945e4faa038",
+      "checks.zip": "331a581165eb49855ad6f2b3663e97346d7c69c13df773d809067ea591148906",
+      "diagnostic.rs": "df921dfa48b4ce48f21193a92322c0924c40b2bf9655c65665188a1b55ff0112",
       "earlier-measurements.json": "4e64902b917d7a43632c30dee1e5ebaf43fc9831b6723dd328e5a87dfc2e927a",
       "measurements.json": "6909ed0de98a95acc9715e7ed63042c329ac3127e9c37a4ac388b8a21b5f9233",
       "oracle.rs": "68bf0026b7a268d12cd4c71e72600d153acebaeac8a6752d7c1bc574120837ba",
@@ -1289,6 +1322,16 @@
       "23-p23-retry.log": [
         "Fallback equal to fresh trial",
         "Two targeted selector retry checks passed"
+      ],
+      "23-p23-ownership.log": [
+        "Idle termination left prior trial unchanged",
+        "Both trials launch two GPU workers with matching resources",
+        "All five ownership checks passed"
+      ],
+      "23-ray-full-ownership.log": [
+        "Idle termination left prior trial unchanged",
+        "Both trials launch two GPU workers with matching resources",
+        "All five ownership checks passed"
       ]
     },
     "patches": {
@@ -1308,11 +1351,12 @@
       }
     },
     "files": {
-      "README.md": "55059446ea7c496b5b01e6f287fa866c93635e58c5c85c05818035997cd92e3d",
+      "README.md": "54d42df7c35e0b1e78e570d7d61d3daad3cbfe58c3ddbe16b6aa58ee31ab2610",
       "change.diff": "8b21502616b03db5f5580529805994dc08976af6d6a40e79241e1aa42e2ddd0f",
-      "checks.zip": "89a2136386c81368d9b09f4bc75f4bd032dcbc3c03b58706dc928690b8475d76",
+      "checks.zip": "be077235a736cc994a7f931ee028ddbd60d79bbbfca5819adda3b158948a2193",
       "differential.py": "2da2bcf620aa3b92dc83c79b7b795ccd5c489369ba57fb2dc05b50c5807d6398",
       "measurements.json": "e4ca3f6f2816c3e88a7c83d61e5fee91ca3fa377e60bef56f8d42737e0028ae9",
+      "ownership.py": "1dabb4ba839516774db19184e16ccf53494c81ff4728a6f7ef6c4694030eeaf1",
       "retry.py": "14953f52e15e83328216eda24d4d2c74ac07449d0cca5a1ae76bc5d5a63aeb7c",
       "workload.py": "38a3b4cf42032fde2d76c560b0a35584c6ab0acce45e3f0ade61412b3b22d662"
     }

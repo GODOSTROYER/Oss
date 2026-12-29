@@ -40,6 +40,14 @@ Both versions matched a fresh context on the retry. The original nodes,
 headroom and availability remained unchanged on failure. No temporary
 sibling marker leaked into the selected nodes.
 
+Five [ownership checks](ownership.py) passed on both builds. A later task
+could use a previously shared node without changing the original nodes,
+the accepted trial or an intervening failed trial. Idle termination also
+left the retained trial unchanged. On both builds a failed eight-GPU
+request from zero nodes consumed an internal replica ID. After normalizing
+only that ID, the retry for four GPUs matched a fresh request in every node
+field. Both requested two GPU workers with identical resources.
+
 [The workload](workload.py) counts actual scheduling-node reconstructions
 during a separate warm-up using CPython's `copy._reconstruct`. The timing
 runs use the original copy functions. Each timing ratio compares process
@@ -63,7 +71,7 @@ Find a representative cluster workload and review callers that mutate nodes
 returned from a trial. As of 29 December, [PR 68679](https://github.com/ray-project/ray/pull/68679)
 adds placement-group selector fallback in the same scheduling path. Its
 scope differs from node copying. Recheck isolation across failed selector
-attempts if the two changes meet. The saved replay covers the pinned base.
+attempts if the two changes meet. The pinned scheduler tries only the first selector. The manual retries do not exercise the proposed fallback loop.
 Ray [requires human ownership](https://github.com/ray-project/ray/blob/master/AGENTS.md),
 local reruns, a duplicate check and disclosure of AI assistance.
 
@@ -83,6 +91,7 @@ for seed in 63812 20261229; do
 done
 for side in "$BASE" "$AFTER"; do
   python "$CASE/../ray_run.py" 23 "$side" --probe "$CASE/retry.py"
+  python "$CASE/../ray_run.py" 23 "$side" --probe "$CASE/ownership.py"
 done
 runner="python $CASE/../ray_run.py 23"
 python "$CASE/../paired.py" "$OUT/measurements.json" "$runner $BASE --probe $CASE/workload.py" "$runner $AFTER --probe $CASE/workload.py" --cpu 1

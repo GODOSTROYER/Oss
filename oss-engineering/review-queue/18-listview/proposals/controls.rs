@@ -1,6 +1,9 @@
 //! Output child lengths in Int32 elements and mean microseconds per concat.
 //! Pass base or after. Prepare and validate each case outside the timed loop.
-use arrow_array::{Array, Int32Array, ListViewArray, cast::AsArray};
+use arrow_array::{
+    Array, GenericListViewArray, Int32Array, ListViewArray, NullArray, OffsetSizeTrait,
+    StringViewArray, cast::AsArray,
+};
 use arrow_schema::{DataType, Field};
 use arrow_select::concat::concat;
 use rand::{RngExt, SeedableRng, rngs::StdRng};
@@ -28,6 +31,7 @@ fn measure(name: &str, inputs: &[&dyn Array]) {
     let expected = match std::env::args().nth(1).as_deref() {
         Some("base") => original,
         Some("after") if name.starts_with("slices-") || name == "random-local-8" => CHILD as usize,
+        Some("after") if name == "near-full-1024" => PIECES * ROWS,
         Some("after") => original,
         _ => panic!("specify base or after"),
     };
@@ -126,7 +130,7 @@ fn check_nonempty_null(field: Arc<Field>) {
 // NullArray stores just a length. The third input makes the cumulative
 // length overflow usize before its nonempty offset can be converted.
 fn check_child_overflow() {
-    use arrow_array::{LargeListViewArray, NullArray};
+    use arrow_array::LargeListViewArray;
     use arrow_schema::ArrowError;
 
     let make = |len: usize| {
@@ -146,12 +150,95 @@ fn check_child_overflow() {
     ));
 }
 
+const PIECES: usize = 1024;
+const ROWS: usize = 64;
+
+// Even a nonempty null can start at MAX. Each source ends at MAX+1, but
+// its enclosing interval has length four. The valid empty row is far away.
+fn check_source_limit<O: OffsetSizeTrait>() {
+    let m = O::MAX_OFFSET;
+    let input = GenericListViewArray::<O>::new(
+        Arc::new(Field::new_list_field(DataType::Null, true)),
+        [m, 0, m - 3].map(O::usize_as).to_vec().into(),
+        [1, 0, 1].map(O::usize_as).to_vec().into(),
+        Arc::new(NullArray::new(m + 1)),
+        Some(vec![false, true, true].into()),
+    );
+    input.to_data().validate_full().unwrap();
+    let result = concat(&[&input, &input]).unwrap();
+    result.to_data().validate_full().unwrap();
+    let out = result.as_list_view::<O>();
+    assert_eq!(out.values().len(), 8);
+    assert_eq!(out.value_offsets(), &[3, 0, 0, 7, 0, 4].map(O::usize_as));
+    assert_eq!(out.value_sizes(), &[1, 0, 1, 1, 0, 1].map(O::usize_as));
+    for i in 0..6 {
+        assert_eq!(out.is_valid(i), i % 3 != 0);
+    }
+}
+
+// Show whether the current Utf8View concat shares out-of-line buffers
+// even when the ListView output contains no selected child rows.
+fn check_buffer_retention(after: bool) {
+    let payload = "x".repeat(1 << 20);
+    let values = StringViewArray::from(vec![payload.as_str()]);
+    let ptr = values.data_buffers()[0].as_ptr();
+    let input = ListViewArray::new(
+        Arc::new(Field::new_list_field(DataType::Utf8View, true)),
+        vec![0, 1].into(),
+        vec![1, 0].into(),
+        Arc::new(values),
+        None,
+    );
+    let empty = input.slice(1, 1);
+    let result = concat(&[&empty, &empty]).unwrap();
+    result.to_data().validate_full().unwrap();
+    let out = result.as_list_view::<i32>();
+    assert_eq!(out.value_sizes(), &[0, 0]);
+    let strings = out.values().as_string_view();
+    assert_eq!(strings.len(), if after { 0 } else { 2 });
+    let buffers = strings.data_buffers();
+    assert_eq!(buffers.len(), 1);
+    assert_eq!(buffers[0].as_ptr(), ptr);
+    assert_eq!(buffers[0].len(), payload.len());
+}
+
+// Both cases expose exactly the same singleton values in the same order.
+// The almost-full case drops only the first row from each 65-row input.
+fn many_inputs(already_trimmed: bool) -> Vec<ListViewArray> {
+    let field = Arc::new(Field::new_list_field(DataType::Int32, true));
+    (0..PIECES)
+        .map(|i| {
+            let start = (i * (ROWS + 1)) as i32;
+            let child = Int32Array::from_iter_values(start..start + (ROWS + 1) as i32);
+            let child = if already_trimmed {
+                child.slice(1, ROWS)
+            } else {
+                child
+            };
+            let len = child.len();
+            let parent = ListViewArray::new(
+                field.clone(),
+                (0..len as i32).collect(),
+                vec![1; len].into(),
+                Arc::new(child),
+                None,
+            );
+            parent.slice(len - ROWS, ROWS)
+        })
+        .collect()
+}
+
 fn main() {
     let field = Arc::new(Field::new_list_field(DataType::Int32, true));
     check_nonempty_null(field.clone());
-    if std::env::args().nth(1).as_deref() == Some("after") {
+    let after = std::env::args().nth(1).as_deref() == Some("after");
+    if after {
         check_child_overflow();
+        check_source_limit::<i32>();
+        #[cfg(target_pointer_width = "64")]
+        check_source_limit::<i64>();
     }
+    check_buffer_retention(after);
     let parent = ListViewArray::new(
         field.clone(),
         (0..N as i32).map(|x| 4 * x).collect(),
@@ -186,4 +273,10 @@ fn main() {
         None,
     );
     measure("compact-mixed", &[&compact, &compact]);
+
+    for (name, trimmed) in [("near-full-1024", false), ("pretrimmed-1024", true)] {
+        let parts = many_inputs(trimmed);
+        let refs: Vec<_> = parts.iter().map(|p| p as &dyn Array).collect();
+        measure(name, &refs);
+    }
 }

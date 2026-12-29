@@ -1,6 +1,6 @@
 # Arrow Rust · encode referenced spans of dense union children
 
-**Ready for owner review** · Rank 20 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip) · [Paired measurements](measurements.json)
+**Checkpoint · dictionary allocation regression** · Rank 20 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip) · [Paired measurements](measurements.json)
 
 **Base** · [39b2dd79476c45c1500820fcf873ecce716c9dcd](https://github.com/apache/arrow-rs/tree/39b2dd79476c45c1500820fcf873ecce716c9dcd)
 
@@ -29,9 +29,18 @@ The [release probe](probe.rs) checked sliced row bytes against a whole conversio
 
 Each of the six paired runs was faster on the first three workloads. The near-full case used 5.3% more allocation. Timing varied too much on the shared host to quantify small changes or claim a downstream speedup.
 
+The [dictionary check](diagnostic.rs) found a blocker in this revision.
+With 32,768 Utf8View entries, slicing 8,193 keys to 8,192 switches the
+dictionary encoder to gathering. A null key then gathers the first entry
+even though its data is discarded. Using a 4 KiB first entry and all-null
+keys raised requests from 842,966 to 35,213,106 bytes for the same 8,192
+bytes of output. With every eighth key null, requests rose from 857,302
+to 4,928,306 bytes. All eight debug cases matched the whole row bytes.
+The log lists the case, bytes requested and output bytes.
+
 ## Owner decision
 
-Weigh the bounds pass and rebase buffer against the savings when callers partition large dense unions. Consider the near-full cost in particular. [PR #12235](https://github.com/apache/arrow-rs/pull/12235) also changes union row encoding, focusing on null handling and length calculation. Coordinate before proposing this change and rerun the benchmarks together if those changes land.
+Resolve the dictionary regression first and rerun the package, oracle and benchmarks. Weigh the bounds pass and rebase buffer against the savings when callers partition large dense unions. Consider the near-full cost in particular. [PR #12235](https://github.com/apache/arrow-rs/pull/12235) also changes union row encoding, focusing on null handling and length calculation. Coordinate before proposing this change and rerun the benchmarks together if those changes land.
 
 ## Replay
 
@@ -49,6 +58,8 @@ for side in base after; do
   mkdir -p "$tree/arrow-row/examples"
   cp "$CASE/oracle.rs" "$tree/arrow-row/examples/queue_20_oracle.rs"
   (cd "$tree" && CARGO_TARGET_DIR="$OUT/$side-test" cargo run --locked -p arrow-row --example queue_20_oracle)
+  cp "$CASE/diagnostic.rs" "$tree/arrow-row/examples/queue_20_dictionary.rs"
+  (cd "$tree" && CARGO_TARGET_DIR="$OUT/$side-test" cargo run --locked -p arrow-row --example queue_20_dictionary)
   cp "$CASE/probe.rs" "$tree/arrow-row/examples/queue_20.rs"
   (cd "$tree" && CARGO_TARGET_DIR="$OUT/$side-target" cargo build --locked --release -p arrow-row --example queue_20)
 done

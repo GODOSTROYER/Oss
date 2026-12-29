@@ -30,16 +30,19 @@ The initial patch removed an existing prefix and changed the expected plan and i
 
 All 13 query cases retained their cumulative row and CPU estimates at the eight significant digits printed and their logical set counts. Both implementations also ran the matrix with JVM assertions enabled. Each produced the same report byte for byte with and without assertions. Eleven used fewer expressions and two were unchanged. Only `sorted2keySwap` created an extra subset (21 to 22), while its expression count fell from 58 to 43. The four-table cost also matched. The replay checker rejected 216 altered logs, including missing rule counts, inconsistent totals and wrong failure names.
 
+The [populated check](PopulatedOrderCheck.java) executed 11 variants of a three-table join on each top-down build. A separate Java nested loop produced 17 rows, 10 distinct, with 15 rows containing a null. The selected plans agreed with it on multiplicities, required ordering and exact pages. Nine cases chose hash joins. Removing the hash-join rule exercised two merge-join cases, including a seven-row page with mixed null ordering. The check rejected a changed duplicate count and an incorrect null order. In all 11 cases the revised limit-rule operand excluded pure sorts.
+
 ## Owner decision
 
-Review the sort-sharing change separately from the limit-rule match filter. Non-collation traits on the relaxed input are kept. No change to the way `EnumerableSort.create` derives its output traits is proposed. The planner probes use empty scans and measure planner work. They cannot establish equal query output on populated tables or an elapsed-time improvement. Keep the prefix and composite cases when testing different rule sets. See the [original investigation](../../research/dossiers/calcite-7903.md).
+Review the sort-sharing change separately from the limit-rule match filter. Non-collation traits on the relaxed input are kept. No change to the way `EnumerableSort.create` derives its output traits is proposed. The planner matrix uses empty scans. The separate populated queries cover one join shape. Neither measures elapsed-time gains. Keep the prefix and composite cases when testing different rule sets. See the [original investigation](../../research/dossiers/calcite-7903.md).
 
 ## Replay
 
-Use the [checkout instructions](../README.md#replay) first. The [replay](replay.sh) uses Bash, JDK 21, Python 3.10+ and Maven to compile the pinned Volcano planner and relevant rules over Calcite 1.42.0 dependencies. The JUnit cases use assertions. The main run collects matrix and join statistics with assertions disabled. The two extra checks enable assertions. The matrix matches byte for byte. The four-table run matches all planner flags, costs, memo counts and rule attempts after excluding elapsed milliseconds.
+Use the [checkout instructions](../README.md#replay) first. The [replay](replay.sh) uses Bash, JDK 21, Python 3.10+ and Maven to compile the pinned Volcano planner and relevant rules over Calcite 1.42.0 dependencies. The JUnit cases use assertions. The main run collects matrix and join statistics with assertions disabled. The populated, matrix and chain replays shown below enable assertions. The matrix matches byte for byte. The four-table run matches all planner flags, costs, memo counts and rule attempts after excluding elapsed milliseconds.
 
 ```bash
 bash "$CASE/replay.sh" "$BASE" "$AFTER" "$OUT/replay"
+bash "$CASE/populated.sh" "$OUT/replay" "$OUT/populated"
 bash "$CASE/assertion-matrix.sh" "$OUT/replay" "$OUT/assertions"
 bash "$CASE/assertion-chain.sh" "$OUT/replay" "$OUT/chain-with-assertions"
 bash "$CASE/topdown.sh" "$OUT/replay" "$OUT/order"

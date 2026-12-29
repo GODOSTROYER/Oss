@@ -1,6 +1,6 @@
 # Delta Kernel · share file keys in incremental scans
 
-**Native tests passed · heap comparison pending** · Rank 12 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip)
+**Ready for owner review** · Rank 12 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip) · [Paired measurements](measurements.json)
 
 **Base** · [bfa35448832c3a2abc28e0b7d4ade4a26caee4e7](https://github.com/delta-io/delta-kernel-rs/tree/bfa35448832c3a2abc28e0b7d4ade4a26caee4e7)
 
@@ -16,13 +16,30 @@ AI assistance was used for the implementation, tests, measurements and draft.
 
 The [heap harness](heap/README.md) generated five workloads over four tables. The new `retag` fixture has 100,000 actions on 2,000 paths. The [independent Python replay](heap/check_retag.py) matched the 1,000 selected paths and their version tags at input widths 1, 251 and 1,000. The middle width creates 100 partial input batches. Selecting older matching actions would admit 500 removed and 500 pruned paths and give all 1,000 selected paths stale tags.
 
-The Rust library passed 10,964 tests with 15 ignored. All 66 incremental scan tests passed, including pruned newest Adds, deletion vectors and commits split across batches. See `12-native.log`. Both engine builds produced all 1,000 selected paths and numeric epochs at caps of 1, 251 and 1,000 rows on four commits and at 251 and 1,000 on 100 commits. The emitted batches had at most the requested number of rows. The larger fixture produced eight output batches at 251 and two at 1,000. See `12-retag.log`. Paired heap runs are pending. Earlier compilation excerpts are included for context. The Python check validates the fixture separately from the engine.
+The Rust library passed 10,964 tests with 15 ignored. All 66 incremental scan tests passed, including pruned newest Adds, deletion vectors and commits split across batches. See `12-native.log`. Both engine builds produced all 1,000 selected paths and numeric epochs at caps of 1, 251 and 1,000 rows on four commits and at 251 and 1,000 on 100 commits. The emitted batches had at most the requested number of rows. The larger fixture produced eight output batches at 251 and two at 1,000. See `12-retag.log`. The Python check validates the fixture separately from the engine.
 
 On the four-commit fixture, both Rust probes rejected stale epoch numbers and swapped paths despite unchanged totals. Both accepted `04` as numeric epoch 4. The Python check additionally requires canonical tag strings. Both probes also matched 2,000 Adds and 2,000 Removes in a separate 4,002-action deletion-vector case with duplicate keys. See [mutation controls](heap/retag_controls.py).
 
+The [six paired runs](measurements.json) used fresh dev-profile processes
+and the default batch cap. All five workloads requested fewer live bytes
+and made fewer allocation calls in every pair. The table shows median
+changes within pairs. Live bytes were sampled after stream exhaustion,
+before consuming its summary, with the stream still alive.
+
+| Workload | Change in live bytes | Change in allocation calls |
+|---|---:|---:|
+| Append | −49.9% | −37.5% |
+| Append with 90% of files pruned | −5.2% | −34.4% |
+| Mixed pruning | −33.9% | −33.9% |
+| Deletion vectors | −47.8% | −29.9% |
+| Repeated paths and version tags | −39.8% | −34.2% |
+
+The global allocator counts include background threads. These measurements
+do not establish peak heap, process memory, CPU cost or latency.
+
 ## Owner decision
 
-Check memory retained with the stream still alive, total allocation calls, selected versions, same-path deletion-vector replacements and the pruned newest-Add cases. Compare paths and tags at all three batch caps. Coordinate with the changes for [tracked Removes](https://github.com/delta-io/delta-kernel-rs/pull/4577) and [incremental checkpoints](https://github.com/delta-io/delta-kernel-rs/pull/4102). Confirm how [issue 4683](https://github.com/delta-io/delta-kernel-rs/issues/4683) affects pruned re-adds. This patch preserves the current scan semantics. Keep the new probe separate from the earlier prototype and leave elapsed time claims to a separate performance run.
+Review the extra set lookups and the smaller savings when predicates exclude 90% of the files. Check the handling of same-path deletion-vector replacements and pruned re-adds. Coordinate with the changes for [tracked Removes](https://github.com/delta-io/delta-kernel-rs/pull/4577) and [incremental checkpoints](https://github.com/delta-io/delta-kernel-rs/pull/4102). Confirm how [issue 4683](https://github.com/delta-io/delta-kernel-rs/issues/4683) affects pruned re-adds. This patch preserves the current scan semantics. Keep the new probe separate from the earlier prototype and leave elapsed time claims to a separate performance run.
 
 ## Replay
 

@@ -14,7 +14,7 @@ AI assistance was used for the implementation, tests, measurements and draft.
 
 The `arrow-select` suite passed 652 tests including doc tests. Focused Clippy passed. The [boundary cases](proposals/extra-tests.rs) are now covered in the patch. The tests exercise the last representable nonempty offset, a zero-size row following it and the first unrepresentable offset, plus two windows of a run-end encoded child whose full length would overflow a combined Int16 run end.
 
-The [expanded probe](proposals/controls.rs) passed on both debug builds. All seven workloads ran full validation and compared the logical slices. A separate physical check preserved the payload of a null view while reducing two eight-element children to ten elements total. An extra candidate check used two half-maximum null children followed by a two-element child. The sum exceeded `usize::MAX` and returned the expected memory error without allocating the payload. Reversing the side labels failed as expected.
+The [expanded probe](proposals/controls.rs) passed on both debug builds. All nine workloads ran full validation and compared the logical slices. A separate physical check preserved the payload of a null view while reducing two eight-element children to ten elements total. An extra candidate check used two half-maximum null children followed by a two-element child. The sum exceeded `usize::MAX` and returned the expected memory error without allocating the payload. Reversing the side labels failed as expected.
 
 | Input | Original child elements | Patched child elements |
 |---|---:|---:|
@@ -25,6 +25,18 @@ The [expanded probe](proposals/controls.rs) passed on both debug builds. All sev
 | Full-span random views, eight slices | 2,097,152 | 2,097,152 |
 | Two unsliced inputs | 524,288 | 524,288 |
 | Compact mixed views | 32,820 | 32,820 |
+| 1,024 windows of 64 from 65 elements | 66,560 | 65,536 |
+| 1,024 inputs already trimmed to 64 | 65,536 | 65,536 |
+
+A null row with a nonzero size at the maximum representable source offset
+passed for both offset widths on x86-64. In an empty ListView over Utf8View
+the child count fell from two to zero, but both versions kept the same
+1 MiB out-of-line buffer. Child lengths alone cannot establish memory savings.
+
+A [separate arithmetic model](proposals/bounds.py) matched the expected
+outcomes for 643,766 boundary cases across simulated 32-bit and 64-bit
+indices with both offset widths, plus 113,036 exhaustive small layouts.
+The native tests ran on x86-64.
 
 The [saved measurements](measurements.json) used the [original probe](probe.rs) and showed mixed times on smaller cases. A release comparison with the expanded probe is pending.
 
@@ -37,6 +49,7 @@ Compare the extra scan and allocation cost on the compact and full-span controls
 Use the [checkout instructions](../README.md#replay) first. Use [the shared Arrow prerequisites](../HANDOFF.md#arrow-rust-replays). The probe is a local Cargo example and stays outside the patch.
 
 ```bash
+python3 -B "$CASE/proposals/bounds.py"
 (
   cd "$AFTER"
   cargo test --locked -p arrow-select

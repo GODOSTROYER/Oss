@@ -1,0 +1,242 @@
+{
+  "rows": [
+    {
+      "base": {
+        "append_live_bytes": 30685210.0,
+        "append_allocation_calls": 267591.0,
+        "pruned_live_bytes": 17065505.0,
+        "pruned_allocation_calls": 290826.0,
+        "mixed_pruned_live_bytes": 23880481.0,
+        "mixed_pruned_allocation_calls": 294813.0,
+        "dv_live_bytes": 37456986.0,
+        "dv_allocation_calls": 669228.0,
+        "retag_live_bytes": 710151.0,
+        "retag_allocation_calls": 292711.0
+      },
+      "after": {
+        "append_live_bytes": 15361658.0,
+        "append_allocation_calls": 167350.0,
+        "pruned_live_bytes": 16175377.0,
+        "pruned_allocation_calls": 190800.0,
+        "mixed_pruned_live_bytes": 15775825.0,
+        "mixed_pruned_allocation_calls": 194870.0,
+        "dv_live_bytes": 19558618.0,
+        "dv_allocation_calls": 469164.0,
+        "retag_live_bytes": 428753.0,
+        "retag_allocation_calls": 192952.0
+      }
+    },
+    {
+      "after": {
+        "append_live_bytes": 15359426.0,
+        "append_allocation_calls": 167080.0,
+        "pruned_live_bytes": 16175431.0,
+        "pruned_allocation_calls": 190763.0,
+        "mixed_pruned_live_bytes": 15771355.0,
+        "mixed_pruned_allocation_calls": 194578.0,
+        "dv_live_bytes": 19556661.0,
+        "dv_allocation_calls": 469134.0,
+        "retag_live_bytes": 429145.0,
+        "retag_allocation_calls": 192797.0
+      },
+      "base": {
+        "append_live_bytes": 30677588.0,
+        "append_allocation_calls": 267035.0,
+        "pruned_live_bytes": 17065377.0,
+        "pruned_allocation_calls": 290699.0,
+        "mixed_pruned_live_bytes": 23880249.0,
+        "mixed_pruned_allocation_calls": 294644.0,
+        "dv_live_bytes": 37458002.0,
+        "dv_allocation_calls": 669379.0,
+        "retag_live_bytes": 712165.0,
+        "retag_allocation_calls": 292770.0
+      }
+    },
+    {
+      "base": {
+        "append_live_bytes": 30680977.0,
+        "append_allocation_calls": 267035.0,
+        "pruned_live_bytes": 17064553.0,
+        "pruned_allocation_calls": 290776.0,
+        "mixed_pruned_live_bytes": 23882049.0,
+        "mixed_pruned_allocation_calls": 295066.0,
+        "dv_live_bytes": 37456162.0,
+        "dv_allocation_calls": 669308.0,
+        "retag_live_bytes": 713269.0,
+        "retag_allocation_calls": 292950.0
+      },
+      "after": {
+        "append_live_bytes": 15358858.0,
+        "append_allocation_calls": 167144.0,
+        "pruned_live_bytes": 16172445.0,
+        "pruned_allocation_calls": 190661.0,
+        "mixed_pruned_live_bytes": 15769753.0,
+        "mixed_pruned_allocation_calls": 194601.0,
+        "dv_live_bytes": 19560439.0,
+        "dv_allocation_calls": 469468.0,
+        "retag_live_bytes": 421795.0,
+        "retag_allocation_calls": 192715.0
+      }
+    },
+    {
+      "after": {
+        "append_live_bytes": 15358666.0,
+        "append_allocation_calls": 167020.0,
+        "pruned_live_bytes": 16171923.0,
+        "pruned_allocation_calls": 190665.0,
+        "mixed_pruned_live_bytes": 15774937.0,
+        "mixed_pruned_allocation_calls": 194730.0,
+        "dv_live_bytes": 19558751.0,
+        "dv_allocation_calls": 469133.0,
+        "retag_live_bytes": 428753.0,
+        "retag_allocation_calls": 192707.0
+      },
+      "base": {
+        "append_live_bytes": 30682033.0,
+        "append_allocation_calls": 267065.0,
+        "pruned_live_bytes": 17060866.0,
+        "pruned_allocation_calls": 290665.0,
+        "mixed_pruned_live_bytes": 23877166.0,
+        "mixed_pruned_allocation_calls": 294578.0,
+        "dv_live_bytes": 37454356.0,
+        "dv_allocation_calls": 669147.0,
+        "retag_live_bytes": 711957.0,
+        "retag_allocation_calls": 292711.0
+      }
+    },
+    {
+      "base": {
+        "append_live_bytes": 30681146.0,
+        "append_allocation_calls": 267036.0,
+        "pruned_live_bytes": 17061772.0,
+        "pruned_allocation_calls": 290665.0,
+        "mixed_pruned_live_bytes": 23875194.0,
+        "mixed_pruned_allocation_calls": 294577.0,
+        "dv_live_bytes": 37454484.0,
+        "dv_allocation_calls": 669151.0,
+        "retag_live_bytes": 710546.0,
+        "retag_allocation_calls": 292972.0
+      },
+      "after": {
+        "append_live_bytes": 15351169.0,
+        "append_allocation_calls": 167021.0,
+        "pruned_live_bytes": 16176201.0,
+        "pruned_allocation_calls": 190751.0,
+        "mixed_pruned_live_bytes": 15769776.0,
+        "mixed_pruned_allocation_calls": 194578.0,
+        "dv_live_bytes": 19557323.0,
+        "dv_allocation_calls": 469134.0,
+        "retag_live_bytes": 426123.0,
+        "retag_allocation_calls": 192709.0
+      }
+    },
+    {
+      "after": {
+        "append_live_bytes": 15358602.0,
+        "append_allocation_calls": 167020.0,
+        "pruned_live_bytes": 16173258.0,
+        "pruned_allocation_calls": 190665.0,
+        "mixed_pruned_live_bytes": 15773161.0,
+        "mixed_pruned_allocation_calls": 194577.0,
+        "dv_live_bytes": 19560093.0,
+        "dv_allocation_calls": 469166.0,
+        "retag_live_bytes": 428753.0,
+        "retag_allocation_calls": 192708.0
+      },
+      "base": {
+        "append_live_bytes": 30678214.0,
+        "append_allocation_calls": 267035.0,
+        "pruned_live_bytes": 17060391.0,
+        "pruned_allocation_calls": 290665.0,
+        "mixed_pruned_live_bytes": 23879425.0,
+        "mixed_pruned_allocation_calls": 294579.0,
+        "dv_live_bytes": 37451478.0,
+        "dv_allocation_calls": 669149.0,
+        "retag_live_bytes": 712246.0,
+        "retag_allocation_calls": 292933.0
+      }
+    }
+  ],
+  "summary": {
+    "append_live_bytes": {
+      "base": 30681061.5,
+      "after": 15358762.0,
+      "ratio": 0.5006098220349046,
+      "min": 0.5003453586772801,
+      "max": 0.5006725430956306,
+      "higher": 0
+    },
+    "append_allocation_calls": {
+      "base": 267035.5,
+      "after": 167050.5,
+      "ratio": 0.6254617831698384,
+      "min": 0.625390822458952,
+      "max": 0.6259254404853296,
+      "higher": 0
+    },
+    "pruned_live_bytes": {
+      "base": 17063162.5,
+      "after": 16174317.5,
+      "ratio": 0.947873286300505,
+      "min": 0.9477215723142587,
+      "max": 0.9480961883677733,
+      "higher": 0
+    },
+    "pruned_allocation_calls": {
+      "base": 290682.0,
+      "after": 190708.0,
+      "ratio": 0.6560118589365095,
+      "min": 0.6556971689547968,
+      "max": 0.656257203309652,
+      "higher": 0
+    },
+    "mixed_pruned_live_bytes": {
+      "base": 23879837.0,
+      "after": 15772258.0,
+      "ratio": 0.6605211727832454,
+      "min": 0.6603182582867995,
+      "max": 0.6606704078700127,
+      "higher": 0
+    },
+    "mixed_pruned_allocation_calls": {
+      "base": 294611.5,
+      "after": 194589.5,
+      "ratio": 0.6605296390223969,
+      "min": 0.6595168538564253,
+      "max": 0.6610473287210857,
+      "higher": 0
+    },
+    "dv_live_bytes": {
+      "base": 37455323.0,
+      "after": 19558684.5,
+      "ratio": 0.5221823486060431,
+      "min": 0.5220956793157308,
+      "max": 0.5222782662943235,
+      "higher": 0
+    },
+    "dv_allocation_calls": {
+      "base": 669189.5,
+      "after": 469149.0,
+      "ratio": 0.7010897423484104,
+      "min": 0.7008495934291336,
+      "max": 0.7014229622236698,
+      "higher": 0
+    },
+    "retag_live_bytes": {
+      "base": 712061.0,
+      "after": 428753.0,
+      "ratio": 0.6020953721550212,
+      "min": 0.5913547343288437,
+      "max": 0.6037490618192469,
+      "higher": 0
+    },
+    "retag_allocation_calls": {
+      "base": 292851.5,
+      "after": 192712.0,
+      "ratio": 0.6581046762243796,
+      "min": 0.6577727564408885,
+      "max": 0.6591894394129363,
+      "higher": 0
+    }
+  }
+}

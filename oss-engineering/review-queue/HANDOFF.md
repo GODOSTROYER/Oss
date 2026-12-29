@@ -2,7 +2,7 @@
 
 **29 December 2026 · [codex/finish-arrow-sort](https://github.com/GODOSTROYER/Oss/tree/codex/finish-arrow-sort)**
 
-**8** ready for owner review, **2** for comparison, **14** awaiting updated evidence. **Zero upstream submissions or merges** are recorded for this work.
+**8** ready for owner review, **3** for comparison, **13** awaiting updated evidence. **Zero upstream submissions or merges** are recorded for this work.
 
 The [inventory](../research/repository-inventory.md) covers 83 screenings of
 81 repositories. The [ranking](../research/ranked-opportunities.md) records
@@ -12,8 +12,8 @@ Rank 24 groups two patches. Count it once.
 | Stage | Ranks | Count | Meaning |
 |---|---|---:|---|
 | Review | 1, 3, 6, 13, 14, 16, 23, 24 | 8 | A patch, local checks, evidence, draft and owner decision are available. |
-| Comparison | 8, 17 | 2 | The measurements are useful, but another contributor has overlapping work. Coordinate first. |
-| Checkpoint | 2, 4, 5, 7, 9, 10, 11, 12, 15, 18, 19, 20, 21, 22 | 14 | The last saved package has a concrete next check. Its evidence predates the current verification pass. |
+| Comparison | 8, 11, 17 | 3 | The measurements are useful, but another contributor has overlapping work. Coordinate first. |
+| Checkpoint | 2, 4, 5, 7, 9, 10, 12, 15, 18, 19, 20, 21, 22 | 13 | The last saved package has a concrete next check. Its evidence predates the current verification pass. |
 
 ## All 24 contributions
 
@@ -32,7 +32,7 @@ and limitations. Smaller is better for operation counts. Timings are workload-sp
 | 8 | [Tokenizers · scratch buffers](08-tokenizers/) | Comparison | 234 default, 234 minimal and 297 all-feature tests passed. The 6 MiB repeat slowed in six of six pairs. | [PR 2929](https://github.com/huggingface/tokenizers/pull/2929) covers scratch retention. Separate the word-cache tradeoff. |
 | 9 | [Zarr · raw format 2 chunks](09-zarr/) | Checkpoint | 2,768 passed. All six repeated F-order write pairs showed longer timer gaps. | Narrow or defer inline writes and repeat the responsiveness checks. |
 | 10 | [Spark · nested SQL expressions](10-spark/) | Checkpoint | Earlier 386-test pass, then two ANSI mismatches in 84 queries. Latest production sources compiled. | Rerun all suites and boundary queries on the saved edit. |
-| 11 | [Parquet · wide dictionary pages](11-parquet/) | Checkpoint | 2,442 passed. Some full reads were slower. | Recheck binary and UTF-8 cutoff behavior with an idle CPU. |
+| 11 | [Parquet · wide dictionary pages](11-parquet/) | Comparison | 2,442 tests passed, nine ignored. Six paired runs across 24 workloads found a repeated UTF-8 slowdown. | [PR #12947](https://github.com/apache/arrow-rs/pull/12947) covers binary dictionaries. Coordinate before further work. |
 | 12 | [Delta Kernel · incremental scan keys](12-delta/) | Checkpoint | Test executable built and heap fixtures generated. | Finish both test targets and run the four heap workloads. |
 | 13 | [Karpenter · reduce termination polling](13-karpenter/) | Review | 123 Kubernetes specs, 13 interval cases and 60 simulations. | Decide how much extra cleanup delay is acceptable. |
 | 14 | [Airflow · scan socket fragments once](14-airflow-reader/) | Review | 11 tests and 22,500 matching reader traces. | Keep the socket reader independent of trigger finalization. |

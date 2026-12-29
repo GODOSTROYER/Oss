@@ -1,20 +1,26 @@
 # Parquet · index wide dictionary pages
 
-**Paused handoff · rank 11 · 28 December 2026**
+**Comparison only** · Rank 11 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip) · [Paired measurements](measurements.json)
 
-[Queue status](../HANDOFF.md) · [Candidate patch](change.diff) · [Saved logs](checks.zip) · [Measurements](measurements.json)
+**Base** · [39b2dd79476c45c1500820fcf873ecce716c9dcd](https://github.com/apache/arrow-rs/tree/39b2dd79476c45c1500820fcf873ecce716c9dcd)
 
-Upstream base [39b2dd79476c45c1500820fcf873ecce716c9dcd](https://github.com/apache/arrow-rs/tree/39b2dd79476c45c1500820fcf873ecce716c9dcd).
+## Draft for discussion
 
-## Evidence at the pause
+For [Arrow Rust #11303](https://github.com/apache/arrow-rs/issues/11303), this experiment uses the page itself as the backing store for wide PLAIN byte-array dictionaries. It records one offset per entry plus an end offset, then copies selected values into the output. Dictionaries averaging less than 64 bytes of payload per entry and pages larger than `i32::MAX` retain the compact path. Every referenced and unreferenced UTF-8 value is still validated. The index saves an intermediate payload copy but requires a page scan and retains the page while the dictionary is in use.
 
-2,442 package tests passed, including doc tests. Focused Clippy passed. Nine cases were ignored. The release probe includes 24 cases. The 256 KiB binary full-read ratio was 0.51, but the 1 KiB full-read ratio was 2.00 and the uncompressed 64-byte UTF-8 full-read ratio was 1.42. The plain-page control also varied substantially.
+AI assistance was used for the implementation, tests, measurements and draft.
 
-## Remaining work
+## Verified locally
 
-Rerun the 64-byte cutoff, variable widths, hot entry, skip and full-read controls on an idle CPU. Revisit the threshold or restrict the change if the regressions persist. Preserve invalid UTF-8 rejection even for unreferenced entries. Check [the dictionary dossier](../../research/dossiers/arrow-rs-parquet-dict.md) for prior work.
+The Parquet package passed 2,442 tests including doc tests with nine ignored. Focused Clippy passed. Regression cases cover the width boundary, both offset widths, skip and read, an unused malformed string, truncation and an invalid dictionary key.
 
-## Resume
+Six more paired release runs covered 24 workloads. Reading just two rows from an uncompressed 64-byte UTF-8 dictionary was slower in all six pairs, with a median after/base time ratio of 1.57. The nullable, variable-width UTF-8 full scan was also slower in all six pairs (1.17). The 64-byte binary two-row case was faster throughout (0.39). The binary 1 KiB full scan moved from 2.00 in the [first run](earlier-measurements.json) to 0.85 on the repeat. The shared machine produced wide timing variation even on the unchanged plain-page control. The evidence does not support a general speed claim.
+
+## Owner decision
+
+[PR #12947](https://github.com/apache/arrow-rs/pull/12947) already addresses binary dictionary decoding. Coordinate with its author and maintainers before any further work. Keep this comparison for its cutoffs and validation cases. The repeated UTF-8 regressions argue against submitting this combined patch. See the [earlier investigation](../../research/dossiers/arrow-rs-parquet-dict.md).
+
+## Replay
 
 Use the [checkout instructions](../README.md#replay) first. Use [the shared Arrow prerequisites](../HANDOFF.md#arrow-rust-replays). The probe is a local Cargo example and stays outside the patch.
 
@@ -33,7 +39,3 @@ for side in base after; do
 done
 python3 "$CASE/../paired.py" "$OUT/measurements.json" "$OUT/base-target/release/examples/queue_11" "$OUT/after-target/release/examples/queue_11" --cpu 3
 ```
-
-## Draft status
-
-This is an AI-assisted working copy for owner review. No upstream submission was made.

@@ -1,6 +1,6 @@
 # Contribution log
 
-**[Engineering record for all 24 ranks](../review-queue/HANDOFF.md)** · **8** ready for owner review, **2** for comparison, **14** awaiting updated evidence.
+**[Engineering record for all 24 ranks](../review-queue/HANDOFF.md)** · **8** ready for owner review, **3** for comparison, **13** awaiting updated evidence.
 
 The single record of what has and has not been done. Update a row on the day its status changes. Every CV line, profile text or application answer takes its status word from here.
 
@@ -10,7 +10,7 @@ Links in the tables below that point to an upstream issue point to **other peopl
 
 ## Owner review record
 
-Updated 29 December 2026. **8** ready for owner review, **2** for comparison, **14** awaiting updated evidence. These are AI-assisted local proposals.
+Updated 29 December 2026. **8** ready for owner review, **3** for comparison, **13** awaiting updated evidence. These are AI-assisted local proposals.
 The [full queue](../review-queue/HANDOFF.md) distinguishes a review package,
 a comparison and an unresolved finding. Evidence reflects the linked version.
 
@@ -26,7 +26,7 @@ a comparison and an unresolved finding. Evidence reflects the linked version.
 | 8 | [Tokenizers · scratch buffers](../review-queue/08-tokenizers/) | Comparison | 234 default, 234 minimal and 297 all-feature tests passed. The 6 MiB repeat slowed in six of six pairs. |
 | 9 | [Zarr · raw format 2 chunks](../review-queue/09-zarr/) | Checkpoint | 2,768 passed. All six repeated F-order write pairs showed longer timer gaps. |
 | 10 | [Spark · nested SQL expressions](../review-queue/10-spark/) | Checkpoint | Earlier 386-test pass, then two ANSI mismatches in 84 queries. Latest production sources compiled. |
-| 11 | [Parquet · wide dictionary pages](../review-queue/11-parquet/) | Checkpoint | 2,442 passed. Some full reads were slower. |
+| 11 | [Parquet · wide dictionary pages](../review-queue/11-parquet/) | Comparison | 2,442 tests passed, nine ignored. Six paired runs across 24 workloads found a repeated UTF-8 slowdown. |
 | 12 | [Delta Kernel · incremental scan keys](../review-queue/12-delta/) | Checkpoint | Test executable built and heap fixtures generated. |
 | 13 | [Karpenter · reduce termination polling](../review-queue/13-karpenter/) | Review | 123 Kubernetes specs, 13 interval cases and 60 simulations. |
 | 14 | [Airflow · scan socket fragments once](../review-queue/14-airflow-reader/) | Review | 11 tests and 22,500 matching reader traces. |

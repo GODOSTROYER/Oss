@@ -23,6 +23,15 @@ The extracted-code harness supplies small types for views, child lengths, errors
 
 [public32.py](public32.py) runs the public-API probes against the actual Arrow crates on a target with a four-byte `usize`. Use Python 3.11 or newer, Rust 1.101.0 with the `wasm32-wasip1` standard library, Node.js 24.22.3 and a Cargo cache containing the locked dependencies. Set `CARGO_HOME` if the cache is in a nonstandard location. The script builds offline.
 
+For a fresh toolchain, install the target first. If the local cache is
+empty, fetch the pinned workspace dependencies once while online. Reuse
+the same Cargo home for the offline build.
+
+```bash
+rustup target add --toolchain 1.101.0 wasm32-wasip1
+cargo +1.101.0 fetch --locked --manifest-path "$BASE/Cargo.toml"
+```
+
 Follow the [checkout instructions](../../README.md#replay) separately for [18-listview](../../18-listview/) and [19-run-ends](../). Each `AFTER` tree should contain only that case's patch. Run once per pair, using a fresh output path outside both checkouts and other Cargo workspaces.
 
 ```bash
@@ -31,6 +40,13 @@ python3 "$CASE/../19-run-ends/wasm/public32.py" "$CASE" "$BASE" "$AFTER" "$OUT/p
 ```
 
 Append `--prepare-only` to check the inputs and generate the two local packages without compiling or running them. Use a new output path for the full run. The script checks SHA-256 identities for the probes, both patched paths, Arrow's native integer conversions, workspace manifest and lockfile. Each side gets its own source directory, copy of Arrow's lockfile and fresh build target. Cargo prunes the copied lock and adds the local package. Before running each binary, the script checks the resolved dependency names, versions, sources and checksums against the original copy. It also requires both sides to select the same dependencies. Probe output is saved under `base/` and `after/`.
+
+For the recorded checks, we used `--prepare-only` and compared these
+inputs with those of the already compiled WASI binaries. Then we ran the
+same lock checks and executed the binaries again. The two baseline builds
+shared a Cargo target directory. Each pair resolved the same dependencies
+on both sides, 65 for ListView and 18 for run ends. The replay above builds
+each side in its own directory.
 
 - **18.** [controls.rs](../../18-listview/proposals/controls.rs) checks nine concatenations, child lengths, a nonempty null and retention of the out-of-line Utf8View buffer. The patched branch also checks cumulative child length overflow and an Int32 source offset at its limit. The Int64 maximum source offset case requires 64-bit indices and is skipped here. Timing lines from these debug runs have no performance significance.
 - **19.** [oracle.rs](../oracle.rs) checks 648,960 requests across Int16, Int32 and Int64 per side. [wide_tail.rs](../wide_tail.rs) uses Int64 run ends beyond the 32-bit index range. The patched branch must complete it on a 32-bit target. In the recorded WASI runs, both sides passed the row oracle. The original code panicked when converting the wide end at `arrow-data/src/transform/run.rs:90:53`. The revised version passed the wide-tail check. The script requires the specific failed `Option::unwrap()` at that location on the original tree. An unrelated failure or a missing panic fails the replay.

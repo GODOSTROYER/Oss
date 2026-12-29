@@ -38,7 +38,12 @@ outcomes for 643,766 boundary cases across simulated 32-bit and 64-bit
 indices with both offset widths, plus 113,036 exhaustive small layouts.
 A [32-bit WASI run](../19-run-ends/wasm/) exercised the extracted Rust
 loop with checked addition on 9,746 more cases. It used stand-ins for
-arrays and offset storage. The full Arrow tests ran on x86-64.
+arrays and offset storage. We also compiled the two Arrow trees for
+`wasm32-wasip1`. The nine workloads passed through the public API on
+both builds, including the same 8,388,608 to 262,144 reduction for 32 slices.
+The candidate rejected the child-length overflow on 32-bit WASI too.
+The 65 dependencies matched the pinned lockfile. See `18-public32.log`.
+The package test suite ran on x86-64. No native i686 run was performed.
 
 The [saved measurements](measurements.json) used the [original probe](probe.rs) and showed mixed times on smaller cases. A release comparison with the expanded probe is pending.
 
@@ -67,8 +72,9 @@ done
 python3 "$CASE/../paired.py" "$OUT/measurements.json" "$OUT/base-target/release/examples/queue_18 base" "$OUT/after-target/release/examples/queue_18 after" --cpu 3
 ```
 
-For the optional 32-bit replay, follow the [WASI setup](../19-run-ends/wasm/) and run the shared test once for ranks 18 and 19.
+For the optional 32-bit replay, follow the [WASI setup](../19-run-ends/wasm/). The first command checks both extracted code paths. The second builds rank 18 against its two Arrow trees.
 
 ```bash
 python3 -B "$CASE/../19-run-ends/wasm/wasm32.py" "$BASE" "$CASE/.." "$OUT/arrow-wasi"
+python3 -B "$CASE/../19-run-ends/wasm/public32.py" "$CASE" "$BASE" "$AFTER" "$OUT/public32"
 ```

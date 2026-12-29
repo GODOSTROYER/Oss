@@ -9,8 +9,9 @@
 Null slots may contain physical bytes and a small slice may retain a
 large parent. Skip encoding null slots and reserve decode space from
 the visible non-null input. Let the engine append to the output vector
-using its own per-value estimate. Preserve the public errors from
-`decode_slice` and check offsets before creating the output.
+using its own per-value estimate. Preserve the existing format for
+decode errors and check offsets before creating the output. Supplying
+sufficient workspace can change which error the engine reports.
 
 AI assistance was used for the implementation, tests, measurements and draft.
 
@@ -39,6 +40,13 @@ for both widths. The returned vector had capacity eight on this host,
 separate from the three-byte slice passed to the engine. Both checks
 compiled the source module with the same cached debug dependencies
 using `rustc`. The commands below use Cargo for replay.
+
+A [one-slot check](bare.rs) used exact one- and two-byte buffers with
+both offset widths. On the original code the strict engine reported a
+short output slice for valid `eA`, invalid `A` and invalid `AB`. With
+the revised workspace, `eA` decoded to `x`, `A` reported invalid length
+and `AB` reported invalid trailing bits. The 24 error comparisons above
+use larger retained buffers. See `17-bare.log`.
 
 ### Earlier release results
 
@@ -83,6 +91,8 @@ for side in base after; do
   cp "$CASE/strict.rs" "$tree/arrow-cast/examples/strict.rs"
   (cd "$tree" && CARGO_TARGET_DIR="$OUT/$side-target" cargo run --locked -p arrow-cast --example strict) > "$OUT/$side-strict.log"
   grep -Fx "strict x" "$OUT/$side-strict.log"
+  cp "$CASE/bare.rs" "$tree/arrow-cast/examples/bare.rs"
+  (cd "$tree" && CARGO_TARGET_DIR="$OUT/$side-target" cargo run --locked -p arrow-cast --example bare -- "$side")
   cp "$CASE/differential.rs" "$tree/arrow-cast/examples/differential.rs"
   (cd "$tree" && CARGO_TARGET_DIR="$OUT/$side-target" cargo run --locked -p arrow-cast --example differential -- "$side")
   cp "$CASE/probe.rs" "$tree/arrow-cast/examples/queue_17.rs"

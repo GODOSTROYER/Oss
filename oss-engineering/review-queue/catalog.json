@@ -243,11 +243,28 @@
     "source_key": "vortex",
     "folder": "05-vortex",
     "checks": {
-      "05-tests.log": [
-        "237 passed; 0 failed",
-        "5341 passed; 0 failed",
+      "05-before-guard.log": [
+        "expanding_take_skips_unreferenced_dictionary_codes ... FAILED",
+        "take index 9 out of bounds for length 1"
+      ],
+      "05-before-nullables.log": [
+        "case_2_null_encoded::chunked_1_true ... FAILED",
+        "case_1_null_patch::chunked_1_true ... FAILED",
+        "4 passed; 2 failed"
+      ],
+      "05-narrow-tests.log": [
+        "243 passed; 0 failed",
+        "5341 passed; 0 failed; 1 ignored",
         "1251 passed; 0 failed",
-        "50 passed; 0 failed"
+        "51 passed; 0 failed",
+        "expanding_take_skips_unreferenced_dictionary_codes ... ok",
+        "case_2_null_encoded::chunked_1_true ... ok",
+        "case_1_null_patch::chunked_1_true ... ok"
+      ],
+      "05-control-report.log": [
+        "all seven witnesses passed",
+        "prototype ZigZag bounds error, two chunked ALP mismatches, four ALP passes",
+        "Exit codes verified"
       ]
     },
     "patches": {
@@ -270,12 +287,13 @@
     },
     "files": {
       "Cargo.toml": "14c057e1414ab438f7e4e4dbea4a91d3a03f18e66cb56a3eacf016ac476047b0",
-      "README.md": "d774c1d7b2ba8ffdfac474a4c1137a8843217b10a101e766cd58b14f8ad06b9d",
+      "README.md": "3be8b49d022159b3db0bf1e435daa21d2effe3d1c17f13675ecee59a2b8ee396",
       "change.diff": "1473a149e6466a4935c58845de2d7da122365da13e29c52aa3a7f64f983e6e2c",
-      "checks.zip": "495060f5f520c5334203e0f3fe335f6f23efe3f57fd241022d6545dc1a9719d3",
+      "checks.zip": "ebd53b422419a1cbc3b94a71793d36379d6dde65f6200859ab5a63ac14b0e0d3",
       "dispatch.rs": "152f5268142ba207b244e385e5f69e1ed46141c6c2ab15fcd36edc12fca95b26",
       "probe.rs": "4e51d3079bfb9f04e8cfaf9d2adca185c7634996492ca7b0983de792ca0cf44d",
-      "unused.rs": "d361d2f6912acbb0aa91f7285962d219c50b9dbb2ace6fc74e8263a904d04b14"
+      "unused.rs": "d361d2f6912acbb0aa91f7285962d219c50b9dbb2ace6fc74e8263a904d04b14",
+      "verify_controls.py": "b4bdd122425f88cc6a0e824c3ae3a1cf9233a9b6abf0dc8d6a9ce746adaef2d9"
     }
   },
   {
@@ -345,8 +363,8 @@
       "07-before.log": [
         "99, Passes: 96, Failures: 3",
         "FAILED: org.apache.pinot.core.operator.filter.AndFilterOperatorTest.testNullableScanWithOnlyNullCandidates",
-        "testNullableScanWithIndex(OFF, true)",
-        "testNullableScanWithIndex(OFF, false)"
+        "FAILED: org.apache.pinot.core.operator.filter.AndFilterOperatorTest.testNullableScanWithIndex(OFF, true)",
+        "FAILED: org.apache.pinot.core.operator.filter.AndFilterOperatorTest.testNullableScanWithIndex(OFF, false)"
       ],
       "07-tests.log": [
         "99, Passes: 99, Failures: 0, Skips: 0"
@@ -377,6 +395,12 @@
       "07-native-sources.log": [
         "AndFilterOperatorTest.class both",
         "AndFilterOperatorTest$NullableScan.class both"
+      ],
+      "07-mixed.log": [
+        "PASS BASE 15 cases",
+        "PASS UNGUARDED 15 cases",
+        "PASS AFTER 15 cases",
+        "PASS 15 cases on each of three versions"
       ]
     },
     "patches": {
@@ -388,19 +412,20 @@
         },
         "after": {
           "pinot-core/src/main/java/org/apache/pinot/core/operator/dociditerators/ScanBasedDocIdIterator.java": "3691515fdc653b003b6a3ef53d775fd382ca7057c9d17963715e172557f7d1d9",
-          "pinot-core/src/main/java/org/apache/pinot/core/operator/docidsets/AndDocIdSet.java": "9d2bbd66a9958558e94eff3a0c7184d0a397a2b55f30304e3e8afff312821112",
+          "pinot-core/src/main/java/org/apache/pinot/core/operator/docidsets/AndDocIdSet.java": "9f4a0a29a797d9d33b8960fb761dc28f3a260941719b9cfd29af9f14e86210c4",
           "pinot-core/src/test/java/org/apache/pinot/core/operator/filter/AndFilterOperatorTest.java": "22bf0299b2317ae2d500ee2582ec7d75614c49204bec0d5cc9d1c0cc4b6a0e64"
         }
       }
     },
     "files": {
+      "Mixed.java": "f6452e7cf88ef26355d7b6c774b6a3c0c7c8f36be553e77a6340d7d4a6c9d554",
       "Probe.java": "b1cf947992e09227370e40c897e65e05b0ef2bba4fce401749a12afa20ee9dbf",
-      "README.md": "3a28aad492c4ce6c977f64555473482a0ba59e7130f0d110ce3370bf03c251ef",
-      "change.diff": "99e1964ba42d7d89ebddeb9ff37064db758a807fda6245ea9e76056224235d38",
-      "checks.zip": "f61d31473bccbcc46508083d2d8427fee569ebfa3222345a70c6a79fe373e2ba",
+      "README.md": "ab0aa7a85cedc60496d88f7381fdc2173882f42a5edc5636fa129d096499047e",
+      "change.diff": "b26d0863cc84fb05a65a92023aeca672251adda983c6d8ef97f4bec51c4d75da",
+      "checks.zip": "9105f3aa96e55d41e695b7888b676fc55391db51d52465b4567a1cd28ca81bad",
       "dependencies.xml": "192e573b50f3f7c1b308446544cd35ed61cbd40a5c96857cd19ffbb42e58e1f0",
-      "measurements.json": "aa203a4ce9a091b14789a72851f607cb9514556be8e5541a2212acb7c76f7897",
-      "replay.sh": "3fc50e51369d9f88d37de0146e7c54bc954e8e47237575c90c2296f882a2c6c1"
+      "measurements.json": "f299cb15fc9882df069d90f48a9c09ed55091a716c3ee9a76676e41036323322",
+      "replay.sh": "1c930bc90aa584a618f3f2a55e15bd0364208d2fc4fe5f036e11e4422dd26be6"
     }
   },
   {
@@ -889,9 +914,6 @@
         "524288 rows per task",
         "part-3.parquet matches benchmark fixture byte for byte"
       ],
-      "15-interrupted.log": [
-        "Compiling arrow-string"
-      ],
       "15-validation.log": [
         "Ran 10 tests",
         "test_misrouting_with_unchanged_total",
@@ -956,6 +978,23 @@
         "[pipelined-ok] status=0",
         "Required field type_ is missing",
         "Validated seven CLI errors"
+      ],
+      "15-regression-tests.log": [
+        "skewed_hash_exchange_flushes_every_input_after_backpressure ... ok",
+        "596 filtered out",
+        "metadata_matches_scan_with_hive_directories ... ok",
+        "1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out"
+      ],
+      "15-native-recheck.log": [
+        "Matched 128 output triples across 8 pipelined runs and the sort totals",
+        "Validated both matrices",
+        "Validated seven CLI errors",
+        "Four identical fixture files"
+      ],
+      "15-replay-status.log": [
+        "[sort.log] status=0",
+        "[tail.log] status=0",
+        "[checked.json] status=0"
       ]
     },
     "patches": {
@@ -971,11 +1010,11 @@
       }
     },
     "files": {
-      "README.md": "ae53c66b4cb14a769e6a16094eae87a297f4c800f881b1b18485e577ce4cd4b1",
+      "README.md": "ce278e998105c880d89cfd1591bd326501c670971d51a57b5b4b5976be35df28",
       "change.diff": "80dca28292e90fe19fae4a68bba9fd0805fc8d487d7c3c8ab3da8bf7b988831f",
       "check.py": "da42a08ac725cf27e0153ba2891e1043a8e776f2dfe5ccb541d42ebe8c3743d6",
       "checked.json": "798288900e1f0f3c81f0fcf30617c7335ecf4b58c783ddd2a9800073d3f71d79",
-      "checks.zip": "189128feecfa0291dd6f7c387f41196e2717ca65765b92c5dd82700ac0123dbc",
+      "checks.zip": "0fe6d5e203e90461ae45230a40f57d85e03078d352b562de7a605d9ce786ca34",
       "errors.sh": "ffb78226b23804f196241db3417178767faf388228d48cdf4da656728ae66dd8",
       "fixtures.py": "0f2c85d5cd661c659c4d7a27b32dc938725bd1add016cbd780589dbc531cfbad",
       "replay.sh": "a669543aeb185ff718757e352d2c7fdb056fe626c3266ca6fbe6304a1bc5716a",
@@ -1070,6 +1109,14 @@
       ],
       "17-fingerprints.log": [
         "PASS portable logs, subject and example fingerprints, patch against original source"
+      ],
+      "17-bare.log": [
+        "i32 eA physical=2 estimate=3 supplied=2 Invalid argument error",
+        "i64 eA physical=2 estimate=3 supplied=3 decoded x",
+        "DecodeError: Invalid input length: 1",
+        "DecodeError: Invalid last symbol 0x42",
+        "PASS strict one-slot widths=2 valid=2 malformed=4",
+        "PASS both executions"
       ]
     },
     "patches": {
@@ -1083,9 +1130,10 @@
       }
     },
     "files": {
-      "README.md": "e12c2361d0b37879781ef497b66d4451dab140c0354e666cf4c9b0d69ef0101c",
+      "README.md": "c4016706f4d0c5a26db462020c53f5c1084664ea1b9bb77b25d674f69f9cc749",
+      "bare.rs": "fdc08d77d5fade27678efa1e7bd919fece1698bd035a956070e2f0247f87fc96",
       "change.diff": "a781a4d45184aabb7ed3b9eb86620d461ed4cc56b2d8c34d2db664b4392fc30d",
-      "checks.zip": "020cfb4822955e13c20cee88d4a58e6f6aeb101b62c59057d318cc0c15d168cd",
+      "checks.zip": "1b6de19c4af62bebdcb46813237b9c17ada666b3bc6ed930b0795f68cc7d1f17",
       "differential.rs": "02cc0cdc7333636afb4f7a9097e8e40e8a378a8b23388f8239149f090c991e8d",
       "measurements.json": "ce381f8292c9a8e1d255c5d3a00e44c809a2d70284db0925f5ba2f60741fbab0",
       "probe.rs": "67d884612a8457c9c5bb92dee661b4a07de60c76a56f4d86d0de37a8bd3dc6ec",
@@ -1129,6 +1177,14 @@
         "rank=18 offsets=i32 cases=4872",
         "rank=18 offsets=i64 cases=4872",
         "high_source_index=passed usize_max_base=overflow_rejected"
+      ],
+      "18-public32.log": [
+        "Verified 65 dependencies against Arrow.lock",
+        "base/views exit 0",
+        "after/views exit 0",
+        "child-32 8388608",
+        "child-32 262144",
+        "PASS public 32-bit WASI checks for rank 18"
       ]
     },
     "patches": {
@@ -1142,9 +1198,9 @@
       }
     },
     "files": {
-      "README.md": "2fcc2e61a7863e6e4325e7c967748b85cd43e35a29d93a4a030e3a304070c639",
+      "README.md": "f5b6b5939df65942e6cfff0ef8176126f757554fc698e8fb2a6830ad2e202f3a",
       "change.diff": "2e58539c16d1e28ead9e33224c6ee574f10a198d87280e7f400e4e989b831abd",
-      "checks.zip": "fcaacee93a309dc99229c07d557099dcbdd1894a3c2035f0ae7373528a60f8a5",
+      "checks.zip": "88b9e3d52414ccdb0dc6994a6e07416732df3f60a15fb189dcbfefe489d0bfb7",
       "measurements.json": "c2433d0dc11ff78fbc26ee493722b009349f95e64b0281406fd823f56363ca36",
       "probe.rs": "0d2f5b5db55782fa78639c2b181f2a6c522529cfd76583de0d8957efdc64eaa5",
       "proposals/bounds.py": "e659b7b3569f1678845bc3ad47f8cbae34f0cc9b13c3848f8a049bf5b15f4f04",
@@ -1202,14 +1258,14 @@
       }
     },
     "files": {
-      "README.md": "17269f3f9ac0d139292347d9f48c1a3340bd6fc2a1ccbee814ae5555354a8479",
+      "README.md": "4e8c87b9e72b7be841dfbfed2aed0ac775c17dc4d7595cd90bd08e402675b4ef",
       "change.diff": "a140b92297602b87c8b8b3a90b91eba2c1ee716ce2811dd9c1f868ce4ee192d9",
       "checks.zip": "56369f8d20b393d8062b3f06192a9c3d5c12b34462d6a6944dfb7e03b6fc9f82",
       "measurements.json": "ffbdeb54ebf32125bca625e482d94745d5f613d625c39ebfb3e703a8cebe72da",
       "model32.py": "c4e52b20efe6faf8029fc2e2a2871a854ef8a77c2b6c12458c5f4664dd892faa",
       "oracle.rs": "46e654bcb87ce058ae090de622e8703910d5b1c304c3c8927940427f3d9f9bff",
       "probe.rs": "3150f0122eaa5c82163470d6588b454b6af1b8126a9f44071ead4aadc2e96c2f",
-      "wasm/README.md": "bedc9b1b6f270c5816cdd9ce1afc8eb87d152371f951b01a0108ac682a366e96",
+      "wasm/README.md": "f0012fac26f62c37005a86d6b1f064b8bba03526f9e8312528d4d39f0359cd5e",
       "wasm/check32.rs": "3b1459d914c9d3557c12211af31b3e1e950214b3f8b86e391448247b294fdd21",
       "wasm/public32.py": "fb1468024f0e5c003542b87fa3a4f2becec67a28f08d3e9aea352e10023d4962",
       "wasm/wasm32.py": "ddcab6049c360f3d751edb8cfc44353733f5c102e6d26dbde1d7ca45e2a6af64",

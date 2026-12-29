@@ -1,6 +1,6 @@
 # Ballista · measure pipelined shuffle fan-out under backpressure
 
-**Benchmark checked · native regression tests pending** · Rank 15 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip)
+**Ready for owner review** · Rank 15 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip)
 
 **Base** · [1cbfa362ad19687112d5c57f682ffda30b5c555f](https://github.com/apache/datafusion-ballista/tree/1cbfa362ad19687112d5c57f682ffda30b5c555f)
 
@@ -22,7 +22,18 @@ With PyArrow 27.0.0, the [generator](fixtures.py) wrote four Parquet files with 
 
 Ten [checker tests](test_check.py) passed, including misrouting with an unchanged total, empty peers and a partial tail. The native debug build ran all [nine cases](replay.sh). The [validated counters](checked.json) include 128 sets of output counts, batch counts and final batch lengths across eight pipelined runs. The limited case delivered sixteen full batches of 8,192 and a seven-row tail on output zero. Its 15 peers stayed empty. The half-hot input delivered 278,527 rows to output zero under all three queue and delay settings. Four active inputs indicate nonempty streams. The counts do not establish parallel execution.
 
-All seven invalid configurations returned the expected errors. Both writers read a single file and preserved markers at the output root and inside `task_0`. Changing one byte in a page of the varying skew key made each writer report a missing page type. An earlier attempt to corrupt the constant column could still succeed, so it was unsuitable for this check. See `15-controls.log`. The two native regression tests are pending. The interrupted compilation excerpt is historical.
+All seven invalid configurations returned the expected errors. Both writers read a single file and preserved markers at the output root and inside `task_0`. Changing one byte in a page of the varying skew key made each writer report a missing page type. An earlier attempt to corrupt the constant column could still succeed, so it was unsuitable for this check. In the debug build the two read failures raised panics and exited with status
+101 before producing a results block. See `15-controls.log`.
+
+Both targeted native tests passed. The 23-row core test compared sorted
+row IDs, keys and destinations, batch sizes and cumulative Arrow byte
+counts across three inputs and three outputs. The readers waited for
+12 rows of progress. The Hive test matched the intended four rows.
+See `15-regression-tests.log`. The first matrix's exit statuses and
+commands are in `15-replay-status.log`. We reran the nine cases and all
+11 controls with the same debug binary. All 128 partition triples and
+the sort totals matched the independent check again. See
+`15-native-recheck.log`.
 
 To recheck the recorded results, extract `checks.zip`, set `EXTRACTED` to the extracted directory, change into that directory and run
 `python3 -B "$CASE/check.py" --matrix all --require-partition-stats 15-matrix-*.log`.
@@ -59,6 +70,7 @@ Follow the [checkout instructions](../README.md#replay). Use Rust 1.101.0, proto
   bench="$CARGO_TARGET_DIR/debug/shuffle_bench"
   python3 "$CASE/fixtures.py" "$OUT/keys"
   TIMEOUT_SECONDS=600 bash "$CASE/replay.sh" "$bench" "$OUT/results" "$OUT/keys"
+  python3 -B "$CASE/verify_partitions.py" "$OUT/keys" "$OUT/results"
   TIMEOUT_SECONDS=600 bash "$CASE/errors.sh" "$bench" "$OUT/keys/part-0.parquet" "$OUT/error-controls"
 )
 ```

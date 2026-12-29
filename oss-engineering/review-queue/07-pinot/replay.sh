@@ -62,13 +62,16 @@ run_tests "red:base" base-results >before.log 2>&1 || rc=$?
 cat before.log
 [[ $rc == 1 ]]
 grep -q 'Total tests run: 99, Passes: 96, Failures: 3, Skips: 0' before.log
-grep -Fq 'AndFilterOperatorTest.testNullableScanWithOnlyNullCandidates' before.log
+grep -Fxq "FAILED: $pkg.filter.AndFilterOperatorTest.testNullableScanWithOnlyNullCandidates" before.log
 for order in false true; do
-    grep -Fq "AndFilterOperatorTest.testNullableScanWithIndex(OFF, $order)" before.log
+    grep -Fxq "FAILED: $pkg.filter.AndFilterOperatorTest.testNullableScanWithIndex(OFF, $order)" before.log
 done
 run_tests after after-results | tee after.log
 grep -q 'Total tests run: 99, Passes: 99, Failures: 0, Skips: 0' after.log
-javac -proc:none -cp "base:$cp" -d probe "$here/Probe.java"
+javac -proc:none -cp "base:$cp" -d probe "$here/Probe.java" "$here/Mixed.java"
+for side in base after; do
+    java -cp "probe:$side:$cp" Mixed "$side"
+done
 jvm="java -Xms256m -Xmx512m -XX:+UseSerialGC -XX:ActiveProcessorCount=2 -cp"
 python3 "$here/../paired.py" "$out/measurements.json" \
     "$jvm probe:base:$cp Probe base" "$jvm probe:after:$cp Probe after" "${@:4}"

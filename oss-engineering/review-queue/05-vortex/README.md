@@ -1,6 +1,6 @@
 # Vortex · decode dictionary values before expanding a take
 
-**Narrowed patch under test** · Rank 5 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip)
+**Checkpoint · release measurements and integration checks pending** · Rank 5 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip)
 
 **Base** · [dbb05aa271ab9a0039d73f29cf0e5c204e2f35a1](https://github.com/vortex-data/vortex/tree/dbb05aa271ab9a0039d73f29cf0e5c204e2f35a1)
 
@@ -14,11 +14,29 @@ AI assistance was used for the implementation, tests, measurements and draft.
 
 ## Verified locally
 
-An earlier proposal passed 6,879 library tests with one ignored. Those results in `05-tests.log` predate the narrower eligibility rule. The revised native suites, two external test programs and release measurements are pending.
+The revised proposal passed **6,886 library tests** with one ignored. The four
+suites ran 243 ALP, 5,341 array, 1,251 FastLanes and 51 ZigZag checks.
+See `05-narrow-tests.log`. Two external test programs and release comparisons
+are still pending.
+
+The [rejected prototype](#reproduce-the-rejected-prototype) failed three
+new regression cases. ZigZag tried to read dictionary entry 9 from a
+one-entry table even though the take skipped that row. Chunked ALP changed
+the results at indices 0 and 2 when either a patch or the encoded value
+was null. The other four ALP cases passed. All seven passed on the revised
+code. The [checker](verify_controls.py) verifies the failure messages and
+test identities in `05-before-guard.log` and `05-before-nullables.log`
+against the revised log. Both failing commands used the earlier patch.
 
 [Dispatch checks](dispatch.rs) inspect the parent's first decision and then execute independently. [Error controls](unused.rs) exercise nested dictionary failures, unselected values, invalid active indices and null codes. Run them on both sides with the correct side label.
 
-[The measurement harness](probe.rs) covers 52 input shapes, including 24 with a 64-entry dictionary. Each prints the ordinary executor and a separate `_staged` strategy. Compare the two ordinary results for each shape. The staged version decodes the values before constructing the dictionary. It can also change how codes are materialized and is only a diagnostic. The timer includes context setup, dictionary construction, execution and dropping output. Input preparation, reference comparison and the separate validity check are outside it.
+[The measurement harness](probe.rs) covers 52 input shapes, including 24 with a 64-entry dictionary. Each prints the ordinary executor and a separate `_staged` strategy. Compare the two ordinary results for each shape. The staged version decodes the values before constructing the dictionary. It can also change how codes are materialized and is only a diagnostic.
+
+In the bit-packed FoR cases, even the half-size take exceeds the original
+threshold for unpacking the table once. The change can move the addition
+of the reference ahead of the gather.
+
+The timer includes context setup, dictionary construction, execution and dropping output. Input preparation, reference comparison and the separate validity check are outside it.
 
 ## Owner decision
 
@@ -33,6 +51,7 @@ Follow the [checkout instructions](../README.md#replay) first. Use Rust 1.101.0.
 ```bash
 (
   set -e
+  export RUSTUP_TOOLCHAIN=1.101.0
   (cd "$AFTER" && cargo test --locked -p vortex-alp -p vortex-zigzag -p vortex-fastlanes -p vortex-array --features vortex-array/_test-harness --lib --no-fail-fast)
   export CARGO_PROFILE_RELEASE_OPT_LEVEL=2 CARGO_PROFILE_RELEASE_CODEGEN_UNITS=32
   for side in base after; do
@@ -55,3 +74,47 @@ Follow the [checkout instructions](../README.md#replay) first. Use Rust 1.101.0.
     "$OUT/after-run/probe/target/release/probe12071" --cpu 3
 )
 ```
+
+## Reproduce the rejected prototype
+
+These failures explain the eligibility guard. They belong to the [earlier proposal](https://github.com/GODOSTROYER/Oss/blob/9c70c98da618e2b8621a254589ff8a6c55e10ec9/oss-engineering/review-queue/05-vortex/change.diff), which opted in ALP-RD as well. Use the checkout instructions first, with the current patch in `AFTER`. The Oss checkout must contain the linked commit. The following creates a disposable third checkout, keeps the earlier kernels, copies only the revised ALP and ZigZag test modules and verifies all six touched files.
+
+```bash
+(
+  set -euo pipefail
+  old="$OUT/rejected"
+  git -C "$BASE" worktree add --detach "$old" dbb05aa271ab9a0039d73f29cf0e5c204e2f35a1
+  python3 - "$CASE" "$old" "$AFTER" <<'PY'
+from hashlib import sha256
+from pathlib import Path
+import re, subprocess, sys
+
+case, old, new = map(Path, sys.argv[1:])
+rev = "9c70c98da618e2b8621a254589ff8a6c55e10ec9"
+patch = subprocess.check_output(
+    ["git", "show", rev + ":oss-engineering/review-queue/05-vortex/change.diff"], cwd=case)
+subprocess.run(["git", "apply", "--no-index", "-"], cwd=old, input=patch, check=True)
+tag = b"#[cfg(test)]\nmod test"
+for name in ("encodings/alp/src/alp/compute/take.rs", "encodings/zigzag/src/compute/mod.rs"):
+    a, b = (old / name).read_bytes(), (new / name).read_bytes()
+    (old / name).write_bytes(a[:a.index(tag)] + b[b.index(tag):])
+digest = sha256()
+for path in re.findall(rb"^\+\+\+ b/(.+)$", patch, re.M):
+    digest.update(path + b"\0" + (old / path.decode()).read_bytes() + b"\0")
+if digest.hexdigest() != "4d7578244fbb6bedf310e984d426e529755a52957a6950ffd8fe238455de58b8":
+    raise SystemExit("Prototype files differ from the recorded control")
+PY
+  cd "$old"
+  export RUSTUP_TOOLCHAIN=1.101.0 CARGO_TARGET_DIR="$OUT/rejected-target"
+  args=(--locked -p vortex-alp -p vortex-zigzag -p vortex-fastlanes -p vortex-array
+        --features vortex-array/_test-harness --lib --no-fail-fast)
+  z=0 a=0
+  cargo test "${args[@]}" expanding_take_skips_unreferenced_dictionary_codes \
+    > "$OUT/zigzag.log" 2>&1 || z=$?
+  cargo test "${args[@]}" expanding_take_preserves_patch_validity \
+    -- --test-threads=1 > "$OUT/alp.log" 2>&1 || a=$?
+  python3 "$CASE/verify_controls.py" "$OUT/zigzag.log" "$OUT/alp.log" --exits "$z" "$a"
+)
+```
+
+Both commands should exit 101. ZigZag must report index 9 out of bounds for length 1. Only the two chunked ALP cases with a null patch or null encoded value should disagree at indices 0 and 2. The other four must pass. The original ALP run invoked its compiled test binary directly, so this Cargo replay includes extra zero-test summaries. The checker compares cases and diagnostics regardless of ordering.

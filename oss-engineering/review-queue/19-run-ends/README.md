@@ -31,8 +31,8 @@ A second [WASI check](wasm/#public-arrow-apis-on-wasi) built the public
 Arrow crates. Both versions passed all 648,960 ordinary requests on
 `wasm32-wasip1`. The wide-tail example uses an Int64 run end larger than
 a 32-bit index. The original conversion panicked at `run.rs:90:53` on
-`Option::unwrap()`. The revised build returned the expected five values,
-including two nulls. The checker requires that specific failure on the
+`Option::unwrap()`. The revised build produced 14 logical rows across five
+physical runs, including two null run values. The checker requires that specific failure on the
 original tree. See `19-public32.log`. Full package tests ran on x86-64.
 
 ## Owner decision

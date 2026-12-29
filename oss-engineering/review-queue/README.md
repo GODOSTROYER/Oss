@@ -1,6 +1,6 @@
 # Owner review packages
 
-**[All 24 contributions and remaining decisions](HANDOFF.md)** · **8** ready for owner review, **3** for comparison, **13** awaiting updated evidence.
+**[All 24 contributions and remaining decisions](HANDOFF.md)** · **10** ready for owner review, **3** for comparison, **11** awaiting updated evidence.
 
 The [ranked opportunities](../research/ranked-opportunities.md) use the same numbers.
 Rank 1 has its own [List and LargeList review package](../pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md).

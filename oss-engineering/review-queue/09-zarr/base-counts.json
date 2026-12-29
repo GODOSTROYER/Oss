@@ -1,0 +1,77 @@
+{
+  "source": "base/src/zarr/__init__.py",
+  "cases": {
+    "small-C-write": {
+      "chunks": 64,
+      "submissions": 64
+    },
+    "small-C-read": {
+      "chunks": 64,
+      "submissions": 64
+    },
+    "below-C-write": {
+      "chunks": 10,
+      "submissions": 10
+    },
+    "below-C-read": {
+      "chunks": 10,
+      "submissions": 10
+    },
+    "exact-C-write": {
+      "chunks": 10,
+      "submissions": 10
+    },
+    "exact-C-read": {
+      "chunks": 10,
+      "submissions": 10
+    },
+    "below-F-write": {
+      "chunks": 10,
+      "submissions": 10
+    },
+    "below-F-read": {
+      "chunks": 10,
+      "submissions": 10
+    },
+    "exact-F-write": {
+      "chunks": 10,
+      "submissions": 10
+    },
+    "exact-F-read": {
+      "chunks": 10,
+      "submissions": 10
+    },
+    "zstd-C-write": {
+      "chunks": 64,
+      "submissions": 64
+    },
+    "zstd-C-read": {
+      "chunks": 64,
+      "submissions": 64
+    },
+    "shuffle-C-write": {
+      "chunks": 64,
+      "submissions": 64
+    },
+    "shuffle-C-read": {
+      "chunks": 64,
+      "submissions": 64
+    },
+    "repeated-F-write": {
+      "chunks": 128,
+      "submissions": 128
+    },
+    "repeated-F-read": {
+      "chunks": 128,
+      "submissions": 128
+    },
+    "large-F-write": {
+      "chunks": 1,
+      "submissions": 1
+    },
+    "large-F-read": {
+      "chunks": 1,
+      "submissions": 1
+    }
+  }
+}

@@ -342,14 +342,38 @@
     "source_key": "zarr",
     "folder": "09-zarr",
     "checks": {
-      "09-before.log": [
-        "8 failed, 5 passed"
+      "09-new-before.log": [
+        "10 failed, 10 passed"
       ],
-      "09-tests.log": [
-        "2768 passed, 33 skipped, 2 xfailed"
+      "09-new-after.log": [
+        "20 passed"
       ],
-      "09-edges.log": [
+      "09-new-tests.log": [
+        "3363 passed, 34 skipped, 2 xfailed"
+      ],
+      "09-new-coverage.log": [
+        "Uncovered executable lines added to codec []"
+      ],
+      "09-new-edges.log": [
         "on loop False"
+      ],
+      "09-new-compat.log": [
+        "26 v2 arrays matched NumPy",
+        "100 chunks",
+        "8 short-read errors matched"
+      ],
+      "09-new-views.log": [
+        "after verified 58 read-only views",
+        "Submissions = 0",
+        "propagated cancellation"
+      ],
+      "09-dispatch.log": [
+        "Ran 7 tests",
+        "OK"
+      ],
+      "09-new-checks.log": [
+        "before/after submissions 233 0",
+        "before/after submissions 361 361"
       ]
     },
     "patches": {
@@ -360,21 +384,31 @@
           "tests/test_codecs/test_v2_threading.py": null
         },
         "after": {
-          "changes/4293.misc.md": "9fa059e18a344812f0b546ef69091a127f9e9f93aec24518376db0e06c928700",
-          "src/zarr/codecs/_v2.py": "8f611a7a9ea08a3e569746dc57fe28e7c419234f7a76421266ce4c05f34c9999",
-          "tests/test_codecs/test_v2_threading.py": "6cd7610b95767fbc5b550f7b4d829fbaa5a89f23619df36e3320a88ef1dbd75b"
+          "changes/4293.misc.md": "3b22849390b70fb14a137fbc6546bc9f71f67883c18fada52382d3ff2a3b5045",
+          "src/zarr/codecs/_v2.py": "3cd695cc40eeac1cc0f5567e6f3a1064ade25b6fa0ab0100cc7f61d359b9f7c1",
+          "tests/test_codecs/test_v2_threading.py": "d9242958fd95fc4e32f1f76ef46a3ed057154e14a237e2d31e8865465daf15a3"
         }
       }
     },
     "files": {
-      "README.md": "e4bec0b24412e1ff54bc74efe7739076c10cdbef1d905f362aa0383b48c266b3",
-      "change.diff": "6adc4ac432a92c491bc05b488f3c38098816592dcdab542e93e11425a653a27d",
-      "checks.zip": "dc0460012309634d73428fe9f35a10003c405e1cf1d15c8c1ccf9031500dede8",
-      "compat.py": "d017c579c26aff28f5911875e1e896aa6c38b885d157f65023e119d4189cca46",
+      "README.md": "85c2f24003192576cec7b567e3c9337700bf478bf632e05b7a5abdbd7d4d8c82",
+      "after-counts.json": "c669ee598b19dbcc1703506f5653796419e28dcf18db5357cdc5866fa9dae98f",
+      "array-measurements.json": "717299eca5d56e36bbd4375d6c90dba910dfd75789b4cff935e646a1c5eed2cc",
+      "base-counts.json": "3a10130625f840830ef61dc3404c810b2336fce32da262a08f9662ea5d3c716f",
+      "change.diff": "ec3a53b75d5c168605032eca7dc8a845cf8f933c24facad7d094804ffbba25c9",
+      "check_counts.py": "3f3b233493ed3365c6d286e98576844574429821eb57cee495982040d6f1177c",
+      "checks.zip": "3fbc7358055f02c6fd61be69470f4860152fcaa7c337c475d0b69767f0f669f5",
+      "compat.py": "e9eef5dbf4dab74e56a3d84e151f242a017cf017031e8af79feee024d4548382",
       "earlier-measurements.json": "f97c1651be17bd7947cf39f5efef2f4efbe84543a0648fd9ab55639e3a153c4f",
-      "measurements.json": "2c2476db060c1e30716ef47d1ae504614177dbfca34b32f92c780a3fb3082a43",
-      "probe.py": "c4c9cdb7f95cc664e416240f7938282ef8c29d41b918968eb75387248f7d8f5b",
-      "responsiveness.py": "e7cc89f8a0a6ca2111389e3b8c98f78d1af864e28e719cfd16a57c8b33b8514a"
+      "interleaved.json": "b8e13f807246667d847bb63f54efc3eaaf2c5c9ea62361f907f536c5381078a8",
+      "measurements.json": "a7c9b230b5baee64582ee323557bd6356d124b9542f819118fab434f9e37edd0",
+      "probe.py": "624dddbf50fbe9099ff754459908257ce9697096bb69caada6e3bc313991520c",
+      "responsiveness.py": "408e441887b873cedee4a2e4470a2e734d584dff3797a94a4d05b533dba5216a",
+      "test_check_counts.py": "055b7303fb5c55249214cdd91c52d75d7cf1f790a96a81c43a8ef1b3efe7bc9b",
+      "views.py": "3681e491df1523532f8992b18985470d3d09480f00f0a3b7e1c7d43156d28d24",
+      "write-control.json": "cda712e21c2a67ee09e3b249563019f7e84bf642b132bc8975e009bb48cbf831",
+      "write-experiment-measurements.json": "2c2476db060c1e30716ef47d1ae504614177dbfca34b32f92c780a3fb3082a43",
+      "write_interleave.py": "9ab2776e8f91aca46e705e2a1ad22d6f5ce43a0c3c0af500c19111f99193967b"
     }
   },
   {
@@ -806,6 +840,12 @@
       ],
       "20-clippy.log": [
         "Finished"
+      ],
+      "20-oracle.log": [
+        "Original",
+        "Candidate",
+        "ok sort_pairs=64 slices=896 whole_rows=270080 sliced_rows=277696",
+        "Both exited successfully."
       ]
     },
     "patches": {
@@ -819,10 +859,12 @@
       }
     },
     "files": {
-      "README.md": "7ac83bc1f15a42e67cbdae0cad5fa23f5c5c52f94e058c72f216d35ea9d78cb9",
+      "README.md": "65ddf27d33b3385a21ce2579fee2213fce9e93acb8cec817784ff95de1f1979e",
       "change.diff": "369144915ddde0eca54f7ce942f56e935ae9c92162c34dc68800250ca512065f",
-      "checks.zip": "faeba2b9c9df48fba8def07ff12b106e36ce06a2db18bb439eff7f167c7c71c1",
-      "measurements.json": "4e64902b917d7a43632c30dee1e5ebaf43fc9831b6723dd328e5a87dfc2e927a",
+      "checks.zip": "d148d365651ed69311e0c9d221ebdf5c83a36e43891146d9364ff945e4faa038",
+      "earlier-measurements.json": "4e64902b917d7a43632c30dee1e5ebaf43fc9831b6723dd328e5a87dfc2e927a",
+      "measurements.json": "6909ed0de98a95acc9715e7ed63042c329ac3127e9c37a4ac388b8a21b5f9233",
+      "oracle.rs": "68bf0026b7a268d12cd4c71e72600d153acebaeac8a6752d7c1bc574120837ba",
       "probe.rs": "67ac73036fc7c4bbd57afa7e41392a783794b4cae27cf5a6f54d1dde492789aa"
     }
   },

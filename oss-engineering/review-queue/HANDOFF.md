@@ -2,7 +2,7 @@
 
 **29 December 2026 · [codex/finish-arrow-sort](https://github.com/GODOSTROYER/Oss/tree/codex/finish-arrow-sort)**
 
-**8** ready for owner review, **3** for comparison, **13** awaiting updated evidence. **Zero upstream submissions or merges** are recorded for this work.
+**10** ready for owner review, **3** for comparison, **11** awaiting updated evidence. **Zero upstream submissions or merges** are recorded for this work.
 
 The [inventory](../research/repository-inventory.md) covers 83 screenings of
 81 repositories. The [ranking](../research/ranked-opportunities.md) records
@@ -11,9 +11,9 @@ Rank 24 groups two patches. Count it once.
 
 | Stage | Ranks | Count | Meaning |
 |---|---|---:|---|
-| Review | 1, 3, 6, 13, 14, 16, 23, 24 | 8 | A patch, local checks, evidence, draft and owner decision are available. |
+| Review | 1, 3, 6, 9, 13, 14, 16, 20, 23, 24 | 10 | A patch, local checks, evidence, draft and owner decision are available. |
 | Comparison | 8, 11, 17 | 3 | The measurements are useful, but another contributor has overlapping work. Coordinate first. |
-| Checkpoint | 2, 4, 5, 7, 9, 10, 12, 15, 18, 19, 20, 21, 22 | 13 | The last saved package has a concrete next check. Its evidence predates the current verification pass. |
+| Checkpoint | 2, 4, 5, 7, 10, 12, 15, 18, 19, 21, 22 | 11 | The last saved package has a concrete next check. Its evidence predates the current verification pass. |
 
 ## All 24 contributions
 
@@ -30,7 +30,7 @@ and limitations. Smaller is better for operation counts. Timings are workload-sp
 | 6 | [Dagster · avoid repeated cron freshness validation](06-dagster/) | Review | 295 tests passed. Repeated cron sampling fell. | Review the UTC lower bound and avoid duplicating cache work. |
 | 7 | [Pinot · nullable scans](07-pinot/) | Checkpoint | Review draft, 99 tests and 15 workload shapes. | Confirm part 2 scope and repeat with a native reactor build and real segments. |
 | 8 | [Tokenizers · scratch buffers](08-tokenizers/) | Comparison | 234 default, 234 minimal and 297 all-feature tests passed. The 6 MiB repeat slowed in six of six pairs. | [PR 2929](https://github.com/huggingface/tokenizers/pull/2929) covers scratch retention. Separate the word-cache tradeoff. |
-| 9 | [Zarr · raw format 2 chunks](09-zarr/) | Checkpoint | 2,768 passed. All six repeated F-order write pairs showed longer timer gaps. | Narrow or defer inline writes and repeat the responsiveness checks. |
+| 9 | [Zarr · raw format 2 chunks](09-zarr/) | Review | 3,363 tests passed. Raw reads avoided 233 worker submissions. All 361 writes and 128 codec reads kept theirs. | Review the read-only scope. Repeat latency tests on a quiet host because even the identical-code control varied. |
 | 10 | [Spark · nested SQL expressions](10-spark/) | Checkpoint | Earlier 386-test pass, then two ANSI mismatches in 84 queries. Latest production sources compiled. | Rerun all suites and boundary queries on the saved edit. |
 | 11 | [Parquet · wide dictionary pages](11-parquet/) | Comparison | 2,442 tests passed, nine ignored. Six paired runs across 24 workloads found a repeated UTF-8 slowdown. | [PR #12947](https://github.com/apache/arrow-rs/pull/12947) covers binary dictionaries. Coordinate before further work. |
 | 12 | [Delta Kernel · incremental scan keys](12-delta/) | Checkpoint | Test executable built and heap fixtures generated. | Finish both test targets and run the four heap workloads. |
@@ -41,7 +41,7 @@ and limitations. Smaller is better for operation counts. Timings are workload-sp
 | 17 | [Arrow Rust · Base64](17-base64/) | Comparison | 490 passed. A separate strict engine rejected the saved two-byte output buffer. | Do not submit this diff. Coordinate on [PR 12910](https://github.com/apache/arrow-rs/pull/12910) and check the engine’s capacity contract. |
 | 18 | [Arrow Rust · ListView concatenation](18-listview/) | Checkpoint | 650 passed. The 32-piece case retained 1/32 of the child elements. | Review the unrun limit tests and randomized controls. |
 | 19 | [Arrow Rust · run-end extension](19-run-ends/) | Checkpoint | 113 passed. Whole-array controls sometimes regressed. | Review small and whole-array costs independently. |
-| 20 | [Arrow Rust · dense unions](20-union/) | Checkpoint | 138 passed. Near-full allocation grew about 5.3%. | Review the extra pass and retained ranges. |
+| 20 | [Arrow Rust · dense unions](20-union/) | Review | 138 tests plus 896 slice checks per version. Repeated-offset allocations fell from 296.53 to 4.38 MB per pass. | Assess the 5.3% near-full allocation increase and coordinate with [PR #12235](https://github.com/apache/arrow-rs/pull/12235). |
 | 21 | [Arrow Rust · dictionary comparisons and LIKE](21-dictionary/) | Checkpoint | 836 passed. Release build interrupted. | Finish the paired run including long repeated values. |
 | 22 | [Arrow Rust · binary casts](22-casts/) | Checkpoint | 491 passed. Short BinaryView results were mixed. | Review parent buffer retention and small-value controls. |
 | 23 | [Ray v2 · placement groups](23-ray-groups/) | Review | 633 tests passed. Both trace sets and the two targeted selector retries matched. | Confirm a cluster workload and recheck [PR 68679](https://github.com/ray-project/ray/pull/68679) before integration. |

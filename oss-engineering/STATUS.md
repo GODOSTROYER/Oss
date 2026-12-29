@@ -1,6 +1,6 @@
 # Status of GODOSTROYER/Oss
 
-**[Portfolio status on 29 December 2026](review-queue/HANDOFF.md)** · **8** ready for owner review, **3** for comparison, **13** awaiting updated evidence. The detailed Arrow report below covers rank 1.
+**[Portfolio status on 29 December 2026](review-queue/HANDOFF.md)** · **10** ready for owner review, **3** for comparison, **11** awaiting updated evidence. The detailed Arrow report below covers rank 1.
 
 **Ready for owner review as of December 28, 2026.** Start with the
 [Apache Arrow Rust contribution report](pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md).

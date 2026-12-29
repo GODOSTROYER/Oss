@@ -110,6 +110,8 @@ async def measure(name, operation, inputs, expected, batches, args):
 async def main(args):
     counts = {}
     for name, codec, shape, order, slots, batches in cases():
+        if args.write_control and name != "repeated-F":
+            continue
         spec = ArraySpec(
             shape=shape,
             dtype=Int32(),
@@ -127,6 +129,8 @@ async def main(args):
         counts[name + "-write"] = await measure(
             name + "-write", codec.encode, chunks, wire, batches, args
         )
+        if args.write_control:
+            continue
         counts[name + "-read"] = await measure(
             name + "-read", codec.decode, encoded, values, batches, args
         )
@@ -142,6 +146,11 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--samples", type=int, default=3, help="timed trials after warmup"
+    )
+    parser.add_argument(
+        "--write-control",
+        action="store_true",
+        help="run only the repeated F-order writes with no preceding decode",
     )
     args = parser.parse_args()
     if args.samples < 1:

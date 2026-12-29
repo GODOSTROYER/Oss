@@ -1,6 +1,6 @@
 # Contribution log
 
-**[Engineering record for all 24 ranks](../review-queue/HANDOFF.md)** · **8** ready for owner review, **3** for comparison, **13** awaiting updated evidence.
+**[Engineering record for all 24 ranks](../review-queue/HANDOFF.md)** · **10** ready for owner review, **3** for comparison, **11** awaiting updated evidence.
 
 The single record of what has and has not been done. Update a row on the day its status changes. Every CV line, profile text or application answer takes its status word from here.
 
@@ -10,7 +10,7 @@ Links in the tables below that point to an upstream issue point to **other peopl
 
 ## Owner review record
 
-Updated 29 December 2026. **8** ready for owner review, **3** for comparison, **13** awaiting updated evidence. These are AI-assisted local proposals.
+Updated 29 December 2026. **10** ready for owner review, **3** for comparison, **11** awaiting updated evidence. These are AI-assisted local proposals.
 The [full queue](../review-queue/HANDOFF.md) distinguishes a review package,
 a comparison and an unresolved finding. Evidence reflects the linked version.
 
@@ -24,7 +24,7 @@ a comparison and an unresolved finding. Evidence reflects the linked version.
 | 6 | [Dagster · avoid repeated cron freshness validation](../review-queue/06-dagster/) | Review | 295 tests passed. Repeated cron sampling fell. |
 | 7 | [Pinot · nullable scans](../review-queue/07-pinot/) | Checkpoint | Review draft, 99 tests and 15 workload shapes. |
 | 8 | [Tokenizers · scratch buffers](../review-queue/08-tokenizers/) | Comparison | 234 default, 234 minimal and 297 all-feature tests passed. The 6 MiB repeat slowed in six of six pairs. |
-| 9 | [Zarr · raw format 2 chunks](../review-queue/09-zarr/) | Checkpoint | 2,768 passed. All six repeated F-order write pairs showed longer timer gaps. |
+| 9 | [Zarr · raw format 2 chunks](../review-queue/09-zarr/) | Review | 3,363 tests passed. Raw reads avoided 233 worker submissions. All 361 writes and 128 codec reads kept theirs. |
 | 10 | [Spark · nested SQL expressions](../review-queue/10-spark/) | Checkpoint | Earlier 386-test pass, then two ANSI mismatches in 84 queries. Latest production sources compiled. |
 | 11 | [Parquet · wide dictionary pages](../review-queue/11-parquet/) | Comparison | 2,442 tests passed, nine ignored. Six paired runs across 24 workloads found a repeated UTF-8 slowdown. |
 | 12 | [Delta Kernel · incremental scan keys](../review-queue/12-delta/) | Checkpoint | Test executable built and heap fixtures generated. |
@@ -35,7 +35,7 @@ a comparison and an unresolved finding. Evidence reflects the linked version.
 | 17 | [Arrow Rust · Base64](../review-queue/17-base64/) | Comparison | 490 passed. A separate strict engine rejected the saved two-byte output buffer. |
 | 18 | [Arrow Rust · ListView concatenation](../review-queue/18-listview/) | Checkpoint | 650 passed. The 32-piece case retained 1/32 of the child elements. |
 | 19 | [Arrow Rust · run-end extension](../review-queue/19-run-ends/) | Checkpoint | 113 passed. Whole-array controls sometimes regressed. |
-| 20 | [Arrow Rust · dense unions](../review-queue/20-union/) | Checkpoint | 138 passed. Near-full allocation grew about 5.3%. |
+| 20 | [Arrow Rust · dense unions](../review-queue/20-union/) | Review | 138 tests plus 896 slice checks per version. Repeated-offset allocations fell from 296.53 to 4.38 MB per pass. |
 | 21 | [Arrow Rust · dictionary comparisons and LIKE](../review-queue/21-dictionary/) | Checkpoint | 836 passed. Release build interrupted. |
 | 22 | [Arrow Rust · binary casts](../review-queue/22-casts/) | Checkpoint | 491 passed. Short BinaryView results were mixed. |
 | 23 | [Ray v2 · placement groups](../review-queue/23-ray-groups/) | Review | 633 tests passed. Both trace sets and the two targeted selector retries matched. |

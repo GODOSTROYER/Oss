@@ -1,0 +1,202 @@
+{
+  "rows": [
+    {
+      "base": {
+        "small-write": 74748.974,
+        "small-read": 35580.542,
+        "boundary-write": 12829.781,
+        "boundary-read": 2970.212,
+        "blosc-write": 57374.011,
+        "blosc-read": 30922.914,
+        "grid-F-write": 50688.065,
+        "grid-F-read": 24186.287
+      },
+      "after": {
+        "small-write": 131943.973,
+        "small-read": 36179.87,
+        "boundary-write": 8610.17,
+        "boundary-read": 4623.14,
+        "blosc-write": 53236.669,
+        "blosc-read": 39857.022,
+        "grid-F-write": 52521.963,
+        "grid-F-read": 20276.74
+      }
+    },
+    {
+      "after": {
+        "small-write": 102556.969,
+        "small-read": 26597.144,
+        "boundary-write": 17775.175,
+        "boundary-read": 4956.502,
+        "blosc-write": 71851.022,
+        "blosc-read": 54638.967,
+        "grid-F-write": 76145.192,
+        "grid-F-read": 41224.798
+      },
+      "base": {
+        "small-write": 97105.944,
+        "small-read": 46102.016,
+        "boundary-write": 21535.89,
+        "boundary-read": 7563.659,
+        "blosc-write": 126084.078,
+        "blosc-read": 116510.244,
+        "grid-F-write": 97574.585,
+        "grid-F-read": 68651.806
+      }
+    },
+    {
+      "base": {
+        "small-write": 53868.359,
+        "small-read": 73684.622,
+        "boundary-write": 15283.802,
+        "boundary-read": 7752.054,
+        "blosc-write": 222312.687,
+        "blosc-read": 130833.945,
+        "grid-F-write": 100813.821,
+        "grid-F-read": 60190.474
+      },
+      "after": {
+        "small-write": 104533.746,
+        "small-read": 45980.729,
+        "boundary-write": 15905.1,
+        "boundary-read": 7789.964,
+        "blosc-write": 105464.906,
+        "blosc-read": 107277.172,
+        "grid-F-write": 116056.604,
+        "grid-F-read": 33098.67
+      }
+    },
+    {
+      "after": {
+        "small-write": 74137.536,
+        "small-read": 25540.0,
+        "boundary-write": 8220.082,
+        "boundary-read": 3689.313,
+        "blosc-write": 147843.157,
+        "blosc-read": 110844.45,
+        "grid-F-write": 51604.316,
+        "grid-F-read": 22048.777
+      },
+      "base": {
+        "small-write": 54554.026,
+        "small-read": 29704.941,
+        "boundary-write": 10342.249,
+        "boundary-read": 7938.042,
+        "blosc-write": 182466.775,
+        "blosc-read": 111260.039,
+        "grid-F-write": 68733.224,
+        "grid-F-read": 29789.653
+      }
+    },
+    {
+      "base": {
+        "small-write": 342952.871,
+        "small-read": 128257.153,
+        "boundary-write": 45253.957,
+        "boundary-read": 21983.878,
+        "blosc-write": 201452.396,
+        "blosc-read": 292353.923,
+        "grid-F-write": 100144.536,
+        "grid-F-read": 114836.68
+      },
+      "after": {
+        "small-write": 124815.501,
+        "small-read": 43421.116,
+        "boundary-write": 31848.535,
+        "boundary-read": 7534.122,
+        "blosc-write": 158176.642,
+        "blosc-read": 63719.166,
+        "grid-F-write": 100670.516,
+        "grid-F-read": 28622.502
+      }
+    },
+    {
+      "after": {
+        "small-write": 159357.512,
+        "small-read": 106036.331,
+        "boundary-write": 12843.607,
+        "boundary-read": 3920.562,
+        "blosc-write": 108556.058,
+        "blosc-read": 88500.825,
+        "grid-F-write": 102211.654,
+        "grid-F-read": 19686.241
+      },
+      "base": {
+        "small-write": 198867.728,
+        "small-read": 135246.941,
+        "boundary-write": 6645.743,
+        "boundary-read": 12162.898,
+        "blosc-write": 170465.828,
+        "blosc-read": 40495.608,
+        "grid-F-write": 100031.61,
+        "grid-F-read": 47611.677
+      }
+    }
+  ],
+  "summary": {
+    "small-write": {
+      "base": 85927.459,
+      "after": 114674.6235,
+      "ratio": 1.2075547147099694,
+      "min": 0.3639435956201691,
+      "max": 1.9405407541744497,
+      "higher": 4
+    },
+    "small-read": {
+      "base": 59893.319,
+      "after": 39800.493,
+      "ratio": 0.7040204371871188,
+      "min": 0.33854732453011804,
+      "max": 1.0168442627995942,
+      "higher": 1
+    },
+    "boundary-write": {
+      "base": 14056.7915,
+      "after": 14374.353500000001,
+      "ratio": 0.8100902843179707,
+      "min": 0.6711081038717652,
+      "max": 1.932606632546579,
+      "higher": 2
+    },
+    "boundary-read": {
+      "base": 7845.048000000001,
+      "after": 4789.821,
+      "ratio": 0.5600341982663664,
+      "min": 0.3223378178457141,
+      "max": 1.5565016907884017,
+      "higher": 2
+    },
+    "blosc-write": {
+      "base": 176466.3015,
+      "after": 107010.482,
+      "ratio": 0.7110006473807916,
+      "min": 0.4743989532185358,
+      "max": 0.9278882210274614,
+      "higher": 0
+    },
+    "blosc-read": {
+      "base": 113885.1415,
+      "after": 76109.99549999999,
+      "ratio": 0.908106889609731,
+      "min": 0.21795214973051685,
+      "max": 2.185442554659261,
+      "higher": 2
+    },
+    "grid-F-write": {
+      "base": 98803.0975,
+      "after": 88407.85399999999,
+      "ratio": 1.0135228798630953,
+      "min": 0.7507914367584445,
+      "max": 1.151197354180237,
+      "higher": 4
+    },
+    "grid-F-read": {
+      "base": 53901.075500000006,
+      "after": 25335.639499999997,
+      "ratio": 0.5751949511289547,
+      "min": 0.24924529340276994,
+      "max": 0.8383568755303368,
+      "higher": 0
+    }
+  }
+}

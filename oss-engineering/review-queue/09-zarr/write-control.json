@@ -1,0 +1,150 @@
+{
+  "rows": [
+    {
+      "base": {
+        "repeated-F-write-wall-us": 390143.572,
+        "repeated-F-write-cpu-us": 272446.46,
+        "repeated-F-write-max-gap-us": 43062.276
+      },
+      "after": {
+        "repeated-F-write-wall-us": 554579.314,
+        "repeated-F-write-cpu-us": 294172.867,
+        "repeated-F-write-max-gap-us": 61193.323
+      }
+    },
+    {
+      "after": {
+        "repeated-F-write-wall-us": 2641850.909,
+        "repeated-F-write-cpu-us": 794476.719,
+        "repeated-F-write-max-gap-us": 537402.529
+      },
+      "base": {
+        "repeated-F-write-wall-us": 1052667.523,
+        "repeated-F-write-cpu-us": 328983.212,
+        "repeated-F-write-max-gap-us": 105225.533
+      }
+    },
+    {
+      "base": {
+        "repeated-F-write-wall-us": 995235.365,
+        "repeated-F-write-cpu-us": 348619.866,
+        "repeated-F-write-max-gap-us": 135498.15
+      },
+      "after": {
+        "repeated-F-write-wall-us": 2104421.952,
+        "repeated-F-write-cpu-us": 628115.679,
+        "repeated-F-write-max-gap-us": 394616.636
+      }
+    },
+    {
+      "after": {
+        "repeated-F-write-wall-us": 2594488.813,
+        "repeated-F-write-cpu-us": 705613.939,
+        "repeated-F-write-max-gap-us": 877621.879
+      },
+      "base": {
+        "repeated-F-write-wall-us": 752188.269,
+        "repeated-F-write-cpu-us": 263658.11,
+        "repeated-F-write-max-gap-us": 93937.21
+      }
+    },
+    {
+      "base": {
+        "repeated-F-write-wall-us": 1325117.456,
+        "repeated-F-write-cpu-us": 437945.696,
+        "repeated-F-write-max-gap-us": 256427.429
+      },
+      "after": {
+        "repeated-F-write-wall-us": 1194364.853,
+        "repeated-F-write-cpu-us": 354017.73,
+        "repeated-F-write-max-gap-us": 518011.031
+      }
+    },
+    {
+      "after": {
+        "repeated-F-write-wall-us": 1454665.228,
+        "repeated-F-write-cpu-us": 707703.562,
+        "repeated-F-write-max-gap-us": 257532.316
+      },
+      "base": {
+        "repeated-F-write-wall-us": 1052888.983,
+        "repeated-F-write-cpu-us": 421056.483,
+        "repeated-F-write-max-gap-us": 140548.891
+      }
+    },
+    {
+      "base": {
+        "repeated-F-write-wall-us": 2257533.1,
+        "repeated-F-write-cpu-us": 801714.155,
+        "repeated-F-write-max-gap-us": 681435.153
+      },
+      "after": {
+        "repeated-F-write-wall-us": 2373009.413,
+        "repeated-F-write-cpu-us": 723015.271,
+        "repeated-F-write-max-gap-us": 639362.459
+      }
+    },
+    {
+      "after": {
+        "repeated-F-write-wall-us": 2783154.165,
+        "repeated-F-write-cpu-us": 790248.694,
+        "repeated-F-write-max-gap-us": 348042.074
+      },
+      "base": {
+        "repeated-F-write-wall-us": 2491165.898,
+        "repeated-F-write-cpu-us": 940522.62,
+        "repeated-F-write-max-gap-us": 358995.612
+      }
+    },
+    {
+      "base": {
+        "repeated-F-write-wall-us": 365987.104,
+        "repeated-F-write-cpu-us": 203747.011,
+        "repeated-F-write-max-gap-us": 45841.906
+      },
+      "after": {
+        "repeated-F-write-wall-us": 1535611.872,
+        "repeated-F-write-cpu-us": 542969.615,
+        "repeated-F-write-max-gap-us": 656094.399
+      }
+    },
+    {
+      "after": {
+        "repeated-F-write-wall-us": 949926.488,
+        "repeated-F-write-cpu-us": 386977.932,
+        "repeated-F-write-max-gap-us": 351410.147
+      },
+      "base": {
+        "repeated-F-write-wall-us": 2723470.211,
+        "repeated-F-write-cpu-us": 1042582.518,
+        "repeated-F-write-max-gap-us": 505300.397
+      }
+    }
+  ],
+  "summary": {
+    "repeated-F-write-wall-us": {
+      "base": 1052778.253,
+      "after": 1820016.912,
+      "ratio": 1.4015345343926013,
+      "min": 0.3487926852158252,
+      "max": 4.195808691663627,
+      "higher": 8
+    },
+    "repeated-F-write-cpu-us": {
+      "base": 384838.17449999996,
+      "after": 666864.809,
+      "ratio": 1.380263093783316,
+      "min": 0.371172473467467,
+      "max": 2.676245911798427,
+      "higher": 6
+    },
+    "repeated-F-write-max-gap-us": {
+      "base": 138023.52049999998,
+      "after": 456313.8335,
+      "ratio": 1.9262201680203197,
+      "min": 0.6954479930875653,
+      "max": 14.312109950227635,
+      "higher": 7
+    }
+  }
+}

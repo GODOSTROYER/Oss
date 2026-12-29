@@ -15,7 +15,7 @@ from tempfile import TemporaryDirectory
 import numcodecs
 import numpy as np
 
-# src/zarr/codecs/_v2.py at ce634dd07bef1a4d6dd529e52e666c3eeed0974e
+# src/zarr/codecs/_v2.py at 57ba26fc3193c6fc3e6e0d6b58860f4d0e31ca84
 BASE_SHA256 = "ff555d85bbabcd1f9902a52153dd526bbe1c188d55f709e9656286c694b41202"
 
 

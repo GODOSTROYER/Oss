@@ -1,6 +1,6 @@
 # Vortex · decode dictionary values before expanding a take
 
-**Checkpoint · release measurements and integration checks pending** · Rank 5 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip)
+**Checkpoint · retesting packed nonnullable lookup** · Rank 5 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip)
 
 **Base** · [dbb05aa271ab9a0039d73f29cf0e5c204e2f35a1](https://github.com/vortex-data/vortex/tree/dbb05aa271ab9a0039d73f29cf0e5c204e2f35a1)
 
@@ -16,8 +16,12 @@ AI assistance was used for the implementation, tests, measurements and draft.
 
 The revised proposal passed **6,886 library tests** with one ignored. The four
 suites ran 243 ALP, 5,341 array, 1,251 FastLanes and 51 ZigZag checks.
-See `05-narrow-tests.log`. Two external test programs and release comparisons
-are still pending.
+See `05-narrow-tests.log`. Both the unmodified and patched release builds
+passed the five dispatch checks and six error controls. In a separate
+[dispatch test](dispatch_plus.rs), all 54 patched results matched,
+including 3,786 null rows. The unmodified build pushed down all 54 cases. On the patch,
+each codec pushed down six equal-size cases and deferred 12 expansions. The candidate supplemental test linked the release
+libraries directly with `rustc`. The replay below uses Cargo.
 
 The [rejected prototype](#reproduce-the-rejected-prototype) failed three
 new regression cases. ZigZag tried to read dictionary entry 9 from a
@@ -37,6 +41,60 @@ threshold for unpacking the table once. The change can move the addition
 of the reference ahead of the gather.
 
 The timer includes context setup, dictionary construction, execution and dropping output. Input preparation, reference comparison and the separate validity check are outside it.
+
+### Release evidence for the first guarded version
+
+The [timings](measurements.json) include 12 alternating process pairs.
+The [52-row table](pairs.csv) separates ordinary dispatch and the staged
+reference for each input. Its eligibility labels are predictions from the
+source. The dispatch tests above examine the actual first rewrite in
+separate fixtures. Ratios are medians of the paired times.
+
+For 36 predicted deferrals, the ordinary median fell on 24 inputs.
+Eight ran faster in all 12 pairs. Among the other 16 inputs, seven
+medians fell and nine rose. No control moved in the same direction in
+all 12 pairs. Keep the controls when interpreting this shared-host run.
+
+| Values and codes | Revised / original time | Faster pairs |
+|---|---:|---:|
+| FoR, 16× nullable | 0.901 | 9/12 |
+| FoR, 16× packed nonnullable | 1.318 | 2/12 |
+| ZigZag, 16× nullable | 0.662 | 12/12 |
+| ZigZag, one extra packed nonnullable code | 1.341 | 0/12 |
+| ALP, one extra nullable code | 1.184 | 4/12 |
+| ALP, one extra packed nonnullable code | 1.710 | 1/12 |
+| Patched ALP, one extra nullable code | 0.362 | 12/12 |
+| Patched ALP, 16× nullable | 0.197 | 12/12 |
+
+The 16× cases use 65,536 codes and 4,096 values. The one-row expansions
+use 32,769 codes and 32,768 values. Ten of 13 eligible expansions
+with nonnullable packed codes had higher median times. Three improved,
+including both small FoR expansions. A narrower guard that keeps the
+original lookup available is under test.
+
+The [candidate allocation diagnostic](allocations-v1.tsv) ran twice
+with identical outputs. The [baseline](allocations-base.tsv) and
+[comparison](allocations.csv) use the same generator. The baseline
+example ran under Cargo. The candidate linked the earlier release
+libraries with `rustc`. All five samples agreed for each of 104 labels
+on each build. The staged requests and bytes matched across builds on
+all 52 inputs. Ordinary requested bytes fell on 21, rose on 15 and
+matched on 16. Eleven of the 13 eligible packed nonnullable cases
+requested more bytes. ZigZag with one extra code went from 265,058
+to 592,578 bytes. Patched ALP with 16× nullable codes went from
+2,057,209 to 840,520.
+
+For each of those 13 packed nonnullable expansions the ordinary
+executor made four more requests than the forced staged strategy and
+requested an extra `2 × output rows + 807` bytes. This is consistent
+with materializing 16-bit codes. The counters cannot identify the
+buffer. The two strategies here use the **same patched build**.
+The [generator](allocations.py) instruments the global Rust allocator
+backed by MiMalloc. It counts allocation and reallocation requests and
+sums requested bytes including only positive growth on reallocation.
+Growth is included once. Five samples per strategy exclude setup,
+warmups, output destruction, printing and validation. These are
+cumulative requests, separate from peak or retained memory.
 
 ## Owner decision
 
@@ -61,17 +119,29 @@ Follow the [checkout instructions](../README.md#replay) first. Use Rust 1.101.0.
     cp "$CASE"/{Cargo.toml,probe.rs} "$OUT/$side/Cargo.lock" "$run/probe/"
     cp "$CASE/unused.rs" "$run/probe/tests/v05_unused.rs"
     cp "$CASE/dispatch.rs" "$run/probe/tests/v05_dispatch.rs"
+    cp "$CASE/dispatch_plus.rs" "$run/probe/tests/v05_dispatch_plus.rs"
     (
       cd "$run/probe"
       export CARGO_TARGET_DIR="$PWD/target"
       cargo build --release
       cargo build --release --frozen
       V05_SIDE="$side" cargo test --release --frozen --no-fail-fast --test v05_unused --test v05_dispatch
+      if [ "$side" = after ]; then
+        V05_SIDE=v1 cargo test --release --frozen --test v05_dispatch_plus -- --nocapture --test-threads=1
+      else
+        V05_SIDE=base cargo test --release --frozen --test v05_dispatch_plus -- --nocapture --test-threads=1
+      fi
+      mkdir -p examples
+      python3 -B "$CASE/allocations.py" prepare probe.rs > examples/allocations.rs
+      cargo run --release --frozen --example allocations > "$OUT/allocations-$side.tsv"
     )
   done
+  python3 -B "$CASE/allocations.py" compare "$OUT/allocations-base.tsv" "$OUT/allocations-after.tsv" > "$OUT/allocations.csv"
   python3 "$CASE/../paired.py" "$OUT/measurements.json" \
     "$OUT/base-run/probe/target/release/probe12071" \
-    "$OUT/after-run/probe/target/release/probe12071" --cpu 3
+    "$OUT/after-run/probe/target/release/probe12071" --cpu 3 --rounds 12
+  python3 -B "$CASE/verify_pairs.py" "$OUT/measurements.json" --rounds 12 \
+    --probe "$CASE/probe.rs" > "$OUT/pairs.csv"
 )
 ```
 

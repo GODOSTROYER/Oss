@@ -1,6 +1,6 @@
 # Contribution log
 
-**[Engineering record for all 24 ranks](../review-queue/HANDOFF.md)** · **15** ready for owner review, **1** partly ready, **5** for comparison, **3** awaiting updated evidence.
+**[Engineering record for all 24 ranks](../review-queue/HANDOFF.md)** · **16** ready for owner review, **1** partly ready, **5** for comparison, **2** awaiting updated evidence.
 
 The single record of what has and has not been done. Update a row on the day its status changes. Every CV line, profile text or application answer takes its status word from here.
 
@@ -10,7 +10,7 @@ Links in the tables below that point to an upstream issue point to **other peopl
 
 ## Owner review record
 
-Updated 29 December 2026. **15** ready for owner review, **1** partly ready, **5** for comparison, **3** awaiting updated evidence. These are AI-assisted local proposals.
+Updated 29 December 2026. **16** ready for owner review, **1** partly ready, **5** for comparison, **2** awaiting updated evidence. These are AI-assisted local proposals.
 The [full queue](../review-queue/HANDOFF.md) distinguishes a review package,
 a comparison and an unresolved finding. Evidence reflects the linked version.
 
@@ -20,7 +20,7 @@ a comparison and an unresolved finding. Evidence reflects the linked version.
 | 2 | [Calcite · join planning](../review-queue/02-calcite/) | Review | Six native tests and 11 populated queries passed. All 13 matrix estimates matched. Four-table expressions fell from 80,812 to 26,363. |
 | 3 | [Datasets · format nested lists for NumPy, JAX and TensorFlow](../review-queue/03-datasets/) | Comparison | 676 formatter comparisons matched across three backends. |
 | 4 | [Polars · LazyFrame serialization](../review-queue/04-polars/) | Comparison | 109 library tests and 12 override cases passed. Full plan releases are still building. |
-| 5 | [Vortex · dictionary takes](../review-queue/05-vortex/) | Checkpoint | 6,886 tests passed and one was ignored. The revised patch passed all seven controls, including three that failed on the first prototype. |
+| 5 | [Vortex · dictionary takes](../review-queue/05-vortex/) | Checkpoint | 6,886 library tests passed, one ignored. Each build passed 14 additional tests. Of 36 eligible expansions, 24 had lower median times and 15 requested more bytes. |
 | 6 | [Dagster · avoid repeated cron freshness validation](../review-queue/06-dagster/) | Review | 295 tests passed. Both builds agreed at six time-zone boundaries and rejected all six durations one microsecond over the limit. |
 | 7 | [Pinot · nullable scans](../review-queue/07-pinot/) | Review | 17 modules built and all 99 invocations passed. With a 1% index, reads fell from 235,721 to 2,353 for 1,180 rows. A guard kept mixed scans at ten reads. |
 | 8 | [Tokenizers · scratch buffers](../review-queue/08-tokenizers/) | Comparison | 234 default, 234 minimal and 297 all-feature tests passed. The 6 MiB repeat slowed in six of six pairs. |
@@ -35,7 +35,7 @@ a comparison and an unresolved finding. Evidence reflects the linked version.
 | 17 | [Arrow Rust · Base64](../review-queue/17-base64/) | Comparison | 492 native tests passed. Both widths accepted the strict decoder and matched all 24 error cases per build. |
 | 18 | [Arrow Rust · ListView concatenation](../review-queue/18-listview/) | Review | 652 tests passed. Nine workloads matched on x86-64 and 32-bit WASI. Joining 32 slices cut child length by 32× and ran faster in all 12 pairs. |
 | 19 | [Arrow Rust · run-end extension](../review-queue/19-run-ends/) | Review | 115 tests passed. Both builds matched 648,960 requests on x86-64 and WASI. The 32-bit wide-tail failure was fixed. Six workloads were faster in all 12 pairs. |
-| 20 | [Arrow Rust · dense unions](../review-queue/20-union/) | Checkpoint | 139 tests passed. Both builds matched 896 dictionary slices and 851,966 other encoded rows. All 30 dictionary allocation checks matched. |
+| 20 | [Arrow Rust · dense unions](../review-queue/20-union/) | Review | 139 tests passed. Both builds matched 896 dictionary slices and 851,966 other encoded rows. Seven of 13 release inputs requested fewer bytes. Six, including the near-full case, matched. |
 | 21 | [Arrow Rust · dictionary comparisons and LIKE](../review-queue/21-dictionary/) | Review | 838 tests passed and 551,282 row checks matched per build. In 12 pairs, 42 of 77 main workloads improved every time. All 24 ordered-search records matched the model. |
 | 22 | [Arrow Rust · binary casts](../review-queue/22-casts/) | Checkpoint | 498 tests and 204 IPC round trips passed. Both size boundaries and mostly inline text are covered. |
 | 23 | [Ray v2 · placement groups](../review-queue/23-ray-groups/) | Review | 633 tests passed. Both trace sets, two selector retries and five ownership checks passed on the pinned scheduler. |

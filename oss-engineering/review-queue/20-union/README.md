@@ -1,14 +1,14 @@
 # Arrow Rust · encode referenced spans of dense union children
 
-**Checkpoint · revised release comparison pending** · Rank 20 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip) · [Earlier paired measurements](measurements.json)
+**Ready for owner review** · Rank 20 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip) · [Paired measurements](measurements.json)
 
 **Base** · [39b2dd79476c45c1500820fcf873ecce716c9dcd](https://github.com/apache/arrow-rs/tree/39b2dd79476c45c1500820fcf873ecce716c9dcd)
 
 ## Draft for discussion
 
-Dense union slices retain their original children. Converting many small slices to Arrow rows can therefore process the same child values over and over. This patch finds the minimum and maximum referenced offsets for each type ID, encodes just that interval and uses rebased offsets for both row lengths and row data. It only takes this path when the children retain at least twice as many rows as the dense union slice, with at least one child row. Sparse unions and nearly full dense inputs stay on the existing path. This avoids allocating rebased offsets where trimming saves little. A heavily skewed workload above half the parent length could miss a useful reduction. The bounds include any gaps and support repeated and out-of-order offsets.
+Dense union slices retain their original children. Converting many small slices to Arrow rows can therefore process the same child values over and over. This patch finds the minimum and maximum referenced offsets for each type ID, encodes just that interval and uses rebased offsets for both row lengths and row data. The bounds pass runs when the sum of retained child lengths is nonzero and at least twice the number of dense union rows. If each original row contributes one child row, that includes slices up to half the parent length. Unused child tails can make longer slices qualify. Sparse unions stay on the existing path. This avoids allocating rebased offsets where trimming saves little. A heavily skewed workload above half the parent length could miss a useful reduction. The bounds include any gaps and support repeated and out-of-order offsets.
 
-One exception protects dictionaries. Shortening a key array can make the row converter gather values per key instead of encoding the dictionary once. For a nonempty child containing a dictionary, including inside a nested field, the patch keeps the original child and its offsets. Other children can still shrink. Unused children pass through schema validation with zero rows.
+One exception protects dictionaries. Shortening a key array can make the row converter gather values per key instead of encoding the dictionary once. For each referenced child containing a dictionary, including inside a nested field, the patch keeps the original child and its offsets. Other children can still shrink. Unused children pass through schema validation with zero rows.
 
 AI assistance was used for the implementation, tests, measurements and draft.
 
@@ -37,7 +37,7 @@ The [initial check](diagnostic.rs) reproduced this. In the [expanded check](allo
 | Repeated 4 KiB value, Utf8View | 9,519,160 | 13,585,937 | 9,519,160 |
 | Repeated 4 KiB value, Utf8 | 9,519,160 | 17,681,701 | 9,519,160 |
 
-The [nested and run-end check](ree.rs) matched whole and sliced row bytes within each version on 54,342 rows. Six of its 12 windows enter the bounds path. It includes repeated references to the last of 32,768 single-element runs. Keeping this child intact avoids an extra linear run search per gathered key. The checks archive records the source revision, the local snapshot commit and the hashes of the tested inputs.
+The [nested and run-end check](ree.rs) matched whole and sliced row bytes within each version on 54,342 rows. Six of its 12 windows enter the bounds path. It includes repeated references to the last of 32,768 single-element runs. Keeping this dictionary intact avoids an extra linear run search per gathered key. This fixture covers run ends inside dictionaries. It does not test trimming plain run-end children. The checks archive records the source revision, the local snapshot commit and the hashes of the tested inputs.
 
 ### Suffixes that exercise the dictionary exception
 
@@ -63,7 +63,38 @@ produced the same allocation totals as the initial slice patch on all 13
 [release workloads](guarded-measurements.json). In particular, the
 65,534-row slice still requested 5,244,922 bytes versus 4,982,552 in
 the unpatched build. All six pairs were slower. This motivated the new
-two-to-one threshold. The revised release comparison is pending.
+two-to-one threshold. The [new comparison](measurements.json) restores
+the baseline allocation count for that slice. The other 12 allocation
+pairs matched the previous guard. See the [initial measurements](initial-measurements.json)
+and [earlier probe results](earlier-measurements.json) for context.
+
+The [release probe](probe.rs) checks row bytes and decoded values
+before timing one pass over all slices. It counts requested bytes,
+including positive reallocation growth, in a separate pass. These
+counts exclude frees and cannot establish peak memory. Across 13 cases,
+seven requested fewer bytes and six requested the same amount. The
+table shows the median of the six paired elapsed-time ratios.
+
+| Workload | Requested bytes before → after | Time ratio | Faster pairs |
+|---|---:|---:|---:|
+| Dense, two slices | 7,278,292 → 5,116,156 | 0.393 | 5/6 |
+| Dense, 32 slices | 76,148,032 → 5,305,096 | 0.086 | 6/6 |
+| Dense, 128 slices | 296,531,200 → 5,522,632 | 0.024 | 6/6 |
+| Random nullable, 32 slices | 103,015,946 → 6,906,398 | 0.073 | 6/6 |
+| Repeated offsets, 128 slices | 296,531,200 → 4,377,856 | 0.018 | 6/6 |
+| Full span, eight slices | 21,052,240 → 21,052,240 | 1.034 | 2/6 |
+| Nearly full, one slice | 4,982,552 → 4,982,552 | 0.989 | 4/6 |
+
+The largest reductions came from repeatedly encoding small windows
+of the same children. Full-span offsets provide little opportunity
+to shrink. Treat times on controls cautiously. The whole dense case
+had one paired ratio above ten on this shared machine.
+
+All 12 [dictionary checks](allocation-measurements.json) reported equal
+requested bytes and equal output sizes across the six release pairs.
+The [base](20-ree-base.log) and [patched](20-ree-after.log) nested and
+run-end probes also agreed on 623,277 output bytes. See `20b-paired.log`
+in the checks archive for all 13 cases and the historical comparison.
 
 ## Owner decision
 
@@ -107,6 +138,21 @@ done
 python3 -B "$CASE/half.py" compare "$OUT/base-half.txt" "$OUT/after-half.txt"
 python3 "$CASE/../paired.py" "$OUT/allocation-measurements.json" "$OUT/base-target/release/examples/queue_20_allocation" "$OUT/after-target/release/examples/queue_20_allocation" --cpu 3
 python3 "$CASE/../paired.py" "$OUT/measurements.json" "$OUT/base-target/release/examples/queue_20" "$OUT/after-target/release/examples/queue_20" --cpu 3
+python3 -B "$CASE/check20.py" "$OUT/measurements.json" \
+  --allocation-json "$OUT/allocation-measurements.json" \
+  --ree "$OUT/20-ree-base.log" "$OUT/20-ree-after.log"
+```
+
+To check the archived run against the previous guard on the original
+target, run [the checker](check20.py) with the released files and
+`--previous`. A fresh build on a different target can have different
+allocation totals.
+
+```bash
+python3 -B "$CASE/check20.py" "$CASE/measurements.json" \
+  --previous "$CASE/guarded-measurements.json" \
+  --allocation-json "$CASE/allocation-measurements.json" \
+  --ree "$CASE/20-ree-base.log" "$CASE/20-ree-after.log"
 ```
 
 ### Independent row-byte comparison

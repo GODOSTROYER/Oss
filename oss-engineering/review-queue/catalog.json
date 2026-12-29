@@ -265,6 +265,40 @@
         "all seven witnesses passed",
         "prototype ZigZag bounds error, two chunked ALP mismatches, four ALP passes",
         "Exit codes verified"
+      ],
+      "05-cand-unused.log": [
+        "5 passed; 0 failed",
+        "6 passed; 0 failed"
+      ],
+      "05-base-unused.log": [
+        "5 passed; 0 failed",
+        "6 passed; 0 failed"
+      ],
+      "05-pairs.log": [
+        "PASS two complete sets, 12 alternating pairs, 104 metrics per process, 2496 observations retained."
+      ],
+      "05-verify-pairs.log": [
+        "Verified 12 pairs, 104 ordered measurements per process and 104 summaries",
+        "36 ordinary defer",
+        "16 ordinary unchanged"
+      ],
+      "05-v1-dispatch-summary.log": [
+        "Across 54 inputs, 36 expanding takes deferred and 18 equal-size takes pushed down."
+      ],
+      "05-dispatch-v1.log": [
+        "3 passed; 0 failed",
+        "v1 vortex.alp cases=18 deferred=12",
+        "v1 fastlanes.for.v2 cases=18 deferred=12",
+        "v1 vortex.zigzag cases=18 deferred=12"
+      ],
+      "05-allocations-v1.log": [
+        "Two independent process launches emitted the same 520 records byte for byte."
+      ],
+      "05b-base-integration.log": [
+        "base vortex.alp cases=18 deferred=0",
+        "base fastlanes.for.v2 cases=18 deferred=0",
+        "base vortex.zigzag cases=18 deferred=0",
+        "3 passed; 0 failed"
       ]
     },
     "patches": {
@@ -287,13 +321,21 @@
     },
     "files": {
       "Cargo.toml": "14c057e1414ab438f7e4e4dbea4a91d3a03f18e66cb56a3eacf016ac476047b0",
-      "README.md": "3be8b49d022159b3db0bf1e435daa21d2effe3d1c17f13675ecee59a2b8ee396",
+      "README.md": "4880859de124763581630feb868ef7de870815b7ac5c82f7cb3321fd9f7b7c0c",
+      "allocations-base.tsv": "e8655c5c79d62505de45e933d6dc6807ae6bcbf995b763735e48aa8ec026889c",
+      "allocations-v1.tsv": "f002c68880bd1c11d57c38bda1015c19894466b745275552079342101ca6b8f0",
+      "allocations.csv": "3583ec12a251f17ee0041e4f1bb36566ee6e4f745b602bdf3e12effe464419c0",
+      "allocations.py": "83424860401b71c2dcc91c6653561a223dbc1af1280e1e9c4bb922eaffa49ca3",
       "change.diff": "1473a149e6466a4935c58845de2d7da122365da13e29c52aa3a7f64f983e6e2c",
-      "checks.zip": "ebd53b422419a1cbc3b94a71793d36379d6dde65f6200859ab5a63ac14b0e0d3",
+      "checks.zip": "be56e4446f5f8a605c8f62ea04032cab7e170571c5bad948ddb82a8f0d238982",
       "dispatch.rs": "152f5268142ba207b244e385e5f69e1ed46141c6c2ab15fcd36edc12fca95b26",
+      "dispatch_plus.rs": "d7ef3ac6e10c491edcf311ab4ebe20e503163b2b62010eb57599d7be1636fa9c",
+      "measurements.json": "4c2be96cb47f4683354e34af8f8ec04c377a1956d126a2999d81d74657bf3207",
+      "pairs.csv": "1148d44c92cab2519c036d8eabf38f6f562a826a4c13ec64194deeff642c595d",
       "probe.rs": "4e51d3079bfb9f04e8cfaf9d2adca185c7634996492ca7b0983de792ca0cf44d",
       "unused.rs": "d361d2f6912acbb0aa91f7285962d219c50b9dbb2ace6fc74e8263a904d04b14",
-      "verify_controls.py": "b4bdd122425f88cc6a0e824c3ae3a1cf9233a9b6abf0dc8d6a9ce746adaef2d9"
+      "verify_controls.py": "b4bdd122425f88cc6a0e824c3ae3a1cf9233a9b6abf0dc8d6a9ce746adaef2d9",
+      "verify_pairs.py": "257a50b8bb2373e4051549d1308d526c3f2847590f71a5df10148a3de5927fc6"
     }
   },
   {
@@ -1342,6 +1384,18 @@
         "PASS suffix=8192 cases=9 rows=73728 output_bytes=8938496",
         "PASS suffix=16 cases=9 rows=144 output_bytes=17458",
         "PASS 18 longer-parent dictionary controls, matching requested bytes and output sizes"
+      ],
+      "20b-paired.log": [
+        "PASS 12 unchanged allocation pairs and the near-full baseline.",
+        "Seven allocation decreases and six equal controls.",
+        "PASS 12 dictionary controls, equal requests, 8,954,897 encoded bytes per side",
+        "PASS 12 REE/nested windows per side, 54,342 rows and 623,277 output bytes."
+      ],
+      "20b-result-pairs.log": [
+        "PASS 6 pairs, 26 metrics per process, 312 observations matched the original traces."
+      ],
+      "20b-allocation-pairs.log": [
+        "PASS 6 pairs, 24 metrics per process, 288 observations matched the original traces."
       ]
     },
     "patches": {
@@ -1355,15 +1409,20 @@
       }
     },
     "files": {
-      "README.md": "bb08f108418169ac5a642c42dbca562c2738b7b749f5d30ad53271cb5735f2a7",
+      "20-ree-after.log": "fcaeba752abe87895d57323aa30d73429e7244ee020f92d80b8610ba08e2f32a",
+      "20-ree-base.log": "2e1e9768b720c90dbfd259c526c29c787f5b24ac448a7c80c29a298db98cd8bb",
+      "README.md": "599c13bb0ceb4106d59593145de4848e80a044739e92691eb5626fee1badc1af",
+      "allocation-measurements.json": "0c9afd3c1490ef1037ac0b2182dd35126872095dc6e9457a1c1c55f46300f8e5",
       "allocation-plus.rs": "b27c03b4b2038a91e7916a6b0be72cacfd8f3b7ef25af8535f3b6a4bc37c7da7",
       "change.diff": "8f53e63f4662f71829dabb32301fc810e42d96ffa8e5a1cbe3a9fbcbbe446e1a",
-      "checks.zip": "b2894c2b76758f6f6387bba1c30f849ae854dd2d7a7ca3124e703f4f039f7310",
+      "check20.py": "9f31cfea8f10aa1db74d20459f910be746a5fef6f28b86647448daee1ac29e6f",
+      "checks.zip": "82ddc7532cc7768a45fb7a755d81cae5737b9797b71a406dac4cf55b6bc4244b",
       "diagnostic.rs": "df921dfa48b4ce48f21193a92322c0924c40b2bf9655c65665188a1b55ff0112",
       "earlier-measurements.json": "4e64902b917d7a43632c30dee1e5ebaf43fc9831b6723dd328e5a87dfc2e927a",
       "guarded-measurements.json": "a0182f9c176098e8eff1d0472d00394e686865ed7ddd5568a5606a45b33c537c",
       "half.py": "1d8ad81aef0ab97caab97bb3c197e0ed61573f4a74e7df0c7dfcaf43bac680d0",
-      "measurements.json": "6909ed0de98a95acc9715e7ed63042c329ac3127e9c37a4ac388b8a21b5f9233",
+      "initial-measurements.json": "6909ed0de98a95acc9715e7ed63042c329ac3127e9c37a4ac388b8a21b5f9233",
+      "measurements.json": "b5a7449066da1dbc02a74e5a0ad0839077dbff923d83cd9da14ca4c504ffa2d7",
       "oracle.rs": "68bf0026b7a268d12cd4c71e72600d153acebaeac8a6752d7c1bc574120837ba",
       "probe.rs": "67ac73036fc7c4bbd57afa7e41392a783794b4cae27cf5a6f54d1dde492789aa",
       "ree.rs": "c26dab0d975b0511c08ca08b5f9124a47f0fb0627facb6921b5b57267d8ababd",

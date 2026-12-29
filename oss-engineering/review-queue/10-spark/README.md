@@ -1,37 +1,35 @@
 # Spark · bound expression growth during substitution
 
-**Paused handoff · rank 10 · 28 December 2026**
+**Expanded comparison in progress** · Rank 10 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip)
 
-[Queue status](../HANDOFF.md) · [Candidate patch](change.diff) · [Saved logs](checks.zip)
+**Base** · [957429001bb47df5b160c3791abd44db3d840f07](https://github.com/apache/spark/tree/957429001bb47df5b160c3791abd44db3d840f07)
 
-Upstream base [957429001bb47df5b160c3791abd44db3d840f07](https://github.com/apache/spark/tree/957429001bb47df5b160c3791abd44db3d840f07).
+## Draft for discussion
 
-## Evidence at the pause
+[SPARK-62350](https://issues.apache.org/jira/browse/SPARK-62350) concerns rapid expression growth as optimizer rules copy repeated definitions. This change evaluates a restricted set of repeated scalar expressions before duplicating them during project collapse or inlining a `With` expression. Preserve nullability, inherited metadata and deferred branch errors. Avoid early evaluation for unsupported or impure producers. A failed fold leaves the original expression available at its evaluation site.
 
-**The latest patch has not passed a test run.** The previous version passed 386 tests in 13 suites with one ignored. Three tests failed against the baseline as expected. All 13 SanityCheck lines agreed. However, two of 84 separate boundary queries differed. With ANSI mode enabled, projecting `(1L DIV 0L) + x, x` raised `DIVIDE_BY_ZERO` instead of returning NULLs when x was `CAST(NULL AS BIGINT)` or that cast plus 1.
+The patch includes targeted checks for nested `NULLIF` and `BETWEEN`, null propagation before ANSI division, metadata, conditional errors and impure expressions.
 
-The saved working patch keeps the original expression when folding produces NULL and adds a regression test. Its patched production classes compiled. The build was interrupted before completion. Files beginning with `10-previous-` in the archive are excerpts from the earlier version.
+AI assistance was used for the implementation, tests, measurements and draft.
 
-## Remaining work
+## Verified locally
 
-Finish compiling the current version and run all modes. Require the 84 CHECK records and 13 result/error records to agree across versions. Confirm test discovery, ANSI and non-ANSI outcomes, untaken branches, metadata propagation and impure expressions. Compare peak expression counts at identical depths, including failure and command cases. Keep the changed behavior visible until that rerun passes.
+Both optimizer overlays and the shared checks compiled. The candidate completed **388 tests in 13 suites** with no failures and one ignored test. All eight SPARK-62350 tests ran. The matching baseline and the separate expression and growth comparisons are still in progress.
 
-## Resume
+An earlier implementation could turn a null result into an ANSI exception. The current checks include 84 operand and consumer combinations, 40 expression shapes, 48 additional scalar outcomes and 13 SQL result or error cases. Verify these on the exact rebuilt overlays before review. The diagnostic counts measure expression tree occurrences at a given depth. They do not measure distinct objects, heap size or execution time.
 
-Use the [checkout instructions](../README.md#replay) first. Use JDK 21, Maven and loopback networking. The Scala 2.13.18 overlay used Spark SQL 5.0.0-SNAPSHOT, build `5.0.0-20261227.012315-113`. Snapshots can move. Supply `SPARK_CP` for an existing resolved classpath. The baseline intentionally runs the new tests too. Record nonzero statuses, including expected failures.
+## Owner decision
+
+Complete the paired checks and inspect the remaining growth in aggregate, command and failing-expression cases. DELETE checks use logical plans. Coordinate scope with the [related lambda work](https://github.com/apache/spark/pull/60869). This is a Scala overlay on Spark SQL 5.0.0-SNAPSHOT. A native Spark checkout build is still desirable.
+
+## Replay
+
+Use the [checkout instructions](../README.md#replay), JDK 21, Scala 2.13.18 from the resolved dependencies, Python 3.10+, Maven and loopback access. Read the [runtime notes](runtime.md) before running. Both sides use the same tests and 20 Spark JARs. The Spark runtime revision differs from the optimizer source revision. The [manifest](runtime.json) covers those Spark JARs. The other 181 classpath entries are outside that check. Set `SPARK_CP` to reuse a prepared classpath. Snapshot artifacts can change or expire.
 
 ```bash
-bash "$CASE/build.sh" "$BASE" "$AFTER" "$OUT/build"
-for mode in Boundary SanityCheck tests GrowthTrace OtherSites FailingDefs; do
-  for side in base after; do
-    bash "$CASE/run.sh" "$OUT/build" "$side" "$mode" >"$OUT/$mode-$side.log" 2>&1
-    echo "$mode $side exit $?"
-  done
-done
-diff -u <(grep '^CHECK ' "$OUT/Boundary-base.log") <(grep '^CHECK ' "$OUT/Boundary-after.log")
-diff -u <(grep '^R ' "$OUT/SanityCheck-base.log") <(grep '^R ' "$OUT/SanityCheck-after.log")
+export JAVA_TOOL_OPTIONS=-XX:TieredStopAtLevel=1
+bash "$CASE/replay.sh" "$BASE" "$AFTER" "$OUT/replay"
+python3 -B "$CASE/check_runtime.py" "$OUT/replay/build/classpath"
 ```
 
-## Draft status
-
-This is an AI-assisted working copy for owner review. No upstream submission was made.
+The [replay](replay.sh) expects three specific growth tests to fail on the original. All eight modes must return their expected statuses. The separate comparators validate the results and report remaining growth. The two negative-control scripts in the replay deliberately alter recorded logs to check that malformed data is rejected.

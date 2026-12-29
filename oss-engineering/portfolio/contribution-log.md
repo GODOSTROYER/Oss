@@ -16,16 +16,16 @@ a comparison and an unresolved finding. Evidence reflects the linked version.
 
 | Rank | Work | Stage | Evidence |
 |---|---|---|---|
-| 1 | [Arrow Rust · sort sliced List and LargeList arrays](../pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md) | Review | List and LargeList checked on sliced and whole inputs. |
-| 2 | [Calcite · join planning](../review-queue/02-calcite/) | Checkpoint | Gradle test passed. Four-table expressions fell from 80,812 to 23,714. |
+| 1 | [Arrow Rust · sort sliced List and LargeList arrays](../pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md) | Review | 8,912 tests passed and 34 were ignored. Sort indices matched for 400,000 arrays. |
+| 2 | [Calcite · join planning](../review-queue/02-calcite/) | Checkpoint | Five Maven replay tests and three order checks passed. Four-table expressions fell from 80,812 to 26,363. |
 | 3 | [Datasets · format nested lists for NumPy, JAX and TensorFlow](../review-queue/03-datasets/) | Review | 676 formatter comparisons matched across three backends. |
 | 4 | [Polars · LazyFrame serialization](../review-queue/04-polars/) | Checkpoint | 66 plan and 43 utility tests passed, plus wire checks. |
 | 5 | [Vortex · dictionary takes](../review-queue/05-vortex/) | Checkpoint | 6,879 tests passed, one ignored. |
 | 6 | [Dagster · avoid repeated cron freshness validation](../review-queue/06-dagster/) | Review | 295 tests passed. Repeated cron sampling fell. |
-| 7 | [Pinot · nullable scans](../review-queue/07-pinot/) | Checkpoint | Review draft, 99 tests and 15 workload shapes. |
+| 7 | [Pinot · nullable scans](../review-queue/07-pinot/) | Review | 17 modules built and 99 invocations passed. Selective reads fell from 235,721 to 2,353 for 1,180 rows. |
 | 8 | [Tokenizers · scratch buffers](../review-queue/08-tokenizers/) | Comparison | 234 default, 234 minimal and 297 all-feature tests passed. The 6 MiB repeat slowed in six of six pairs. |
 | 9 | [Zarr · raw format 2 chunks](../review-queue/09-zarr/) | Review | 3,363 tests passed. Raw reads avoided 233 worker submissions. All 361 writes and 128 codec reads kept theirs. |
-| 10 | [Spark · nested SQL expressions](../review-queue/10-spark/) | Checkpoint | Earlier 386-test pass, then two ANSI mismatches in 84 queries. Latest production sources compiled. |
+| 10 | [Spark · nested SQL expressions](../review-queue/10-spark/) | Checkpoint | Both versions compiled. The candidate passed 388 tests in 13 suites with one ignored. |
 | 11 | [Parquet · wide dictionary pages](../review-queue/11-parquet/) | Comparison | 2,442 tests passed, nine ignored. Six paired runs across 24 workloads found a repeated UTF-8 slowdown. |
 | 12 | [Delta Kernel · incremental scan keys](../review-queue/12-delta/) | Checkpoint | Test executable built and heap fixtures generated. |
 | 13 | [Karpenter · reduce termination polling](../review-queue/13-karpenter/) | Review | 123 Kubernetes specs, 13 interval cases and 60 simulations. |
@@ -39,7 +39,7 @@ a comparison and an unresolved finding. Evidence reflects the linked version.
 | 21 | [Arrow Rust · dictionary comparisons and LIKE](../review-queue/21-dictionary/) | Checkpoint | 836 tests and 526,386 expected rows checked per version. |
 | 22 | [Arrow Rust · binary casts](../review-queue/22-casts/) | Checkpoint | 496 tests and 200 IPC round trips. All 90 pairs with differing excluded bytes matched. |
 | 23 | [Ray v2 · placement groups](../review-queue/23-ray-groups/) | Review | 633 tests passed. Both trace sets and the two targeted selector retries matched. |
-| 24 | [Airflow · reuse masking decisions and task reads](../review-queue/24-airflow-cache/) | Review | Five reads decoded once. Six fields reused sensitivity decisions. |
+| 24 | [Airflow · reuse masking decisions and task reads](../review-queue/24-airflow-cache/) | Checkpoint | 222 masking tests passed. Overlapping task requests exposed stale reads in the earlier patch. |
 
 ## Earlier selection notes
 

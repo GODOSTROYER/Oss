@@ -272,7 +272,7 @@ def dag_probe(overlay, database):
         f"partition_{i:04}" for i in reversed(range(535))
     ]
     assert collection["tasks"][-1] == json.loads(expected)
-    measurements["dag-535-json-bytes"] = size
+    measurements["dag-535-stored-length"] = size
     measurements["dag-task-535-cpu-ms"] = measure(11)
     measurements["dag-list-535-cpu-ms"] = measure(7, all_tasks=True)
     measurements["dag-cold-535-cpu-ms"] = measure(7, cold=True)

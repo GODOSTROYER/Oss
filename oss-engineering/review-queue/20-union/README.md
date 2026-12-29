@@ -6,7 +6,7 @@
 
 ## Draft for discussion
 
-Dense union slices retain their original children. Converting many small slices to Arrow rows can therefore process the same child values over and over. This patch finds the first and last referenced offset for each type ID, encodes just that interval and uses rebased offsets for both row lengths and row data. It only takes this path when the total length of the children exceeds the dense union length. Sparse and compact unions use the existing code. The bounds include any gaps and support repeated and out-of-order offsets.
+Dense union slices retain their original children. Converting many small slices to Arrow rows can therefore process the same child values over and over. This patch finds the minimum and maximum referenced offsets for each type ID, encodes just that interval and uses rebased offsets for both row lengths and row data. It only takes this path when the total length of the children exceeds the dense union length. Sparse and compact unions use the existing code. The bounds include any gaps and support repeated and out-of-order offsets.
 
 AI assistance was used for the implementation, tests, measurements and draft.
 

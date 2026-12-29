@@ -138,7 +138,7 @@ def main():
     trees = [args.base.resolve(), args.after.resolve()]
     codecs = [tree / "src/zarr/codecs/_v2.py" for tree in trees]
     if hashlib.sha256(codecs[0].read_bytes()).hexdigest() != BASE_SHA256:
-        parser.error("expected the clean V2Codec from ce634dd07bef")
+        parser.error("expected the clean V2Codec from 57ba26fc3193")
     if (
         codecs[0].samefile(codecs[1])
         or codecs[0].read_bytes() == codecs[1].read_bytes()

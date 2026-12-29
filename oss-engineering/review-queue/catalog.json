@@ -5,32 +5,58 @@
     "source_key": "calcite",
     "folder": "02-calcite",
     "checks": {
-      "02-native.log": [
-        "BUILD SUCCESSFUL"
-      ],
-      "02-base-tests.log": [
-        "2 tests failed"
-      ],
-      "02-after-tests.log": [
+      "02-final-base-tests.log": [
+        "2 tests failed",
         "3 tests successful"
       ],
-      "02-base-chain.log": [
-        "rels=80812"
+      "02-final-after-tests.log": [
+        "5 tests successful",
+        "0 tests failed"
       ],
-      "02-after-chain.log": [
-        "rels=23714"
+      "02-final-base-order.log": [
+        "3 tests successful",
+        "ORDER SQL_ORDER_BY"
       ],
-      "02-base-matrix.log": [
+      "02-final-after-order.log": [
+        "3 tests successful",
+        "ORDER REQUESTED"
+      ],
+      "02-final-base-matrix.log": [
+        "sorted2keySwap",
         "corrNotIn"
       ],
-      "02-after-matrix.log": [
+      "02-final-after-matrix.log": [
+        "sorted2keySwap",
         "corrNotIn"
       ],
-      "02-base-shared.log": [
-        "memoSorts=3"
+      "02-final-base-chain.log": [
+        "rels=80812",
+        "sortsFromSortedInput=56792",
+        "EnumerableLimitRule=28181"
       ],
-      "02-after-shared.log": [
-        "memoSorts=1"
+      "02-final-after-chain.log": [
+        "rels=26363",
+        "sortsFromSortedInput=2585",
+        "FIRED total=3721"
+      ],
+      "02-final-base-shared.log": [
+        "memoSorts=3",
+        "shared=false"
+      ],
+      "02-final-after-shared.log": [
+        "memoSorts=1",
+        "shared=true"
+      ],
+      "02-final-audit.log": [
+        "Rejected 216 altered replays",
+        "expected plan literals match",
+        "higher ['sorted2keySwap']"
+      ],
+      "02-native-base.log": [
+        "Top-down flag = true",
+        "2 tests passed",
+        "BUILD SUCCESSFUL",
+        "PlannerTest.testThreeWayJoinWithJoinAssociate()"
       ]
     },
     "patches": {
@@ -41,20 +67,25 @@
           "core/src/test/java/org/apache/calcite/rel/rules/EnumerableLimitRuleTest.java": "b473313176d74eb15731dd1568fb5fe1eeffbeee7a61ea8ae97fae957cc35207"
         },
         "after": {
-          "core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableConvention.java": "f87a82cec49a862482a0e0f7698d2ecd23919d94f90a614c6671c8c355cbe0fd",
+          "core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableConvention.java": "28962dda8d95e4239f9ebdec15f48d1bb46e1e6569a46c5a8e2bf8c6283f348a",
           "core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableLimitRule.java": "f941fecff8d83d94095f854a4a64ddbd763ba627fa3c42214e0efe1dc043273a",
-          "core/src/test/java/org/apache/calcite/rel/rules/EnumerableLimitRuleTest.java": "3cb16a02721dcea7def48324f7a3fb1523081189ce6e0585ae6c8ddd771a6a7b"
+          "core/src/test/java/org/apache/calcite/rel/rules/EnumerableLimitRuleTest.java": "f5eb7d2eb2570548a96e40349c0365e8889ea6baa77bbbf384f114db3e9e9b94"
         }
       }
     },
     "files": {
-      "README.md": "fe2fc42ed563e2db69dc3ff6f6c726997f17763a9852f79b00ec17ae148133aa",
+      "PlannerOrderCheck.java": "a8fa5c444337f824ea8919643bdf056d1620ea8c30b867c8383273c044f8816a",
+      "README.md": "093eff67ba2e88b4d1f959239843cdc3c78220630a4331567a698ad60793b8d3",
       "SharedEnforcerTest.java": "26042c533c9de38969528774c56ef50f6b66e486e68ce376a0dee8aa5da88c0c",
-      "change.diff": "37420c78c3d16c67cdbf516c5f2788fb7fb8c365848e8f1ace6065be1eb6a212",
-      "checks.zip": "910a22c88bc01b66e90d96de5ab2b0f646281d1cbf60e1e42b26341fbd35bc53",
-      "compare.py": "42618844968c2e82444ba29e047aa0541db7aa2f9469d1aab3124ff86c776ccd",
+      "change.diff": "1172122d5d7151cf85869976547463bc709ddfe49a345a4d2cf9b8e022debea7",
+      "checks.zip": "d83731152129e6ea6d1edf19b1d1730cff511933ebbc10859b2abd0839f375c0",
+      "compare.py": "94d67245699401c95cb2c0da08606e5d384149e8b04529c50489ec1d47d71669",
       "dependencies.xml": "2a7dada870ef0eb9dea71fa2ff0ecb4ddc548c5d43ab3ca06a358e16ef939cab",
-      "replay.sh": "1c119719275a41adf0a4bf9d9932e3afc94ec56afd4cd7999aef61f3d6383c5c"
+      "negative.py": "e90d75bd36189372eb7e4a64c5424a8b2dcb5d58fbabdc90e7c069187affe4c7",
+      "proof.py": "4e7158c8c7efa10f23157d3142a1783175adcb688bb0260d2c32fc41bb38745c",
+      "replay.sh": "69aec499379854ad686bdaee275e0410597495dbdba413772b3a3ac721d98b67",
+      "topdown.gradle": "be175cb28bdd1c030360c0255cdfdc194359e23f788098819620a59b24e142cc",
+      "topdown.sh": "f942856be6128721195c10381f069f14dbb2c24442936f2593d23ac72017a623"
     }
   },
   {
@@ -107,7 +138,7 @@
       }
     },
     "files": {
-      "README.md": "17638c6f81eb5b9540acdbf85f4a82472e6a601dcd2ff5f3cd9fc5814362d14e",
+      "README.md": "f2d3c319a527d0c3b7075f7cfc1a111c45195da36988fe3a154c349c6cb2cd05",
       "change.diff": "83f8993c2d072fd9d27690052c4d6b862d001178906d78684f0b7126c7c151a9",
       "checks.zip": "d44fbc13b9782f9d4fdd4cc8f58fed3df841f5f2447ccc09e69fdb723664213f",
       "equivalence.py": "272c67e85c9f6ea3d1c627e34c1520d796be5b1aa1c2d7134895071fc3200fce",
@@ -240,7 +271,7 @@
       }
     },
     "files": {
-      "README.md": "5f62b3e3255f262950f7bf570d6ddc1efb1b80785fae47c7563f33b87c9c9346",
+      "README.md": "5992f3d249def954eb0ad18d0efde7c91bc9a61a07cb4b1657951419ae66fcdf",
       "change.diff": "21b00e3a9efb96a33341145ce2b692c8993f5ad9e16a32712e764f85a6dbe8bf",
       "checks.zip": "0fd8373cd9c81f751593d80b0259efa2c3f123b1d792da8a6b06647f06ba5efd",
       "measurements.json": "86a336a53fb96f2d342b251ec1ec68710dca4388a84dac0e5f1a7b0b9b5a46b5",
@@ -261,6 +292,33 @@
       ],
       "07-tests.log": [
         "99, Passes: 99, Failures: 0, Skips: 0"
+      ],
+      "07-native-comparison.log": [
+        "baseline 99 invocations {'passed': 96, 'failed': 3}",
+        "patched 99 invocations {'passed': 99}",
+        "Maven status 0 successful modules 17"
+      ],
+      "07-native-report.log": [
+        "Failures 0 errors 0 skips 0",
+        "99 expected invocations matched across 11 classes."
+      ],
+      "07-native-control-report.log": [
+        "Failures 3 errors 0 skips 0",
+        "99 expected invocations matched across 11 classes."
+      ],
+      "07-native-control.log": [
+        "Tests run: 99, Failures: 3, Errors: 0, Skipped: 0",
+        "Maven exit 1",
+        "BUILD FAILURE"
+      ],
+      "07-native-reactor.log": [
+        "Tests run: 99, Failures: 0, Errors: 0, Skipped: 0",
+        "Maven exit 0",
+        "BUILD SUCCESS"
+      ],
+      "07-native-sources.log": [
+        "AndFilterOperatorTest.class both",
+        "AndFilterOperatorTest$NullableScan.class both"
       ]
     },
     "patches": {
@@ -279,9 +337,9 @@
     },
     "files": {
       "Probe.java": "b1cf947992e09227370e40c897e65e05b0ef2bba4fce401749a12afa20ee9dbf",
-      "README.md": "f33c3391dc87bde525df5b1bae4bb574487cdf5c3f7e06d0a7c7c4fa552ea534",
+      "README.md": "3a28aad492c4ce6c977f64555473482a0ba59e7130f0d110ce3370bf03c251ef",
       "change.diff": "99e1964ba42d7d89ebddeb9ff37064db758a807fda6245ea9e76056224235d38",
-      "checks.zip": "ed74aad007adf0bd274aa1bd811e4a3dbf8e080737daee95904af26bbf040a93",
+      "checks.zip": "f61d31473bccbcc46508083d2d8427fee569ebfa3222345a70c6a79fe373e2ba",
       "dependencies.xml": "192e573b50f3f7c1b308446544cd35ed61cbd40a5c96857cd19ffbb42e58e1f0",
       "measurements.json": "aa203a4ce9a091b14789a72851f607cb9514556be8e5541a2212acb7c76f7897",
       "replay.sh": "3fc50e51369d9f88d37de0146e7c54bc954e8e47237575c90c2296f882a2c6c1"
@@ -327,7 +385,7 @@
       }
     },
     "files": {
-      "README.md": "49ea5006717f1e8220f4412a554361556d4a4c553d387a1c6e04af80e91a2995",
+      "README.md": "cafade0dbfda5f3ab02a70c8fa4d13f9da76c12fb018fc2194893d33d7297fec",
       "change.diff": "a17469b081dab07cdb237833af93a436a7a700e1043321f203d7ba616f7008b1",
       "checks.zip": "3c647c0944f638ee20f74de97c571270cb8147e7e7ac53adca495f5dacbe1661",
       "measurements.json": "2fae7585eb03594db80459cc36a3b9827b522a3bca561c20031e209a94f8cf68",
@@ -391,14 +449,14 @@
       }
     },
     "files": {
-      "README.md": "85c2f24003192576cec7b567e3c9337700bf478bf632e05b7a5abdbd7d4d8c82",
+      "README.md": "241d2ea48730516418a31099d11e11a109694ef762f7ed29ecdea68139785819",
       "after-counts.json": "c669ee598b19dbcc1703506f5653796419e28dcf18db5357cdc5866fa9dae98f",
       "array-measurements.json": "717299eca5d56e36bbd4375d6c90dba910dfd75789b4cff935e646a1c5eed2cc",
       "base-counts.json": "3a10130625f840830ef61dc3404c810b2336fce32da262a08f9662ea5d3c716f",
       "change.diff": "ec3a53b75d5c168605032eca7dc8a845cf8f933c24facad7d094804ffbba25c9",
       "check_counts.py": "3f3b233493ed3365c6d286e98576844574429821eb57cee495982040d6f1177c",
       "checks.zip": "3fbc7358055f02c6fd61be69470f4860152fcaa7c337c475d0b69767f0f669f5",
-      "compat.py": "e9eef5dbf4dab74e56a3d84e151f242a017cf017031e8af79feee024d4548382",
+      "compat.py": "512860dd914202c58cc641b40eead3815985257ffbba421df14f1d55a9869d73",
       "earlier-measurements.json": "f97c1651be17bd7947cf39f5efef2f4efbe84543a0648fd9ab55639e3a153c4f",
       "interleaved.json": "b8e13f807246667d847bb63f54efc3eaaf2c5c9ea62361f907f536c5381078a8",
       "measurements.json": "a7c9b230b5baee64582ee323557bd6356d124b9542f819118fab434f9e37edd0",
@@ -417,32 +475,16 @@
     "source_key": "spark-full",
     "folder": "10-spark",
     "checks": {
-      "10-previous-after-tests.log": [
-        "succeeded 386, failed 0"
+      "10-v5-compile.log": [
+        "Compiled base",
+        "Compiled after",
+        "Compiled checks"
       ],
-      "10-previous-base-tests.log": [
-        "succeeded 383, failed 3"
-      ],
-      "10-previous-base-Boundary.log": [
-        "CHECK true 1 0 [null,null]"
-      ],
-      "10-previous-after-Boundary.log": [
-        "CHECK true 1 0 ERR"
-      ],
-      "10-previous-base-SanityCheck.log": [
-        "R "
-      ],
-      "10-previous-after-SanityCheck.log": [
-        "R "
-      ],
-      "10-previous-base-GrowthTrace.log": [
-        "stacked CASE"
-      ],
-      "10-previous-after-GrowthTrace.log": [
-        "stacked CASE"
-      ],
-      "10-interrupted.log": [
-        "Compiled after"
+      "10-v5-tests-after.log": [
+        "succeeded 388, failed 0",
+        "completed 13, aborted 0",
+        "preserve propagation of repeated nulls before ANSI division",
+        "inlining an impure foldable preserves per-copy evaluation"
       ]
     },
     "patches": {
@@ -455,20 +497,32 @@
         },
         "after": {
           "sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/Optimizer.scala": "ce57826f86ee4e94f28eedd77e120f16118803df6f6758533ab36db70b815382",
-          "sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpression.scala": "cd16a573a483e0ed185bd43091ca6e05bbaf123aed30a56f11b13baf7cd1d156",
-          "sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/CollapseProjectSuite.scala": "24c2228387843be35a5450918fbea05c5088d4c79c8363d24425e34d2ce57dae",
-          "sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpressionSuite.scala": "c1e18a69c1a53ec3427fbfa39e05742027f77497f3070ef584a6a6d7516cbabc"
+          "sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpression.scala": "6541ca63578158ac906485afd8071e3277edfd4bc0aca2ffa72389997c133b75",
+          "sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/CollapseProjectSuite.scala": "ebb62dccb3f8dd8907768c281c0bf3e24550f2229bcbcb30bbf188cefff54989",
+          "sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpressionSuite.scala": "b311d592d9cffe5b3b54281a0225d655ebeeeeffbea69d321002e36d261333e5"
         }
       }
     },
     "files": {
       "Boundary.scala": "ee128cac981d70b114591bf70bf7adc4521a9429fe68a98c04bbf3fd083af30d",
-      "README.md": "fcaed4713f13de7bc0b628d78624bba2e138e6c1f13db90bcf3e099a194315e1",
-      "build.sh": "f64a01673fd7732f4a84b75ddca516c3d0aa92257ba86d508128fb3ff8ecf2ec",
-      "change.diff": "86d5836a00502a2878b70c93b4537a8550a0dbcbfc4e8177c1f99deb8c7b00f9",
-      "checks.zip": "ea5c3e88db0a6f3a74f748fbd46202fc296b1c6fc365d17568e570352fd91883",
+      "README.md": "db16096117a88e3a3d9196ac25cea7a9807d222f136da768fff416fd43d217b6",
+      "ScalarChecks.scala": "bb37cfe30649450c98197d5af95239229936b16a62184a3eba903e40d750fe02",
+      "ShapeChecks.scala": "4b0df43ca2366405c1a1eb80f0cc271bf01c7c59b1b630948297ce066104f471",
+      "build.sh": "dc1202df39d9cd6824c266c3fbb9a848261a1c04e6be2eee15687c17575f73eb",
+      "change.diff": "039c03ff178759de4b80fc0f803c3bfe454d3c49129b061c695a1343a5164cb0",
+      "check_runtime.py": "4eae9e2062e5c6acb14e47144a4bb8fbf4a84d2fd68a67484cb44dc77461cbaf",
+      "checks.zip": "725e170458bb04503b37904956f263c23adc35f5e3cd97d59d5514cb53bb9a97",
+      "compare.py": "76aba7cdac207061c3e95e4c8f698f870009297f034f855dec3fec13c51e744a",
+      "compare_growth.py": "cb0a67b2d420d6c909c4af90f0ccb4048be12186ca25f6cc2378930d9983f08a",
+      "compare_scalar.py": "e0b9088452e9bb395e741a904fbb7dd9ddf60cf5d94042eeab3f25634dfb858d",
       "dependencies.xml": "ee1a16832a2390412953ef6853c06d78af16c8c39992b87d50902339be9c06f5",
-      "run.sh": "55168f64eb0aa1d702c48bb4540d4360d6ee0b64968ea38df99bbb95c9cebb63"
+      "replay.sh": "e326bd803ec2ce4447ffee631a385794c58fa082e0059fb2a71d14c88c7e6fda",
+      "run.sh": "51ad08981f581c2a28e49c05ca6238958e693720976abc3e63112cdb821319d9",
+      "runtime-check.log": "d93e4761b587d7858db226bade36ea13d21694d01721dbfc6ca9f2ca31d5421f",
+      "runtime.json": "f0212781e92b5ed869d7498794f0dd4e56f05308780643d5f3f3e4216add6bd7",
+      "runtime.md": "3c90de8706fb4af6f2bd7b5cc59646684c4b7679d3d98b44cb525f604a6c6b3c",
+      "test_compare_growth.py": "6c686bea4b11eaf9532eeea1102f35cdfbd8892c17f80805cfde6fc0329c90a5",
+      "test_compare_scalar.py": "d4e4c1d7d8fa758729c627b3eff95e472b9dbe4ffbd0e10953bd4918b5b4c591"
     }
   },
   {
@@ -713,9 +767,9 @@
     },
     "files": {
       "16-docker-replay.py": "b2e32c2509c51800c5faa31676105a534ac06378cd05985f653fc403e6096401",
-      "README.md": "7db1afee03f4a4cb9d55d7cb0d22c5645203c50c4245709c4637a635f9d0187a",
+      "README.md": "fc0863c108b3937a83817e860b419464e985ba0519132ab3107c9cb81db24070",
       "change.diff": "619b3f55a19bc8f0977638a75d9a44aaa41664ec917bfc963a42c57ae223b920",
-      "checks.zip": "eb6b9d8cfb287a3f53a1ed1fd5d5f2e41a1c6439106b68349a8d00f9a73073c5",
+      "checks.zip": "2516ccba8144911f8d96928d3c84a6571b7962781a229bd836d50e04fd7e667d",
       "differential.py": "9c6f488110094c729a8c120430ef0aedf81172e08410cf11bd06ab0ad1379f7b",
       "measurements.json": "f5816c14ea7e5723323a477dd38de2e57ddd7f175df767edaa227df16d1fd1d9",
       "workload.py": "c871e6f415994bfe1cc3cabe010911fadffe9669dad8339e70a0d3446e4eddb6"
@@ -753,7 +807,7 @@
       }
     },
     "files": {
-      "README.md": "d2aea6a40493c57bfd1258a41e7a0cb6390f4c97dbab52ebbb027a52be97c595",
+      "README.md": "9621d4b1eec08bbd22d9bc982c919998cae03bf11a38e0c40fcc7c2932c84ff7",
       "change.diff": "487c02ddb73127c4fcc111bca999f4ca0dafd1c38aa5ba766cef6abb446855e0",
       "checks.zip": "f5f429b00bbdb180802652c2147e09c6b66e47db2e11df094d0f91ebd1d61c66",
       "measurements.json": "ce381f8292c9a8e1d255c5d3a00e44c809a2d70284db0925f5ba2f60741fbab0",
@@ -873,7 +927,7 @@
       }
     },
     "files": {
-      "README.md": "65ddf27d33b3385a21ce2579fee2213fce9e93acb8cec817784ff95de1f1979e",
+      "README.md": "73d849c7e77df55745bc7e5d48edbf3098588cebcd7a8374088a6b12f81ba0cf",
       "change.diff": "369144915ddde0eca54f7ce942f56e935ae9c92162c34dc68800250ca512065f",
       "checks.zip": "d148d365651ed69311e0c9d221ebdf5c83a36e43891146d9364ff945e4faa038",
       "earlier-measurements.json": "4e64902b917d7a43632c30dee1e5ebaf43fc9831b6723dd328e5a87dfc2e927a",
@@ -1018,7 +1072,7 @@
       }
     },
     "files": {
-      "README.md": "701b5742fd63078bd03c1b79aa9f6b412d01c489791fd6061e494c80ce548f67",
+      "README.md": "55059446ea7c496b5b01e6f287fa866c93635e58c5c85c05818035997cd92e3d",
       "change.diff": "8b21502616b03db5f5580529805994dc08976af6d6a40e79241e1aa42e2ddd0f",
       "checks.zip": "89a2136386c81368d9b09f4bc75f4bd032dcbc3c03b58706dc928690b8475d76",
       "differential.py": "2da2bcf620aa3b92dc83c79b7b795ccd5c489369ba57fb2dc05b50c5807d6398",
@@ -1048,6 +1102,14 @@
         "222 passed, 1 xfailed",
         "118000 across 2000 config changes",
         "missing lines [] missing branches []"
+      ],
+      "24-overlap-earlier.log": [
+        "base after-latest-read latest=after explicit=after forced=after window=30",
+        "after after-latest-read latest=after explicit=before forced=after window=30"
+      ],
+      "24-intermediate.log": [
+        "2 failed, 2 passed",
+        "assert 'original.py' == 'moved.py'"
       ]
     },
     "patches": {
@@ -1074,21 +1136,22 @@
           "airflow-core/src/airflow/api_fastapi/common/dagbag.py": "26d40bb81c4a4648ed274ca3d1d5c20186f8b3c3798bb32b708951f4e9ae12ff",
           "airflow-core/src/airflow/api_fastapi/core_api/datamodels/tasks.py": "025386efd9fdfdcac0b96182224f47808d77d75f951552c967aaa59a1089c46c",
           "airflow-core/src/airflow/api_fastapi/core_api/routes/public/tasks.py": "8d7c087777d6940a07197372ae070780331770beebb62995d0edf5ab0651390f",
-          "airflow-core/src/airflow/models/dagbag.py": "590c16cd42cf67d3c15a38565e1ccda17ec9487a75c67a15b2d7ce8e98d8d432",
+          "airflow-core/src/airflow/models/dagbag.py": "707a1de22c05a5b978f76f44761608363d5e18243e818ec512072a3a35efc20b",
           "airflow-core/tests/unit/api_fastapi/core_api/routes/public/test_tasks.py": "6fb50c483d9ed9a99464273997e71652c108dfdc4a69225bcad75596d23d1fcb",
-          "airflow-core/tests/unit/models/test_dagbag.py": "59fbf413ca5096a15d3d411259b4562b0ebfd298fc121218997e750355176fb6"
+          "airflow-core/tests/unit/models/test_dagbag.py": "329e8d4db07925344057cfcc0f71314271fc2bf5eeb6980fcd6151bf2f73e1a2"
         }
       }
     },
     "files": {
-      "README.md": "91fea3cdd22a6ca6adb1ae8025893eba6eaf4d89f7dd8b12ce07986eb6c18c9d",
-      "check.sh": "c853d11d35182410a397f49a5aa8fa1ef088a2553020bb5398bbd3efc5c55375",
-      "checks.zip": "572781e264bdf6b21b70424715b118c8412ee5576372f0c02c2063654a6dbb48",
+      "README.md": "e33d3b1cf66780e3fdaf03e12fbbb11fa7b1ec50c5da42c1ec997fdaa4009a3f",
+      "check.sh": "f4964a194589a7f90eb3c859eea17d8e57dde82dfd1454a89746f2eb2304952e",
+      "checks.zip": "43671854300c8700682813a130c8c3cda3377639f7952e132a09d0e81c368a85",
       "log-fields.diff": "f8a453b18b67866f3b8dc30da24f708a9f36adfeddd65ca099d941b9b89b59b9",
       "mask_equivalence.py": "860b598e9b4a61c4b770e085a2e2e0f2b92b56d71da5a2ef14abb23f8a3d1285",
       "measurements.json": "8ec1b5774fb44021781f8c99f98d0f10979ec1568c722c68d8995750515bf7ec",
-      "probe.py": "9cd2b1d45afd6971eef8852ca24c2b3947d71f1e318797ca27821ff740767d01",
-      "task-reads.diff": "c735bca51a4bf032969e660bf9cb0f6624f9548c2edf3a164d9b7654b48f9160"
+      "overlap.py": "c3bcf8bc942608e9d3d3c4ede6ccc987fb045221e604bc34f7fcea1b6d36b0c8",
+      "probe.py": "145bfcceab6e876c43d281581e70e9d40571d22e275614da1256353a05263a7e",
+      "task-reads.diff": "c4c947940af3e71ee6f53f17967ce38d4cfcc1c0c9cc6c816cf515bbd0ee2a18"
     }
   }
 ]

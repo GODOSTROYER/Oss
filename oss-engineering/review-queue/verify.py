@@ -74,6 +74,18 @@ def check_apply(patch, before, after, source):
             require(digest(work / name) == expected, f"Applied result differs at {name}")
 
 
+def check_measurements(path):
+    """Recompute each paired result, including both interleaved Zarr controls."""
+    data = json.loads(path.read_text())
+    if path.name == "interleaved.json":
+        require(set(data) == {"comparison", "same_codec"}, f"Unexpected comparisons in {path}")
+        groups = data.items()
+    else:
+        groups = [(path.name, data)]
+    for name, group in groups:
+        require(paired.summarize(group["rows"]) == group["summary"], f"Stale summary in {path} ({name})")
+
+
 def check_case(case, source=None):
     folder = ROOT / relative(case["folder"])
     require(re.fullmatch(r"[0-9a-f]{40}", case["revision"]), "Invalid revision")
@@ -87,9 +99,8 @@ def check_case(case, source=None):
     for name, expected in recorded.items():
         path = folder / relative(name)
         require(expected and digest(path) == expected, f"Changed file {path}")
-        if name.endswith("measurements.json"):
-            data = json.loads(path.read_text())
-            require(paired.summarize(data["rows"]) == data["summary"], f"Stale summary in {path}")
+        if name.endswith("measurements.json") or name in {"write-control.json", "interleaved.json"}:
+            check_measurements(path)
     with zipfile.ZipFile(folder / "checks.zip") as z:
         require(z.testzip() is None, f"Invalid archive in {folder}")
         require(len(z.namelist()) == len(set(z.namelist())), "Duplicate logs")

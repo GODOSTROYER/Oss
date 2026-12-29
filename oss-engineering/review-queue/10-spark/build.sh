@@ -39,4 +39,4 @@ compile() {
 rules=sql/catalyst/src/main/scala/$pkg/optimizer
 compile after "$after/$rules/"{Optimizer,RewriteWithExpression}.scala
 compile base "$base/$rules/"{Optimizer,RewriteWithExpression}.scala
-compile checks "${suites[@]}" "$probes/"{GrowthTrace,SanityCheck,OtherSites,FailingDefs}.scala "$here/Boundary.scala"
+compile checks "${suites[@]}" "$probes/"{GrowthTrace,SanityCheck,OtherSites,FailingDefs}.scala "$here/Boundary.scala" "$here/ShapeChecks.scala" "$here/ScalarChecks.scala"

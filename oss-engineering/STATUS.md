@@ -15,14 +15,15 @@ records no upstream issue, pull request or merge from this workspace.
 
 ## Where the work lives
 
-GitHub listed the repository as public on December 27, 2026. At inspection its default
-branch `main` was `b6d431a` with just a title. The actual work was on
-[`claude/wonderful-bardeen-w20uau` at `89374c8`](https://github.com/GODOSTROYER/Oss/tree/89374c8f5d8026847206374b0a07a552d59bb110).
-This handoff continues that history on the local branch `codex/finish-arrow-sort`.
-Both remote heads were unchanged on December 28 at 02:54 UTC. At the same
-check, [Arrow main](https://github.com/apache/arrow-rs/commit/aa1980e4f29f03b730d1448a38985508e10cfe28)
-was still at the revision tested here. Arrow changes are stored as diffs.
-No change was pushed to GitHub in this pass.
+The review packages are published on
+[`codex/finish-arrow-sort`](https://github.com/GODOSTROYER/Oss/tree/codex/finish-arrow-sort)
+in the owner's repository. The proposed upstream changes are stored as diffs.
+No upstream issues or pull requests were submitted for this work.
+
+The 28 December report below describes a local checkpoint before publication.
+It continued the [earlier research branch at `89374c8`](https://github.com/GODOSTROYER/Oss/tree/89374c8f5d8026847206374b0a07a552d59bb110).
+At the time, [Arrow main](https://github.com/apache/arrow-rs/commit/aa1980e4f29f03b730d1448a38985508e10cfe28)
+still matched the revision in that report.
 
 ## What the last checkpoint left open
 

@@ -15,7 +15,7 @@ AI assistance was used for the implementation, tests, measurements and draft.
 The expanded codec and pipeline suite passed 3,363 tests, skipped 34 and reported two expected failures. All 20 focused tests passed. Ten failed on the original. The focused run covered all seven added executable lines in the codec and both outcomes of each new branch.
 
 * The [LocalStore comparison](compat.py) matched NumPy for 26 arrays and matched all 100 stored chunks, metadata and eight short-read errors between revisions.
-* [View checks](views.py) verified 58 read-only views across 16 dtypes, C and F layouts, byte orders and missing chunks. Four other dtype families and custom codecs ran on workers. Truncated input, cancellation and the next read behaved as expected.
+* [View checks](views.py) verified 58 read-only views across 16 dtypes, C and F layouts, byte orders and missing chunks. Four other dtype families and custom codecs ran on workers. The checks also covered truncated input, cancellation before the first chunk task started and a subsequent successful read.
 * Seven raw read workloads dropped from 233 worker submissions to zero. All 128 filtered or compressed reads and 361 writes retained their worker submissions. The [count checker](check_counts.py) has seven tests. The [base](base-counts.json) and [candidate](after-counts.json) reports use relative source paths.
 * In six paired [array runs](array-measurements.json), reading a 32-chunk F-order grid was faster in all pairs, with median after/base time of 0.58. In the [direct batches](measurements.json), repeated F-order reads had a median time ratio of 0.21. Their longest timer gap had a median ratio of 0.62 and worsened in two pairs. Repeated F-order writes took longer in all six pairs (1.47) despite the unchanged write path. In the [separate write-only run](write-control.json) they were slower in eight of ten pairs (1.40).
 
@@ -25,13 +25,26 @@ A discarded [write experiment](write-experiment-measurements.json) ran some writ
 
 ## Owner decision
 
+Zarr’s [contribution guide](https://github.com/zarr-developers/zarr-python/blob/57ba26fc3193c6fc3e6e0d6b58860f4d0e31ca84/docs/contributing.md#communication-must-be-your-own) requires personal review of every change. Write the proposal and replies in your own words. Use this draft for internal review only.
+
 Consider this narrower read-only change separately from replacing `to_thread` across the pipeline. The submission counts and output checks are the strongest evidence. Rerun the timer and mixed workloads on a quiet machine before drawing conclusions about latency or write throughput.
 
 ## Replay
 
-Use the [checkout instructions](../README.md#replay) first. Use Python 3.12, NumPy 2.5.5, numcodecs 0.18.0, the project test dependencies and local asyncio sockets. Generate `src/zarr/_version.py` in both trees before replay. The local checkouts used the matching generated version file.
+Use the [checkout instructions](../README.md#replay) first. Use Python 3.12, NumPy 2.5.5, numcodecs 0.18.0, the project test dependencies and local asyncio sockets. The run used pytest 9.2.0, pytest-asyncio 1.5.0, Hypothesis 6.179.0 and coverage 7.18.1. The replay used the generated version file from the installed `zarr==3.5.0` wheel in both trees. The first test run below should report ten failures and ten passes on the original. The candidate should pass all 20.
 
 ```bash
+version_file=$(python -I -c 'from importlib.metadata import distribution; print(distribution("zarr").locate_file("zarr/_version.py"))')
+for tree in "$BASE" "$AFTER"; do
+  cp "$version_file" "$tree/src/zarr/_version.py"
+done
+focused() {
+  (cd "$AFTER" && PYTHONPATH="$1/src" PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q -p pytest_asyncio.plugin -o addopts= tests/test_codecs/test_v2_threading.py)
+}
+rc=0
+focused "$BASE" > "$OUT/before-tests.log" 2>&1 || rc=$?
+test "$rc" = 1 && grep -F '10 failed, 10 passed' "$OUT/before-tests.log"
+focused "$AFTER"
 python "$CASE/compat.py" "$BASE" "$AFTER"
 python "$CASE/views.py" "$BASE" "$AFTER"
 (cd "$AFTER" && PYTHONPATH=src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -q -p pytest_asyncio.plugin -o addopts= tests/test_codecs tests/test_codec_pipeline.py tests/test_decode_limit.py tests/test_v2.py tests/test_pipeline_parity.py tests/test_fused_pipeline.py tests/test_codec_pipeline_suite.py)

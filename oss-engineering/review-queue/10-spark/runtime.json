@@ -1,0 +1,131 @@
+{
+  "groupId": "org.apache.spark",
+  "baseVersion": "5.0.0-SNAPSHOT",
+  "extension": "jar",
+  "revision": "fcd42012e21ab8900261b836f7a247b7b930eb7b",
+  "artifacts": [
+    {
+      "artifactId": "spark-sql_2.13",
+      "version": "5.0.0-20261227.012315-113",
+      "filename": "spark-sql_2.13-5.0.0-20261227.012315-113.jar",
+      "sha256": "65e0edc38cb9c0eb11ce5e311f6035fb52eebdfb0dfa92acdbf3236128bb43f5"
+    },
+    {
+      "artifactId": "spark-sketch_2.13",
+      "version": "5.0.0-20261227.012315-113",
+      "filename": "spark-sketch_2.13-5.0.0-20261227.012315-113.jar",
+      "sha256": "d8973a33b5e358c351ffe4b99ccd9ec85efd38e873765d0935db2946e3d95ca5"
+    },
+    {
+      "artifactId": "spark-config_2.13",
+      "version": "5.0.0-20261227.012315-70",
+      "filename": "spark-config_2.13-5.0.0-20261227.012315-70.jar",
+      "sha256": "6014f5b430bf2d863e5ec048136f1eb893e3f4a351954dec7f1330d92e01ce8f"
+    },
+    {
+      "artifactId": "spark-common-utils-java_2.13",
+      "version": "5.0.0-20261227.012315-113",
+      "filename": "spark-common-utils-java_2.13-5.0.0-20261227.012315-113.jar",
+      "sha256": "98139885e636fd32e16f122ced581122a5d5115cb4dc8bcb1dd088dc844736a9"
+    },
+    {
+      "artifactId": "spark-core_2.13",
+      "version": "5.0.0-20261227.012315-113",
+      "filename": "spark-core_2.13-5.0.0-20261227.012315-113.jar",
+      "sha256": "45974ac8866d60b28b48541c2aaed70aae1edb7c08e63b1d6c22b36de675ab5a"
+    },
+    {
+      "artifactId": "spark-launcher_2.13",
+      "version": "5.0.0-20261227.012315-113",
+      "filename": "spark-launcher_2.13-5.0.0-20261227.012315-113.jar",
+      "sha256": "45516fe9c861b19af4fa36ecde752757a4c7794683b1bda35b68b31fb5d3fd19"
+    },
+    {
+      "artifactId": "spark-kvstore_2.13",
+      "version": "5.0.0-20261227.012315-113",
+      "filename": "spark-kvstore_2.13-5.0.0-20261227.012315-113.jar",
+      "sha256": "c71338a63fda4fc87c44cb13b4495418694f3722ea2f0b657193d395e3246cd4"
+    },
+    {
+      "artifactId": "spark-network-common_2.13",
+      "version": "5.0.0-20261227.012315-113",
+      "filename": "spark-network-common_2.13-5.0.0-20261227.012315-113.jar",
+      "sha256": "fe1e6c2a4227f9dad65832fca851a1d0270781f05201f99e0e4d88894db2016b"
+    },
+    {
+      "artifactId": "spark-network-shuffle_2.13",
+      "version": "5.0.0-20261227.012315-113",
+      "filename": "spark-network-shuffle_2.13-5.0.0-20261227.012315-113.jar",
+      "sha256": "3a165ed36a9abcd2724297ad23d342c167a6568bed9323b9d333a34fdb27582a"
+    },
+    {
+      "artifactId": "spark-unsafe_2.13",
+      "version": "5.0.0-20261227.012315-113",
+      "filename": "spark-unsafe_2.13-5.0.0-20261227.012315-113.jar",
+      "sha256": "d05d134f6002602ee8474d323b4af6f44e28c38d883e04c005d229f847f4efaf"
+    },
+    {
+      "artifactId": "spark-common-utils_2.13",
+      "version": "5.0.0-20261227.012315-113",
+      "filename": "spark-common-utils_2.13-5.0.0-20261227.012315-113.jar",
+      "sha256": "0d775698fc88e3619acfc4c9196daf47b76bacdf384167998f5fb8663375ea1e"
+    },
+    {
+      "artifactId": "spark-catalyst_2.13",
+      "version": "5.0.0-20261227.012315-113",
+      "filename": "spark-catalyst_2.13-5.0.0-20261227.012315-113.jar",
+      "sha256": "cdbc59e4c03584b15f96cb9649d69be9010f055d9beb324180f8899784d3508d"
+    },
+    {
+      "artifactId": "spark-sql-api_2.13",
+      "version": "5.0.0-20261227.012315-113",
+      "filename": "spark-sql-api_2.13-5.0.0-20261227.012315-113.jar",
+      "sha256": "c60548afc1a3300f7670e1658153b95c38e970d067f3aea3555200699e3e2a0b"
+    },
+    {
+      "artifactId": "spark-variant_2.13",
+      "version": "5.0.0-20261227.012315-113",
+      "filename": "spark-variant_2.13-5.0.0-20261227.012315-113.jar",
+      "sha256": "f7a1ac3e1eddb7033382b2526bf7ead4fded03b4e2c388f96fc3c113191da714"
+    },
+    {
+      "artifactId": "spark-tags_2.13",
+      "version": "5.0.0-20261227.012315-113",
+      "filename": "spark-tags_2.13-5.0.0-20261227.012315-113.jar",
+      "sha256": "412dda3a952a83625ecd5623e7c2442f1a8d7e3450535d82e2d51e0ce7c43b65"
+    },
+    {
+      "artifactId": "spark-udf-worker-proto_2.13",
+      "version": "5.0.0-20261227.012315-113",
+      "filename": "spark-udf-worker-proto_2.13-5.0.0-20261227.012315-113.jar",
+      "sha256": "101f5bbdbbf523531075936e61de306fb864c5d1fb0a942dd6f4819621cf5e73"
+    },
+    {
+      "artifactId": "spark-udf-worker-core_2.13",
+      "version": "5.0.0-20261227.012315-113",
+      "filename": "spark-udf-worker-core_2.13-5.0.0-20261227.012315-113.jar",
+      "sha256": "621b7345f33b89006e6f36551e3e0871c6d764c03557724fd42f93801c810ddf"
+    },
+    {
+      "artifactId": "spark-catalyst_2.13",
+      "version": "5.0.0-20261227.012315-113",
+      "classifier": "tests",
+      "filename": "spark-catalyst_2.13-5.0.0-20261227.012315-113-tests.jar",
+      "sha256": "1e1f817dd11863369303a8c8e19042a9e90386cc965312f0689abaecc1949724"
+    },
+    {
+      "artifactId": "spark-core_2.13",
+      "version": "5.0.0-20261227.012315-113",
+      "classifier": "tests",
+      "filename": "spark-core_2.13-5.0.0-20261227.012315-113-tests.jar",
+      "sha256": "58014558b22f496cfda476b60393b3693bec7212074db94ea071c66f036ab8d1"
+    },
+    {
+      "artifactId": "spark-common-utils_2.13",
+      "version": "5.0.0-20261227.012315-113",
+      "classifier": "tests",
+      "filename": "spark-common-utils_2.13-5.0.0-20261227.012315-113-tests.jar",
+      "sha256": "be89dcc5b2c745b55c2324224255bb10a48ad7d5e963136fbb8a02365708819c"
+    }
+  ]
+}

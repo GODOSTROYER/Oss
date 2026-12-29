@@ -27,6 +27,7 @@ build passed 297. Each ignored one test. All-feature Clippy passed. The
 [Linux probe](probe.rs) used a fresh process per input shape. It checked
 every output ID on the first pass, checked the length on timed calls and
 encoded one short input 10,000 times before the final live sample.
+The split workload times a cycle of one 2 MiB input followed by 128 bytes.
 
 | Workload | Live bytes after short calls, before → after | Process RSS at that point, KiB | Time ratio per repeated cycle |
 |---|---:|---:|---:|

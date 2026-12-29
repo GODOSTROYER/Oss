@@ -19,19 +19,23 @@ expected failures on the unmodified version.
 export CASE="$PWD/06-dagster"
 export OUT=$(mktemp -d)
 export BASE="$OUT/base" AFTER="$OUT/after"
-pin=$(grep -oE '[0-9a-f]{40}' "$CASE/README.md" | sed -n '1p')
-url=$(grep -oE "https://github.com/[^ /]+/[^ /]+/tree/$pin" "$CASE/README.md" | sed -n '1p')
-git clone --filter=blob:none --no-checkout "${url%/tree/*}.git" "$BASE"
-git -C "$BASE" checkout --detach "$pin"
-git -C "$BASE" worktree add --detach "$AFTER" "$pin"
-for patch in "$CASE"/*.diff; do
-    git -C "$AFTER" apply --check --whitespace=error "$patch" &&
-    git -C "$AFTER" apply --whitespace=error "$patch"
-done
-git -C "$AFTER" diff --check
+(
+    set -eo pipefail
+    pin=$(grep -oE '[0-9a-f]{40}' "$CASE/README.md" | sed -n '1p')
+    url=$(grep -oE "https://github.com/[^ /]+/[^ /]+/tree/$pin" "$CASE/README.md" | sed -n '1p')
+    [[ ${#pin} == 40 && -n "$url" ]]
+    git clone --filter=blob:none --no-checkout "${url%/tree/*}.git" "$BASE"
+    git -C "$BASE" checkout --detach "$pin"
+    git -C "$BASE" worktree add --detach "$AFTER" "$pin"
+    for patch in "$CASE"/*.diff; do
+        git -C "$AFTER" apply --check --whitespace=error "$patch"
+        git -C "$AFTER" apply --whitespace=error "$patch"
+    done
+    git -C "$AFTER" diff --check
+)
 ```
 
-Use fresh worktrees for each package, even when two cases use the same repository.
+Continue only after the checkout block succeeds. Use fresh worktrees for each package, even when two cases use the same repository.
 Only the files in `*.diff` are proposed upstream edits. The probe, comparisons
 and check logs belong here. A source archive may omit test fixtures,
 symlinks, submodules or generated files. Prefer a Git checkout for replay.

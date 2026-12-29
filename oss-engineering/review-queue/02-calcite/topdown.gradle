@@ -1,0 +1,6 @@
+allprojects {
+    tasks.withType(org.gradle.api.tasks.testing.Test).configureEach {
+        systemProperty("calcite.planner.topdown.opt", "true")
+        doFirst { println("Top-down flag = " + systemProperties["calcite.planner.topdown.opt"]) }
+    }
+}

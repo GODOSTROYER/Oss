@@ -54,9 +54,11 @@ assume the built-in engine and are excluded from the test count.
 
 ## Replay
 
-Use the [checkout instructions](../README.md#replay) first. Use [the shared Arrow prerequisites](../HANDOFF.md#arrow-rust-replays). The probe is a local Cargo example and stays outside the patch.
+Use the [checkout instructions](../README.md#replay) first. Use [the shared Arrow prerequisites](../HANDOFF.md#arrow-rust-replays). The probe is a local Cargo example and stays outside the patch. The strict engine should print `strict x` on the original and `strict rejected output capacity` on the candidate. The second result reproduces the defect.
 
 ```bash
+(
+set -e
 (
   cd "$AFTER"
   cargo test --locked -p arrow-cast
@@ -67,9 +69,13 @@ for side in base after; do
   tree="$OUT/$side"
   mkdir -p "$tree/arrow-cast/examples"
   cp "$CASE/strict.rs" "$tree/arrow-cast/examples/strict.rs"
-  (cd "$tree" && CARGO_TARGET_DIR="$OUT/$side-target" cargo run --locked -p arrow-cast --example strict)
+  (cd "$tree" && CARGO_TARGET_DIR="$OUT/$side-target" cargo run --locked -p arrow-cast --example strict) > "$OUT/$side-strict.log"
+  expected="strict x"
+  if [[ $side == after ]]; then expected="strict rejected output capacity"; fi
+  grep -Fx "$expected" "$OUT/$side-strict.log"
   cp "$CASE/probe.rs" "$tree/arrow-cast/examples/queue_17.rs"
   (cd "$tree" && CARGO_TARGET_DIR="$OUT/$side-target" cargo build --locked --release -p arrow-cast --example queue_17)
 done
 python3 "$CASE/../paired.py" "$OUT/measurements.json" "$OUT/base-target/release/examples/queue_17" "$OUT/after-target/release/examples/queue_17" --cpu 3
+)
 ```

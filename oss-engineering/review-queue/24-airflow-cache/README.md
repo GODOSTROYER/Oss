@@ -1,6 +1,6 @@
 # Airflow · Repeated task reads and log field checks
 
-**Ready for owner review** · [Task reads](task-reads.diff) · [Field masking](log-fields.diff) · [Checks](checks.zip) · [Paired samples](measurements.json)
+**Cache revision under test** · [All contributions](../HANDOFF.md) · [Task reads](task-reads.diff) · [Field masking](log-fields.diff) · [Checks](checks.zip) · [Paired samples](measurements.json)
 
 **Source** · apache/airflow [b7dc9ed9d73d7f36bbb2cd683ccaf8bf602712a1](https://github.com/apache/airflow/tree/b7dc9ed9d73d7f36bbb2cd683ccaf8bf602712a1)
 
@@ -8,26 +8,48 @@ The ranking grouped two problems. These patches touch different files and can
 be reviewed and applied separately. The paired run included both. Neither
 depends on the [socket reader change](../14-airflow-reader/).
 
+## Current checkpoint
+
+The log masking patch passed 222 tests again with one expected failure.
+The task cache is under review after a delayed version lookup populated
+an older entry despite a later read validating the latest task. The [overlap
+replay](overlap.py) runs both lookup orders against a temporary SQLite
+database. The original and the earlier patch both returned the old owner
+immediately. A second latest request refreshed the original. The earlier
+patch still served the old owner.
+
+The revision drops both entries on a conflicting version fill. An intermediate
+fix dropped only the read-only entry and failed two writable refresh tests,
+including a file move that kept the same hash. See `24-overlap-earlier.log`
+and `24-intermediate.log` in the checks. Rerun the expanded suites, the two
+overlap cases and the paired measurements before reviewing the task patch.
+The task results below and paired samples describe the [earlier version](https://github.com/GODOSTROYER/Oss/tree/cd0a2f02239679da55489ba77a45f15ff7a941eb/oss-engineering/review-queue/24-airflow-cache).
+
 ## Draft A · Reuse a validated Dag for read-only task endpoints
 
-Each request for a task or task list currently loads the latest serialized
-Dag. On a warm read, select just the version ID, hash and last update time.
+A request for a task list or one task without `version_number` loads the
+latest serialized Dag. On a warm read, select just the version ID, hash and last update time.
 Reuse the decoded object only when all three match. The timestamp matters
 when a bundle move changes the file location without changing the hash.
 Use a fresh ORM identity on misses so a retained row cannot publish stale
-decoded data. Evict a conflicting version entry when a rewrite is observed.
+decoded data. Evict an outdated version entry when a rewrite is observed.
+If a version load finishes with conflicting metadata after a latest lookup,
+discard both cache entries. Completion order cannot establish write order.
 
 Only these two latest-version reads opt in. Keep cached read-only objects
-separate from writable callers within the existing cache budget. Return a
+separate from writable callers within the existing cache budget. This can use
+two slots for one Dag. A one-slot cache may miss on alternating lookup types. Return a
 validated response with independent parameter data so a caller changing a
 nested value or schema cannot alter later responses.
 
 AI assistance was used for the implementation, regression tests, measurements and draft.
 
-### Verified on SQLite
+### Earlier SQLite measurements
 
 - Five reads made **five SELECTs** on both versions. Deserializations fell
-  from five to one. The 535-task response remained 305,305 bytes.
+  from five to one. SQLite reported a length of 305,305 for the stored
+  serialized DAG with 535 tasks on both versions. The probe checked task counts and IDs using direct route calls.
+  The HTTP suite used smaller fixtures.
 - For one task from that Dag, median process CPU fell from 76.0 to 2.1 ms.
   All six pairs improved. For the full list the medians were 375.5 and
   349.0 ms. Both list and cold operations were slower in two pairs. Cold
@@ -39,8 +61,8 @@ AI assistance was used for the implementation, regression tests, measurements an
 - The probe also checks updates under a stable ID, same-hash moves, deletion
   and a previously decoded ORM row. An existing explicit-version lookup can
   still return stale data if a caller retains a DagVersion relationship
-  across writes in one session. The regression checks that a subsequent
-  request with a fresh identity map sees the update.
+  across writes in one session. The earlier test cleared the session before
+  reading the explicit version. It did not test reuse of that retained row.
 
 **Owner decision.** Coordinate with [#69814](https://github.com/apache/airflow/issues/69814)
 before proposing a cache contract. Review write races and object ownership,
@@ -88,7 +110,9 @@ OpenSSL on `PATH` and allow local socket pairs.
 [check.sh](check.sh) uses the pin's model, route and shared code with
 temporary databases. It loads the needed fixtures from the pinned
 `devel-common` plugin by line range, avoiding the generated provider manifests
-absent from the source archive. These are targeted tests outside Breeze.
+absent from the source archive. These are targeted tests outside Breeze. The original is expected to fail
+ten tests using the new keyword and the HTTP decode-count check. The
+candidate must pass both overlapping request orders.
 The [probe](probe.py) builds an isolated source overlay for each process and
 uses synthetic tasks and logs. It supports `--only dag` and `--only mask`.
 

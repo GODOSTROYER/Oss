@@ -74,7 +74,7 @@ index 753b8cb..7c12bc5 100644
 -    return cast("TaskResponse", task)
 +    return TaskResponse.model_validate(task)
 diff --git a/airflow-core/src/airflow/models/dagbag.py b/airflow-core/src/airflow/models/dagbag.py
-index 7fb5c5b..ff5c560 100644
+index 7fb5c5b..74bdcf4 100644
 --- a/airflow-core/src/airflow/models/dagbag.py
 +++ b/airflow-core/src/airflow/models/dagbag.py
 @@ -37,6 +37,7 @@ from airflow.models.dag_version import DagVersion
@@ -85,15 +85,19 @@ index 7fb5c5b..ff5c560 100644
  
      from sqlalchemy.orm import Session
  
-@@ -54,6 +55,7 @@ class _CacheEntry(NamedTuple):
+@@ -54,6 +55,11 @@ class _CacheEntry(NamedTuple):
      # DB. Entries validated within [core] min_serialized_dag_update_interval are served without a
      # DB round-trip, so a version rewritten in place is served stale for at most that interval.
      last_validated: float
 +    last_updated: datetime | None = None
++
++    def same_revision(self, other: _CacheEntry) -> bool:
++        """Check for an in-place rewrite of the same version, including a file move."""
++        return self.dag_hash == other.dag_hash and self.last_updated == other.last_updated
  
  
  class DBDagBag:
-@@ -73,7 +75,9 @@ class DBDagBag:
+@@ -73,7 +79,9 @@ class DBDagBag:
          :param load_op_links: Should the extra operator link be loaded when de-serializing the DAG?
          """
          self.load_op_links = load_op_links
@@ -104,7 +108,7 @@ index 7fb5c5b..ff5c560 100644
          self._revalidation_interval = conf.getint("core", "min_serialized_dag_update_interval")
          self._lock: RLock | nullcontext = nullcontext()
  
-@@ -89,14 +93,20 @@ class DBDagBag:
+@@ -89,14 +97,34 @@ class DBDagBag:
      def _on_cache_size(self, *, rate: float = 1.0) -> None:
          """Handle a change in the Dag cache size."""
  
@@ -115,19 +119,33 @@ index 7fb5c5b..ff5c560 100644
          dag = serdag.dag
          if not dag:
              return None
-+        key = (serdag.dag_id, serdag.load_op_links) if read_only else serdag.dag_version_id
++        latest_key = (serdag.dag_id, serdag.load_op_links)
++        version_id = serdag.dag_version_id
 +        entry = _CacheEntry(dag, serdag.dag_hash, time.monotonic(), serdag.last_updated)
          with self._lock:
 -            self._dags[serdag.dag_version_id] = _CacheEntry(dag, serdag.dag_hash, time.monotonic())
-+            # An explicit version lookup must not serve an older copy after we observed a rewrite.
-+            if read_only and (previous := self._dags.get(serdag.dag_version_id)) is not None:
-+                if previous.dag_hash != entry.dag_hash or previous.last_updated != entry.last_updated:
-+                    self._dags.pop(serdag.dag_version_id, None)
-+            self._dags[key] = entry
++            if read_only:
++                previous = self._dags.get(version_id)
++                if previous is not None and not previous.same_revision(entry):
++                    self._dags.pop(version_id, None)
++                self._dags[latest_key] = entry
++            else:
++                latest = self._dags.get(latest_key)
++                if (
++                    latest is not None
++                    and latest.dag.dag_version_id == version_id
++                    and not latest.same_revision(entry)
++                ):
++                    # A version read can finish decoding after a newer read-only lookup. We cannot
++                    # infer write order from completion order. Leave the conflicting pair uncached.
++                    self._dags.pop(latest_key, None)
++                    self._dags.pop(version_id, None)
++                else:
++                    self._dags[version_id] = entry
          self._on_cache_size(rate=0.1)
          return dag
  
-@@ -237,13 +247,45 @@ class DBDagBag:
+@@ -237,13 +265,45 @@ class DBDagBag:
              if dag := sdm.dag:
                  yield dag
  
@@ -226,7 +244,7 @@ index 3ba371c..2e49c6f 100644
          expected = {
              "class_ref": {
 diff --git a/airflow-core/tests/unit/models/test_dagbag.py b/airflow-core/tests/unit/models/test_dagbag.py
-index e0e7aa6..4227dc9 100644
+index e0e7aa6..9da4b49 100644
 --- a/airflow-core/tests/unit/models/test_dagbag.py
 +++ b/airflow-core/tests/unit/models/test_dagbag.py
 @@ -20,7 +20,9 @@ import math
@@ -247,7 +265,7 @@ index e0e7aa6..4227dc9 100644
  
  pytestmark = pytest.mark.db_test
  
-@@ -206,6 +209,87 @@ class TestDBDagBag:
+@@ -206,6 +209,161 @@ class TestDBDagBag:
  
          assert result is None
  
@@ -308,6 +326,80 @@ index e0e7aa6..4227dc9 100644
 +        assert bag.clear_cache() == 3
 +        self.session.scalar.return_value = None
 +        assert bag.get_latest_version_of_dag(dag.dag_id, session=self.session, read_only=True) is None
++
++    @pytest.mark.parametrize("same_hash", [False, True], ids=["changed-hash", "same-hash-move"])
++    def test_read_only_latest_and_version_invalidated_by_writable_refresh(self, same_hash):
++        """A writable refresh must not leave an older version entry when both slots were warm."""
++        bag = _stub_dag_bag(cache_size=2)
++        bag._revalidation_interval = 3600
++        version_id = uuid4()
++
++        def row(task_id, fileloc, day):
++            with DAG("latest", schedule=None) as dag:
++                dag.fileloc = fileloc
++                EmptyOperator(task_id=task_id)
++            result = SerializedDagModel(LazyDeserializedDAG.from_dag(dag))
++            result.dag_version_id = version_id
++            result.last_updated = datetime(2025, 1, day, tzinfo=UTC)
++            return result
++
++        old = row("a", "original.py", 1)
++        task_id, fileloc = ("a", "moved.py") if same_hash else ("b", "original.py")
++        new = row(task_id, fileloc, 2)
++        assert (old.dag_hash == new.dag_hash) is same_hash
++        self.session.get.return_value.serialized_dag = old
++        self.session.scalar.return_value = old
++        assert bag.get_dag(version_id, session=self.session).task_ids == ["a"]
++        shared = bag.get_latest_version_of_dag("latest", session=self.session, read_only=True)
++        assert shared.fileloc == "original.py"
++
++        self.session.get.return_value.serialized_dag = new
++        self.session.scalar.return_value = new
++        writable = bag.get_latest_version_of_dag("latest", session=self.session)
++        # Check the explicit version before another latest read can repair a stale entry.
++        explicit = bag.get_dag(version_id, session=self.session)
++        assert explicit.task_ids == writable.task_ids == [task_id]
++        assert explicit.fileloc == writable.fileloc == fileloc
++
++    @pytest.mark.parametrize("warm_hit", [False, True], ids=["immediate", "after-latest-hit"])
++    def test_read_only_latest_rejects_late_version_fill(self, warm_hit):
++        """A version read started before a rewrite must not cache old tasks after the latest read."""
++        bag = _stub_dag_bag(cache_size=3)
++        bag._revalidation_interval = 3600
++        version_id = uuid4()
++
++        def row(task_id, day):
++            with DAG("latest", schedule=None) as dag:
++                EmptyOperator(task_id=task_id)
++            result = SerializedDagModel(LazyDeserializedDAG.from_dag(dag))
++            result.dag_version_id = version_id
++            result.last_updated = datetime(2025, 1, day, tzinfo=UTC)
++            return result
++
++        old, new = row("old", 1), row("new", 2)
++        earlier = MagicMock()
++        earlier.get.return_value.serialized_dag = old
++        self.session.get.return_value.serialized_dag = new
++        self.session.scalar.return_value = new
++        metadata = (version_id, new.dag_hash, new.last_updated)
++        self.session.execute.return_value.one_or_none.return_value = metadata
++        read_dag = bag._read_dag
++
++        def check_latest():
++            latest = bag.get_latest_version_of_dag("latest", session=self.session, read_only=True)
++            assert latest.task_ids == ["new"]
++
++        def finish_load(serdag, **kwargs):
++            # The old reader has passed the second cache check. Let the new reader finish first.
++            if serdag is old:
++                check_latest()
++            return read_dag(serdag, **kwargs)
++
++        with patch.object(bag, "_read_dag", side_effect=finish_load):
++            bag.get_dag(version_id, session=earlier)
++        if warm_hit:
++            check_latest()
++        assert bag.get_dag(version_id, session=self.session).task_ids == ["new"]
 +
 +    def test_read_only_latest_ignores_stale_decoded_data(self, session):
 +        with DAG("retained", schedule=None) as dag:

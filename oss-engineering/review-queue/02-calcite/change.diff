@@ -1,5 +1,5 @@
 diff --git a/core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableConvention.java b/core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableConvention.java
-index cdcba81..43711be 100644
+index cdcba81..597ef80 100644
 --- a/core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableConvention.java
 +++ b/core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableConvention.java
 @@ -20,6 +20,7 @@
@@ -10,16 +10,18 @@ index cdcba81..43711be 100644
  import org.apache.calcite.plan.RelTrait;
  import org.apache.calcite.plan.RelTraitDef;
  import org.apache.calcite.plan.RelTraitSet;
-@@ -66,6 +67,12 @@ public enum EnumerableConvention implements Convention {
+@@ -66,6 +67,14 @@ public enum EnumerableConvention implements Convention {
      }
      RelCollation collation = required.getCollation();
      if (collation != null && collation != RelCollations.EMPTY) {
-+      // EnumerableSort does not make use of an existing order of its input. So
-+      // sort the unordered subset, which contains every rel of the set, rather
-+      // than create one sort per ordered subset.
-+      rel =
-+          RelOptRule.convert(rel,
-+              rel.getTraitSet().replace(RelCollations.EMPTY));
++      // Keep a compatible prefix when extending an input order. For unrelated orders,
++      // one sort can serve all subsets that satisfy the remaining traits. Leave inputs
++      // advertising multiple orders intact.
++      final RelTraitSet traits = rel.getTraitSet();
++      final RelCollation current = traits.allSimple() ? traits.getCollation() : null;
++      if (current != null && !collation.satisfies(current)) {
++        rel = RelOptRule.convert(rel, traits.replace(RelCollations.EMPTY));
++      }
        rel = EnumerableSort.create(rel, collation, null, null);
      }
      return rel;
@@ -39,26 +41,43 @@ index 7cea657..be53d6c 100644
      @Override default EnumerableLimitRule toRule() {
        return new EnumerableLimitRule(this);
 diff --git a/core/src/test/java/org/apache/calcite/rel/rules/EnumerableLimitRuleTest.java b/core/src/test/java/org/apache/calcite/rel/rules/EnumerableLimitRuleTest.java
-index 3068daf..90904ff 100644
+index 3068daf..30684f0 100644
 --- a/core/src/test/java/org/apache/calcite/rel/rules/EnumerableLimitRuleTest.java
 +++ b/core/src/test/java/org/apache/calcite/rel/rules/EnumerableLimitRuleTest.java
-@@ -18,11 +18,15 @@
+@@ -15,14 +15,24 @@
+  * limitations under the License.
+  */
+ package org.apache.calcite.rel.rules;
++
  import org.apache.calcite.adapter.enumerable.EnumerableConvention;
  import org.apache.calcite.adapter.enumerable.EnumerableRules;
++import org.apache.calcite.adapter.enumerable.EnumerableSort;
++import org.apache.calcite.adapter.enumerable.EnumerableValues;
  import org.apache.calcite.plan.ConventionTraitDef;
 +import org.apache.calcite.plan.RelOptRuleOperand;
  import org.apache.calcite.plan.RelTraitSet;
++import org.apache.calcite.plan.volcano.RelSubset;
++import org.apache.calcite.plan.volcano.VolcanoPlanner;
  import org.apache.calcite.rel.RelCollation;
  import org.apache.calcite.rel.RelCollationTraitDef;
 +import org.apache.calcite.rel.RelCollations;
  import org.apache.calcite.rel.RelFieldCollation;
  import org.apache.calcite.rel.RelNode;
++import org.apache.calcite.rel.core.Values;
 +import org.apache.calcite.rel.logical.LogicalSort;
 +import org.apache.calcite.rex.RexNode;
  import org.apache.calcite.schema.SchemaPlus;
  import org.apache.calcite.schemas.HrClusteredSchema;
  import org.apache.calcite.sql.parser.SqlParser;
-@@ -50,6 +54,37 @@
+@@ -42,6 +52,7 @@
+ 
+ import static org.hamcrest.CoreMatchers.is;
+ import static org.hamcrest.CoreMatchers.notNullValue;
++import static org.hamcrest.CoreMatchers.sameInstance;
+ import static org.hamcrest.MatcherAssert.assertThat;
+ import static org.hamcrest.Matchers.hasSize;
+ 
+@@ -50,6 +61,92 @@
   */
  class EnumerableLimitRuleTest {
  
@@ -75,22 +94,77 @@ index 3068daf..90904ff 100644
 +    assertThat(operand.matches(LogicalSort.create(input, RelCollations.EMPTY, one, one)), is(true));
 +  }
 +
-+  /** Sort enforcers with different input orders share the same input subset. */
-+  @Test void enforceSortFromUnorderedSubset() {
++  private static RelBuilder builderWithCollation() {
 +    final FrameworkConfig config = Frameworks.newConfigBuilder()
 +        .traitDefs(ConventionTraitDef.INSTANCE, RelCollationTraitDef.INSTANCE)
 +        .build();
-+    final RelNode values = RelBuilder.create(config)
-+        .values(new String[] {"k", "v"}, 2, 3, 1, 4).build();
-+    final RelTraitSet enumerable = values.getTraitSet().replace(EnumerableConvention.INSTANCE);
-+    final RelNode ordered = values.getCluster().getPlanner()
++    return RelBuilder.create(config);
++  }
++
++  /** Extending an existing order keeps the shorter order as the input. */
++  @Test void enforceSortKeepsPrefix() {
++    final RelNode values = builderWithCollation()
++        .values(new String[] {"k", "v"}, 2, 1, 1, 2).build();
++    final EnumerableConvention convention = EnumerableConvention.INSTANCE;
++    final RelTraitSet enumerable = values.getTraitSet().replace(convention);
++    final RelNode byKey = values.getCluster().getPlanner()
 +        .changeTraits(values, enumerable.replace(RelCollations.of(0)));
-+    final RelCollation target = RelCollations.of(1);
-+    final RelNode enforced = EnumerableConvention.INSTANCE
-+        .enforce(ordered, enumerable.replace(target));
-+    assertThat(enforced.getTraitSet().getCollation(), is(target));
-+    assertThat(enforced.getInput(0).getTraitSet().getCollation(), is(RelCollations.EMPTY));
-+    assertThat(enforced.getInput(0).getConvention(), is(EnumerableConvention.INSTANCE));
++    final RelTraitSet required = enumerable.replace(
++        RelCollations.of(new RelFieldCollation(0), new RelFieldCollation(1)));
++    final RelNode sort = convention.enforce(byKey, required);
++    assertThat(sort.getInput(0), sameInstance(byKey));
++    assertThat(sort.getTraitSet(), is(required));
++  }
++
++  /** Values can deliver several orders before registration in the planner. */
++  @Test void enforceSortKeepsMultipleCollations() {
++    final Values values = (Values) builderWithCollation()
++        .values(new String[] {"k", "v"}, 1, 2, 3, 4).build();
++    final RelNode input = EnumerableValues.create(values.getCluster(),
++        values.getRowType(), values.getTuples());
++    assertThat(input.getTraitSet().getTraits(RelCollationTraitDef.INSTANCE), hasSize(2));
++    final RelTraitSet required = input.getTraitSet().replace(
++        RelCollations.of(new RelFieldCollation(0, RelFieldCollation.Direction.DESCENDING)));
++    final RelNode sort = EnumerableConvention.INSTANCE.enforce(input, required);
++    assertThat(sort.getInput(0), sameInstance(input));
++    assertThat(sort.getTraitSet(), is(required));
++  }
++
++  /** Enforcing the same order on different input subsets registers just one sort. */
++  @Test void enforceSortFromUnorderedSubset() {
++    final RelNode values = builderWithCollation()
++        .values(new String[] {"k", "v", "w"}, 2, 4, 1, 1, 3, 2).build();
++    final VolcanoPlanner planner = (VolcanoPlanner) values.getCluster().getPlanner();
++    final EnumerableConvention convention = EnumerableConvention.INSTANCE;
++    final RelTraitSet enumerable = values.getTraitSet().replace(convention);
++    final RelNode byKey = planner.changeTraits(values, enumerable.replace(RelCollations.of(0)));
++    final RelNode byValue = planner.changeTraits(values, enumerable.replace(RelCollations.of(1)));
++    final RelTraitSet empty = enumerable.replace(RelCollations.EMPTY);
++    final RelNode unordered = planner.changeTraits(values, empty);
++    assertThat(convention.enforce(byKey, empty), sameInstance(byKey));
++
++    final RelCollation target =
++        RelCollations.of(
++            new RelFieldCollation(2, RelFieldCollation.Direction.DESCENDING,
++                RelFieldCollation.NullDirection.FIRST),
++            new RelFieldCollation(0));
++    final RelTraitSet required = enumerable.replace(target);
++    final RelNode first = convention.enforce(byKey, required);
++    final RelNode second = convention.enforce(byValue, required);
++    final RelNode third = convention.enforce(unordered, required);
++    final RelSubset subset = planner.register(first, values);
++    assertThat(planner.register(second, values), sameInstance(subset));
++    assertThat(planner.register(third, values), sameInstance(subset));
++    assertThat(subset.getRelList().stream()
++        .filter(rel -> rel instanceof EnumerableSort).count(), is(1L));
++
++    final RelOptRuleOperand operand = EnumerableRules.ENUMERABLE_LIMIT_RULE.getOperand();
++    for (RelNode sort : ImmutableList.of(first, second, third)) {
++      assertThat(sort.getTraitSet(), is(required));
++      assertThat(sort.getInput(0), sameInstance(unordered));
++      assertThat(sort.getInput(0).getTraitSet(), is(empty));
++      assertThat(operand.matches(sort), is(false));
++    }
 +  }
 +
    /** Test case for

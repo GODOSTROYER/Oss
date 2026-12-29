@@ -50,10 +50,18 @@ index 9ef21a0..2eb1c37 100644
        val newPassthroughAttributes =
          mustInlines.flatMap(_.references).filterNot(passthroughAttributes.contains)
 diff --git a/sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpression.scala b/sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpression.scala
-index 8b28eb3..456a9ec 100644
+index 8b28eb3..9a14143 100644
 --- a/sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpression.scala
 +++ b/sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpression.scala
-@@ -230,6 +230,28 @@ object RewriteWithExpression extends Rule[LogicalPlan] {
+@@ -26,6 +26,7 @@ import org.apache.spark.sql.catalyst.plans.logical.{Aggregate, Call, Command, Cr
+ import org.apache.spark.sql.catalyst.rules.Rule
+ import org.apache.spark.sql.catalyst.trees.TreePattern.{COMMON_EXPR_REF, CURRENT_LIKE, WITH_EXPRESSION}
+ import org.apache.spark.sql.internal.SQLConf
++import org.apache.spark.sql.types.{IntegerType, LongType}
+ import org.apache.spark.util.Utils
+ 
+ /**
+@@ -230,6 +231,43 @@ object RewriteWithExpression extends Rule[LogicalPlan] {
      !e.containsPattern(CURRENT_LIKE) && isLiteralTree(e)
    }
  
@@ -64,15 +72,30 @@ index 8b28eb3..456a9ec 100644
 +   * conditional branch. A local failure set keeps the shared expression free of failure tags.
 +   */
 +  private[optimizer] def foldBeforeDuplicating(e: Expression): Expression = {
-+    if (isSafeToDuplicate(e, Set.empty)) {
++    // Limit early evaluation to scalar trees. In particular, exposing a literal array in
++    // place of CreateArray can change GetArrayItem.nullable before NullPropagation runs.
++    def canFoldEarly(expr: Expression): Boolean = expr match {
++      case _: Literal | Cast(Literal(null, _), _, _, _) => true
++      // Numeric coercion can widen an integer literal in a comparison with a BIGINT.
++      case Cast(Literal(_: Int, IntegerType), LongType, _, _) => true
++      case _: If | _: CaseWhen | _: And | _: Or | _: EqualTo | _: LessThan |
++          _: LessThanOrEqual | _: GreaterThan | _: GreaterThanOrEqual | _: BinaryArithmetic |
++          _: KnownNullable | _: KnownNotNull =>
++        expr.children.forall(canFoldEarly)
++      case _ => false
++    }
++    if (canFoldEarly(e) && isSafeToDuplicate(e, Set.empty)) {
 +      val folded = ConstantFolding.constantFolding(
 +        e, isConditionalBranch = true, failed = new java.util.HashSet[Expression]())
++      // Keep the original nullability and hide newly evaluated TRUE and NULL values until
++      // ConstantFolding. CaseWhen inspects literal conditions when computing nullability.
 +      folded match {
-+        // Preserve how NullPropagation handles the original tree before ConstantFolding.
-+        // Exposing or hiding a NULL here can change whether a sibling raises an ANSI error.
-+        case Literal(null, _) => e
++        // Let NullPropagation expose nulls in null-intolerant expressions. Hiding
++        // them earlier could force evaluation of another, failing operand.
++        case Literal(null, _) if e.nullIntolerant => e
 +        case _: Literal if e.nullable => KnownNullable(folded)
-+        case _ => folded
++        case _: Literal => KnownNotNull(folded)
++        case _ => e
 +      }
 +    } else {
 +      e
@@ -82,7 +105,7 @@ index 8b28eb3..456a9ec 100644
    private def applyInternal(p: LogicalPlan): LogicalPlan = {
      val inputPlans = p.children
      val commonExprsPerChild = Array.fill(inputPlans.length)(mutable.ListBuffer.empty[(Alias, Long)])
-@@ -312,10 +334,10 @@ object RewriteWithExpression extends Rule[LogicalPlan] {
+@@ -312,10 +350,10 @@ object RewriteWithExpression extends Rule[LogicalPlan] {
      counts.filter(_._2 > 1).keys.toSet
    }
  
@@ -95,7 +118,7 @@ index 8b28eb3..456a9ec 100644
      }
  
    /**
-@@ -338,15 +360,13 @@ object RewriteWithExpression extends Rule[LogicalPlan] {
+@@ -338,15 +376,13 @@ object RewriteWithExpression extends Rule[LogicalPlan] {
     */
    private def inlineCommandWiths(e: Expression): Expression =
      e.transformUpWithPruning(_.containsPattern(WITH_EXPRESSION)) {
@@ -115,7 +138,7 @@ index 8b28eb3..456a9ec 100644
     *
     * Inlining matters beyond the per-entry bookkeeping it saves. A `With` is not foldable, so it
     * hides whatever it wraps from `ConstantFolding`, `PushFoldableIntoBranches`,
-@@ -355,18 +375,22 @@ object RewriteWithExpression extends Rule[LogicalPlan] {
+@@ -355,18 +391,22 @@ object RewriteWithExpression extends Rule[LogicalPlan] {
     * `CASE WHEN c THEN nullif(1, 1) END` folding as it did before this rule learned to leave one
     * behind.
     */
@@ -148,7 +171,7 @@ index 8b28eb3..456a9ec 100644
          // A ref of a definition kept here, or of an enclosing `With`, is left for its owner.
          case ref: CommonExpressionRef if refToExpr.contains(ref.id) => refToExpr(ref.id)
 diff --git a/sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/CollapseProjectSuite.scala b/sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/CollapseProjectSuite.scala
-index 5087ce8..4e17586 100644
+index 5087ce8..baf6aef 100644
 --- a/sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/CollapseProjectSuite.scala
 +++ b/sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/CollapseProjectSuite.scala
 @@ -18,15 +18,16 @@
@@ -160,7 +183,7 @@ index 5087ce8..4e17586 100644
  import org.apache.spark.sql.catalyst.dsl.expressions._
  import org.apache.spark.sql.catalyst.dsl.plans._
 -import org.apache.spark.sql.catalyst.expressions.{Alias, Collate, CreateArray, CreateSqlObject, Expression, GetArrayItem, Literal, PythonUDF, Rand, ResolvedCollation, Substring, UpdateFields}
-+import org.apache.spark.sql.catalyst.expressions.{Add, Alias, Cast, Collate, CreateArray, CreateSqlObject, Expression, GetArrayItem, GetStructField, If, IntegralDivide, Literal, PythonUDF, Rand, ResolvedCollation, Substring, UpdateFields}
++import org.apache.spark.sql.catalyst.expressions.{Add, Alias, CaseWhen, Cast, Collate, CreateArray, CreateSqlObject, Expression, GetArrayItem, GetStructField, If, IntegralDivide, IsNotNull, IsNull, LessThan, Literal, PythonUDF, Rand, ResolvedCollation, Substring, UpdateFields}
  import org.apache.spark.sql.catalyst.plans.PlanTest
  import org.apache.spark.sql.catalyst.plans.logical._
  import org.apache.spark.sql.catalyst.rules.RuleExecutor
@@ -170,7 +193,7 @@ index 5087ce8..4e17586 100644
  
  class CollapseProjectSuite extends PlanTest {
    object Optimize extends RuleExecutor[LogicalPlan] {
-@@ -137,6 +138,38 @@ class CollapseProjectSuite extends PlanTest {
+@@ -137,6 +138,65 @@ class CollapseProjectSuite extends PlanTest {
      comparePlans(optimized, query)
    }
  
@@ -206,10 +229,37 @@ index 5087ce8..4e17586 100644
 +    }
 +  }
 +
++  test("SPARK-62350: early folding preserves null checks around repeated producers") {
++    withSQLConf(SQLConf.ANSI_ENABLED.key -> "true") {
++      def retainsAdd(producer: Expression)(consumer: Expression => Expression): Boolean = {
++        val lower = testRelation.select(producer.as("x"))
++        val x = lower.output.head
++        val query = lower.select(IsNull(consumer(x)).as("checked"), x)
++        val collapsed = CollapseProject(query, alwaysInline = false)
++        assert(collapsed.children == Seq(testRelation))
++        NullPropagation(collapsed).expressions.head.exists(_.isInstanceOf[Add])
++      }
++
++      val max = Literal(Int.MaxValue)
++      assert(retainsAdd(LessThan(Literal(1), Literal(2))) { x =>
++        CaseWhen(Seq(x -> Add(max, Literal(1))))
++      })
++      assert(!retainsAdd(IsNotNull(Literal(1))) { x =>
++        CaseWhen(Seq(x -> Add(max, Literal(1))))
++      })
++      assert(!retainsAdd(CreateArray(Seq(Literal(1)))) { x =>
++        Add(GetArrayItem(x, Literal(0)), max)
++      })
++      assert(!retainsAdd(CaseWhen(Seq(IsNotNull(Literal(1)) -> Literal(1)))) { x =>
++        Add(x, max)
++      })
++    }
++  }
++
    test("SPARK-62158: collapse project with an OBJECT creation expression") {
      val base = testRelation.select(
        CreateSqlObject(Seq("a", $"a", "b", $"b", "c", $"a" + 1)).as("o"))
-@@ -242,6 +275,22 @@ class CollapseProjectSuite extends PlanTest {
+@@ -242,6 +302,22 @@ class CollapseProjectSuite extends PlanTest {
      assert(hasMetadata(optimized))
    }
  
@@ -233,7 +283,7 @@ index 5087ce8..4e17586 100644
      val relation = LocalRelation($"a".int, $"b".int)
      val query = relation.select($"a" as "b").limit(1).select($"b" as "c").analyze
 diff --git a/sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpressionSuite.scala b/sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpressionSuite.scala
-index 6a3bf82..f8e3172 100644
+index 6a3bf82..c93f88a 100644
 --- a/sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpressionSuite.scala
 +++ b/sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpressionSuite.scala
 @@ -19,7 +19,7 @@ package org.apache.spark.sql.catalyst.optimizer
@@ -245,50 +295,68 @@ index 6a3bf82..f8e3172 100644
  import org.apache.spark.api.python.PythonEvalType
  import org.apache.spark.sql.catalyst.InternalRow
  import org.apache.spark.sql.catalyst.analysis.{EmptyFunctionRegistry, EmptyTableFunctionRegistry, FakeSystemCatalog, FakeV2SessionCatalog, ResolvedIdentifier, TempResolvedColumn}
-@@ -355,6 +355,42 @@ class RewriteWithExpressionSuite extends PlanTest {
+@@ -36,7 +36,7 @@ import org.apache.spark.sql.catalyst.util.DateTimeUtils
+ import org.apache.spark.sql.connector.catalog.{DefaultCatalogManager, Identifier}
+ import org.apache.spark.sql.connector.catalog.CatalogV2Implicits._
+ import org.apache.spark.sql.internal.SQLConf
+-import org.apache.spark.sql.types.{DateType, IntegerType, StringType, TimestampNTZType, TimestampType, TimeType}
++import org.apache.spark.sql.types.{BooleanType, DateType, IntegerType, LongType, StringType, TimestampNTZType, TimestampType, TimeType}
+ 
+ class RewriteWithExpressionSuite extends PlanTest {
+ 
+@@ -355,6 +355,51 @@ class RewriteWithExpressionSuite extends PlanTest {
      )
    }
  
 +  test("SPARK-62350: nested NULLIF stays small when its projects collapse") {
 +    withSQLConf(SQLConf.ALWAYS_INLINE_COMMON_EXPR.key -> "false") {
 +      val depth = 8
-+      val nested = (1 to depth).foldLeft[Expression](Literal(0)) { (left, right) =>
-+        new NullIf(left, Literal(right))
++      def check(start: Expression, operand: Int => Expression, expected: Any): Unit = {
++        val nested = (1 to depth).foldLeft(start) { (left, right) =>
++          new NullIf(left, operand(right))
++        }
++        // The rewrite hoists one level per pass. Inspect the result before ConstantFolding.
++        val query = ReplaceExpressions(testRelation.select(nested.as("x")))
++        val rewritten = (1 to depth).foldLeft(query)((plan, _) => RewriteWithExpression(plan))
++        val collapsed = CollapseProject(rewritten, alwaysInline = false)
++        assert(collapsed.children == Seq(testRelation))
++        val result = collapsed.expressions.head
++        assert(!result.exists(_.isInstanceOf[With]))
++        assert(result.collect { case _: If => 1 }.size <= depth)
++        assert(result.eval() == expected)
 +      }
-+      // The rewrite hoists one level per pass. Inspect the result before ConstantFolding.
-+      val query = ReplaceExpressions(testRelation.select(nested.as("x")))
-+      val rewritten = (1 to depth).foldLeft(query)((plan, _) => RewriteWithExpression(plan))
-+      val collapsed = CollapseProject(rewritten, alwaysInline = false)
-+      assert(collapsed.children == Seq(testRelation))
-+      val result = collapsed.expressions.head
-+      assert(!result.exists(_.isInstanceOf[With]))
-+      assert(result.collect { case _: If => 1 }.size <= depth)
-+      assert(result.eval() == 0)
++      check(Literal(0), i => Literal(i), 0)
++      check(Literal(1), i => Literal(i), null)
++      check(Literal(0L), i => Cast(Literal(i), LongType), 0L)
 +    }
 +  }
 +
 +  test("SPARK-62350: nested BETWEEN stays small in a branch or a command") {
 +    withSQLConf(SQLConf.ALWAYS_INLINE_COMMON_EXPR.key -> "false") {
 +      val depth = 8
-+      val nested = (1 to depth).foldLeft[Expression](TrueLiteral) { (input, _) =>
-+        Between(input, Literal(false), TrueLiteral)
++      def check(start: Expression, expected: Any): Unit = {
++        val nested = (1 to depth).foldLeft(start) { (input, _) =>
++          Between(input, Literal(false), TrueLiteral)
++        }
++        val branch = If(testRelation.output.head > 0, nested, Literal(false))
++        val select = testRelation.select(branch.as("x"))
++        Seq(select, DeleteFromTable(testRelation, nested)).foreach { plan =>
++          val result = RewriteWithExpression(ReplaceExpressions(plan)).expressions.head
++          assert(!result.exists(_.isInstanceOf[With]))
++          assert(result.collect { case _: And => 1 }.size <= depth)
++          val bound = BindReferences.bindReference(result, testRelation.output)
++          assert(bound.eval(InternalRow(1, 0)) == expected)
++        }
 +      }
-+      val branch = If(testRelation.output.head > 0, nested, Literal(false))
-+      val select = testRelation.select(branch.as("x"))
-+      Seq(select, DeleteFromTable(testRelation, nested)).foreach { plan =>
-+        val result = RewriteWithExpression(ReplaceExpressions(plan)).expressions.head
-+        assert(!result.exists(_.isInstanceOf[With]))
-+        assert(result.collect { case _: And => 1 }.size <= depth)
-+        val bound = BindReferences.bindReference(result, testRelation.output)
-+        assert(bound.eval(InternalRow(1, 0)) == true)
-+      }
++      check(TrueLiteral, true)
++      check(Literal(null, BooleanType), null)
 +    }
 +  }
 +
    test("nested WITH expression in the main expression") {
      val Seq(a, b) = testRelation.output
      val innerExpr = With(a + a) { case Seq(ref) =>
-@@ -585,6 +621,43 @@ class RewriteWithExpressionSuite extends PlanTest {
+@@ -585,6 +630,43 @@ class RewriteWithExpressionSuite extends PlanTest {
      comparePlans(Optimizer.execute(keptPlan), keptPlan)
    }
  

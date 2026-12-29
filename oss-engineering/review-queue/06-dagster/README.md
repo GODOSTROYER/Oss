@@ -14,7 +14,9 @@ the sorted hour and minute fields give a lower bound on the UTC interval. Includ
 the gaps across the hour and midnight. Treat every day as active because removing
 days can only increase the minimum gap. Accept only durations that fit this bound.
 For larger durations and unsupported expressions, retain the existing sampler and
-its diagnostics. Copy, replacement and wire deserialization still validate the policy.
+its diagnostics. Copy and deserialization still validate the policy. Raw
+`replace` bypasses the custom constructor, which lets the tests create an
+invalid stored policy and verify that deserialization rejects it.
 
 AI assistance was used for the implementation, tests, benchmarks and draft.
 

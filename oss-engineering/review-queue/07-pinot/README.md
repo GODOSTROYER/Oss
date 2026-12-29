@@ -4,6 +4,8 @@
 [Research](../../research/dossiers/pinot-20465.md) ·
 [Patch](change.diff) · [Measurements](measurements.json) · [Test records](checks.zip)
 
+**Ready for owner review** · Rank 7 · [All contributions](../HANDOFF.md)
+
 Reviewed against [ae3b30a9dc0403e57ba2055628687b74ad3a6e04](https://github.com/apache/pinot/tree/ae3b30a9dc0403e57ba2055628687b74ad3a6e04).
 
 **Owner decision.** Discuss the scope of part 2 first. The proposal changes how
@@ -30,9 +32,15 @@ distributions and the change to empty-input cleanup independently.
 
 ## Checks and measurements
 
-99 TestNG cases passed in the patched filter and iterator suites. With the
-same tests on the original, 96 passed. Both child orders with pushdown off
-and the case admitting only null rows failed as expected.
+Pinot's Maven build completed all 17 modules selected by `-pl pinot-core -am`.
+The 11 suites passed all **99 invocations** across 80 test methods. The
+standalone classpath run exercised the same 99 invocations. Count them once.
+
+With the original production classes, 96 invocations passed. Both child
+orders with pushdown off read eight values where the test expected five.
+The third failure read values when the bitmap admitted only null rows.
+The test class and its nullable scan fixture had identical bytecode on
+both sides.
 
 [The probe](Probe.java) drives the real filter operators over 262,161
 in-memory INT values per column. Across 15 shapes it checks each returned
@@ -55,14 +63,41 @@ case ranged from 0.631 to 1.021 and streaming from 0.779 to 1.645. Neither
 control establishes a timing gain. An earlier unconditional rewrite increased
 dense-case allocation by about 44%, which motivated the cardinality guard.
 Standalone scans, the nested OR, eager pushdown and disabled null handling
-retained their read counts. Recheck with Pinot's native build, JMH and real
+retained their read counts. Recheck with JMH and real
 segment layouts before extrapolating to query latency.
 
 ## Replay
 
 Prepare both trees with the [queue instructions](../README.md#replay).
 Use a JDK 25 HotSpot VM with thread CPU and allocation counters, Maven 3.9
-and Python. The replay compiles the pinned document sets, iterators,
+and Python. We used Corretto 25.0.5.1 and the Maven 3.9.11 CLI. The pinned
+wrapper selects Maven 3.10.3. The `pinot-fastdev` profile skips style and
+license checks. The proxy required prefetching the five unchanged ClassLoaderTest
+fixtures from `pinot-spi/pom.xml` with `dependency:resolve` and strict checksums.
+The native run selects the modules needed by `pinot-core`.
+It does not build the entire distribution or start a Pinot server.
+
+```bash
+export JAVA_TOOL_OPTIONS=-XX:ActiveProcessorCount=2
+(
+  cd "$AFTER" || exit 1
+  classes=AndFilterOperatorTest,AndDocIdSetTest,AndDocIdSetPushdownTest,OrDocIdSetTest
+  classes+=,AndDocIdIteratorTest,BitmapDocIdIteratorTest,DocIdIteratorBatchTest
+  classes+=,NotDocIdIteratorTest,OrDocIdIteratorTest,RestrictedScanDocIdIteratorTest,SortedDocIdIteratorTest
+  mvn -B -ntp -T 1 -Ppinot-fastdev -pl pinot-core -am \
+    -Dunit.test.fork.count=1 -Dunit.test.fork.heap=1024m \
+    -Dsurefire.failIfNoSpecifiedTests=false -Dtest="$classes" test
+)
+```
+
+For the native control, copy only the changed `AndFilterOperatorTest.java`
+to a disposable copy of the original checkout and repeat the command there. Expect the
+three failures described above. The local control reused the completed
+build in a copy, removed the changed class files and old reports, then
+recompiled the two original sources and the test with
+`-o -Dmaven.compiler.useIncrementalCompilation=false`.
+
+The separate replay compiles the pinned document sets, iterators,
 relevant filters, supporting sources and targeted tests with `javac`.
 [The classpath](dependencies.xml) supplies the remaining Pinot 1.6.1
 dependencies, RoaringBitmap 1.7.2, TestNG 7.12 and Mockito 5.25. This is a

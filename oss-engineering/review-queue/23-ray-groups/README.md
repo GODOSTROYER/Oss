@@ -48,7 +48,7 @@ CPU time after and before the patch across six alternating pairs.
 | Input | Deep copies before | Deep copies after | CPU ratio |
 |---|---:|---:|---:|
 | 500 busy nodes and 40 groups | 23,440 | 2,120 | 0.154 |
-| 500 nodes and 40 spread groups | 23,041 | 2,041 | 0.137 |
+| 500 nodes, 40 infeasible strict-spread groups and one feasible group | 23,041 | 2,041 | 0.137 |
 | In-place resize | 3,400 | 2,581 | 0.755 |
 | Replicas | 1,099 | 219 | 0.659 |
 

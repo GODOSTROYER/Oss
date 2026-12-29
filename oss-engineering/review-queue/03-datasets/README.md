@@ -9,12 +9,12 @@
 **Batch uniform list conversion in the NumPy, JAX and TensorFlow formatters**
 
 An iterable dataset can yield two 256-element lists per example after a batched
-map. Recursively converting every token and mask entry invokes the formatter
-512 times. Reuse the shape check from [the earlier Torch change](https://github.com/huggingface/datasets/pull/9386)
+map. Recursively converting every token and mask entry invokes
+`_tensorize` 512 times on scalar values. Reuse the shape check from [the earlier Torch change](https://github.com/huggingface/datasets/pull/9386)
 and convert each qualifying list once. Keep Torch's checks unchanged. The other
 backends use stricter checks for built-in containers, exact leaf types and numeric
-ranges. Explicit conversion options, unsupported values and irregular containers
-retain recursive handling. JAX keeps the weak typing of stacked Python scalars
+ranges. Explicit array conversion options such as `dtype`, unsupported values
+and irregular containers retain recursive handling. JAX keeps the weak typing of stacked Python scalars
 and takes the new path only for 16 or more elements.
 
 AI assistance was used for the implementation, tests, measurements and draft.

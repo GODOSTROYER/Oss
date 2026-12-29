@@ -1,0 +1,13 @@
+Generated classpath, 201 entries
+Matched 20 Spark JAR hashes and runtime revision fcd42012e21ab8900261b836f7a247b7b930eb7b.
+Timestamped files, 20 Spark entries
+Matched 20 Spark JAR hashes and runtime revision fcd42012e21ab8900261b836f7a247b7b930eb7b.
+Omitted Catalyst test JAR, 200 entries
+check_runtime.py: error: missing Spark artifacts spark-catalyst_2.13-5.0.0-20261227.012315-113-tests.jar
+Alias plus timestamped duplicate rejected. duplicate Spark artifact spark-sql_2.13-5.0.0-20261227.012315-113.jar
+Altered expected hash rejected. SHA-256 mismatch for spark-sql_2.13-5.0.0-20261227.012315-113.jar
+Altered expected revision rejected. unexpected Spark runtime revision
+Wrong timestamped version rejected. filename disagrees with Spark coordinates
+Unexpected Spark JAR rejected. unexpected Spark artifact at entry 1
+Renamed Spark JAR rejected. unexpected Spark artifact at entry 1
+Seven negative controls rejected.

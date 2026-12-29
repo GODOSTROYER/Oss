@@ -31,8 +31,8 @@ as errors.
 The two full runs each reported 322 warnings. Six background updater threads
 per run tried to parse the mock Docker image environment as JSON in
 `command_runner.py`. Both runs also reported UTC deprecation warnings.
-All 322 warning descriptions and counts matched across versions. 316 came
-from the two UTC clock calls. A [separate mock replay](16-docker-replay.py)
+Both runs had 159 and 157 deprecations at the two UTC clock calls and
+six thread warnings. The tests that reported those thread warnings differed. A [separate mock replay](16-docker-replay.py)
 joined the updater threads in each of three two-worker configurations.
 On both revisions the unscripted response led to six failures. Supplying
 `[]` for each Docker environment lookup changed all six to up-to-date,

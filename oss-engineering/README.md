@@ -1,6 +1,6 @@
 # oss-engineering
 
-**[All 24 contributions](review-queue/HANDOFF.md)** · **12** ready for owner review, **1** partly ready, **5** for comparison, **6** awaiting updated evidence.
+**[All 24 contributions](review-queue/HANDOFF.md)** · **13** ready for owner review, **1** partly ready, **5** for comparison, **5** awaiting updated evidence.
 
 Research and preparation for open-source performance contributions. Start with
 [the current status](STATUS.md) and the [Arrow review package](pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md).

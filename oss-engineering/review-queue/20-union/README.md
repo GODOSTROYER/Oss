@@ -1,12 +1,12 @@
 # Arrow Rust · encode referenced spans of dense union children
 
-**Checkpoint · dictionary guard tested, release comparison pending** · Rank 20 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip) · [Earlier paired measurements](measurements.json)
+**Checkpoint · revised release comparison pending** · Rank 20 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip) · [Earlier paired measurements](measurements.json)
 
 **Base** · [39b2dd79476c45c1500820fcf873ecce716c9dcd](https://github.com/apache/arrow-rs/tree/39b2dd79476c45c1500820fcf873ecce716c9dcd)
 
 ## Draft for discussion
 
-Dense union slices retain their original children. Converting many small slices to Arrow rows can therefore process the same child values over and over. This patch finds the minimum and maximum referenced offsets for each type ID, encodes just that interval and uses rebased offsets for both row lengths and row data. It only takes this path when the total length of the children exceeds the dense union length. Sparse and compact unions use the existing code. The bounds include any gaps and support repeated and out-of-order offsets.
+Dense union slices retain their original children. Converting many small slices to Arrow rows can therefore process the same child values over and over. This patch finds the minimum and maximum referenced offsets for each type ID, encodes just that interval and uses rebased offsets for both row lengths and row data. It only takes this path when the children retain at least twice as many rows as the dense union slice, with at least one child row. Sparse unions and nearly full dense inputs stay on the existing path. This avoids allocating rebased offsets where trimming saves little. A heavily skewed workload above half the parent length could miss a useful reduction. The bounds include any gaps and support repeated and out-of-order offsets.
 
 One exception protects dictionaries. Shortening a key array can make the row converter gather values per key instead of encoding the dictionary once. For a nonempty child containing a dictionary, including inside a nested field, the patch keeps the original child and its offsets. Other children can still shrink. Unused children pass through schema validation with zero rows.
 
@@ -16,7 +16,7 @@ AI assistance was used for the implementation, tests, measurements and draft.
 
 The `arrow-row` package passed 139 tests including doc tests. Focused Clippy passed. Tests exercise unused child types, repeated and out-of-order offsets and the number of child rows actually encoded.
 
-The [independent check](oracle.rs) passed on both versions. It compared a dictionary child with explicitly materialized strings, checked the following column and compared sliced row bytes against the whole encoding. Four inputs and 16 combinations of sort direction and null placement gave 896 slices with 277,696 sliced rows per version. Fixtures include a null key, a null dictionary entry, disordered offsets and narrow slices that would cross the gather threshold if trimmed. This check used `rustc` directly with the same cached debug dependencies for both sides. The replay below also provides a Cargo command.
+The [independent check](oracle.rs) passed on both versions. It compared a dictionary child with explicitly materialized strings, checked the following column and compared sliced row bytes against the whole encoding. Four inputs and 16 combinations of sort direction and null placement gave 896 slices with 277,696 sliced rows per version. Fixtures include a null key, a null dictionary entry, disordered offsets and narrow slices that would cross the gather threshold if trimmed. The bounds check selected 832 of the 896 slices. The two `arrow-row` libraries and the probes were compiled without optimization using `rustc` and the same cached release dependencies. The replay below uses Cargo.
 
 A separate [row-by-row comparison](#independent-row-byte-comparison)
 matched the two builds directly on all 13 non-dictionary workloads in the
@@ -28,7 +28,7 @@ including 65,534 rows in the near-full case. The comparison covered
 
 The [original slice patch](https://github.com/GODOSTROYER/Oss/blob/6140cfa2e43db00f278b26739d3d483164df7b64/oss-engineering/review-queue/20-union/change.diff) shortened a child from 8,193 keys to 8,192. With 32,768 dictionary entries, that enabled gathering. Null keys could repeatedly copy a 4 KiB first entry that the output discarded. Valid repeated keys could also duplicate work.
 
-The [initial check](diagnostic.rs) reproduced this. The [expanded allocation check](allocation-plus.rs) now matches the unpatched result on all 12 cases. Each figure counts requested bytes including positive reallocation growth during a single debug conversion.
+The [initial check](diagnostic.rs) reproduced this. In the [expanded check](allocation-plus.rs), all 12 allocation counts matched the unpatched version. Only the 16-row short slice takes the bounds path under the new threshold. Each figure below counts requested bytes including positive reallocation growth during a single debug conversion.
 
 | Input | Original | First patch | Revised |
 |---|---:|---:|---:|
@@ -37,34 +37,52 @@ The [initial check](diagnostic.rs) reproduced this. The [expanded allocation che
 | Repeated 4 KiB value, Utf8View | 9,519,160 | 13,585,937 | 9,519,160 |
 | Repeated 4 KiB value, Utf8 | 9,519,160 | 17,681,701 | 9,519,160 |
 
-The [nested and run-end check](ree.rs) matched whole and sliced row bytes on 54,342 rows per version. It includes repeated references to the last of 32,768 single-element runs. Keeping this child intact avoids an extra linear run search per gathered key. The checks archive records the source revision, the local snapshot commit and the hashes of the tested inputs.
+The [nested and run-end check](ree.rs) matched whole and sliced row bytes within each version on 54,342 rows. Six of its 12 windows enter the bounds path. It includes repeated references to the last of 32,768 single-element runs. Keeping this child intact avoids an extra linear run search per gathered key. The checks archive records the source revision, the local snapshot commit and the hashes of the tested inputs.
 
-### Earlier release results
+### Suffixes that exercise the dictionary exception
 
-The revised release comparison is pending. For the first patch, the [release probe](probe.rs) checked sliced row bytes against a whole conversion and checked the decoded values. Six more paired runs on 65,536 rows reproduced the allocation trade-off observed [earlier](earlier-measurements.json). Each entry below is the cumulative number of bytes requested in one pass, counting positive reallocation growth. It excludes deallocations and does not measure peak memory.
+The [supplemental check](half.py) generates a separate example from
+[the allocation probe](allocation-plus.rs). Nine layouts use 32,768
+dictionary entries and a parent with 16,385 keys. Each layout tests
+suffixes of 8,192 and 16 rows. Both suffixes enter the bounds pass.
+Shortening the keys would enable gathering. Keeping the dictionary
+child intact avoids that switch.
 
-| Workload | Original bytes | Patched bytes |
-|---|---:|---:|
-| Dense, 128 slices | 296,531,200 | 5,522,632 |
-| Repeated offsets, 128 slices | 296,531,200 | 4,377,856 |
-| Random nullable, 32 slices | 103,015,946 | 6,906,398 |
-| Sparse, 128 slices | 7,517,440 | 7,517,440 |
-| Full span, eight slices | 21,052,240 | 21,052,240 |
-| Near-full slice | 4,982,552 | 5,244,922 |
+The suffixes start at indices 8,193 and 16,369. Every eighth parent
+event occurs at local indices 7, 15 and so on. Each repeated-value
+fixture produced 4,353,024 encoded bytes in the longer suffix and 8,502
+in the shorter one. The two implementations matched all 18 allocation
+counts and output sizes. Within each build, every row matched its whole
+encoding. The guard can still leave significant work for short slices.
+See `20-half.log` for both runs.
 
-Each of the six paired runs was faster on the first three workloads. The near-full case used 5.3% more allocation. Timing varied too much on the shared host to quantify small changes or claim a downstream speedup.
+### Release results
+
+The [dictionary-only guard](https://github.com/GODOSTROYER/Oss/blob/bd8f57096dc1499b097ebd6c5c33de79b8d5c144/oss-engineering/review-queue/20-union/change.diff)
+produced the same allocation totals as the initial slice patch on all 13
+[release workloads](guarded-measurements.json). In particular, the
+65,534-row slice still requested 5,244,922 bytes versus 4,982,552 in
+the unpatched build. All six pairs were slower. This motivated the new
+two-to-one threshold. The revised release comparison is pending.
 
 ## Owner decision
 
-Rerun the paired measurements with the dictionary guard.
-
-Weigh the bounds pass and rebase buffer against the savings when callers partition large dense unions. Consider the near-full cost in particular. [PR #12235](https://github.com/apache/arrow-rs/pull/12235) also changes union row encoding, focusing on null handling and length calculation. Coordinate before proposing this change and rerun the benchmarks together if those changes land.
+Review the cutoff on uneven children and slices covering more than half
+of a parent. [Draft PR #12235](https://github.com/apache/arrow-rs/pull/12235)
+also changes the union encoder. It reuses null information and optimizes
+row lengths, while this change reduces the child ranges converted. If
+combining them, take nulls and row bytes from the same child slice so
+rebased offsets index both correctly. For example, selecting the middle
+two rows of `[null, 10, 20, 30]` must preserve both valid values after
+rebasing. Coordinate first and repeat the tests and measurements on the
+combined implementation.
 
 ## Replay
 
 Use the [checkout instructions](../README.md#replay) first. Use [the shared Arrow prerequisites](../HANDOFF.md#arrow-rust-replays). The probe is a local Cargo example and stays outside the patch.
 
 ```bash
+set -euo pipefail
 (
   cd "$AFTER"
   cargo test --locked -p arrow-row
@@ -78,14 +96,16 @@ for side in base after; do
   (cd "$tree" && CARGO_TARGET_DIR="$OUT/$side-test" cargo run --locked -p arrow-row --example queue_20_oracle)
   cp "$CASE/diagnostic.rs" "$tree/arrow-row/examples/queue_20_dictionary.rs"
   (cd "$tree" && CARGO_TARGET_DIR="$OUT/$side-test" cargo run --locked -p arrow-row --example queue_20_dictionary)
-  for name in allocation-plus ree; do
-    target="queue_20_${name//-/_}"
-    cp "$CASE/$name.rs" "$tree/arrow-row/examples/$target.rs"
-    (cd "$tree" && CARGO_TARGET_DIR="$OUT/$side-test" cargo run --locked -p arrow-row --example "$target")
-  done
+  python3 -B "$CASE/half.py" prepare > "$tree/arrow-row/examples/queue_20_half.rs"
+  cp "$CASE/allocation-plus.rs" "$tree/arrow-row/examples/queue_20_allocation.rs"
+  cp "$CASE/ree.rs" "$tree/arrow-row/examples/queue_20_ree.rs"
   cp "$CASE/probe.rs" "$tree/arrow-row/examples/queue_20.rs"
-  (cd "$tree" && CARGO_TARGET_DIR="$OUT/$side-target" cargo build --locked --release -p arrow-row --example queue_20)
+  (cd "$tree" && CARGO_TARGET_DIR="$OUT/$side-target" cargo build --locked --release -p arrow-row --example queue_20 --example queue_20_allocation --example queue_20_ree --example queue_20_half)
+  "$OUT/$side-target/release/examples/queue_20_half" > "$OUT/$side-half.txt"
+  "$OUT/$side-target/release/examples/queue_20_ree" > "$OUT/20-ree-$side.log"
 done
+python3 -B "$CASE/half.py" compare "$OUT/base-half.txt" "$OUT/after-half.txt"
+python3 "$CASE/../paired.py" "$OUT/allocation-measurements.json" "$OUT/base-target/release/examples/queue_20_allocation" "$OUT/after-target/release/examples/queue_20_allocation" --cpu 3
 python3 "$CASE/../paired.py" "$OUT/measurements.json" "$OUT/base-target/release/examples/queue_20" "$OUT/after-target/release/examples/queue_20" --cpu 3
 ```
 

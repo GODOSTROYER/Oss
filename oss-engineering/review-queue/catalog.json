@@ -1252,6 +1252,10 @@
         "after/wide exit 0",
         "Wide Int64 tail passed on 32-bit target",
         "PASS public 32-bit WASI checks for rank 19"
+      ],
+      "19-pairs.log": [
+        "PASS two complete sets, 12 alternating pairs, 15 metrics per process, 360 observations retained.",
+        "pair side cpu_over_wall major_faults"
       ]
     },
     "patches": {
@@ -1265,10 +1269,11 @@
       }
     },
     "files": {
-      "README.md": "4e8c87b9e72b7be841dfbfed2aed0ac775c17dc4d7595cd90bd08e402675b4ef",
+      "README.md": "4920e8624124eca076157d7ecb243c21042ad22e5a447989d4741eae13a2c7c2",
       "change.diff": "a140b92297602b87c8b8b3a90b91eba2c1ee716ce2811dd9c1f868ce4ee192d9",
-      "checks.zip": "56369f8d20b393d8062b3f06192a9c3d5c12b34462d6a6944dfb7e03b6fc9f82",
-      "measurements.json": "ffbdeb54ebf32125bca625e482d94745d5f613d625c39ebfb3e703a8cebe72da",
+      "checks.zip": "fb3ef462fc6b72594ce2e7ba2babb77a4ae6055684b2d32955611eb1e15bf783",
+      "earlier-measurements.json": "ffbdeb54ebf32125bca625e482d94745d5f613d625c39ebfb3e703a8cebe72da",
+      "measurements.json": "448499ae2420f9f74adea300f181663ca6cd76c672aff9ea1f947680e82157f0",
       "model32.py": "c4e52b20efe6faf8029fc2e2a2871a854ef8a77c2b6c12458c5f4664dd892faa",
       "oracle.rs": "46e654bcb87ce058ae090de622e8703910d5b1c304c3c8927940427f3d9f9bff",
       "probe.rs": "3150f0122eaa5c82163470d6588b454b6af1b8126a9f44071ead4aadc2e96c2f",
@@ -1285,13 +1290,6 @@
     "source_key": "arrow",
     "folder": "20-union",
     "checks": {
-      "20-tests.log": [
-        "131 passed; 0 failed",
-        "8 passed; 0 failed"
-      ],
-      "20-clippy.log": [
-        "Finished"
-      ],
       "20-oracle.log": [
         "ok sort_pairs=64 slices=896 whole_rows=270080 sliced_rows=277696",
         "PASS both executions and matching output"
@@ -1324,6 +1322,22 @@
         "PASS both executions including whole-row and logical-value assertions",
         "PASS identical complete streams including workload headers",
         "PASS byte-for-byte equality cases=13 slices=502 rows=851966"
+      ],
+      "20b-tests.log": [
+        "131 passed; 0 failed",
+        "8 passed; 0 failed",
+        "dense_union_slice_preserves_dictionary_offsets_and_trims_siblings ... ok",
+        "dense_union_slice_encodes_only_referenced_child_ranges ... ok",
+        "dense_union_slice_validates_unused_child_type ... ok",
+        "dense_union_slice_with_repeated_and_unordered_offsets ... ok"
+      ],
+      "20b-clippy.log": [
+        "Finished"
+      ],
+      "20-half.log": [
+        "PASS suffix=8192 cases=9 rows=73728 output_bytes=8938496",
+        "PASS suffix=16 cases=9 rows=144 output_bytes=17458",
+        "PASS 18 longer-parent dictionary controls, matching requested bytes and output sizes"
       ]
     },
     "patches": {
@@ -1332,17 +1346,19 @@
           "arrow-row/src/lib.rs": "c68fc5f179c6ba5526259fb8b29be404a1c86933cec43951506fb2082cfe01e2"
         },
         "after": {
-          "arrow-row/src/lib.rs": "79654a1d987a459a6fcfcc8bc32d017fa33afea93570228e8b5700fa3f8b8109"
+          "arrow-row/src/lib.rs": "a75e8034ac637e66e761428316737bb3b8a7734a0d186e60bb24ae40347252bf"
         }
       }
     },
     "files": {
-      "README.md": "a23f73ae54fe7ca78010a8d4bbb666fda148b65ed9ef28c1908aff312dbbd190",
+      "README.md": "bb08f108418169ac5a642c42dbca562c2738b7b749f5d30ad53271cb5735f2a7",
       "allocation-plus.rs": "b27c03b4b2038a91e7916a6b0be72cacfd8f3b7ef25af8535f3b6a4bc37c7da7",
-      "change.diff": "f314bca6b53fe5ff9e26dc117b3decaf06950be4df5d080ec9e158d81c2c7869",
-      "checks.zip": "bb3302ba14a2ca7048bb5169a6e9c321b9552987cad0b9e5cce0edf55acaa46a",
+      "change.diff": "8f53e63f4662f71829dabb32301fc810e42d96ffa8e5a1cbe3a9fbcbbe446e1a",
+      "checks.zip": "b2894c2b76758f6f6387bba1c30f849ae854dd2d7a7ca3124e703f4f039f7310",
       "diagnostic.rs": "df921dfa48b4ce48f21193a92322c0924c40b2bf9655c65665188a1b55ff0112",
       "earlier-measurements.json": "4e64902b917d7a43632c30dee1e5ebaf43fc9831b6723dd328e5a87dfc2e927a",
+      "guarded-measurements.json": "a0182f9c176098e8eff1d0472d00394e686865ed7ddd5568a5606a45b33c537c",
+      "half.py": "1d8ad81aef0ab97caab97bb3c197e0ed61573f4a74e7df0c7dfcaf43bac680d0",
       "measurements.json": "6909ed0de98a95acc9715e7ed63042c329ac3127e9c37a4ac388b8a21b5f9233",
       "oracle.rs": "68bf0026b7a268d12cd4c71e72600d153acebaeac8a6752d7c1bc574120837ba",
       "probe.rs": "67ac73036fc7c4bbd57afa7e41392a783794b4cae27cf5a6f54d1dde492789aa",

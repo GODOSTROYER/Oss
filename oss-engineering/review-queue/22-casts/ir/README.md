@@ -72,9 +72,16 @@ expects default Callgrind symbol compression and a visible, non-inlined
 `arrow_cast::cast::cast`. Other toolchains can change symbols or counts.
 Inspect raw dumps if either assertion fails.
 
-The saved run used direct rustc with the existing release libraries and
+The first run used direct rustc with the existing release libraries and
 the same profile settings as the Cargo replay above. The five direct
 library paths were resolved from the release example's Cargo fingerprints.
 [Input hashes](inputs.log) include the patch, both source snapshots'
 changed files, lockfile, generated example, linked libraries and
 executables. These hashes were stable before and after the four launches.
+
+We also ran the [Cargo replay](cargo-replay.log) offline using the same
+sources and lockfile. Both example binaries had different hashes from the
+direct rustc builds. All 144 instruction counts matched exactly, and all
+34 retained sizes and two payloads matched the reference on each launch.
+Both runs produced the same [CSV](counts.csv). To check a new run against
+that result on the same toolchain, use `cmp "$work/counts.csv" "$ir/counts.csv"`.

@@ -1,0 +1,56 @@
+13 suites, 398 candidate tests passed. Three expected baseline failures.
+Matched 84 boundary outcomes, 13 sanity and 40 shape outcomes.
+All 12 nested NULLIF plans used fewer nodes.
+Aggregate peak nodes (diagnostic): 6141 -> 6141
+Matched all test names and 18 collapse diagnostic records.
+Matched 48 expected SCALAR results per side (28 boundary, 20 shape).
+PEAK counts per side 20. 20 lower, 0 unchanged, 0 higher.
+PEAK counts are descriptive. No growth or timing thresholds are enforced.
+kind shape depth base after
+project bigint 4 77 34
+project bigint 8 1277 66
+project mixed 4 92 38
+project mixed 8 1532 74
+project cast 4 108 39
+project cast 8 1788 75
+project between-null 4 108 43
+project between-null 8 1788 83
+project between-if 4 156 46
+project between-if 8 2556 86
+branch bigint 4 83 40
+branch bigint 8 1283 72
+branch mixed 4 98 44
+branch mixed 8 1538 80
+branch cast 4 114 45
+branch cast 8 1794 81
+branch between-null 4 114 49
+branch between-null 8 1794 89
+branch between-if 4 162 52
+branch between-if 8 2562 92
+Spark 5.0.0-SNAPSHOT revision 5d4e105709ef41199da97c05136dfd7c4579b419
+Node counts by depth, baseline -> candidate. No performance thresholds.
+nullif/literal (peak)  d4 77->34  d6 317->50  d8 1277->66  d10 5117->82  d12 20477->98
+between/literal (peak)  d4 92->42  d6 380->62  d8 1532->82  d10 6140->102  d12 24572->122
+nullif/literal in CASE branch (peak)  d4 83->40  d6 323->56  d8 1283->72  d10 5123->88  d12 20483->104
+nullif/column (peak)  d4 39->39  d6 57->57  d8 75->75  d10 93->93  d12 111->111
+stacked IF subqueries, const (peak)  d4 92->34  d6 380->50  d8 1532->66  d10 6140->82  d12 24572->98
+stacked IF + LIMIT, const (peak)  d4 55->55  d6 81->81  d8 107->107  d10 133->133  d12 159->159
+stacked CASE(4 refs), const (peak)  d4 1107->62  d6 17747->92  d8 283987->122
+TABLESAMPLE between levels (peak)  d4 48->48  d6 70->70  d8 92->92  d10 114->114
+rand() filter between levels (peak)  d4 68->68  d6 100->100  d8 132->132  d10 199->164
+window between levels (peak)  d4 180->180  d6 268->268  d8 356->356  d10 444->444
+GROUP BY between levels (peak)  d4 108->108  d6 160->160  d8 212->212  d10 264->264
+DELETE condition, literal operand (after RewriteWithExpression)  d4 79->11  d6 319->11  d8 1279->11  d10 5119->11  d12 20479->11
+DELETE condition, column operand (after RewriteWithExpression)  d4 79->79  d6 319->319  d8 1279->1279  d10 5119->5119  d12 20479->20479
+failing definition in CASE branch (peak)  d4 182->182  d6 734->734  d8 2942->2942  d10 11774->11774  d12 47102->47102
+Selected depth-8 rule transitions, baseline and candidate
+nullif/literal CollapseProject#0  56->1277  56->9
+between/literal CollapseProject#0  64->1532  64->10
+nullif/literal in CASE branch RewriteWithExpression#0  72->1283  72->15
+stacked IF subqueries, const CollapseProject#0  66->1532  66->10
+stacked CASE(4 refs), const CollapseProject#0  122->283987  122->19
+Fallback cases in the measured range
+failing definition in CASE branch unchanged. Candidate d4 182, d12 47102. Exponential pattern in the sample (4x previous +6 per two levels).
+DELETE condition, column operand unchanged. Candidate d4 79, d12 20479. Exponential pattern in the sample (4x previous +3 per two levels).
+Rejected 422 invalid mutations. Accepted reordered logs and larger peaks.
+Rejected 670 invalid mutations and accepted larger valid counts.

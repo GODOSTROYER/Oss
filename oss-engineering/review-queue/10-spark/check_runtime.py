@@ -88,9 +88,10 @@ def check(classpath, pins):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("classpath", type=Path)
+    parser.add_argument("--manifest", type=Path, default=MANIFEST)
     args = parser.parse_args()
     try:
-        pins = json.loads(MANIFEST.read_text(encoding="utf-8"))
+        pins = json.loads(args.manifest.read_text(encoding="utf-8"))
         check(args.classpath, pins)
     except (OSError, BadZipFile, KeyError, TypeError) as exc:
         parser.error(f"cannot read runtime manifest or JARs ({type(exc).__name__})")

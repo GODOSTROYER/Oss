@@ -32,11 +32,30 @@ compile() {
     local dest=$1
     shift
     mkdir "$dest"
+    local compile_cp=$SPARK_CP
+    # The master overlay adds Catalyst APIs used by the master test sources.
+    if [[ $dest == checks && ${SPARK_PROFILE:-original} == master ]]; then
+        compile_cp="after:$compile_cp"
+    fi
     java -Xmx2100m -XX:ActiveProcessorCount=2 -Xss8m -cp "$SPARK_CP" scala.tools.nsc.Main \
-        -d "$dest" -cp "$SPARK_CP" "$@"
+        -d "$dest" -cp "$compile_cp" "$@"
     echo "Compiled $dest"
 }
 rules=sql/catalyst/src/main/scala/$pkg/optimizer
-compile after "$after/$rules/"{Optimizer,RewriteWithExpression}.scala
-compile base "$base/$rules/"{Optimizer,RewriteWithExpression}.scala
+compile_rules() {
+    local side=$1 src=$2 extra=() root="$2/sql/catalyst/src/main/scala/$pkg"
+    case ${SPARK_PROFILE:-original} in
+        original|matched) ;;
+        master)
+            # All eight Catalyst main sources changed between 5d4e105 and 90c2e97.
+            extra+=("$root/analysis/"{ResolveColumnDefaultInCommandInputQuery,RowLevelAssignmentResolution,TableOutputResolver}.scala)
+            extra+=("$root/expressions/"{Cast,objects/objects,windowExpressions}.scala)
+            extra+=("$root/optimizer/expressions.scala" "$root/plans/physical/partitioning.scala")
+            ;;
+        *) echo "Unknown Spark profile" >&2; exit 2 ;;
+    esac
+    compile "$side" "$src/$rules/"{Optimizer,RewriteWithExpression}.scala "${extra[@]}"
+}
+compile_rules after "$after"
+compile_rules base "$base"
 compile checks "${suites[@]}" "$probes/"{GrowthTrace,SanityCheck,OtherSites,FailingDefs}.scala "$here/Boundary.scala" "$here/ShapeChecks.scala" "$here/ScalarChecks.scala"

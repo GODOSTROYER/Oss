@@ -1,8 +1,16 @@
 # Spark · reduce repeated scalar expansion in Catalyst
 
-**Ready for owner review** · Rank 10 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip)
+**Ready for owner review** · Rank 10 · [All contributions](../HANDOFF.md) · [Selected patch](current/optimizer.diff) · [Current replay](current/)
 
-**Base** · [957429001bb47df5b160c3791abd44db3d840f07](https://github.com/apache/spark/tree/957429001bb47df5b160c3791abd44db3d840f07)
+**Original base** · [957429001bb47df5b160c3791abd44db3d840f07](https://github.com/apache/spark/tree/957429001bb47df5b160c3791abd44db3d840f07)
+
+The [updated rules](current/) preserve the newer marker cleanup.
+The candidate passed 399 tests on the master overlay and 398 on the
+runtime-matched overlay. Each unchanged build failed the same three
+growth tests. Both comparisons matched all 185 results and the same
+growth series. The [classpath manifest](current/classpath.sha256)
+covers all 201 JARs for both new runs. See [the scope and warnings](current/)
+before comparing these results with the original experiments.
 
 ## Draft for discussion
 
@@ -12,7 +20,9 @@ The patch includes targeted checks for nested `NULLIF` and `BETWEEN`, null propa
 
 AI assistance was used for the implementation, tests, measurements and draft.
 
-## Verified locally
+## Earlier overlay
+
+[Original patch](change.diff) · [Original checks](checks.zip)
 
 Both optimizer overlays and the shared checks compiled. The candidate completed **388 tests in 13 suites** with no failures and one ignored test. All eight SPARK-62350 tests ran. On the original, 385 passed and three growth tests failed. Both runs ignored one test. The baseline also emitted a possible timer-thread leak warning in `NullExpressionsSuite`. It completed all suites.
 
@@ -22,9 +32,9 @@ The [project-collapse check](CollapseDiagnostics.scala) uses three seeds for rep
 
 ## Owner decision
 
-Review the reduced growth in supported expressions alongside the remaining cases. The failing CASE definition still reached 47,102 nodes at depth 12. A DELETE condition on a column still reached 20,479, while its literal control fell from 20,479 to 11. The DELETE checks use logical plans. Coordinate scope with the [related lambda work](https://github.com/apache/spark/pull/60869). This is a Scala overlay on Spark SQL 5.0.0-SNAPSHOT. A native Spark checkout build is still desirable.
+Review the reduced growth in supported expressions alongside the remaining cases. The failing CASE definition still reached 47,102 nodes at depth 12. A DELETE condition on a column still reached 20,479, while its literal control fell from 20,479 to 11. The DELETE checks use logical plans. Coordinate scope with the [related lambda work](https://github.com/apache/spark/pull/60869). The overlay uses Spark SQL 5.0.0-SNAPSHOT. Refer to the [selected revision](current/) for the newer test results.
 
-## Replay
+## Replay the original experiment
 
 Use the [checkout instructions](../README.md#replay), JDK 21, Scala 2.13.18 from the resolved dependencies, Python 3.10+, Maven and loopback access. Read the [runtime notes](runtime.md) before running. Both sides use the same tests and 20 Spark JARs. The Spark runtime revision differs from the optimizer source revision. The [manifest](runtime.json) covers those Spark JARs. The other 181 classpath entries are outside that check. Set `SPARK_CP` to reuse a prepared classpath. Snapshot artifacts can change or expire.
 

@@ -96,6 +96,9 @@ def extra_checks(rank, case, scratch):
         run(case, "-m", "unittest", "test_check_counts")
         run(case, "check_counts.py", "base-counts.json", "after-counts.json")
     elif rank == 10:
+        run(case, "current/classpath.py")
+        run(case, "current/check.py")
+        run(case, "current/test_inputs.py")
         files = logs(case, scratch, "10-v5-")
         outcomes = []
         for side in ("base", "after"):

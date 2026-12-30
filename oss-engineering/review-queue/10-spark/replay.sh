@@ -26,7 +26,7 @@ for mode in tests Boundary ShapeChecks ScalarChecks SanityCheck GrowthTrace Othe
         fi
     done
 done
-python3 -B "$here/compare.py" "$out"
+python3 -B "$here/compare.py" "$out" --profile "${SPARK_PROFILE:-original}"
 python3 -B "$here/compare_scalar.py" "$out"
 python3 -B "$here/compare_growth.py" "$out"
 python3 -B "$here/test_compare_scalar.py" "$out/ScalarChecks-base.log" "$out/ScalarChecks-after.log"

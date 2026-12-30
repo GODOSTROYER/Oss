@@ -37,8 +37,9 @@ def exercise(mode, text):
     if parse(mode, render(rows)) != parsed:
         raise AssertionError("Spark logging changed the measurements")
     banner = "Picked up JAVA_TOOL_OPTIONS: -XX:TieredStopAtLevel=1"
-    if parse(mode, render([banner] + rows)) != parsed:
-        raise AssertionError("The JVM mode changed the measurements")
+    for log_banner in (banner, banner + " -Djava.io.tmpdir=/tmp/spark"):
+        if parse(mode, render([log_banner] + rows)) != parsed:
+            raise AssertionError("The JVM mode changed the measurements")
     rejected = reject(mode, text.rstrip("\r\n")[:-1], "a partial last line")
     rejected += reject(mode, render([banner + " junk"] + rows), "a corrupt JVM banner")
     rejected += reject(mode, render(rows + [banner]), "a misplaced JVM banner")

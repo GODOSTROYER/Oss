@@ -109,17 +109,21 @@ def expected_shape(ansi, query):
     return OVERFLOW if ansi == "true" and i == 19 else "[false,1]"
 
 
-def check_suites(lines, side):
+SUITE_COUNTS = {"original": 388, "matched": 398, "master": 399}
+
+
+def check_suites(lines, side, profile="original"):
+    total = SUITE_COUNTS[profile]
     found = [line[:-6] for line in lines if re.fullmatch(r"\w+Suite:", line)]
     require(sorted(found) == sorted(SUITES), f"Unexpected {side} suites: {found}")
     failures = REGRESSIONS if side == "base" else set()
     count = len(failures)
     for start, expected in (
-        ("Total number of tests run:", "Total number of tests run: 388"),
+        ("Total number of tests run:", f"Total number of tests run: {total}"),
         ("Suites:", "Suites: completed 13, aborted 0"),
         (
             "Tests:",
-            f"Tests: succeeded {388 - count}, failed {count}, canceled 0, ignored 1, pending 0",
+            f"Tests: succeeded {total - count}, failed {count}, canceled 0, ignored 1, pending 0",
         ),
     ):
         require(rows(lines, start) == [expected], f"{side} expected {expected}")
@@ -137,12 +141,12 @@ def check_suites(lines, side):
     )
 
 
-def read_run(directory, side):
+def read_run(directory, side, profile="original"):
     def read(mode):
         path = directory / f"{mode}-{side}.log"
         return path.read_text(encoding="utf-8").splitlines()
 
-    check_suites(read("tests"), side)
+    check_suites(read("tests"), side, profile)
     ansi = ("true", "false")
     check = read("Boundary")
     results = keyed(check, "CHECK", [ansi, list("0123456"), list("012345")])
@@ -181,16 +185,16 @@ def read_run(directory, side):
     )
 
 
-def compare(directory):
-    a, b, c, before, old_peak = read_run(directory, "base")
-    d, e, f, after, new_peak = read_run(directory, "after")
+def compare(directory, profile="original"):
+    a, b, c, before, old_peak = read_run(directory, "base", profile)
+    d, e, f, after, new_peak = read_run(directory, "after", profile)
     for title, old, new in (("CHECK", a, d), ("VALUE", c, f)):
         mismatch = [k for k in old if old[k] != new[k]]
         require(not mismatch, f"Changed {title} result or exception at {mismatch}")
     require(b == e, "SanityCheck query or outcome changed")
     for key, old in before.items():
         require(after[key] < old, f"Expected fewer nodes at {key}")
-    print("13 suites, 388 candidate tests passed. Three expected baseline failures.")
+    print(f"13 suites, {SUITE_COUNTS[profile]} candidate tests passed. Three expected baseline failures.")
     print("Matched 84 boundary outcomes, 13 sanity and 40 shape outcomes.")
     print("All 12 nested NULLIF plans used fewer nodes.")
     print(f"Aggregate peak nodes (diagnostic): {old_peak} -> {new_peak}")
@@ -199,8 +203,9 @@ def compare(directory):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--profile", choices=SUITE_COUNTS, default="original")
     args = parser.parse_args()
     try:
-        compare(args.directory)
+        compare(args.directory, args.profile)
     except (ValueError, OSError) as exc:
         parser.error(str(exc))

@@ -60,7 +60,11 @@ def records(text):
     if not text.endswith("\n"):
         raise ValueError("truncated or empty log")
     for i, line in enumerate(text.splitlines()):
-        if i == 0 and line == "Picked up JAVA_TOOL_OPTIONS: -XX:TieredStopAtLevel=1":
+        if i == 0 and re.fullmatch(
+            r"Picked up JAVA_TOOL_OPTIONS: -XX:TieredStopAtLevel=1"
+            r"(?: -Djava\.io\.tmpdir=/\S+)?",
+            line,
+        ):
             continue
         if LOG.match(line) or line.startswith("Using Spark's default log4j profile:"):
             continue

@@ -1,0 +1,54 @@
+diff --git a/src/zarr/codecs/_v2.py b/src/zarr/codecs/_v2.py
+index 926028b..6388311 100644
+--- a/src/zarr/codecs/_v2.py
++++ b/src/zarr/codecs/_v2.py
+@@ -188,7 +188,10 @@ class V2Codec(ArrayBytesCodec):
+         ):
+             data = chunk_bytes.as_array_like()
+             if type(data) is np.ndarray and data.flags.c_contiguous:
+-                return self._decode_sync(chunk_bytes, chunk_spec)
++                value = self._decode_sync(chunk_bytes, chunk_spec)
++                # Let cancellation run even when a whole batch consists of views.
++                await asyncio.sleep(0)
++                return value
+         return await asyncio.to_thread(self._decode_sync, chunk_bytes, chunk_spec)
+
+     async def _encode_single(
+diff --git a/tests/test_codecs/test_v2_threading.py b/tests/test_codecs/test_v2_threading.py
+index aaa6f95..e3e128e 100644
+--- a/tests/test_codecs/test_v2_threading.py
++++ b/tests/test_codecs/test_v2_threading.py
+@@ -11,6 +11,7 @@ import zarr
+ from zarr.codecs._v2 import V2Codec
+ from zarr.core.array_spec import ArrayConfig, ArraySpec
+ from zarr.core.buffer import cpu
++from zarr.core.codec_pipeline import FusedCodecPipeline
+ from zarr.core.dtype import Int64, UInt8
+
+
+@@ -146,3 +147,25 @@ async def test_v2_offloads_casts_and_custom_buffers(
+     assert isinstance(result, CustomBuffer)
+     np.testing.assert_array_equal(result.as_numpy_array(), values)
+     assert codec_calls == ["_encode_sync", "_decode_sync"]
++
++
++async def test_v2_fused_decode_yields_to_cancellation() -> None:
++    codec = V2Codec(filters=None, compressor=None)
++    pipeline = FusedCodecPipeline.from_codecs((codec,))
++    values = np.arange(8, dtype="u1")
++    encoded = cpu.Buffer.from_bytes(values.tobytes())
++    spec = ArraySpec(
++        shape=values.shape,
++        dtype=UInt8(),
++        fill_value=None,
++        config=ArrayConfig.from_dict({}),
++        prototype=cpu.buffer_prototype,
++    )
++    pending = asyncio.create_task(pipeline.decode([(encoded, spec)] * 8))
++    asyncio.get_running_loop().call_soon(pending.cancel)
++    with pytest.raises(asyncio.CancelledError):
++        await pending
++
++    (result,) = await pipeline.decode([(encoded, spec)])
++    assert result is not None
++    np.testing.assert_array_equal(result.as_numpy_array(), values, strict=True)

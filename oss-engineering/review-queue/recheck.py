@@ -78,6 +78,7 @@ def extra_checks(rank, case, scratch):
     elif rank == 3:
         run(case, "review-9426/check.py", matches="review-9426/results.log")
     elif rank == 4:
+        run(case, "review-31832/check.py")
         files = logs(case, scratch, "04-verified-")
         run(case, "check_plans.py", "measurements.json", files / "04-verified-plans.log", "--require-ipc")
     elif rank == 5:
@@ -85,6 +86,7 @@ def extra_checks(rank, case, scratch):
     elif rank == 8:
         run(case, "word-cache/check.py")
     elif rank == 9:
+        run(case, "cooperative/timings.py", matches="cooperative/summary.log")
         run(case, "-m", "unittest", "test_check_counts")
         run(case, "check_counts.py", "base-counts.json", "after-counts.json")
     elif rank == 10:

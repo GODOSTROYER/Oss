@@ -4,6 +4,12 @@
 
 **Source** · apache/airflow [b7dc9ed9d73d7f36bbb2cd683ccaf8bf602712a1](https://github.com/apache/airflow/tree/b7dc9ed9d73d7f36bbb2cd683ccaf8bf602712a1)
 
+On [current main](current/), the patch passed 22 selected SDK tests
+and three checks using real socket pairs. All 22,500 differential traces
+matched. The scan test measured 65,542 searched bytes with the patch
+and 33,593,350 on the original reader. This checks how much work the
+reader does. Process shutdown and end-to-end log loss are separate issues.
+
 ## Draft for discussion
 
 **Avoid repeated scans and tail copies in the Task SDK socket reader**

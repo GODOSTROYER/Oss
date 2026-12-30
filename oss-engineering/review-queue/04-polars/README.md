@@ -1,8 +1,17 @@
-# Polars · serialize LazyFrame bytes in bulk
+# Polars · Read LazyFrame IPC chunks across writer formats
 
-**Comparison only · full-plan checks passed** · Rank 4 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip)
+**Ready for owner feedback on PR 31832** · Rank 4 · [All contributions](../HANDOFF.md) · [Test patch](review-31832/chunks.diff)
 
-**Base** · [b520bc63e5d199b9944e0d9465483e35805faed5](https://github.com/pola-rs/polars/tree/b520bc63e5d199b9944e0d9465483e35805faed5)
+**Original base** · [b520bc63e5d199b9944e0d9465483e35805faed5](https://github.com/pola-rs/polars/tree/b520bc63e5d199b9944e0d9465483e35805faed5)
+
+The [current comparison](review-31832/) uses the exact parent and head of
+[PR 31832](https://github.com/pola-rs/polars/pull/31832). All 63 plan
+reads matched across the parent, the PR and the local comparison. The
+test builds legacy and binary chunks directly and checks both decoder paths.
+Human review and authorship rules apply to any upstream communication.
+
+The [original implementation](change.diff) and [checks](checks.zip) below
+remain available for comparison at their original schema fingerprint.
 
 ## Local comparison
 

@@ -1,10 +1,27 @@
 # Zarr · avoid worker dispatch for raw format 2 reads
 
-**Ready for owner review** · Rank 9 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip) · [Paired measurements](measurements.json)
+**Ready for owner review** · Rank 9 · [All contributions](../HANDOFF.md) · [Revised patch](cooperative/cooperative.diff)
 
 **Base** · [57ba26fc3193c6fc3e6e0d6b58860f4d0e31ca84](https://github.com/zarr-developers/zarr-python/tree/57ba26fc3193c6fc3e6e0d6b58860f4d0e31ca84)
 
+Use the [cooperative version](cooperative/) on its own. It retains the
+direct read of a contiguous buffer and yields to the event loop after
+each eligible decode. The original inline version could finish an entire
+fused batch before handling a pending cancellation. The revised version
+stopped after the first chunk at all four tested batch sizes, including
+4,096. The expanded suite passed 3,364 tests with 34 skipped and two
+expected failures.
+
+The [new measurements](cooperative/summary.log) cover six workloads.
+The revised version used 18.4% to 44.4% of stock CPU time by median
+paired ratio. Yielding cost 5.5% to 62.2% over the first inline version.
+Treat these as local measurements. Review cancellation behavior first.
+
 ## Draft for discussion
+
+The [earlier patch](change.diff), [test archive](checks.zip) and
+[paired results](measurements.json) below describe the original
+inline experiment. Keep its timings separate from the revised measurements.
 
 [Zarr Python #4293](https://github.com/zarr-developers/zarr-python/issues/4293) reports thread dispatch overhead. This change handles one common case directly on the event loop. The stock V2 codec can construct a view of contiguous, uncompressed, unfiltered CPU bytes for its built-in numeric, Boolean and time types. Subclasses, different buffers, other dtypes, filters, compressors and all writes keep their worker paths. This leaves the existing decoding and validation code in use.
 

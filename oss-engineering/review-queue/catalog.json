@@ -102,7 +102,7 @@
     "files": {
       "PlannerOrderCheck.java": "a8fa5c444337f824ea8919643bdf056d1620ea8c30b867c8383273c044f8816a",
       "PopulatedOrderCheck.java": "486c2100f539654e155c2a180f49ecb767e144039dac1a0397581ba0552d4494",
-      "README.md": "d40f12decf209f2686c9209f6840c15666d48bc12652616531197ff72284600c",
+      "README.md": "007547bc3fd092f3a6743ddd1ed964b2eb36d3e0404e8365ae3baf1f48f0118c",
       "SharedEnforcerTest.java": "26042c533c9de38969528774c56ef50f6b66e486e68ce376a0dee8aa5da88c0c",
       "assertion-chain.sh": "698e465b3eef249f4d8c1caeb0513f3db7c8e0dd61b16db073011ab8a4498079",
       "assertion-matrix.sh": "07a5c7d4d59c5d9866e2a59f9bcfa34c90de90735dd3d32d1d15c3da6dd09531",
@@ -115,7 +115,10 @@
       "proof.py": "4e7158c8c7efa10f23157d3142a1783175adcb688bb0260d2c32fc41bb38745c",
       "replay.sh": "69aec499379854ad686bdaee275e0410597495dbdba413772b3a3ac721d98b67",
       "topdown.gradle": "be175cb28bdd1c030360c0255cdfdc194359e23f788098819620a59b24e142cc",
-      "topdown.sh": "f942856be6128721195c10381f069f14dbb2c24442936f2593d23ac72017a623"
+      "topdown.sh": "f942856be6128721195c10381f069f14dbb2c24442936f2593d23ac72017a623",
+      "traits/OrderTraits.java": "7c397fe00bc438e979e33d0d2a0e9bebc7a7244142e39498852e966a7e27783c",
+      "traits/README.md": "997502528486b8089df753149b52070d94c041dd0274f1664eb92b0d3d48a2c6",
+      "traits/results.log": "ed555516d127c594f931fe32f68c7030632267db82c23432d5bc9a28febc9add"
     }
   },
   {
@@ -250,7 +253,7 @@
       }
     },
     "files": {
-      "README.md": "92689464067e0901c5e2345e8a194c18540d71951b9d6bd4b903e0c40c990043",
+      "README.md": "598b92bd0f2654592ed23bb65e70193ead9e33cfd4beadca80969467edbf65f5",
       "change.diff": "22a10f353bc898fbd820fadbb6e0fb85963e100fca5978404caf18ed0bd0700c",
       "check_plans.py": "e32808647523ac9642f04296e2b374c499703298bca97add2518fd581e56687c",
       "checks.zip": "d74b18e3d6c1486fe31a510a78dd188af7b07c47e80699723877840663c0663d",
@@ -260,7 +263,14 @@
       "cross.py": "2b6bd46fbe6e89e967f6c6ad6e577e7b939d89a6aeaf9075dc2438c1073767e0",
       "inspect_wire.py": "4aed1877bb0bf4fe8955f1a1d82c07fdf4d6e13333d9ac569ca10122a53d6ea6",
       "measurements.json": "5f254be409b68061a4dfd3f5659e04e0a5f8ee771b6584c96933d7d1189de8ed",
-      "probe.rs": "c5986f1ffd02ee8702f8e7c4d8dbadec85a887104e556ec1895d8d41645c5bc1"
+      "probe.rs": "c5986f1ffd02ee8702f8e7c4d8dbadec85a887104e556ec1895d8d41645c5bc1",
+      "review-31832/README.md": "e3c9c376180f0d5d2b24a830ace9a5fc5772c9c3b6bc53e591f0f4e86386c113",
+      "review-31832/check.py": "364a269ce21217a2a32d0883e20755859c18892f7c65b7363ce39a8ecf9753ec",
+      "review-31832/checks.log": "2731159a4acc5fe1919ea35f67d8bf79073d2547d7260f0d2368e12d98d38db7",
+      "review-31832/chunks.diff": "5a2aa599f21bbf669945ae0a4c16e2d3510dfcc3b652dd923a359d8d8f2edc89",
+      "review-31832/chunks.py": "bc1ca9ae781b60574eb04e5fb92c8c37adf49db6af5c969a7dd6a1c2afcfadaa",
+      "review-31832/matrix.json": "77910a3a2efbb451da00e3068c8f454d5a47e7a9bac01f410fa77169bc8378ab",
+      "review-31832/replay.sh": "fa698228845ea8fe541fba9b50caf4ec02bd58870df9407a65202357e0730f4f"
     }
   },
   {
@@ -485,7 +495,10 @@
       }
     },
     "files": {
-      "README.md": "0f408bbe88a7caef71bc51a2acd09f7368bbfcc50e139f0ade8fcfd12d7de119",
+      "README.md": "be4caec3998fcc5e6c40271ee0d6b426611510d28f2f5f8c04f1bdeae458a8da",
+      "bounds/README.md": "7f43da539a25ddfb8cd86b6297141f1b46f7af1ab8243c50ee4117bd9ed28bfc",
+      "bounds/bounds.py": "015227262c449add28fb2c8f664abba58e7c74beeef124f8be7969e822341b68",
+      "bounds/results.log": "f6027bce159f871daca4f9b855b913a525ba48fe83267afc13fd872168a015ec",
       "change.diff": "21b00e3a9efb96a33341145ce2b692c8993f5ad9e16a32712e764f85a6dbe8bf",
       "checks.zip": "15d2e18cfd5fa59b3ade65a49270a475f36bef0bc4d383eb147414c999b48a37",
       "measurements.json": "86a336a53fb96f2d342b251ec1ec68710dca4388a84dac0e5f1a7b0b9b5a46b5",
@@ -559,11 +572,14 @@
     "files": {
       "Mixed.java": "f6452e7cf88ef26355d7b6c774b6a3c0c7c8f36be553e77a6340d7d4a6c9d554",
       "Probe.java": "b1cf947992e09227370e40c897e65e05b0ef2bba4fce401749a12afa20ee9dbf",
-      "README.md": "ab0aa7a85cedc60496d88f7381fdc2173882f42a5edc5636fa129d096499047e",
+      "README.md": "6bd9b635f1c8aeae16de992ce03ee652a0cd44bd9ff5fa22e67da34a25b03c1d",
       "change.diff": "b26d0863cc84fb05a65a92023aeca672251adda983c6d8ef97f4bec51c4d75da",
       "checks.zip": "9105f3aa96e55d41e695b7888b676fc55391db51d52465b4567a1cd28ca81bad",
       "dependencies.xml": "192e573b50f3f7c1b308446544cd35ed61cbd40a5c96857cd19ffbb42e58e1f0",
       "measurements.json": "f299cb15fc9882df069d90f48a9c09ed55091a716c3ee9a76676e41036323322",
+      "nesting/Nesting.java": "e54368b482025f92205789628e7f42a0768e9b56f336ac04b173289eabdfcb25",
+      "nesting/README.md": "a8bf8d50fec0c0148f5326ad0e5addac257f6fb9b2e3141c42492910ce514d73",
+      "nesting/results.log": "88b1496c4d74d4cda38bcbc74859cb201e0afbb445224c103f29909417add67f",
       "replay.sh": "1c930bc90aa584a618f3f2a55e15bd0364208d2fc4fe5f036e11e4422dd26be6"
     }
   },
@@ -679,7 +695,7 @@
       }
     },
     "files": {
-      "README.md": "241d2ea48730516418a31099d11e11a109694ef762f7ed29ecdea68139785819",
+      "README.md": "92f9a91722ce8421493cb2806fcce032d75ace5449c7dfb9637478bc2d6cf474",
       "after-counts.json": "c669ee598b19dbcc1703506f5653796419e28dcf18db5357cdc5866fa9dae98f",
       "array-measurements.json": "717299eca5d56e36bbd4375d6c90dba910dfd75789b4cff935e646a1c5eed2cc",
       "base-counts.json": "3a10130625f840830ef61dc3404c810b2336fce32da262a08f9662ea5d3c716f",
@@ -687,6 +703,16 @@
       "check_counts.py": "3f3b233493ed3365c6d286e98576844574429821eb57cee495982040d6f1177c",
       "checks.zip": "3fbc7358055f02c6fd61be69470f4860152fcaa7c337c475d0b69767f0f669f5",
       "compat.py": "512860dd914202c58cc641b40eead3815985257ffbba421df14f1d55a9869d73",
+      "cooperative/README.md": "94f5eb91a5ca09f965debc5c9de94f0356ac83a19e6bcc6871e06692910edf36",
+      "cooperative/cancellation.log": "bb7b84406a61129063db78110d741515216456ba654e5d34f02cced3e292afbe",
+      "cooperative/cancellation.py": "33ffba0c9f9a7b04e250e908c6672190c839d132b27dc1c6a995bd9670fdc07b",
+      "cooperative/checks.log": "cd7ed4d3dc37de1ca9a5532ed62e43e4949ff251820f3307011d8f86fc0ed997",
+      "cooperative/cooperative.diff": "1d4bc4923f91033022cbae5fdb0fa54d91c6efdea0597b93eadddd331048c142",
+      "cooperative/extra.diff": "5d1343d5e16feae8a41c12ff8d9175bd5f294ce2ead95a5d7590fe2229d555b3",
+      "cooperative/replay.sh": "82173ad8571beff44d5f0d5e921b1516c1ba5fb807adaaf27c091584dff6fb97",
+      "cooperative/summary.log": "35e49137cb9499b4f87a8f161857f1e50b2a151e1ad8c5ff2c1051f9449301a9",
+      "cooperative/timings.csv": "b3e92ce8b074c750275ee2025aca3fef192c5cf53f6c0935c6605933aa437231",
+      "cooperative/timings.py": "040e7a65e026067e93451c719b7efb08f2354a29f0a1d93f0bfc3a0b9bfa0b03",
       "earlier-measurements.json": "f97c1651be17bd7947cf39f5efef2f4efbe84543a0648fd9ab55639e3a153c4f",
       "interleaved.json": "b8e13f807246667d847bb63f54efc3eaaf2c5c9ea62361f907f536c5381078a8",
       "measurements.json": "a7c9b230b5baee64582ee323557bd6356d124b9542f819118fab434f9e37edd0",
@@ -1061,9 +1087,13 @@
       }
     },
     "files": {
-      "README.md": "27f5affd7a4f966112fe2b0b03053e21d4bef0170d981fd1188c24678a698c33",
+      "README.md": "d4b603bcd30d7145d54916144b5a4c3b2dc8aba433d6ce25d974c7262cc2537b",
       "change.diff": "408eb8b573938078f7fd5b2d2fd18822fa7c266a1fbae138936683ec52ed8495",
       "checks.zip": "c820bec8c0fae69f1cd018b2a02315173b78945e7a2497e6063b669380381c84",
+      "current/README.md": "cb26b49c9da3266b84152b551b2e86c6d7faf8d99b5332e2b37e4570104bc05f",
+      "current/checks.log": "0f6025f15dc87580879d0c1581008561dd9a8015be397e4c800dbd7f86ed6cfa",
+      "current/replay.sh": "db8c93eccde9a43c59f601d405a89922492597230d45d06a3a7d4f46478be8af",
+      "current/socket_cases.py": "2f240ca2a7d58a85783f4630da37f217ba7ec485c0fbb169ca27471d5065cc30",
       "equivalence.py": "60634a681e9a26921b17bf515ea07596f2934379c0603cd3c739c9d6bc85ae09",
       "measurements.json": "78b30287ddfd2a408e93ddeb1c97eb678d72e300bc20123e9015b63121a71893",
       "probe.py": "840c3a25e525aaa164d649f4d2e91fc4cf10508b07cc33b1f8c63e8ed2d07298"

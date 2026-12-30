@@ -1,6 +1,6 @@
 # Owner review packages
 
-**[All 24 contributions and remaining decisions](HANDOFF.md)** · **20** ready for owner review, **1** ready as feedback on existing PRs, **3** for comparison.
+**[All 24 contributions and remaining decisions](HANDOFF.md)** · **20** ready for owner review, **2** ready as feedback on existing PRs, **2** for comparison.
 
 The [original ranking](../research/ranked-opportunities.md) numbered the first
 17 opportunities. Ranks 18–22 here correspond to Arrow findings H2–H6 in

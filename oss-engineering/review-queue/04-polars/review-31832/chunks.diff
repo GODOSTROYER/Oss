@@ -1,0 +1,48 @@
+diff --git a/crates/polars-plan/src/dsl/serializable_plan.rs b/crates/polars-plan/src/dsl/serializable_plan.rs
+index c4e56ae..39f9a1a 100644
+--- a/crates/polars-plan/src/dsl/serializable_plan.rs
++++ b/crates/polars-plan/src/dsl/serializable_plan.rs
+@@ -881,6 +881,43 @@ mod _serde_impl {
+ mod tests {
+     use super::*;
+ 
++    #[test]
++    fn read_legacy_and_binary_dataframe_chunks() {
++        use bytes::Bytes;
++        use polars_core::series::IsSorted;
++        use polars_utils::pl_serialize::{deserialize_dsl, serialize_to_bytes};
++
++        let mut ids = Column::new("id".into(), [1i64, 7, 9]);
++        ids.set_sorted_flag(IsSorted::Ascending);
++        let mut frame = DataFrame::new_infer_height(vec![
++            ids,
++            Column::new("text".into(), [Some("α"), None, Some("東京")]),
++        ])
++        .unwrap();
++        let mut ipc = Vec::new();
++        frame.serialize_into_writer(&mut ipc).unwrap();
++
++        // Exercise both the one-chunk path and splits inside IPC buffers.
++        for size in [1, 19, ipc.len() - 1, ipc.len()] {
++            let legacy: Vec<_> = ipc.chunks(size).collect();
++            let binary: Vec<_> = ipc.chunks(size).map(Bytes::copy_from_slice).collect();
++            let legacy = serialize_to_bytes::<_, true>(&legacy).unwrap();
++            let binary = serialize_to_bytes::<_, true>(&binary).unwrap();
++            assert_ne!(legacy, binary);
++            for data in [legacy, binary] {
++                let mut input = data.as_slice();
++                let decoded: DataFrameSerdeWrap = deserialize_dsl(&mut input).unwrap();
++                assert!(input.is_empty());
++                assert_eq!(decoded.0.schema(), frame.schema());
++                assert!(decoded.0.equals_missing(&frame));
++                assert_eq!(
++                    decoded.0.columns()[0].get_flags(),
++                    frame.columns()[0].get_flags(),
++                );
++            }
++        }
++    }
++
+     #[test]
+     fn test_dsl_plan_serialization() {
+         let name = || "a".into();

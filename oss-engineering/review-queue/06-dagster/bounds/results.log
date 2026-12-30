@@ -1,0 +1,4 @@
+Python 3.12.14
+Daily schedules: 49,345 exact matches across 355 minute and 139 hour fields.
+Calendar schedules: 25 sampled UTC minima, 21 tight and 4 conservative bounds.
+Fallbacks: 6 date, weekday, month or randomized expressions deferred.

@@ -1,0 +1,233 @@
+diff --git a/changes/4293.misc.md b/changes/4293.misc.md
+new file mode 100644
+index 0000000..c2e93a5
+--- /dev/null
++++ b/changes/4293.misc.md
+@@ -0,0 +1 @@
++Avoid worker thread overhead when reading uncompressed, unfiltered Zarr format 2 chunks of numeric, boolean or time data from contiguous NumPy buffers.
+diff --git a/src/zarr/codecs/_v2.py b/src/zarr/codecs/_v2.py
+index df63577..6388311 100644
+--- a/src/zarr/codecs/_v2.py
++++ b/src/zarr/codecs/_v2.py
+@@ -14,8 +14,10 @@ from numcodecs.compat import (
+ )
+
+ from zarr.abc.codec import ArrayBytesCodec
++from zarr.core.buffer import cpu
+ from zarr.core.config import config
+ from zarr.core.decode_limit import decode_with_limit, v2_codec_limits
++from zarr.core.dtype import COMPLEX_FLOAT_DTYPE, FLOAT_DTYPE, INTEGER_DTYPE, TIME_DTYPE, Bool
+ from zarr.core.dtype.npy.structured import check_native_dtype_layout
+ from zarr.errors import PickleCodecDisabledError
+ from zarr.registry import get_ndbuffer_class
+@@ -27,6 +29,10 @@ if TYPE_CHECKING:
+     from zarr.core.decode_limit import DecodeLimit
+
+
++# These built-in scalar types can view raw bytes without a conversion.
++_VIEW_DTYPES = (Bool, *INTEGER_DTYPE, *FLOAT_DTYPE, *COMPLEX_FLOAT_DTYPE, *TIME_DTYPE)
++
++
+ def _check_pickle_allowed(codecs: tuple[Numcodec | None, ...]) -> None:
+     """
+     Raise if any of ``codecs`` is the pickle codec and reading pickled data has not been enabled.
+@@ -170,6 +176,22 @@ class V2Codec(ArrayBytesCodec):
+         chunk_bytes: Buffer,
+         chunk_spec: ArraySpec,
+     ) -> NDBuffer:
++        # A view and reshape of contiguous raw bytes need no worker. Subclasses
++        # and custom buffers may run arbitrary code or copy data to a device.
++        if (
++            self.compressor is None
++            and not self.filters
++            and type(self) is V2Codec
++            and type(chunk_bytes) is cpu.Buffer
++            and type(chunk_spec.dtype) in _VIEW_DTYPES
++            and get_ndbuffer_class() is cpu.NDBuffer
++        ):
++            data = chunk_bytes.as_array_like()
++            if type(data) is np.ndarray and data.flags.c_contiguous:
++                value = self._decode_sync(chunk_bytes, chunk_spec)
++                # Let cancellation run even when a whole batch consists of views.
++                await asyncio.sleep(0)
++                return value
+         return await asyncio.to_thread(self._decode_sync, chunk_bytes, chunk_spec)
+
+     async def _encode_single(
+diff --git a/tests/test_codecs/test_v2_threading.py b/tests/test_codecs/test_v2_threading.py
+new file mode 100644
+index 0000000..e3e128e
+--- /dev/null
++++ b/tests/test_codecs/test_v2_threading.py
+@@ -0,0 +1,171 @@
++from __future__ import annotations
++
++import asyncio
++from typing import Any, Literal
++
++import numcodecs
++import numpy as np
++import pytest
++
++import zarr
++from zarr.codecs._v2 import V2Codec
++from zarr.core.array_spec import ArrayConfig, ArraySpec
++from zarr.core.buffer import cpu
++from zarr.core.codec_pipeline import FusedCodecPipeline
++from zarr.core.dtype import Int64, UInt8
++
++
++@pytest.fixture
++def codec_calls(monkeypatch: pytest.MonkeyPatch) -> list[str]:
++    calls: list[str] = []
++    offload = asyncio.to_thread
++
++    async def count(func: Any, *args: Any, **kwargs: Any) -> Any:
++        if isinstance(getattr(func, "__self__", None), V2Codec):
++            calls.append(func.__name__)
++        return await offload(func, *args, **kwargs)
++
++    monkeypatch.setattr(asyncio, "to_thread", count)
++    return calls
++
++
++@pytest.mark.parametrize("order", ["C", "F"])
++@pytest.mark.parametrize(
++    ("side", "compressor", "filters", "reads"),
++    [
++        (16, None, None, 0),
++        (511, None, None, 0),
++        (512, None, None, 0),
++        (513, None, None, 0),
++        (16, numcodecs.Zstd(), None, 4),
++        (16, None, [numcodecs.Shuffle(elementsize=4)], 4),
++    ],
++)
++def test_v2_codec_thread_dispatch(
++    codec_calls: list[str],
++    order: Literal["C", "F"],
++    side: int,
++    compressor: Any,
++    filters: Any,
++    reads: int,
++) -> None:
++    data = np.arange(4 * side**2, dtype="i4").reshape(2 * side, 2 * side)
++    array = zarr.create_array(
++        zarr.storage.MemoryStore(),
++        shape=data.shape,
++        chunks=(side, side),
++        dtype=data.dtype,
++        zarr_format=2,
++        compressors=compressor,
++        filters=filters,
++        order=order,
++    )
++    array[:] = data
++    assert codec_calls == ["_encode_sync"] * 4
++    codec_calls.clear()
++    np.testing.assert_array_equal(array[:], data)
++    assert codec_calls == ["_decode_sync"] * reads
++
++
++@pytest.mark.parametrize("order", ["C", "F"])
++async def test_v2_raw_decode_is_a_view(codec_calls: list[str], order: Literal["C", "F"]) -> None:
++    values = np.arange(12, dtype="i8").reshape(3, 4)
++    encoded = cpu.Buffer.from_bytes(values.tobytes(order=order))
++    spec = ArraySpec(
++        shape=values.shape,
++        dtype=Int64(),
++        fill_value=None,
++        config=ArrayConfig(order=order, write_empty_chunks=False),
++        prototype=cpu.buffer_prototype,
++    )
++    codec = V2Codec(filters=None, compressor=None)
++    (result,) = await codec.decode(((encoded, spec),))
++    assert result is not None
++    np.testing.assert_array_equal(result.as_numpy_array(), values, strict=True)
++    assert np.shares_memory(result.as_numpy_array(), encoded.as_numpy_array())
++    assert codec_calls == []
++
++
++@pytest.mark.parametrize("custom", ["codec", "buffer", "array", "dtype", "strides"])
++async def test_v2_offloads_custom_decode(codec_calls: list[str], custom: str) -> None:
++    class CustomCodec(V2Codec):
++        pass
++
++    class CustomBuffer(cpu.Buffer):
++        pass
++
++    class CustomArray(np.ndarray[Any, Any]):
++        pass
++
++    class CustomDType(UInt8):
++        pass
++
++    data = np.arange(12, dtype="u1")
++    if custom == "strides":
++        data = data[::2]
++    elif custom == "array":
++        data = data.view(CustomArray)
++    encoded = CustomBuffer(data) if custom == "buffer" else cpu.Buffer(data)
++    spec = ArraySpec(
++        shape=data.shape,
++        dtype=CustomDType() if custom == "dtype" else UInt8(),
++        fill_value=None,
++        config=ArrayConfig.from_dict({}),
++        prototype=cpu.buffer_prototype,
++    )
++    codec_cls = CustomCodec if custom == "codec" else V2Codec
++    (result,) = await codec_cls(filters=None, compressor=None).decode(((encoded, spec),))
++    assert result is not None
++    np.testing.assert_array_equal(result.as_numpy_array(), data)
++    assert codec_calls == ["_decode_sync"]
++
++
++async def test_v2_offloads_casts_and_custom_buffers(
++    monkeypatch: pytest.MonkeyPatch, codec_calls: list[str]
++) -> None:
++    class CustomBuffer(cpu.NDBuffer):
++        pass
++
++    codec = V2Codec(filters=None, compressor=None)
++    # The input is 256 KiB but encoding as int64 writes 2 MiB.
++    values = np.arange(262144, dtype="u1")
++    spec = ArraySpec(
++        shape=values.shape,
++        dtype=Int64(),
++        fill_value=None,
++        config=ArrayConfig.from_dict({}),
++        prototype=cpu.buffer_prototype,
++    )
++    (encoded,) = await codec.encode(((cpu.NDBuffer(values), spec),))
++    assert encoded is not None
++    assert len(encoded) == 2**21
++    assert codec_calls == ["_encode_sync"]
++
++    # The decode target comes from the registry, independently of the input prototype.
++    monkeypatch.setattr("zarr.codecs._v2.get_ndbuffer_class", lambda: CustomBuffer)
++    (result,) = await codec.decode(((encoded, spec),))
++    assert isinstance(result, CustomBuffer)
++    np.testing.assert_array_equal(result.as_numpy_array(), values)
++    assert codec_calls == ["_encode_sync", "_decode_sync"]
++
++
++async def test_v2_fused_decode_yields_to_cancellation() -> None:
++    codec = V2Codec(filters=None, compressor=None)
++    pipeline = FusedCodecPipeline.from_codecs((codec,))
++    values = np.arange(8, dtype="u1")
++    encoded = cpu.Buffer.from_bytes(values.tobytes())
++    spec = ArraySpec(
++        shape=values.shape,
++        dtype=UInt8(),
++        fill_value=None,
++        config=ArrayConfig.from_dict({}),
++        prototype=cpu.buffer_prototype,
++    )
++    pending = asyncio.create_task(pipeline.decode([(encoded, spec)] * 8))
++    asyncio.get_running_loop().call_soon(pending.cancel)
++    with pytest.raises(asyncio.CancelledError):
++        await pending
++
++    (result,) = await pipeline.decode([(encoded, spec)])
++    assert result is not None
++    np.testing.assert_array_equal(result.as_numpy_array(), values, strict=True)

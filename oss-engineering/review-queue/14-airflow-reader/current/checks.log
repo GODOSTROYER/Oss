@@ -1,0 +1,149 @@
+Airflow Task SDK reader · current source replay · 2026-12-30 UTC
+b7dc9ed9d73d7f36bbb2cd683ccaf8bf602712a1
+100644 blob 10d7c670e05faadfa4d695237c397ab71357bc94	task-sdk/src/airflow/sdk/execution_time/supervisor.py
+100644 blob 68844ee59d6d2817f4bce789b9acb927d3b3d5e3	task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+652d726721ae359dbdaa91e7cbc368ea23fa229f
+100644 blob 10d7c670e05faadfa4d695237c397ab71357bc94	task-sdk/src/airflow/sdk/execution_time/supervisor.py
+100644 blob 68844ee59d6d2817f4bce789b9acb927d3b3d5e3	task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+Other Task SDK source or execution-time test changes between revisions
+task-sdk/src/airflow/sdk/api/datamodels/_generated.py
+task-sdk/src/airflow/sdk/configuration.py
+task-sdk/src/airflow/sdk/definitions/deadline.py
+task-sdk/src/airflow/sdk/definitions/param.py
+
+Environment
+git version 2.56.1
+uv 0.13.9 (x86_64-unknown-linux-gnu)
+ruff 0.17.8
+Python 3.12.14
+apache-airflow-core 3.4.1
+apache-airflow-task-sdk 1.4.1
+msgspec 0.23.0
+structlog 26.1.0
+time-machine 3.6.0
+pytest 9.2.0
+pytest-asyncio 1.5.0
+pytest-timeout 2.4.0
+pytest-mock 3.17.0
+pytest-unordered 0.8.0
+
+SHA-256 of inputs
+408eb8b573938078f7fd5b2d2fd18822fa7c266a1fbae138936683ec52ed8495  change.diff
+60634a681e9a26921b17bf515ea07596f2934379c0603cd3c739c9d6bc85ae09  equivalence.py
+840c3a25e525aaa164d649f4d2e91fc4cf10508b07cc33b1f8c63e8ed2d07298  probe.py
+db8c93eccde9a43c59f601d405a89922492597230d45d06a3a7d4f46478be8af  replay.sh
+2f240ca2a7d58a85783f4630da37f217ba7ec485c0fbb169ca27471d5065cc30  socket_cases.py
+
+bash replay.sh AIRFLOW_CHECKOUT NEW_OUTPUT_DIR
+Airflow 652d726721ae359dbdaa91e7cbc368ea23fa229f
+task-sdk/src/airflow/sdk/execution_time/supervisor.py: OK
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py: OK
+devel-common/src/tests_common/pytest_plugin.py: OK
+1 file left unchanged
+All checks passed!
+1 file already formatted
+All checks passed!
+clean
+b7c60a5b07189b53e4de4ed7340180b9e2d40c5701742af81c4bb7c71b015d43  task-sdk/src/airflow/sdk/execution_time/supervisor.py
+62c76938623a8753d0653e7a7f5dea3f4123e8cca4c318c6be0c7bfd1757ef95  task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+============================= 21 passed in 13.12s ==============================
+red
+b7c60a5b07189b53e4de4ed7340180b9e2d40c5701742af81c4bb7c71b015d43  task-sdk/src/airflow/sdk/execution_time/supervisor.py
+f682a434b2e96bef6c163a53e5edd3d26417cc13e45075165e8ce52334bd4861  task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+========================= 1 failed, 24 passed in 8.58s =========================
+E   AssertionError: assert 33593350 == (6 + 65536)
+2 files already formatted
+All checks passed!
+green
+7d8b4cf8666496eb6cc14ca80c19044c1167705871977174c26abe7999a20b01  task-sdk/src/airflow/sdk/execution_time/supervisor.py
+f682a434b2e96bef6c163a53e5edd3d26417cc13e45075165e8ce52334bd4861  task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+============================== 25 passed in 6.14s ==============================
+22500 reader traces matched, seed 66158
+base
+short20k-find-bytes 4093696
+short20k-slice-bytes 48867712
+line1MiB-find-bytes 134742016
+line1MiB-slice-bytes 2097152
+line8MiB-find-bytes 8594128896
+line8MiB-slice-bytes 16777216
+source
+short20k-find-bytes 4000000
+short20k-slice-bytes 8093696
+line1MiB-find-bytes 1048576
+line1MiB-slice-bytes 2097152
+line8MiB-find-bytes 8388608
+line8MiB-slice-bytes 16777216
+1 file left unchanged
+All checks passed!
+E   AssertionError: assert 6 == 9
+E   assert 2 == 3
+E   assert 20001 == 20002
+============================== 3 failed in 3.85s ===============================
+All three socket cases detected the missing EOF record.
+Current reader replay verified.
+
+Clean main · selected SDK cases and local socket checks
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::TestMakeBufferedSocketReader::test_empty_data_dispatches_nothing_before_socket_reads PASSED [  4%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::TestMakeBufferedSocketReader::test_complete_line_in_data_dispatched_immediately PASSED [  9%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::TestMakeBufferedSocketReader::test_multiple_complete_lines_in_data_all_dispatched PASSED [ 14%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::TestMakeBufferedSocketReader::test_partial_line_in_data_held_until_socket_completes_it PASSED [ 19%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::TestMakeBufferedSocketReader::test_complete_and_partial_lines_in_data_only_complete_dispatched PASSED [ 23%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::TestMakeBufferedSocketReader::test_data_pre_seeding_does_not_trigger_on_close PASSED [ 28%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::TestMakeBufferedSocketReader::test_socket_data_appended_after_pre_seeded_data PASSED [ 33%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::TestMakeBufferedSocketReader::test_unterminated_line_sent_once_when_eof_is_seen_twice PASSED [ 38%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::TestLengthPrefixedFrameReader::test_recovers_from_short_read_on_header PASSED [ 42%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::test_process_log_messages_from_subprocess PASSED [ 47%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::test_process_log_messages_keeps_line_with_invalid_timestamp[epoch-number] PASSED [ 52%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::test_process_log_messages_keeps_line_with_invalid_timestamp[no-seconds] PASSED [ 57%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::test_process_log_messages_keeps_line_with_invalid_timestamp[newline] PASSED [ 61%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::test_process_log_messages_closed_logger_is_skipped[write to closed file] PASSED [ 66%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::test_process_log_messages_closed_logger_is_skipped[I/O operation on closed file] PASSED [ 71%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::test_forward_to_log_closed_logger_is_skipped PASSED [ 76%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::test_process_log_messages_unexpected_value_error_is_reraised PASSED [ 80%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::test_cleanup_sockets_after_kill_drains_logs_but_not_requests PASSED [ 85%]
+task-sdk/tests/task_sdk/execution_time/test_reader_sockets.py::test_selector_delivers_complete_lines_and_drains_all_streams PASSED [ 90%]
+task-sdk/tests/task_sdk/execution_time/test_reader_sockets.py::test_real_socket_streams_match_original_frames[single-8MiB] PASSED [ 95%]
+task-sdk/tests/task_sdk/execution_time/test_reader_sockets.py::test_real_socket_streams_match_original_frames[20000-lines] PASSED [100%]
+============================= 21 passed in 13.12s ==============================
+
+Main and proposed tests only · failing scan assertion
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::TestMakeBufferedSocketReader::test_fragmented_line_is_searched_once FAILED [ 36%]
+E   AssertionError: assert 33593350 == (6 + 65536)
+========================= 1 failed, 24 passed in 8.58s =========================
+
+Main and full patch · all 25 names match the test-only replay
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::TestMakeBufferedSocketReader::test_empty_data_dispatches_nothing_before_socket_reads PASSED [  4%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::TestMakeBufferedSocketReader::test_complete_line_in_data_dispatched_immediately PASSED [  8%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::TestMakeBufferedSocketReader::test_multiple_complete_lines_in_data_all_dispatched PASSED [ 12%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::TestMakeBufferedSocketReader::test_partial_line_in_data_held_until_socket_completes_it PASSED [ 16%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::TestMakeBufferedSocketReader::test_complete_and_partial_lines_in_data_only_complete_dispatched PASSED [ 20%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::TestMakeBufferedSocketReader::test_data_pre_seeding_does_not_trigger_on_close PASSED [ 24%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::TestMakeBufferedSocketReader::test_socket_data_appended_after_pre_seeded_data PASSED [ 28%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::TestMakeBufferedSocketReader::test_unterminated_line_sent_once_when_eof_is_seen_twice PASSED [ 32%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::TestMakeBufferedSocketReader::test_fragmented_line_is_searched_once PASSED [ 36%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::TestMakeBufferedSocketReader::test_multiple_lines_and_tail_after_fragmented_read PASSED [ 40%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::TestMakeBufferedSocketReader::test_eof_consumer_mutates_tail_then_raises PASSED [ 44%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::TestMakeBufferedSocketReader::test_consumer_stops_during_pre_seeding PASSED [ 48%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::TestLengthPrefixedFrameReader::test_recovers_from_short_read_on_header PASSED [ 52%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::test_process_log_messages_from_subprocess PASSED [ 56%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::test_process_log_messages_keeps_line_with_invalid_timestamp[epoch-number] PASSED [ 60%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::test_process_log_messages_keeps_line_with_invalid_timestamp[no-seconds] PASSED [ 64%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::test_process_log_messages_keeps_line_with_invalid_timestamp[newline] PASSED [ 68%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::test_process_log_messages_closed_logger_is_skipped[write to closed file] PASSED [ 72%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::test_process_log_messages_closed_logger_is_skipped[I/O operation on closed file] PASSED [ 76%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::test_forward_to_log_closed_logger_is_skipped PASSED [ 80%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::test_process_log_messages_unexpected_value_error_is_reraised PASSED [ 84%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::test_cleanup_sockets_after_kill_drains_logs_but_not_requests PASSED [ 88%]
+task-sdk/tests/task_sdk/execution_time/test_reader_sockets.py::test_selector_delivers_complete_lines_and_drains_all_streams PASSED [ 92%]
+task-sdk/tests/task_sdk/execution_time/test_reader_sockets.py::test_real_socket_streams_match_original_frames[single-8MiB] PASSED [ 96%]
+task-sdk/tests/task_sdk/execution_time/test_reader_sockets.py::test_real_socket_streams_match_original_frames[20000-lines] PASSED [100%]
+============================== 25 passed in 6.14s ==============================
+
+Disposable overlay with EOF send removed · three expected failures
+task-sdk/tests/task_sdk/execution_time/test_reader_sockets.py::test_selector_delivers_complete_lines_and_drains_all_streams FAILED [ 33%]
+task-sdk/tests/task_sdk/execution_time/test_reader_sockets.py::test_real_socket_streams_match_original_frames[single-8MiB] FAILED [ 66%]
+task-sdk/tests/task_sdk/execution_time/test_reader_sockets.py::test_real_socket_streams_match_original_frames[20000-lines] FAILED [100%]
+E   AssertionError: assert 6 == 9
+E   assert 2 == 3
+E   assert 20001 == 20002
+============================== 3 failed in 3.85s ===============================

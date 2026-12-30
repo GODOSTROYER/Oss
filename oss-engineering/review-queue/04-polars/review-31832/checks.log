@@ -1,0 +1,38 @@
+Polars owner review, 30 December 2026
+rustc 1.102.0-nightly (2c3183f9c 2026-12-15)
+cargo test --locked --offline -p polars-plan --features serde,is_between --lib
+PR head without the added test
+63faf28938a10a44443d905904bd3114b87521dd
+test result: ok. 63 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.78s
+
+With chunks.diff applied
+8f3ca4faae9175d048fdd8b4f11508041fa7869e
+test dsl::serializable_plan::tests::read_legacy_and_binary_dataframe_chunks ... ok
+test result: ok. 64 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.92s
+git diff --check passed
+
+With chunks.diff applied
+63faf28938a10a44443d905904bd3114b87521dd
+test dsl::serializable_plan::tests::read_legacy_and_binary_dataframe_chunks ... ok
+test result: ok. 64 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.37s
+git diff --check passed
+
+Full plan cross-reads with the original Rust driver
+parent reads parent: 7 matched
+pull reads parent: 7 matched
+local reads parent: 7 matched
+parent reads pull: 7 matched
+pull reads pull: 7 matched
+local reads pull: 7 matched
+parent reads local: 7 matched
+pull reads local: 7 matched
+local reads local: 7 matched
+Independent PyArrow 27.0.0 check with NumPy 2.5.5 and msgpack 1.2.4
+empty 320 IPC bytes, 1 PR chunks, 1 local chunks
+byte127 1048912 IPC bytes, 5 PR chunks, 1 local chunks
+byte128 1048912 IPC bytes, 5 PR chunks, 1 local chunks
+f64 1048904 IPC bytes, 5 PR chunks, 1 local chunks
+mixed 2105904 IPC bytes, 9 PR chunks, 1 local chunks
+f64_20mb 20001864 IPC bytes, 77 PR chunks, 2 local chunks
+sorted 400 IPC bytes, 1 PR chunks, 1 local chunks
+63 matching plan reads, 2,958,755 IPC rows across seven fixtures.

@@ -35,6 +35,10 @@ distributions and the change to empty-input cleanup independently.
 
 ## Checks and measurements
 
+A [nested AND check](nesting/) matched document IDs, per-child scan
+accounting and resource cleanup in 4,092 cases per build. Three masked
+scans read 31,550 values across the fixtures, down from 73,656.
+
 Pinot's Maven build completed all 17 modules selected by `-pl pinot-core -am`.
 The 11 suites passed all **99 invocations** across 80 test methods. The
 standalone classpath run exercised the same 99 invocations. Count them once.

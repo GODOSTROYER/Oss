@@ -19,6 +19,19 @@ revisions appear in the linked records. Many recorded runs used an
 earlier revision with identical touched files. An application check does
 not establish that a different revision passed its entire test suite.
 
+## Download all 24 folders
+
+The [ZIP](selected.zip) contains the 27 selected diffs, one
+source and review stage record per rank, a short index and `SHA256SUMS`.
+Use a separate clean checkout for each rank. Apply its files in numeric
+order. Read the corresponding results and prior work before proposing
+any changes.
+
+In this directory, run `python3 -B bundle.py` to compare every ZIP entry
+with a fresh export, or `python3 -B bundle.py --build "$OUT/review.zip"`
+to make a new copy. The command requires an existing output directory
+and leaves existing files alone.
+
 ## Open or export a patch
 
 Use Python 3.10+ and Git from this directory in a full Oss checkout.

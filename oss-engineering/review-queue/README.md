@@ -8,7 +8,7 @@ that order. Rank 23 is the Ray v2 finding and rank 24 covers both Airflow
 findings from the two unnumbered entries that follow H6. Use the
 [dated handoff](HANDOFF.md) for current review stages.
 Rank 1 has its own [List and LargeList review package](../pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md).
-The [selected patches](SELECTED.md) and [offline checks](HANDOFF.md#checking-the-handoff-itself) cover all 24 ranks. See the [Arrow workspace run](ARROW.md) for combined tests and [the current sorting replay](arrow-current/) for rank 1.
+The [download](selected.zip), [selected patches](SELECTED.md) and [offline checks](HANDOFF.md#checking-the-handoff-itself) cover all 24 ranks. See the [Arrow workspace run](ARROW.md) for combined tests and [the current sorting replay](arrow-current/) for rank 1.
 The stand-alone Ray setup is in [RAY.md](RAY.md).
 
 For an [offline check of all 24 ranks](HANDOFF.md#checking-the-handoff-itself),

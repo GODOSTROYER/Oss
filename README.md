@@ -4,7 +4,7 @@
 
 Open-source performance investigations, measurements and contribution drafts.
 
-[Open the selected patches](oss-engineering/review-queue/SELECTED.md) to see the source commit and the files to apply for each contribution. See [the prior-work check](oss-engineering/review-queue/UPSTREAM.md) for related or competing implementations. The [combined Arrow run](oss-engineering/review-queue/ARROW.md) tested eight changes together.
+[Get the ZIP with all 27 selected patches](oss-engineering/review-queue/selected.zip) or [choose one contribution](oss-engineering/review-queue/SELECTED.md). Each folder includes the source commit and review stage. See [the prior-work check](oss-engineering/review-queue/UPSTREAM.md) for related or competing implementations. The [combined Arrow run](oss-engineering/review-queue/ARROW.md) tested eight changes together.
 
 Run the [offline checks](oss-engineering/review-queue/HANDOFF.md#checking-the-handoff-itself)
 from this checkout with Python 3.10+ and Git.

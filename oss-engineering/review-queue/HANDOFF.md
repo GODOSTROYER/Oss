@@ -11,7 +11,8 @@ Rank 24 selects log masking. Its [retained Dag tests](24-airflow-cache/model-ref
 are feedback on an existing draft. See the [upstream references](UPSTREAM.md)
 for overlap, credit and coordination.
 
-Start with [the selected patches and source commits](SELECTED.md). All 27
+Start with [the selected patches and source commits](SELECTED.md)
+or [get all 24 folders in one ZIP](selected.zip). All 27
 patches applied to the recorded versions of 54 files across 15 projects.
 The [combined Arrow run](ARROW.md) passed 9,655 tests across eight contributions
 in one workspace. An [Airflow comparison](24-airflow-cache/combined/) including
@@ -105,7 +106,7 @@ Python packages.
 python3 -B oss-engineering/review-queue/recheck.py
 ```
 
-It verifies the selected patch hashes, review links, combined Arrow
+It verifies the selected patch hashes, ZIP contents, review links, combined Arrow
 test records, rank 1 report, 24 handoff rows and evidence catalog for
 ranks 2–24. It also checks saved results at ranks 2–15, 17–22 and 24.
 The [upstream check](UPSTREAM.md) recounts saved search results and path

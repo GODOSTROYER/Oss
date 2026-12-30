@@ -1,0 +1,43 @@
+diff --git a/ballista/core/src/execution_plans/pipelined/writer.rs b/ballista/core/src/execution_plans/pipelined/writer.rs
+--- a/ballista/core/src/execution_plans/pipelined/writer.rs
++++ b/ballista/core/src/execution_plans/pipelined/writer.rs
+@@ -36,7 +36,7 @@
+     SendableRecordBatchStream, Statistics, StatisticsArgs, apply_expression_roots,
+     statistics::ChildStats,
+ };
+-use futures::StreamExt;
++use futures::{StreamExt, TryStreamExt};
+ use log::debug;
+ use tokio::task::JoinSet;
+ 
+@@ -509,15 +509,22 @@
+             continue;
+         }
+         input_rows.add(batch.num_rows());
+-        for piece in partitioner.partition_iter(batch)? {
+-            let (partition, piece) = piece?;
+-            let output = outputs.slots.get(partition).ok_or_else(|| {
+-                DataFusionError::Internal(format!(
+-                    "hash partitioning produced partition {partition}, which this task does not serve"
+-                ))
+-            })?;
++        // Experimental two-write window. Each input still completes a batch
++        // before polling its stream again. Count overlapping waits only once.
++        {
++            let pieces = partitioner.partition_iter(batch)?;
+             let _timer = write_time.timer();
+-            output.write(piece).await?;
++            let slots = &outputs.slots;
++            futures::stream::iter(pieces)
++                .try_for_each_concurrent(2, |(partition, piece)| async move {
++                    let output = slots.get(partition).ok_or_else(|| {
++                        DataFusionError::Internal(format!(
++                            "hash partitioning produced partition {partition}, which this task does not serve"
++                        ))
++                    })?;
++                    output.write(piece).await
++                })
++                .await?;
+         }
+         if outputs.all_closed() {
+             debug!("every consumer of this pipelined task has gone away; stopping");

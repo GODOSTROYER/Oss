@@ -4,6 +4,15 @@
 
 **Base** · [1cbfa362ad19687112d5c57f682ffda30b5c555f](https://github.com/apache/datafusion-ballista/tree/1cbfa362ad19687112d5c57f682ffda30b5c555f)
 
+The [progress probe](queue-progress/) repeated 400 observations on two
+Ballista revisions. With the first queue full, the ordered writer sent
+no rows to the ready peer before the first reader resumed. A two-write
+experiment sent four. Both stalled with two full queues. The benchmark
+is the candidate for review. The experimental writer remains a control.
+Draft [PR 2809](https://github.com/apache/datafusion-ballista/pull/2809)
+changes the same benchmark for staged compression. The [file comparison](queue-progress/compare-2809.log)
+found four conflicts, so coordinate the benchmark edits.
+
 ## Draft for discussion
 
 Extend `shuffle_bench` so a reviewer of [Ballista #2674](https://github.com/apache/datafusion-ballista/issues/2674) can vary the number of inputs, the hash column, queue capacity and delay on one consumer. Report rows, batches and the last batch length per output when `--partition-stats` is requested. Check row totals for each writer. Use the reader's directory listing rules for the Parquet metadata count, including Hive partitions.

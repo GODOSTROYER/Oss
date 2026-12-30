@@ -1,0 +1,392 @@
+repository,number,state,revision,selected_ranks,other_ranks,changed_files,shared_paths
+apache/airflow,48791,merged,5f6e5937e1d9b4b35b8a006f24909a68e3c2c5ed,,24,5,airflow-core/src/airflow/config_templates/config.yml
+apache/airflow,54449,merged,b399d45ed69c0917d9a6265da0d2e0a9c822528a,14 24,,59,shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py | shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py | task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+apache/airflow,55068,merged,ade3a179642e65699e18e8f2c0110e19c198865d,,24,19,airflow-core/src/airflow/api_fastapi/common/dagbag.py | airflow-core/src/airflow/models/dagbag.py | airflow-core/tests/unit/models/test_dagbag.py
+apache/airflow,58062,closed_unmerged,31dfa0c7a9539e575a00ced233be4c143645b250,24,,2,airflow-core/src/airflow/models/serialized_dag.py
+apache/airflow,60804,merged,d31c6efd695d6e5a91ddabf80b4ceb4295bc685c,,24,11,airflow-core/src/airflow/api_fastapi/common/dagbag.py | airflow-core/src/airflow/config_templates/config.yml | airflow-core/src/airflow/models/dagbag.py | airflow-core/tests/unit/models/test_dagbag.py
+apache/airflow,62343,merged,c54a02d812c20a11fd50478ebd7b46a04bcb0f9d,,24,61,airflow-core/src/airflow/config_templates/config.yml
+apache/airflow,62645,merged,2e5d6dde42b655644e1cd4c2d9c8c11ac5809561,14,,22,task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+apache/airflow,64326,closed_unmerged,f5e2154e168f3a86494552cd2c7a8296398ae06b,,24,6,airflow-core/src/airflow/api_fastapi/common/dagbag.py | airflow-core/src/airflow/config_templates/config.yml | airflow-core/src/airflow/models/dagbag.py
+apache/airflow,65834,closed_unmerged,4cc8dd078a83411e80223e224f3f57d3c121ddfb,,24,2,airflow-core/src/airflow/models/dagbag.py | airflow-core/tests/unit/models/test_dagbag.py
+apache/airflow,66474,closed_unmerged,169433e0af9cd6227c7ffb3b09bcc1ccc8d08260,24,,3,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,66491,merged,2dd8806ef6842c616f153c2519548fad01d18eb7,24,,19,airflow-core/src/airflow/models/serialized_dag.py
+apache/airflow,66862,merged,006e91061522def39e32fcd1f1b32d7577de37a0,,24,11,airflow-core/src/airflow/api_fastapi/common/dagbag.py | airflow-core/src/airflow/config_templates/config.yml | airflow-core/src/airflow/models/dagbag.py | airflow-core/tests/unit/models/test_dagbag.py
+apache/airflow,67545,closed_unmerged,ac676f87dfca3bc45a2225e30dcb3f79e3847fed,24,,2,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,67572,closed_unmerged,64ebca0f7f767a4a09f46f388061b49121aafb2f,24,,7,airflow-core/src/airflow/config_templates/config.yml | airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,68336,merged,e111b231e2a62c307e3c948167d2e0e6e59abbed,24,,2,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,68558,merged,64bb7adb31322806af1146750ba398bd38c25ef3,,24,3,airflow-core/src/airflow/models/dagbag.py | airflow-core/tests/unit/models/test_dagbag.py
+apache/airflow,68624,merged,e826ee27f0cd73d771716085954202b6e37fdd60,24,,3,shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py | shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py
+apache/airflow,68635,closed_unmerged,25d8319eeb9970c54d6b851433f458ceeedef0f0,24,,4,airflow-core/src/airflow/models/serialized_dag.py
+apache/airflow,68906,merged,3f9506fa2f437328825dad82940678064e3337b5,24,,3,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,68947,open,f2100d6aa45f010b03c0a559b8913e978ed72633,24,,2,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,69253,merged,ffe148c1bba2152833bfb2def4dc5f88e88e27d3,14,,4,task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+apache/airflow,69281,closed_unmerged,1eaab11dd7e406faad90db3d3e3dc6bcbad4349c,,24,6,airflow-core/src/airflow/models/dagbag.py | airflow-core/tests/unit/models/test_dagbag.py
+apache/airflow,69523,merged,8946656c67aba2b09458b3ca01245a88b319d292,14,,4,task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+apache/airflow,69688,open,0592c25b078d625ed72728b2b00ef9000291701f,14,,21,task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+apache/airflow,69815,closed_unmerged,140948198788fb3c47bd0a946f33d3b60f9da7bb,,24,4,airflow-core/src/airflow/config_templates/config.yml | airflow-core/src/airflow/models/dagbag.py | airflow-core/tests/unit/models/test_dagbag.py
+apache/airflow,70207,closed_unmerged,016df6a4a2f916bd5aa977fabc4af9f2fca5e2d4,24,,2,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,70715,closed_unmerged,d25c03758025c120cde7c246cc3c553998807f7b,24,,2,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,70838,merged,b6f6473c1392e97b64dc311fb247c7cbd7e06756,24,,4,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,70956,closed_unmerged,825985f2b35b40785383dbe419245bdab610ec02,24,,6,airflow-core/src/airflow/config_templates/config.yml | shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py | shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py
+apache/airflow,71220,open,d9aa8a41f927c35d1a49d456f9f8bac09c7fe4cb,,24,21,airflow-core/src/airflow/config_templates/config.yml
+apache/airflow,71286,closed_unmerged,32b26b833b1bde70b11f3b8a03df67f13291c0ba,14,,7,task-sdk/src/airflow/sdk/execution_time/supervisor.py
+apache/airflow,71307,open,fe9365ed8b440b194adad658a0846e196554a3c0,14,,14,task-sdk/src/airflow/sdk/execution_time/supervisor.py
+apache/airflow,71500,closed_unmerged,ecee7a37d4fa73079093a5d320fe295ddf4934b7,24,,3,airflow-core/src/airflow/models/dagbag.py | airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_dagbag.py
+apache/airflow,71669,closed_unmerged,dc465eab4b575579c6301644cc6f9ab19cb128b3,14,,2,task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+apache/airflow,71811,closed_unmerged,3edfe347dc0572b265358d82a7a9b8e27f8ff1cb,14,,5,task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+apache/airflow,72236,open,ce8416c529321555be846a0d151b5d9eaabf8ec4,,24,4,airflow-core/src/airflow/config_templates/config.yml
+apache/airflow,72585,closed_unmerged,5dabdffab48bb0bdf2e858b028651ccb0b618ebe,14,,1,task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+apache/airflow,72715,open,35a55ecfb0dfac594b0b2967c31fcba61a249eed,,24,31,airflow-core/src/airflow/models/dagbag.py
+apache/airflow,73244,merged,5d548fb01ac57e168e7394e62bc816f5d08a945f,14,24,5,airflow-core/src/airflow/config_templates/config.yml | task-sdk/src/airflow/sdk/execution_time/supervisor.py
+apache/airflow,73783,open,b37d1621187cfd32b98ca7ee658e109717f7534c,14,,10,task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+apache/airflow,73816,open,1de85cec3ab782a1cfe8b6157f23c1b3b617ea38,14,,28,task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+apache/airflow,73966,open,106bb97b5cfb1336aa777afe949fadffd752e44a,,24,12,airflow-core/src/airflow/api_fastapi/common/dagbag.py | airflow-core/src/airflow/models/dagbag.py | airflow-core/tests/unit/models/test_dagbag.py
+apache/airflow,74007,open,ac0e77d617f23154fe38ee17eb14b15f8c3afef0,14,24,28,airflow-core/src/airflow/config_templates/config.yml | task-sdk/src/airflow/sdk/execution_time/supervisor.py
+apache/airflow,74345,merged,2fd9c2a917ffa415754323dd75fcdbcac11ad523,14,,76,task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+apache/airflow,74571,open,36ea31813ab1c5a57fed4e2510a5da8c6ed94609,14,,15,task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+apache/airflow,74783,merged,8c0e67c66563b9966f93bca6cf3cdda0e5482008,14,,7,task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+apache/airflow,75147,open,f79a6bad311741ba4f179112ee4e246df06ab0d0,,24,3,airflow-core/src/airflow/config_templates/config.yml
+apache/airflow,75232,closed_unmerged,81e315fd25526eaab320eec8d5860e47eb1915d0,24,,4,shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py | shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py
+apache/airflow,75297,open,3063daf7adc4945fe808c6dd98d40f18367f96d3,14,,2,task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+apache/airflow,75561,merged,17203b4e78566cfb33cd03cac1871b51ecea38e1,14,,4,task-sdk/src/airflow/sdk/execution_time/supervisor.py
+apache/airflow,75659,open,be0e923b8c18ad713454c6c6b45040411bac72de,,24,17,airflow-core/src/airflow/config_templates/config.yml
+apache/airflow,76017,open,2f9d7121efafe10b67b4b6a1ea107c12b4f8f7a0,,24,6,airflow-core/src/airflow/config_templates/config.yml
+apache/airflow,76142,merged,21dbf8d1667667ac39e833eafcbb1a5a54af3b3a,24,,2,shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py | shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py
+apache/airflow,76180,closed_unmerged,fe72ebe6c9b92db06d12a9a1793a8d593eb69931,24,,11,airflow-core/src/airflow/models/dagbag.py | airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_dagbag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,76215,merged,3c2341c669028f1628c98a34ba69dc86d8fc29a8,,24,5,airflow-core/src/airflow/models/dagbag.py | airflow-core/tests/unit/models/test_dagbag.py
+apache/airflow,76303,closed_unmerged,0f5aee2191898f48bfe92a6bbaed1f192fec18f2,14,24,81,airflow-core/src/airflow/config_templates/config.yml | task-sdk/src/airflow/sdk/execution_time/supervisor.py
+apache/airflow,76423,merged,285cd816b486fa13a019ab826baaf0c450aae8aa,14,,5,task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+apache/airflow,76873,open,b328a78a756184b181266d580a51ed8b81f21494,,24,19,airflow-core/src/airflow/config_templates/config.yml
+apache/airflow,76894,closed_unmerged,04496e9e38c8792db19b97d70d7266d5e4623f18,24,,2,shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py | shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py
+apache/airflow,77023,open,5cadd3a01c498b3b74b1053abe97a2024d812eb5,24,,27,airflow-core/src/airflow/models/serialized_dag.py
+apache/airflow,77047,open,3e0488231360cde2be57460561dd4fd582032ee0,24,,47,airflow-core/src/airflow/models/serialized_dag.py
+apache/airflow,77232,open,08f3e2d9ab8a90ebea232e7327b3022aacb08a6f,24,,3,shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py | shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py
+apache/airflow,77981,open,75e432dbc531c67823f89fa4046acb3212d57ad2,,24,6,airflow-core/src/airflow/config_templates/config.yml
+apache/airflow,78226,merged,80842a28433bef5c4c3d4c99dbaacd7f19d272e2,24,,18,shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py | shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py
+apache/airflow,78378,open,dac2288e641ed6a8333530ffaf1c11a5ea73575c,24,,16,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,78476,closed_unmerged,afc7607ef95e52c85dd193c759af7aa9169bac2d,14,,4,task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+apache/airflow,78483,open,3554426b71b7d61448a82e83940ba7cb135f5578,24,,2,shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py | shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py
+apache/airflow,78564,open,87a982caa6ea218f1559cce7cf2e6dda9ecca43f,24,,24,shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py | shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py
+apache/airflow,78567,open,a5850a05d1c7c134f30d64c0fb46192d7c605e8f,14,,12,task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+apache/airflow,78617,open,36a7e269c97d2bc6dbbe2034b4ae085d1d11b087,14,,2,task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+apache/airflow,78705,open,e9b7af354f3850eb443ef54be2bc9bed1f4d0c22,24,,8,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,78745,open,edfac5ec361b5f906bd239348ea428453659f617,24,,2,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,78854,open,273dc63ec3fe73edc6c4484fd9b9175286ed42dc,24,,8,airflow-core/src/airflow/models/dagbag.py | airflow-core/src/airflow/models/serialized_dag.py
+apache/airflow,78902,merged,c7bbaae89e3a2263fa17a24efe97529678c72752,,24,3,airflow-core/src/airflow/config_templates/config.yml
+apache/airflow,79231,open,dec8a9960107568982d16a28dd04a592c806dc7a,14 24,,23,shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py | shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py | task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+apache/airflow,79427,open,41546805dac063aabbe475ab2874de99f30a210f,24,,7,airflow-core/src/airflow/models/serialized_dag.py
+apache/airflow,79508,open,ce098cd3e78222eff0c1e8f4d6e598e3b1757957,14,,37,task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+apache/airflow,79694,open,ab1cae0305217962439fe04c3cf42632dc103801,24,,11,shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py | shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py
+apache/airflow,79905,open,c48737001b367cb939351a751239bbcb9ddcf29f,24,,3,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,80045,open,42dbf266837bbd82b2e9e55120d04a376b826312,24,,2,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,80056,open,0d81c93c5cfcde99086d7a49a470ad6e61b48266,24,,4,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,80061,open,74737174121a2441b3c3bdbaba072f5e82dcd5d6,,24,2,airflow-core/src/airflow/models/dagbag.py | airflow-core/tests/unit/models/test_dagbag.py
+apache/airflow,80068,open,03a2ae587f94092ebec7bd076781618143d939d3,,24,4,airflow-core/src/airflow/config_templates/config.yml | airflow-core/src/airflow/models/dagbag.py | airflow-core/tests/unit/models/test_dagbag.py
+apache/airflow,80165,open,9edde6f7d28a1afd70ce1e2ee2044e9fa4cb86f9,14,,2,task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+apache/arrow-rs,3695,merged,e0cf4960326fb713a794ff551944f81924f14fc5,1,,4,arrow-ord/src/sort.rs | arrow/benches/sort_kernel.rs
+apache/arrow-rs,4473,merged,bedd4ad9ec08d2efaa3d27709bab39ed389e1a86,1,,3,arrow-ord/src/sort.rs
+apache/arrow-rs,4603,merged,2e6262b0189f6806346c3b53056c7e15540b7baa,1,,1,arrow-ord/src/sort.rs
+apache/arrow-rs,4604,merged,a56c433727ecec3296fb3060dc5c5e05da00505a,1,,3,arrow/benches/sort_kernel.rs
+apache/arrow-rs,4613,merged,609a917be1649bfdd6a3effd900de9c05d970c49,1,,3,arrow-ord/src/sort.rs | arrow/benches/sort_kernel.rs
+apache/arrow-rs,4701,merged,1a934d6ca548a66311c6ed1182f6b38d713e5a02,21,,17,arrow-ord/src/cmp.rs
+apache/arrow-rs,4747,merged,7f6bdf7bb92d1ad60ade6b477c9b8e7164bb3d5a,1,,6,arrow-ord/src/sort.rs | arrow/benches/sort_kernel.rs
+apache/arrow-rs,5033,merged,a7555ddff7806970776ae20a314e6973f2110ecd,1,,1,arrow-ord/src/sort.rs
+apache/arrow-rs,6180,merged,79c47ace67e42ba89ef85329f528ce3ef0dd94fa,22,,2,arrow-cast/src/cast/mod.rs
+apache/arrow-rs,6231,merged,0c9ac9a7ce91865a4af199cf911a5ea3c15f1f0e,21,,3,arrow-string/src/like.rs
+apache/arrow-rs,6666,merged,6caa10e1bfd8d035b6c076455b4beac70a865e64,22,,5,arrow-cast/src/cast/mod.rs
+apache/arrow-rs,6752,closed_unmerged,4a742e6488c3192fa8917976fb627c854baa82fb,22,,5,arrow-cast/src/cast/mod.rs
+apache/arrow-rs,6893,merged,ca61ce271bd1463272f2333ddc56ad9d66f30525,18,,2,arrow-select/src/concat.rs
+apache/arrow-rs,7037,merged,7b0c82813945bb02ce562269daa8f71577ccbac0,18,,1,arrow-select/src/concat.rs
+apache/arrow-rs,7649,merged,ccfbd7ba63350d7b530c811ed3e4763936eba880,20,,3,arrow-row/src/lib.rs
+apache/arrow-rs,7671,merged,531b4f61bf0168378c9f31d0ee6c31dbed361ba1,19,,3,arrow-data/src/transform/run.rs
+apache/arrow-rs,7748,merged,d650fb33aa69345b3b0854d4e654d3be64b9f240,21,,2,arrow-ord/src/cmp.rs
+apache/arrow-rs,7767,merged,fb949dfe0a53cccf79622619237726701c470ac1,21,,1,arrow-ord/src/cmp.rs
+apache/arrow-rs,7937,merged,c42d303903e4cd2de6acc1001465482c8c896340,1,,1,arrow-ord/src/sort.rs
+apache/arrow-rs,8069,closed_unmerged,87f068a4a818a626de37d4833fe3b187a627d010,,11,9,parquet/src/arrow/array_reader/byte_array.rs
+apache/arrow-rs,8290,merged,513676a55d8793c00bfa42e23f9ac60b9debea6c,1 19 22,,29,arrow-cast/src/cast/mod.rs | arrow-data/src/transform/run.rs | arrow-ord/src/sort.rs
+apache/arrow-rs,8384,closed_unmerged,2642ecd5a2730a97acc7fb321320145ab9ddc1f4,22,,2,arrow-cast/src/cast/mod.rs
+apache/arrow-rs,8589,merged,5e43f675e33771e3e2b10c10206abda701e6d0b1,22,,3,arrow-cast/src/cast/mod.rs
+apache/arrow-rs,8645,merged,3cf2342b6772e61148f53c307b4524debafc7f58,18,,9,arrow-select/src/concat.rs
+apache/arrow-rs,8839,merged,231e2a8f7fd13305ecc83fb35308372bb3fa829f,20,,1,arrow-row/src/lib.rs
+apache/arrow-rs,9036,merged,bfbe55428c816fb8a23f1d7472bac3180e5ae93b,18 19 22,,8,arrow-cast/src/cast/mod.rs | arrow-data/src/transform/run.rs | arrow-select/src/concat.rs
+apache/arrow-rs,9093,merged,be6ed55fcf907cf95c69e7f694293762ffb9baee,,11,16,parquet/src/arrow/array_reader/byte_array.rs
+apache/arrow-rs,9102,merged,08efd425348c0dc3675d1705e4cca57f9c52343c,20,,1,arrow-row/src/lib.rs
+apache/arrow-rs,9176,merged,840a0ceea37a1691a578a87ee69751fa69e2c142,20,,3,arrow-row/src/lib.rs
+apache/arrow-rs,9220,merged,9a8c07df52100ff2cbf2482dd2aeaedee893c3bc,22,,2,arrow-cast/src/cast/mod.rs
+apache/arrow-rs,9250,merged,ae600b49c1655ad411ac240c16c3f47501871370,21,,2,arrow-ord/src/cmp.rs
+apache/arrow-rs,9300,closed_unmerged,17d678b47209433e76587f2c223dfc861b1a9386,1,,5,arrow-ord/src/sort.rs | arrow/benches/sort_kernel.rs
+apache/arrow-rs,9347,merged,7b3948811ec8f9fed8b85ad92574f64d660c0e94,1,,1,arrow-ord/src/sort.rs
+apache/arrow-rs,9407,closed_unmerged,8657ae652549cd02aafda4c64193349c1a411ecf,1,,1,arrow-ord/src/sort.rs
+apache/arrow-rs,9504,closed_unmerged,1421fcd87b591ac0e45f34c98163827f12b9db0e,,11,2,parquet/src/arrow/array_reader/byte_array.rs
+apache/arrow-rs,9621,merged,a0a75216578c1299663617a2b639708847affdac,21,,2,arrow-ord/src/cmp.rs
+apache/arrow-rs,9683,open,f693cddd97fc709c652ce34acbef7429be21a39b,20,,3,arrow-row/src/lib.rs
+apache/arrow-rs,9710,merged,1e1cca2d53901f6bfafc165abe77119051604134,18 19,,26,arrow-data/src/transform/run.rs | arrow-select/src/concat.rs
+apache/arrow-rs,9745,closed_unmerged,e344717d6a3bee62efcfb621391efb12182ef8c6,11,,4,parquet/src/arrow/decoder/dictionary_index.rs
+apache/arrow-rs,9768,closed_unmerged,88b4ffeec2d790de046eb130c87653fbee4e7d54,22,,2,arrow-cast/src/cast/mod.rs
+apache/arrow-rs,10048,merged,9a066dcf6688ccf18819cdb857567746b795e88d,18,,1,arrow-select/src/concat.rs
+apache/arrow-rs,10324,merged,1e22d00cacfa66ff287d107d0af712e307d76984,17,,1,arrow-cast/src/base64.rs
+apache/arrow-rs,10576,closed_unmerged,4649368d0d39223d71e3ba89bf5ba87d538d8f98,1,,2,arrow-ord/src/sort.rs | arrow/benches/sort_kernel.rs
+apache/arrow-rs,10600,merged,f29f60593511f740967ea2ac77a63c89d18339ee,1,,1,arrow/benches/sort_kernel.rs
+apache/arrow-rs,10675,merged,5f531301845ce1359fea86f3127aa5edf5c810f9,18,,3,arrow-select/src/concat.rs
+apache/arrow-rs,10689,merged,64171db290dd1926460ed804603c7ab62acb871c,21,,1,arrow-ord/src/cmp.rs
+apache/arrow-rs,10725,merged,95c3dc21bd83d88eb1db5b18db3d047d11a1fbe9,11,,4,parquet/src/arrow/decoder/dictionary_index.rs
+apache/arrow-rs,10755,merged,593b7a5d110436858eb4277fb6d42c63773cf448,17,,19,arrow-cast/src/base64.rs
+apache/arrow-rs,10759,merged,6d7e61d258129a10d7eead7b280e0684438a6c9f,17 18 20,,27,arrow-cast/src/base64.rs | arrow-row/src/lib.rs | arrow-select/src/concat.rs
+apache/arrow-rs,10927,open,58c85f03ddf278a10b5b0c1ec6ae414222f20fd8,18,,3,arrow-select/src/concat.rs
+apache/arrow-rs,10958,closed_unmerged,935ffa7f5ebda56914227ddb537493738fcbbdbb,22,,2,arrow-cast/src/cast/mod.rs
+apache/arrow-rs,11104,merged,928f5a3da02590715b9171681f1dc3426eff0087,21,,1,arrow-ord/src/cmp.rs
+apache/arrow-rs,11137,closed_unmerged,69921e6552bc94986dd984d9dc44318d85ed2a0c,21,,1,arrow-string/src/like.rs
+apache/arrow-rs,11144,merged,bf1d485ced2b551d8b54b1ed285b730a53e8a853,,11,7,parquet/src/arrow/array_reader/byte_array.rs
+apache/arrow-rs,11323,merged,20a926813fc2c173b1d6fa3d7d2ee1ae71096e29,22,,7,arrow-cast/src/cast/mod.rs
+apache/arrow-rs,11332,open,65c643e091ea7231ca21305afc4b6d302596d3d7,22,,12,arrow-cast/src/cast/mod.rs | arrow-cast/tests/cast/binary.rs
+apache/arrow-rs,11359,merged,106227432175b42e3c195304aa9b6ec3ae4dcb23,22,,3,arrow-cast/src/cast/mod.rs
+apache/arrow-rs,11381,closed_unmerged,773686b0df0aa87bb9e4aadbfef06691277e7fbd,,11,2,parquet/src/arrow/array_reader/byte_array.rs
+apache/arrow-rs,11546,merged,52563c37e73d4edf387768c3416508bc3d140099,19,,1,arrow-data/src/transform/run.rs
+apache/arrow-rs,11644,merged,3e1b4f62d239777e5e3941429aa6284ee1076b9d,20,,1,arrow-row/src/lib.rs
+apache/arrow-rs,11671,merged,26f790534fae9c8a864850a313c8f1a6e81e34f8,19,,1,arrow-data/src/transform/run.rs
+apache/arrow-rs,11761,merged,d1d924fd569f8984cb192e15f1f6f56a2cda8f25,19,,1,arrow-data/src/transform/run.rs
+apache/arrow-rs,11771,merged,a0491381d679a110cb4db8e9d462a0858b7bb6e3,20,,3,arrow-row/src/lib.rs
+apache/arrow-rs,11815,merged,6d55c24b13ae80fabe95029e204bf52b3b42db22,19,,1,arrow-data/src/transform/run.rs
+apache/arrow-rs,11904,closed_unmerged,1c9492aea13891ebcafc8cc2a440106634e2e14b,20,,2,arrow-row/src/lib.rs
+apache/arrow-rs,11912,merged,9547cdb757a9ebd4d5564e8a8511285cdeeed162,18 20,,21,arrow-row/src/lib.rs | arrow-select/src/concat.rs
+apache/arrow-rs,12008,merged,84612fe6634d7039ac472ae7eefbba011534d3bc,18,,5,arrow-select/src/concat.rs
+apache/arrow-rs,12081,merged,55b9d44ab555c6ed5101ad7dd1f13888be9ed0df,21,,2,arrow-string/src/like.rs
+apache/arrow-rs,12113,merged,76ee5adf76ecf58c70a09eb6fe5b73282813bf54,20,,1,arrow-row/src/lib.rs
+apache/arrow-rs,12127,closed_unmerged,49e4234e7b0abeb5752ff5977a02f09da86a63ca,21,,3,arrow-ord/src/cmp.rs | arrow-string/src/like.rs
+apache/arrow-rs,12235,open,1f5c3835df6651eb0972eee99cc6ee6be1db956b,20,,3,arrow-row/src/lib.rs
+apache/arrow-rs,12288,open,8156629098a217c5451030aab5e9306f9d2286eb,,11,4,parquet/src/arrow/array_reader/byte_array.rs
+apache/arrow-rs,12289,open,fec972563e5aaa16e5bde0269a7f137f9676706d,20,,4,arrow-row/src/lib.rs
+apache/arrow-rs,12348,open,f769cc35d18381b3f89ebb0e1472ca5ed42cfa64,,11,8,parquet/src/arrow/array_reader/byte_array.rs
+apache/arrow-rs,12357,merged,cd2fd97c79da9e0600328efd1ecae91b6dcf2412,20,,12,arrow-row/src/lib.rs
+apache/arrow-rs,12374,merged,4557d6fc0df1e6bfa3594c613878d190d7732146,22,,10,arrow-cast/tests/cast/binary.rs
+apache/arrow-rs,12414,open,2187190e8bfa10cb83dd59efe452bce5bc30fc7f,18,,7,arrow-select/src/concat.rs
+apache/arrow-rs,12422,merged,84e72c9040cf502a12611c37104ac977a5860ec6,22,,3,arrow-cast/src/cast/mod.rs
+apache/arrow-rs,12436,closed_unmerged,df260d8580aba608db1ae78b463e454ead70df47,21,,6,arrow-ord/src/cmp.rs
+apache/arrow-rs,12462,open,7249e7d225baa749ec07806f5330842c5ad04f4f,22,,4,arrow-cast/src/cast/mod.rs
+apache/arrow-rs,12481,open,e6c990c0f6eed26b160c4d783629a94e2bd8eb35,,11,6,parquet/src/arrow/array_reader/byte_array.rs
+apache/arrow-rs,12540,merged,5d2447727581660814841b0e90d3b8e1f6c7f790,20,,3,arrow-row/src/lib.rs
+apache/arrow-rs,12595,open,d490835a659a8b5c342ec22d95611e4e583234c1,18,,1,arrow-select/src/concat.rs
+apache/arrow-rs,12615,closed_unmerged,229c60c690c09a0c8ae50a50ae2b86d7e94363a4,20,,2,arrow-row/src/lib.rs
+apache/arrow-rs,12635,merged,46026a61c8bd8d2970cf563d435c1748c4dd555e,22,,6,arrow-cast/src/cast/mod.rs
+apache/arrow-rs,12676,merged,e94802345d4bdcf6c599cd0ba2e1f8503f31f48e,18 19,,3,arrow-data/src/transform/run.rs | arrow-select/src/concat.rs
+apache/arrow-rs,12680,merged,b5f3148a3bbcaf80895d5f883cdb0b741233a299,20,,2,arrow-row/src/lib.rs
+apache/arrow-rs,12706,merged,048903c3c93b93692ba1f0024bd2087e6ba80047,11,,5,parquet/src/arrow/decoder/dictionary_index.rs
+apache/arrow-rs,12823,open,131b5e73ce97087679175acad39d5dd112f82461,1,,2,arrow-ord/src/sort.rs
+apache/arrow-rs,12852,open,adb44b704e87b9dcad833523ea6ea1889247fd00,19,,7,arrow-data/src/transform/run.rs
+apache/arrow-rs,12885,closed_unmerged,7ae329582da78a4b22d247a6e5ea508fe8842827,22,,4,arrow-cast/src/cast/mod.rs
+apache/arrow-rs,12910,open,eb003485ece4d86c3466ca8c78d35ae87b79927a,17,,3,arrow-cast/src/base64.rs
+apache/arrow-rs,12933,closed_unmerged,5e5b76bce80a2518ae12e550a9658378f2427a4d,21,,2,arrow-string/src/like.rs
+apache/arrow-rs,12938,merged,2fcfc866a5525fa03312a8a9e615522255e598e2,18,,2,arrow-select/src/concat.rs
+apache/arrow-rs,12947,open,dcc93342b10f6ef22e117f721ae56e17caeab9be,,11,2,parquet/src/arrow/array_reader/byte_array.rs
+apache/arrow-rs,12950,closed_unmerged,304e2e6829a19bc16fbb5b01a605441297d1e454,21,,2,arrow-ord/src/cmp.rs
+apache/arrow-rs,12971,merged,50becedefafaa450f707a69bca1494229764e069,22,,4,arrow-cast/src/cast/mod.rs
+apache/arrow-rs,12982,open,fd351c76b47e2a9f9df4f6f4566948e412e7eaf0,20,,1,arrow-row/src/lib.rs
+apache/arrow-rs,13012,open,9556875e3fcdcbb3ec2295bca813cb944a7764fe,1 22,,5,arrow-cast/src/cast/binary.rs | arrow-ord/src/sort.rs
+apache/calcite,210,closed_unmerged,a2a7e63d2786d2e4936258c01e3bff1a131c81ea,2,,19,core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableConvention.java
+apache/calcite,1122,merged,6008629ffdfff74737e2a14e0dc2be7b10b415c4,2,,2,core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableLimitRule.java | core/src/test/java/org/apache/calcite/rel/rules/EnumerableLimitRuleTest.java
+apache/calcite,1543,closed_unmerged,6c8acf46760faa235e48fdbcc7b051034f775120,2,,10,core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableLimitRule.java
+apache/calcite,1860,closed_unmerged,7187ad71c2f97338cbcae83337bbc487cc4893ea,2,,17,core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableConvention.java
+apache/calcite,1884,closed_unmerged,d0fba7d3beb590c9afa10e869c1cad7d86dffaf1,2,,9,core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableConvention.java
+apache/calcite,1953,closed_unmerged,e9db83695e74e929c68daeeac5fc84a8deb2d63a,2,,25,core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableConvention.java
+apache/calcite,1985,closed_unmerged,f3e5139d1dcff92bf505eb9d1bb162cefb7f14b6,2,,14,core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableConvention.java
+apache/datafusion-ballista,1389,merged,55fc19829a948c7d8f855b2c52747e1ee20a66c0,15,,28,benchmarks/src/bin/shuffle_bench.rs
+apache/datafusion-ballista,1600,merged,efe677d7acb4f7d125d7ed91e0b6a4489530ee4c,15,,3,benchmarks/src/bin/shuffle_bench.rs
+apache/datafusion-ballista,1626,merged,1c4725c6784e5a09167882114435d96a110fac06,15,,4,benchmarks/src/bin/shuffle_bench.rs
+apache/datafusion-ballista,1634,closed_unmerged,93d0dc5657da47c02507acc1711f11b660167aec,15,,2,benchmarks/src/bin/shuffle_bench.rs
+apache/datafusion-ballista,2106,merged,beee63983475cc076cb025388ce6a1b7c4ac3e21,15,,18,benchmarks/src/bin/shuffle_bench.rs
+apache/datafusion-ballista,2670,merged,353e9075fcbd63d926a3c74150f6a6631bd3ff09,15,,27,ballista/core/src/execution_plans/pipelined/tests.rs
+apache/datafusion-ballista,2671,merged,7199c8e57ea64075e4e331d46613e5dd71509ea2,15,,16,benchmarks/src/bin/shuffle_bench.rs
+apache/datafusion-ballista,2809,open,fbdf49500eaeb83640dd8b824b6dc1c2644cfe4c,15,,20,benchmarks/src/bin/shuffle_bench.rs
+apache/pinot,5328,merged,6cdf280e4a28adc9db762c4196b0cb0fb9f8b8b9,7,,7,pinot-core/src/main/java/org/apache/pinot/core/operator/dociditerators/ScanBasedDocIdIterator.java
+apache/pinot,5444,merged,ed42e1cbe87bdc580cea52106506547a0d0bc997,7,,67,pinot-core/src/main/java/org/apache/pinot/core/operator/dociditerators/ScanBasedDocIdIterator.java | pinot-core/src/main/java/org/apache/pinot/core/operator/docidsets/AndDocIdSet.java | pinot-core/src/test/java/org/apache/pinot/core/operator/filter/AndFilterOperatorTest.java
+apache/pinot,5833,closed_unmerged,af954184d393e92f97a05314bf2c13b7529918d5,7,,12,pinot-core/src/main/java/org/apache/pinot/core/operator/docidsets/AndDocIdSet.java | pinot-core/src/test/java/org/apache/pinot/core/operator/filter/AndFilterOperatorTest.java
+apache/pinot,9336,merged,1c56dd7dc8f802cf45268165b14525aa13a81385,7,,3,pinot-core/src/main/java/org/apache/pinot/core/operator/docidsets/AndDocIdSet.java | pinot-core/src/test/java/org/apache/pinot/core/operator/filter/AndFilterOperatorTest.java
+apache/pinot,9370,closed_unmerged,9d8b6535970c289e84786acbf62dfa627192ae9c,7,,3,pinot-core/src/main/java/org/apache/pinot/core/operator/docidsets/AndDocIdSet.java | pinot-core/src/test/java/org/apache/pinot/core/operator/filter/AndFilterOperatorTest.java
+apache/pinot,9420,merged,8df2dd9ba2822eb603f0280bd914adbb96883a94,7,,28,pinot-core/src/main/java/org/apache/pinot/core/operator/dociditerators/ScanBasedDocIdIterator.java | pinot-core/src/main/java/org/apache/pinot/core/operator/docidsets/AndDocIdSet.java
+apache/pinot,9912,merged,cfc84a45af59617ea759fade666c8c2cd5a2eb7e,7,,14,pinot-core/src/main/java/org/apache/pinot/core/operator/docidsets/AndDocIdSet.java
+apache/pinot,10372,merged,df93f71083af827620e409d57c3257c30f3d30e8,7,,7,pinot-core/src/main/java/org/apache/pinot/core/operator/dociditerators/ScanBasedDocIdIterator.java
+apache/pinot,11185,merged,40c75b0920560679da3de20dca2cbfebb88fe83a,7,,29,pinot-core/src/main/java/org/apache/pinot/core/operator/docidsets/AndDocIdSet.java | pinot-core/src/test/java/org/apache/pinot/core/operator/filter/AndFilterOperatorTest.java
+apache/pinot,11200,merged,28fa2c2e3daf97d991860aefe8bb0700ff3bc8cf,7,,3,pinot-core/src/main/java/org/apache/pinot/core/operator/docidsets/AndDocIdSet.java
+apache/pinot,12611,merged,b5acc2397b4eb55b50318a5810481c9e903c5102,7,,2,pinot-core/src/main/java/org/apache/pinot/core/operator/docidsets/AndDocIdSet.java
+apache/pinot,13199,merged,132bb2d02b00e23e3a4abfeb1ec855c0c16b10a2,7,,7,pinot-core/src/test/java/org/apache/pinot/core/operator/filter/AndFilterOperatorTest.java
+apache/pinot,14700,closed_unmerged,d7b5abd9efd17e51cf60a9863470902eecbcb20b,7,,11,pinot-core/src/main/java/org/apache/pinot/core/operator/docidsets/AndDocIdSet.java
+apache/pinot,18912,merged,32fffd6ac31522959861bf9711cdcc4986c59c41,7,,2,pinot-core/src/main/java/org/apache/pinot/core/operator/docidsets/AndDocIdSet.java
+apache/pinot,19408,merged,4a3e2d4e56afd33c738e075ccb1fc5e54d964933,7,,25,pinot-core/src/main/java/org/apache/pinot/core/operator/docidsets/AndDocIdSet.java
+apache/pinot,19440,merged,6285f8aef6c868fae7d9645061de40f3be71e14b,7,,23,pinot-core/src/test/java/org/apache/pinot/core/operator/filter/AndFilterOperatorTest.java
+apache/pinot,19589,merged,db84f957b02f7ff54c0d8b854aaf22ae831a6520,7,,47,pinot-core/src/main/java/org/apache/pinot/core/operator/dociditerators/ScanBasedDocIdIterator.java | pinot-core/src/main/java/org/apache/pinot/core/operator/docidsets/AndDocIdSet.java
+apache/pinot,19684,merged,4879355eb45b8072594dcb69569495b1258a11a2,7,,31,pinot-core/src/main/java/org/apache/pinot/core/operator/docidsets/AndDocIdSet.java | pinot-core/src/test/java/org/apache/pinot/core/operator/filter/AndFilterOperatorTest.java
+apache/pinot,19818,merged,09028c5a2fccb774966dacb31a6c1fed33a4561a,7,,8,pinot-core/src/main/java/org/apache/pinot/core/operator/docidsets/AndDocIdSet.java
+apache/pinot,20537,merged,1710d786cc8c7ea640ff0746aff1d18c5bb7dbd2,7,,178,pinot-core/src/main/java/org/apache/pinot/core/operator/dociditerators/ScanBasedDocIdIterator.java | pinot-core/src/main/java/org/apache/pinot/core/operator/docidsets/AndDocIdSet.java
+apache/spark,15363,closed_unmerged,891813ff7316ab06acfcf28a7268da65ac9fd4cf,10,,10,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/Optimizer.scala
+apache/spark,21993,closed_unmerged,b7ced5433a55d188889e333806c84a3bdcb19e15,10,,3,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/Optimizer.scala | sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/CollapseProjectSuite.scala
+apache/spark,23556,closed_unmerged,cfa09dbeea2c645e3eef77173695ad04d6aa6ebc,10,,5,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/Optimizer.scala | sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/CollapseProjectSuite.scala
+apache/spark,29094,closed_unmerged,06a0bcedc02b055d8f5a01989e05e2e2a27d8aca,10,,4,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/Optimizer.scala | sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/CollapseProjectSuite.scala
+apache/spark,58045,closed_unmerged,1d9ff29ddd8d623c907ace670b0cbd3b3a27147a,10,,10,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpression.scala | sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpressionSuite.scala
+apache/spark,58377,closed_unmerged,a38e097c1547902441b5d58dfc68a5795f2f0e8f,10,,2,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpression.scala | sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpressionSuite.scala
+apache/spark,58867,open,6d818e48bdaff6039242b21329492c1ca400f8de,10,,11,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpression.scala | sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpressionSuite.scala
+apache/spark,58882,open,73bc587300e40166ba18fe0b218e6605f643883c,10,,5,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/Optimizer.scala
+apache/spark,59209,closed_unmerged,4bb557e037f58a64f5952fb82fc17e2bc25e653c,10,,3,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpression.scala | sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpressionSuite.scala
+apache/spark,59217,closed_unmerged,5062d1c3e6a6a7f75371b4365f0d7c5a30f791cb,10,,8,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpression.scala | sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpressionSuite.scala
+apache/spark,59879,closed_unmerged,44752430a9051947357fbe60658df4e8658d3bed,10,,9,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/Optimizer.scala
+apache/spark,60178,closed_unmerged,3b23d987b7934d4bd96d268d8502782b34bb02c1,10,,10,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpression.scala | sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpressionSuite.scala
+apache/spark,60551,open,afb713f4117dc4e659a5c4cdb673d6428102297d,10,,43,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/Optimizer.scala
+apache/spark,60634,closed_unmerged,c0e4f5fce6c6f04a52bd516efc1928821c01d5d1,10,,18,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/Optimizer.scala | sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpression.scala | sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpressionSuite.scala
+apache/spark,60645,closed_unmerged,78e8a48960ac5c67359d5c07295c808b012c5f23,10,,3,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpression.scala | sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpressionSuite.scala
+apache/spark,60756,open,ead0c1ac1ed3ca5d20357a77317330eb948a9913,10,,26,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/Optimizer.scala
+apache/spark,60851,open,c42fd3315d83d66bef927dcdbcb99e760eda2c24,10,,15,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/Optimizer.scala
+apache/spark,60869,open,b8058c0d9ba5f23dca867f7dade4508202a84dfe,10,,6,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpression.scala | sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpressionSuite.scala
+apache/spark,61190,closed_unmerged,6810671a84f1daa60077195a6e1f39ba83c5408f,10,,27,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpression.scala | sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpressionSuite.scala
+apache/spark,61193,open,64e2a94cc51f6f84036ba6523b11dd1a29359223,10,,19,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/Optimizer.scala
+apache/spark,61204,open,72f36e7f43d1a092c919c707c550c2a55ecb32d1,10,,6,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/Optimizer.scala
+apache/spark,61250,closed_unmerged,55cb9c5eb7fc745bdb80548f92641bc485759b5c,10,,9,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/Optimizer.scala | sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpression.scala
+apache/spark,61359,open,477a37afb9db791754a349bb4956467f6dc78736,10,,1,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpression.scala
+apache/spark,61370,open,d3fd53921be8a9af662c1ec82f7a97a5118904e0,10,,7,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpression.scala | sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpressionSuite.scala
+apache/spark,61436,open,3e08eafd1a587395a5b1911a7f27b2bd41205861,10,,36,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpression.scala
+apache/spark,61591,open,9c2555b01b4a228d412cd0d3f6edd55c330d7027,10,,295,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/Optimizer.scala
+apache/spark,61611,closed_unmerged,3f66d5a0514b07cfde4a54eebef43515b4e59c2c,10,,18,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/Optimizer.scala | sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpression.scala | sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpressionSuite.scala
+apache/spark,61650,open,25fb44f6d98c82d5bcec28f53d9bac65681310f6,10,,6,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/Optimizer.scala | sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpression.scala
+apache/spark,61721,closed_unmerged,4506e371025e36589148fab8b58abe9a7018a74f,10,,24,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpression.scala | sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpressionSuite.scala
+apache/spark,61724,open,38d53a295e1df2f7818b953f289e648162cc19ad,10,,40,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/Optimizer.scala
+apache/spark,61855,closed_unmerged,6271bc6f85953c4f238fdc5a7cb3eee1f7d99be1,10,,22,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpression.scala
+apache/spark,61864,closed_unmerged,f1c45ccdf471e972e8f240267de1c4350bc2bf0f,10,,20,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpression.scala
+apache/spark,61920,closed_unmerged,5887f9056fb731a4a1cf4991ebdb98c99a865484,10,,44,sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpressionSuite.scala
+apache/spark,61922,closed_unmerged,c4737bd3204e8809cc667fd8257702c3f135201e,10,,22,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/Optimizer.scala
+apache/spark,61954,closed_unmerged,99796dbf616f06dc925de958799195c03ace092e,10,,23,sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/Optimizer.scala
+dagster-io/dagster,13910,merged,f20a8d35bf0128ca66d782a25be8fc207435ad2c,6,,2,python_modules/dagster/dagster/_utils/schedules.py
+dagster-io/dagster,14811,merged,77b8f8f4f8154fc5c4d3d6b16e9cdecf5c1d7c3d,6,,7,python_modules/dagster/dagster/_utils/schedules.py
+dagster-io/dagster,17311,merged,20d3742a59345a7235debfe689ca46559f7384c2,6,,4,python_modules/dagster/dagster/_utils/schedules.py
+dagster-io/dagster,30331,merged,a4424548e4481479b4eb14888317a0a99bdfc3b1,6,,3,python_modules/dagster/dagster/_core/definitions/freshness.py | python_modules/dagster/dagster/_utils/schedules.py
+dagster-io/dagster,30732,closed_unmerged,a1bf1b1ffda00c7bb8da7de2c8d1d22bdb1612bb,6,,2,python_modules/dagster/dagster/_core/definitions/freshness.py
+dagster-io/dagster,30759,merged,858b8e315f36f516b010bf9d9eea7bcefce6601c,6,,3,python_modules/dagster/dagster_tests/freshness_tests/test_internal_freshness.py
+dagster-io/dagster,32250,merged,d527d820e968e29cf3bc2281fa393a62e84bb39a,6,,1,python_modules/dagster/dagster/_utils/schedules.py
+dagster-io/dagster,32626,closed_unmerged,5a786ba7059600f323ab39fdcfd6208fe9d5ea6f,6,,4,python_modules/dagster/dagster/_utils/schedules.py
+dagster-io/dagster,33952,open,04a89418f85160d6907f8838ae321ed6e9f9571b,6,,30,python_modules/dagster/dagster/_utils/schedules.py
+dagster-io/dagster,34549,open,6550f2b37bab4e6e47e707c91cd5f9ed7ebc0c25,6,,3,python_modules/dagster/dagster/_utils/schedules.py
+delta-io/delta-kernel-rs,2519,merged,5bf828ec0d678cacd3bd850aa03c310fb220b18b,12,,7,kernel/src/incremental_scan/mod.rs | kernel/src/log_replay/mod.rs | kernel/tests/incremental_scan.rs
+delta-io/delta-kernel-rs,2520,merged,213786f5b70f0dc6cf3b8718e469c9e2413d5267,12,,2,kernel/src/incremental_scan/mod.rs | kernel/tests/incremental_scan.rs
+delta-io/delta-kernel-rs,2585,merged,3ddd9e8f4a2b9c996303f5ae8d1fc4dab6215501,12,,9,kernel/src/incremental_scan/mod.rs | kernel/src/log_replay/mod.rs
+delta-io/delta-kernel-rs,2698,closed_unmerged,f56b64401d51e4b01d760bcced7efe1dbbe41e3c,12,,8,kernel/src/incremental_scan/mod.rs | kernel/src/log_replay/mod.rs
+delta-io/delta-kernel-rs,3475,merged,a5466bcae4320ada6eceb148459e89e9d7b04d81,12,,12,kernel/src/incremental_scan/mod.rs | kernel/src/log_replay/mod.rs
+delta-io/delta-kernel-rs,3476,merged,e9fd7e8d213b7409351c256c94dd728004130bc5,12,,8,kernel/src/incremental_scan/mod.rs | kernel/src/log_replay/mod.rs
+delta-io/delta-kernel-rs,4102,open,e15a099ec17864979537ffff96de06a3a6e2f3ab,12,,3,kernel/src/incremental_scan/mod.rs | kernel/tests/incremental_scan.rs
+delta-io/delta-kernel-rs,4235,open,a8de18de426f8c9b87091859fce3866b8a473427,12,,1,kernel/src/log_replay/mod.rs
+delta-io/delta-kernel-rs,4374,closed_unmerged,6ee7531bb05dc9876b687ea6aafe95710b9bd40b,12,,95,kernel/tests/incremental_scan.rs
+delta-io/delta-kernel-rs,4395,open,0d5c3e7aca9d9de4fe6d9324d30d7cdd9da0f89a,12,,55,kernel/src/incremental_scan/mod.rs
+delta-io/delta-kernel-rs,4469,merged,9835c4237a5331322326ef665ffefa32fda35613,12,,68,kernel/src/incremental_scan/mod.rs | kernel/src/log_replay/mod.rs
+delta-io/delta-kernel-rs,4577,open,e025b5a581bde08e61aa003fe16d0f8978416a7a,12,,2,kernel/src/incremental_scan/mod.rs | kernel/tests/incremental_scan.rs
+delta-io/delta-kernel-rs,4656,open,ea29c7ad9260bbbc9de9f44b8d42700edbcc5e5e,12,,95,kernel/tests/incremental_scan.rs
+delta-io/delta-kernel-rs,4699,merged,c3446bcad590919ed72082ce5378d0d872d8780e,12,,77,kernel/tests/incremental_scan.rs
+huggingface/datasets,1936,closed_unmerged,3f42aba13c0b2faa4a0836afd1faaf1521ea6f02,,3,4,src/datasets/formatting/formatting.py
+huggingface/datasets,2324,merged,87943c2acc38b4bdff2ce73f38c8fb4a4bb4247a,,3,20,src/datasets/formatting/formatting.py | src/datasets/formatting/jax_formatter.py | src/datasets/formatting/tf_formatter.py | src/datasets/formatting/torch_formatter.py
+huggingface/datasets,2502,merged,a9b86579e761d3109ef875e52409d45a8ca8b8ae,3,,12,src/datasets/formatting/jax_formatter.py | tests/test_formatting.py
+huggingface/datasets,5072,merged,da2b40aeab5cdda8b5d5b8e96055162954fc5553,3,,15,src/datasets/formatting/formatting.py | src/datasets/formatting/jax_formatter.py | src/datasets/formatting/np_formatter.py | src/datasets/formatting/tf_formatter.py | src/datasets/formatting/torch_formatter.py | tests/test_formatting.py
+huggingface/datasets,5252,merged,98f956d2acebf7c8835aeb4f6ee7bdfa952e7c71,3,,21,src/datasets/formatting/formatting.py | src/datasets/formatting/jax_formatter.py | src/datasets/formatting/np_formatter.py | src/datasets/formatting/tf_formatter.py | src/datasets/formatting/torch_formatter.py | tests/test_formatting.py
+huggingface/datasets,5522,merged,7d1fb2e5e7c852acbcbe690c6c1aa0763760ef5d,,3,4,src/datasets/formatting/jax_formatter.py
+huggingface/datasets,5530,merged,271fcdb2f625acc5921beae440d8d49c37474a55,,3,1,src/datasets/formatting/np_formatter.py
+huggingface/datasets,5547,merged,78db15b1f8b2d8f66657150ecdd58b17e4e9f26c,3,,3,src/datasets/formatting/jax_formatter.py | tests/test_formatting.py
+huggingface/datasets,6402,merged,322dc7e60f3746fd2aa5471c185ffd8c9b07f008,3,,2,src/datasets/formatting/torch_formatter.py | tests/test_formatting.py
+huggingface/datasets,7207,merged,66d59c70aa7072294d0f7eb23ab191125946b62f,,3,7,src/datasets/formatting/formatting.py | src/datasets/formatting/jax_formatter.py | src/datasets/formatting/np_formatter.py | src/datasets/formatting/tf_formatter.py | src/datasets/formatting/torch_formatter.py
+huggingface/datasets,7616,merged,4a637bd963557bca42d3a2d8c54200fccb7ab91e,3,,34,src/datasets/formatting/jax_formatter.py | src/datasets/formatting/np_formatter.py | src/datasets/formatting/tf_formatter.py | src/datasets/formatting/torch_formatter.py | tests/test_formatting.py
+huggingface/datasets,8254,open,b99b7b4b5df54b7b9c4c785ff226aa5588aa8660,3,,4,src/datasets/formatting/torch_formatter.py | tests/test_formatting.py
+huggingface/datasets,8445,open,5f44f73a22b6598acb67fb19189e24c0cd9cdee8,3,,2,src/datasets/formatting/jax_formatter.py | tests/test_formatting.py
+huggingface/datasets,8639,open,04e285cfa46bf2b7ea6c54978c5a0b366fcc1780,3,,5,tests/test_formatting.py
+huggingface/datasets,9310,closed_unmerged,f44112e80cceed2ea6cdca0b1ecff20dba13e76e,3,,2,src/datasets/formatting/np_formatter.py | tests/test_formatting.py
+huggingface/datasets,9386,merged,3a145acc194ef9bb1aca744135b14af91c4c90c5,3,,2,src/datasets/formatting/torch_formatter.py | tests/test_formatting.py
+huggingface/datasets,9416,open,d2ae65c5922a610f96c3e5832446a8d75103e78f,3,,2,src/datasets/formatting/np_formatter.py | tests/test_formatting.py
+huggingface/datasets,9426,open,3381d7f0cc49cb126295f0fa2ee48d9b3a2be945,3,,6,src/datasets/formatting/formatting.py | src/datasets/formatting/jax_formatter.py | src/datasets/formatting/np_formatter.py | src/datasets/formatting/tf_formatter.py | src/datasets/formatting/torch_formatter.py | tests/test_formatting.py
+huggingface/tokenizers,2190,closed_unmerged,cdf14b78ffe803a7b082a8e970ece5daebf414b1,,8,83,tokenizers/tk-encode/src/models/bpe/model.rs | tokenizers/tk-encode/src/utils/mod.rs
+huggingface/tokenizers,2223,closed_unmerged,cd91d6925060270b8cb6cd7c3c673cec503591f9,,8,10,tokenizers/tk-encode/src/models/bpe/model.rs
+huggingface/tokenizers,2233,closed_unmerged,f08ec791ce567bdd868b6f80467623591cde0d2b,,8,12,tokenizers/tk-encode/src/models/bpe/model.rs
+huggingface/tokenizers,2247,merged,2f16acfce8895bd4c468fb4cca9a884606b006f2,,8,7,tokenizers/tk-encode/src/models/bpe/model.rs
+huggingface/tokenizers,2256,closed_unmerged,d20d3a47e51cf6dea48da6f8302220a702a37bc1,,8,4,tokenizers/tk-encode/src/models/bpe/model.rs
+huggingface/tokenizers,2262,merged,58b0613141a2701188d2eee0f514ce49a64b4a71,8,,13,tokenizers/tk-encode/src/models/bpe/model.rs | tokenizers/tk-encode/src/utils/mod.rs | tokenizers/tk-encode/src/utils/word_cache.rs
+huggingface/tokenizers,2267,closed_unmerged,b8aa9c6c52afe6622bdbb5ad05dc56be6727d712,8,,18,tokenizers/tk-encode/src/models/bpe/model.rs | tokenizers/tk-encode/src/utils/mod.rs | tokenizers/tk-encode/src/utils/word_cache.rs
+huggingface/tokenizers,2272,closed_unmerged,972adc0f4364bbb31191e052dafad18a59adfe44,8,,45,tokenizers/tk-encode/src/models/bpe/model.rs | tokenizers/tk-encode/src/utils/mod.rs | tokenizers/tk-encode/src/utils/word_cache.rs
+huggingface/tokenizers,2276,closed_unmerged,e38b966bcafb3dd64ab416a7b2b245f8f812cdb6,8,,8,tokenizers/tk-encode/src/models/bpe/model.rs | tokenizers/tk-encode/src/utils/mod.rs | tokenizers/tk-encode/src/utils/word_cache.rs
+huggingface/tokenizers,2277,closed_unmerged,fee05b960420b19a7231450dd1f1034d8f76388d,8,,8,tokenizers/tk-encode/src/models/bpe/model.rs | tokenizers/tk-encode/src/utils/mod.rs | tokenizers/tk-encode/src/utils/word_cache.rs
+huggingface/tokenizers,2278,closed_unmerged,73ece7f2e344fab861b4ffc2712c4835a41a23d1,8,,8,tokenizers/tk-encode/src/models/bpe/model.rs | tokenizers/tk-encode/src/utils/mod.rs | tokenizers/tk-encode/src/utils/word_cache.rs
+huggingface/tokenizers,2279,closed_unmerged,eabddcda2063e0481bcae6fce9c32abaf93ee21a,8,,50,tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs | tokenizers/tk-encode/src/models/bpe/model.rs | tokenizers/tk-encode/src/utils/mod.rs | tokenizers/tk-encode/src/utils/word_cache.rs
+huggingface/tokenizers,2304,merged,b61400e862959093f2f1cc7a4371d1810edbf830,,8,2,tokenizers/tk-encode/src/models/bpe/model.rs
+huggingface/tokenizers,2307,merged,0adf2fca6d45c85190c44fa15e9b81c5f55f4ea8,,8,6,tokenizers/tk-encode/src/models/bpe/model.rs
+huggingface/tokenizers,2308,closed_unmerged,ddce493b15156e9f5639e3a2ef3a10c1b34761ec,8,,16,tokenizers/tk-encode/src/models/bpe/model.rs | tokenizers/tk-encode/src/utils/word_cache.rs
+huggingface/tokenizers,2313,closed_unmerged,3a2787baf7fe14207ee312386fe7de9b0006c090,8,,5,tokenizers/tk-encode/src/models/bpe/model.rs | tokenizers/tk-encode/src/utils/word_cache.rs
+huggingface/tokenizers,2315,merged,2296c0b20e08cc944e1620569e84ef22ae3c4829,8,,3,tokenizers/tk-encode/src/models/bpe/model.rs | tokenizers/tk-encode/src/utils/word_cache.rs
+huggingface/tokenizers,2323,closed_unmerged,745b279c93600cc2a833ac8d376bd8ba79bd5e6a,,8,8,tokenizers/tk-encode/src/models/bpe/model.rs
+huggingface/tokenizers,2328,merged,f82130ba49662fcfbebcea3e5abc32a2e1bcb7d2,8,,30,tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs | tokenizers/tk-encode/src/models/bpe/model.rs | tokenizers/tk-encode/src/tokenizer/pipeline/scratch_pool.rs | tokenizers/tk-encode/src/utils/word_cache.rs
+huggingface/tokenizers,2332,closed_unmerged,4cb3e25d6cc58732b5b3abe3508b42c44b4bee88,,8,57,tokenizers/tk-encode/src/models/bpe/model.rs | tokenizers/tk-encode/src/utils/mod.rs
+huggingface/tokenizers,2358,merged,ead340a623d4de151e84df7ccab67edd19605925,8,,75,tokenizers/tk-encode/src/models/bpe/model.rs | tokenizers/tk-encode/src/tokenizer/pipeline/pre_tokenizer.rs | tokenizers/tk-encode/src/tokenizer/pipeline/scratch_pool.rs | tokenizers/tk-encode/src/utils/mod.rs | tokenizers/tk-encode/src/utils/word_cache.rs
+huggingface/tokenizers,2365,merged,2d749872fb42788cc242e1df876bcd344bc536cb,,8,3,tokenizers/tk-encode/src/tokenizer/pipeline/scratch_pool.rs
+huggingface/tokenizers,2455,closed_unmerged,496b317ee2447db90ca0806496dde9fc8d17868b,,8,25,tokenizers/tk-encode/src/models/bpe/model.rs | tokenizers/tk-encode/src/tokenizer/pipeline/scratch_pool.rs | tokenizers/tk-encode/src/utils/mod.rs
+huggingface/tokenizers,2501,open,e4f787dc189d9be7192107490d652096cde7480e,,8,54,tokenizers/tk-encode/src/models/bpe/model.rs
+huggingface/tokenizers,2766,open,a19feff0bdb9538946c38873a5497e0b0548b85c,8,,13,tokenizers/tk-encode/src/models/bpe/model.rs | tokenizers/tk-encode/src/tokenizer/pipeline/pre_tokenizer.rs | tokenizers/tk-encode/src/tokenizer/pipeline/scratch_pool.rs | tokenizers/tk-encode/src/utils/word_cache.rs
+huggingface/tokenizers,2776,merged,46657a3e9a71673a4fe1b843ed9866e096c0b441,,8,14,tokenizers/tk-encode/src/tokenizer/pipeline/scratch_pool.rs
+huggingface/tokenizers,2803,open,75db4a6dcd43b1518c95a6ee48b0e2083e563dd2,,8,4,tokenizers/tk-encode/src/models/bpe/model.rs
+huggingface/tokenizers,2867,open,fadf316a663953c552e659fc7f033cb737ab795f,8,,28,tokenizers/tk-encode/src/models/bpe/model.rs | tokenizers/tk-encode/src/tokenizer/pipeline/pre_tokenizer.rs | tokenizers/tk-encode/src/utils/word_cache.rs
+huggingface/tokenizers,2868,open,4cf53b7f82ef8a290c1a7316e8a080e99554a32a,8,,11,tokenizers/tk-encode/src/models/bpe/model.rs | tokenizers/tk-encode/src/utils/word_cache.rs
+huggingface/tokenizers,2873,closed_unmerged,4e1661ff8cdc96065ff15c433c39b0f5fdfcee60,8,,41,tokenizers/tk-encode/src/models/bpe/merge_hot_cold_queue.rs | tokenizers/tk-encode/src/models/bpe/model.rs | tokenizers/tk-encode/src/utils/word_cache.rs
+huggingface/tokenizers,2892,closed_unmerged,2c752fff5386dc2cb53ca6e3a7bdbe173795f47e,,8,14,tokenizers/tk-encode/src/models/bpe/model.rs
+huggingface/tokenizers,2929,open,227744f4eb2ba1506c60952197488fda4ca38c6f,,8,3,tokenizers/tk-encode/src/models/bpe/model.rs | tokenizers/tk-encode/src/tokenizer/pipeline/scratch_pool.rs
+kubernetes-sigs/karpenter,1195,merged,2e5f91ebad240da564cbc66a1f339ff6e2f00cdb,13,,15,pkg/controllers/node/termination/controller.go | pkg/utils/nodeclaim/nodeclaim.go | pkg/utils/nodeclaim/suite_test.go
+kubernetes-sigs/karpenter,1294,merged,2999c22ac623cb9c62313768c7f06728ce4927a0,13,,9,pkg/controllers/node/termination/controller.go
+kubernetes-sigs/karpenter,1582,merged,f59af73dee5ac02c6cce96f8c389cdf036a7ef04,13,,12,pkg/controllers/node/termination/controller.go | pkg/controllers/nodeclaim/lifecycle/controller.go
+kubernetes-sigs/karpenter,3329,open,62ac4dbb3942b541665873d1a083307c06c6d479,13,,5,pkg/utils/nodeclaim/nodeclaim.go
+kubernetes-sigs/karpenter,3610,open,7fef4ab0fb0b01f8064c940a1406eadc3a7495c8,13,,9,pkg/controllers/node/termination/controller.go | pkg/controllers/nodeclaim/lifecycle/controller.go
+kubernetes-sigs/karpenter,3665,merged,467df37107295821a32b321f96c06750d8732b4c,13,,28,pkg/controllers/nodeclaim/lifecycle/controller.go
+pola-rs/polars,31724,merged,411574c58642f4a132fd59121a81b0475cad1339,4,,25,crates/polars-plan/src/dsl/serializable_plan.rs
+pola-rs/polars,31832,open,63faf28938a10a44443d905904bd3114b87521dd,4,,4,crates/polars-plan/src/dsl/serializable_plan.rs
+ray-project/ray,9986,merged,8e492e7fbcc58bab540a80e42c4a10eb7307c45d,16,,11,python/ray/tests/test_resource_demand_scheduler.py
+ray-project/ray,11041,merged,750162313213a626b3094c899960560f685d43cc,16,,6,python/ray/autoscaler/_private/resource_demand_scheduler.py | python/ray/tests/test_resource_demand_scheduler.py
+ray-project/ray,11242,merged,ab93d3b1361daf294788148dbb641a674a48fda5,16,,3,python/ray/autoscaler/_private/resource_demand_scheduler.py | python/ray/tests/test_resource_demand_scheduler.py
+ray-project/ray,11243,merged,c3fdec973ccce7f18e40ead7e57183eee555ac61,16,,5,python/ray/autoscaler/_private/resource_demand_scheduler.py | python/ray/tests/test_resource_demand_scheduler.py
+ray-project/ray,11615,merged,78db5071a4ff799236e4a9a820a55ce3d43e360c,16,,4,python/ray/tests/test_resource_demand_scheduler.py
+ray-project/ray,11802,merged,041f7114a006520480a76941efca0be6a47bf027,16,,38,python/ray/autoscaler/_private/resource_demand_scheduler.py | python/ray/tests/test_resource_demand_scheduler.py
+ray-project/ray,12123,merged,c0849d65cb0977e46ec99b2aaf27e2f754721e87,16,,2,python/ray/autoscaler/_private/resource_demand_scheduler.py
+ray-project/ray,12661,merged,08f033ee2258868a42ba0801d6848a862c163b5f,16,,4,python/ray/autoscaler/_private/resource_demand_scheduler.py | python/ray/tests/test_resource_demand_scheduler.py
+ray-project/ray,12772,merged,afc19ac9ce38a3fce0a37abd59ee024d57d81c9c,16,,11,python/ray/autoscaler/_private/resource_demand_scheduler.py | python/ray/tests/test_resource_demand_scheduler.py
+ray-project/ray,12980,merged,dbf93ddae1802fdb6326b22674c1580c8e730d4e,16,,4,python/ray/autoscaler/_private/resource_demand_scheduler.py | python/ray/tests/test_resource_demand_scheduler.py
+ray-project/ray,14239,merged,bbafbc4f3020b896b84bc5a240a5e12c922f0e0c,16,,32,python/ray/tests/test_resource_demand_scheduler.py
+ray-project/ray,18724,merged,4c7e940509254877e8c083086cfd47a5eb4adb43,16,,26,python/ray/autoscaler/_private/resource_demand_scheduler.py | python/ray/tests/test_resource_demand_scheduler.py
+ray-project/ray,39638,merged,2112d54b2a33f918b33bd461440097ba766b1424,16,,41,python/ray/tests/test_resource_demand_scheduler.py
+ray-project/ray,43027,merged,dc7c923491d6ca9a9e63a1b039b15060589c651d,23,,8,python/ray/autoscaler/v2/scheduler.py | python/ray/autoscaler/v2/tests/test_scheduler.py
+ray-project/ray,48924,merged,3f9bafa6807ebe5511eee9e79f09bffdf7df07f1,16,,3,python/ray/autoscaler/_private/resource_demand_scheduler.py | python/ray/tests/test_resource_demand_scheduler.py
+ray-project/ray,51122,merged,76cae121b4ed92dd47e0535af939341141db4dc2,16,,4,python/ray/autoscaler/_private/resource_demand_scheduler.py | python/ray/tests/test_resource_demand_scheduler.py
+ray-project/ray,61861,open,579818887e16855371ab2411953aa2d19c38576e,23,,10,python/ray/autoscaler/v2/tests/test_scheduler.py
+ray-project/ray,64175,merged,a0ec6372fbe307a322af5c22902f29ffdb4517f2,23,,2,python/ray/autoscaler/v2/scheduler.py | python/ray/autoscaler/v2/tests/test_scheduler.py
+ray-project/ray,64950,closed_unmerged,96a0605ae864007ff8369dd83b14853c9794714f,16,,26,python/ray/autoscaler/_private/resource_demand_scheduler.py
+ray-project/ray,65171,merged,71533826cb3c7c7a86ff3349217e098c64f0f319,23,,2,python/ray/autoscaler/v2/scheduler.py | python/ray/autoscaler/v2/tests/test_scheduler.py
+ray-project/ray,66823,closed_unmerged,00a08d05e9ec81068af33e9aa7a6b65ae934f3bf,23,,65,python/ray/autoscaler/v2/scheduler.py | python/ray/autoscaler/v2/tests/test_scheduler.py
+ray-project/ray,66824,closed_unmerged,00a08d05e9ec81068af33e9aa7a6b65ae934f3bf,23,,65,python/ray/autoscaler/v2/scheduler.py | python/ray/autoscaler/v2/tests/test_scheduler.py
+ray-project/ray,66848,closed_unmerged,6a3d321def04f9794f6405d6e3e90ddee3f6d817,23,,48,python/ray/autoscaler/v2/scheduler.py | python/ray/autoscaler/v2/tests/test_scheduler.py
+ray-project/ray,67102,merged,0490cfc5252df97778b74d7f542d2f57e22814ba,23,,8,python/ray/autoscaler/v2/scheduler.py | python/ray/autoscaler/v2/tests/test_scheduler.py
+ray-project/ray,67120,open,cdcdfa256206235a956453fb21bad012544a1e83,23,,53,python/ray/autoscaler/v2/_gang_search.py | python/ray/autoscaler/v2/scheduler.py | python/ray/autoscaler/v2/tests/test_scheduler.py
+ray-project/ray,67222,closed_unmerged,dc544b4232f550224707c2a0009255ecb7eba8c3,23,,20,python/ray/autoscaler/v2/scheduler.py | python/ray/autoscaler/v2/tests/test_scheduler.py
+ray-project/ray,67455,merged,8a38e55225bcf42c0e82f6122a0ec9f5d07246b2,23,,2,python/ray/autoscaler/v2/scheduler.py | python/ray/autoscaler/v2/tests/test_scheduler.py
+ray-project/ray,67601,merged,150d6b19062a84892de9de9f2b28e8dd569101e7,23,,7,python/ray/autoscaler/v2/scheduler.py
+ray-project/ray,67686,open,db6855d42335025a2e9aa149b9f9f1208effc8f0,23,,2,python/ray/autoscaler/v2/scheduler.py | python/ray/autoscaler/v2/tests/test_scheduler.py
+ray-project/ray,67807,merged,0bbb0cb65d78c96dbf3d3bdbeee7734149914cbe,23,,2,python/ray/autoscaler/v2/scheduler.py | python/ray/autoscaler/v2/tests/test_scheduler.py
+ray-project/ray,68097,merged,8bf5f57f211bec1ca2eaabd856adf6b65f5acc69,23,,18,python/ray/autoscaler/v2/scheduler.py | python/ray/autoscaler/v2/tests/test_scheduler.py
+ray-project/ray,68238,merged,4339bad31d7790a4f9d4eea76b7599661d5c5594,23,,2,python/ray/autoscaler/v2/scheduler.py | python/ray/autoscaler/v2/tests/test_scheduler.py
+ray-project/ray,68362,closed_unmerged,25dc996702d20b1448adb512b0dd56b5b8275eb6,23,,29,python/ray/autoscaler/v2/scheduler.py | python/ray/autoscaler/v2/tests/test_scheduler.py
+ray-project/ray,68421,merged,3aea0955bccf6e49efec12b262ca268a39c883d2,16 23,,4,python/ray/autoscaler/_private/resource_demand_scheduler.py | python/ray/autoscaler/v2/scheduler.py | python/ray/autoscaler/v2/tests/test_scheduler.py | python/ray/tests/test_resource_demand_scheduler.py
+ray-project/ray,68678,open,879ed4f95fad353f56634a36063ab104d71fa2a6,23,,24,python/ray/autoscaler/v2/scheduler.py | python/ray/autoscaler/v2/tests/test_scheduler.py
+ray-project/ray,68679,open,82ab191f5cf075b8ab8f8f48fa036e5edf00c663,23,,18,python/ray/autoscaler/v2/scheduler.py | python/ray/autoscaler/v2/tests/test_scheduler.py
+ray-project/ray,68819,merged,40b066a645a53c37c031a2c42a49a2bfbd365008,23,,10,python/ray/autoscaler/v2/_gang_search.py | python/ray/autoscaler/v2/scheduler.py | python/ray/autoscaler/v2/tests/test_gang_search.py
+vortex-data/vortex,4043,merged,8bd111805068b50820b0e7c4fd2af3c6c1dc8a4c,5,,30,encodings/alp/src/alp/compute/take.rs
+vortex-data/vortex,6725,merged,dd7dd8e3e3ddd3e2ccb29792d3943c1217987899,5,,280,encodings/alp/src/alp/compute/take.rs | encodings/zigzag/src/compute/mod.rs | vortex-array/src/arrays/dict/take.rs
+vortex-data/vortex,11901,open,f388b601d37f82550de1ede49ed65c42fb09f27a,5,,27,vortex-array/src/arrays/widen/tests/compute.rs
+vortex-data/vortex,11906,open,caa8fbf7d6db2df570b76803cb63ca2a72d59c31,5,,26,encodings/fastlanes/src/for_/compute/mod.rs
+vortex-data/vortex,11978,closed_unmerged,a0eb2714069d5a49cf1dd1dd4097614f7e8ff504,5,,27,encodings/zigzag/src/compute/mod.rs
+vortex-data/vortex,12187,closed_unmerged,22d34091b1fea38b788c9b30f318da4120a31712,5,,55,vortex-array/src/arrays/dict/take.rs
+vortex-data/vortex,12225,merged,315cebde379f8a67cb879f242853c847f05abaeb,5,,12,vortex-array/src/arrays/dict/take.rs
+vortex-data/vortex,12277,open,c1cc74e013b0696b32060ca516ceb6aa469e26c9,5,,88,encodings/zigzag/src/compute/mod.rs
+vortex-data/vortex,12354,merged,d9a6a288d8e604db1f2c3e3e63687a1b73941e5f,5,,12,vortex-array/src/arrays/dict/take.rs
+vortex-data/vortex,12674,open,8f1672d923dc5c090ee2203188c3f2158e4c2a8e,5,,9,vortex-array/src/arrays/dict/take.rs
+vortex-data/vortex,12854,open,f31d3d5d7c53c50850ebecf2e6edf362b7eaf336,5,,32,vortex-array/src/arrays/dict/take.rs
+vortex-data/vortex,12944,merged,c1af8f607826f3c697c7f2052bafe4d9c7dc30ae,5,,4,vortex-array/src/arrays/dict/take.rs
+vortex-data/vortex,13121,open,ca5b4469aa396a7df3b2b36a1defbc6f221e5123,5,,6,encodings/fastlanes/src/for_/compute/mod.rs
+vortex-data/vortex,13450,open,e19d963841f27f13da5b0ebf511361029ace719d,5,,23,vortex-array/src/arrays/dict/take.rs
+zarr-developers/zarr-python,2874,merged,16b4ac6ecf20d359e69d9f9fad6e844830244e15,,9,80,src/zarr/codecs/_v2.py | tests/test_v2.py
+zarr-developers/zarr-python,3318,merged,194e70db718090c04c95161083e9fef99cf31a8f,,9,17,src/zarr/codecs/_v2.py
+zarr-developers/zarr-python,3885,merged,9fe6a9a4c555f163dfe14a63108ef8c293cc8747,,9,35,src/zarr/codecs/_v2.py
+zarr-developers/zarr-python,4780,open,c889a06e82fc34cbd62665af4300b770c8d34887,,9,3,changes/4293.misc.md | src/zarr/codecs/_v2.py | tests/test_v2.py
+zarr-developers/zarr-python,4783,open,b9d7c6ab7ef48129782d8dbd8f0d57f4a8a23376,,9,3,src/zarr/codecs/_v2.py | tests/test_v2.py

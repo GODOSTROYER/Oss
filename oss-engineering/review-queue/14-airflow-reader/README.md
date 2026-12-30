@@ -1,16 +1,34 @@
-# Airflow · Search only the new bytes of a partial log line
+# Airflow · Copy the unfinished log line once per read
 
-**Ready for owner review** · [Change](change.diff) · [Tests](checks.zip) · [Samples](measurements.json) · [Investigation](../../research/dossiers/airflow-66158.md)
+**Ready for owner feedback on PR 80165** · Rank 14 · [All contributions](../HANDOFF.md) · [Test and follow-up](tail/)
 
 **Source** · apache/airflow [b7dc9ed9d73d7f36bbb2cd683ccaf8bf602712a1](https://github.com/apache/airflow/tree/b7dc9ed9d73d7f36bbb2cd683ccaf8bf602712a1)
 
-On [current main](current/), the patch passed 22 selected SDK tests
+[PR 80165](https://github.com/apache/airflow/pull/80165) already avoids
+repeated searches for newlines. It still copies the remaining bytes
+after each complete line. The [new test](tail/test.diff) failed on main
+and on the PR. The [follow-up for that PR](tail/on-80165.diff) passed all
+23 selected tests and matched 22,500 traces. It preserves the author's
+scan optimization. Discuss this narrower addition with the author.
+
+On 20,000 short lines, the total length of bytearray slices fell from
+48,867,712 to 8,093,696 bytes on both main and the PR. The
+[main adaptation](tail/once.diff) passed all 22 selected tests.
+The [replay](tail/) isolates copying from scanning.
+
+## Local comparison
+
+The original experiment combined the two optimizations.
+
+[Original change](change.diff) · [Tests](checks.zip) · [Samples](measurements.json) · [Investigation](../../research/dossiers/airflow-66158.md)
+
+On [652d7267](current/), the earlier patch passed 22 selected SDK tests
 and three checks using real socket pairs. All 22,500 differential traces
 matched. The scan test measured 65,542 searched bytes with the patch
 and 33,593,350 on the original reader. This checks how much work the
 reader does. Process shutdown and end-to-end log loss are separate issues.
 
-## Draft for discussion
+## Earlier draft
 
 **Avoid repeated scans and tail copies in the Task SDK socket reader**
 
@@ -43,13 +61,13 @@ AI assistance was used for the implementation, tests, benchmarks and draft.
   offered to `find` up to each match. They do not measure memory traffic.
   The CPU measurements ran alongside other builds.
 
-**Owner decision.** Present this as a narrow reader performance change. The reader
+**Scope of the earlier proposal.** This changes reader performance. The reader
 still accumulates a whole line. The probe excludes kernel latency, JSON handling,
 log sinks and task completion. It cannot show that the intermittent log loss in
 [#66158](https://github.com/apache/airflow/issues/66158) is fixed. Coordinate
 with the separate [trigger finalization work](https://github.com/apache/airflow/pull/79253).
 Credit korex-f’s [earlier cursor change](https://github.com/apache/airflow/pull/71669).
-That closed proposal also changed EOF behavior. The current patch keeps the
+That closed proposal also changed EOF behavior. The earlier combined patch keeps the
 existing EOF behavior.
 
 ## Replay

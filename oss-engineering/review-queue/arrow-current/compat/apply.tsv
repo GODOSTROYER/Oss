@@ -1,0 +1,14 @@
+rank	ref	mode	result	changed_blobs_or_conflict
+1	main	selected	applies	arrow-ord/src/sort.rs=d9b25c97d9200dfbff5e9bdd157379ba61f35dc7 arrow/benches/sort_kernel.rs=bb17a8d608ce2ba510b21ff40e95d1224c66b4d4
+1	12823	selected	applies	arrow-ord/src/sort.rs=f2527630bf24fdb520a21d7237b640f7d530b7c8 arrow/benches/sort_kernel.rs=bb17a8d608ce2ba510b21ff40e95d1224c66b4d4
+1	13012	selected	applies	arrow-ord/src/sort.rs=63671dff9270ecb02ff3cf69f270da5d98df7694 arrow/benches/sort_kernel.rs=bb17a8d608ce2ba510b21ff40e95d1224c66b4d4
+20	main	selected	applies	arrow-row/src/lib.rs=0fa129860d93508b454343ba684be4a01a6dcf2c
+20	12235	selected	conflict	arrow-row/src/lib.rs:904
+20	12235	adapted	applies	arrow-row/src/lib.rs=0bc1f0b230d8e546ae5663758e5738c90e75ae9f
+21	main	selected	applies	arrow-ord/src/cmp.rs=7baf0d13c80c24dd2a8a733b5c819ec40a253e51 arrow-string/src/like.rs=43cf4150bc7f14a151ebb0524b0c1558d7ce462a
+21	12933	selected	conflict	arrow-string/src/like.rs:468
+21	12950	selected	conflict	arrow-string/src/like.rs:1725
+21	12950	cmp-only	applies	arrow-ord/src/cmp.rs=022e32b5c5367c2f85203c667a09d0b89048680f
+22	main	selected	applies	arrow-cast/src/cast/binary.rs=ee011e47fd2d986b9feaa7f8200849a01498cb30 arrow-cast/src/cast/mod.rs=fc6d25e292a139be0b3e8b2b998b31b8c4595692 arrow-cast/tests/cast/binary.rs=5ef5f733c00dea1b30c217a2a0f5c25a8fcb5323
+22	13012	selected	conflict	arrow-cast/src/cast/binary.rs:5
+22	13012	imports	applies	arrow-cast/src/cast/binary.rs=6396e66662af5eedcbade489e5fb67854c71ff86 arrow-cast/src/cast/mod.rs=fc6d25e292a139be0b3e8b2b998b31b8c4595692 arrow-cast/tests/cast/binary.rs=5ef5f733c00dea1b30c217a2a0f5c25a8fcb5323

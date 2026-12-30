@@ -13,6 +13,12 @@ passed on main with the patch (295) and on
 patch (296). The tradeoff is additional allocation when oversized and
 ordinary spills alternate.
 
+[PR 2867](https://github.com/huggingface/tokenizers/pull/2867) and
+[PR 2868](https://github.com/huggingface/tokenizers/pull/2868) both change
+the word table and its spill budget. They leave the retained allocation on
+ordinary eviction. Coordinate the storage change with those authors before
+proposing it. The result covers one source of retained bytes in issue 2927.
+
 ## Original buffer experiment
 
 The [earlier patch](change.diff), [checks](checks.zip) and

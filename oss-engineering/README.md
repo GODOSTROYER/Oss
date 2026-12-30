@@ -1,6 +1,8 @@
 # oss-engineering
 
-**[All 24 contributions](review-queue/HANDOFF.md)** · **20** ready for owner review, **2** ready as feedback on existing PRs, **2** for comparison.
+**[All 24 contributions](review-queue/HANDOFF.md)** · **20** ready for owner review, **4** ready as feedback on existing PRs.
+
+[Selected patches and revisions](review-queue/SELECTED.md) · [Combined Arrow tests](review-queue/ARROW.md)
 
 Research and preparation for open-source performance contributions. Start with
 [the current status](STATUS.md) and the [Arrow review package](pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md).

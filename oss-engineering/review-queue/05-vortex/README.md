@@ -4,6 +4,14 @@
 
 **Base** · [dbb05aa271ab9a0039d73f29cf0e5c204e2f35a1](https://github.com/vortex-data/vortex/tree/dbb05aa271ab9a0039d73f29cf0e5c204e2f35a1)
 
+Draft [PR 11901](https://github.com/vortex-data/vortex/pull/11901)
+defers expanding Widen takes. The selected change leaves Widen production
+code alone, but its structural control assumes the existing behavior.
+Recheck that assertion if the draft lands. Coordinate the FoR kernel with
+[PR 11906](https://github.com/vortex-data/vortex/pull/11906).
+The [earlier ZigZag change](https://github.com/vortex-data/vortex/pull/12048#discussion_r4701661251)
+dropped its take guard during review.
+
 ## Draft for discussion
 
 When a dictionary take expands a short table into many rows, pushing the

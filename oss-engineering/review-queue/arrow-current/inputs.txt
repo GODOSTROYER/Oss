@@ -1,0 +1,31 @@
+rustc 1.101.0 (4fe83d837 2026-12-22)
+cargo 1.101.0 (6b5fa4792 2026-12-16)
+git version 2.56.1
+x86_64
+709214ce90abf4ac21c22e593b3a01e8f7be97d7
+a452a83bbc0e111093ba0fb2093a1a0f0ced952c  de21e4365008ba7785c8e02265d87490acf6c05c  bench(arrow): measure sorting sliced and compact lists
+c672ca6cea3ca00800723eae80a20ad8fda52c55cdb59d1eddf2387532cae197  Cargo.lock
+84cc31b20ea95afc00521ef8d37cd1ec9fb3bc97bd97cc26fde1a341d33543e4  arrow/benches/sort_kernel.rs
+4b07b2488ad1ebedd14f590bfc1ef50ef9ba948a239740c79e45bc1a3afbc074  arrow-ord/src/sort.rs
+0e67fe17181a81657b6d9d3ff0ce5068c57e65d5  2d1a90c2c016fff1219f0f6df032c8c36536802e  perf(arrow-ord): restrict child ranking to the offsets of a sliced list
+c672ca6cea3ca00800723eae80a20ad8fda52c55cdb59d1eddf2387532cae197  Cargo.lock
+84cc31b20ea95afc00521ef8d37cd1ec9fb3bc97bd97cc26fde1a341d33543e4  arrow/benches/sort_kernel.rs
+b562836d19e8a3fb6fdf0241a9e2af95f87a14d28d2acfa0efa6b57cd55e1f9f  arrow-ord/src/sort.rs
+79cc75dbdba78da005a44c663cfcf02df4d8eabb548f5031d0c8ec947b06db0c  implementation/arrow-rs-sort-sliced/list-only/0001-bench.diff
+eef6dd662016ed83544a77d5d88781cb4f735eaf21fda6606c8ce6e56b507220  implementation/arrow-rs-sort-sliced/list-only/0002-fix.diff
+148423233763e6c0719a61146bd25c81af78b8baa1294f3de0fa8a41db11040a  reviews/arrow-rs-sort-sliced/harness/correctness-fuzzer/Cargo.toml
+4ef53d955549ada52f08726d926fb307d138cebf27dae681cf0fadf5b5d99f4f  reviews/arrow-rs-sort-sliced/harness/correctness-fuzzer/Cargo.lock
+47d2584914f9fece27a216721d87193cf02fe34f52d76d71f5c7472d9a5bea44  reviews/arrow-rs-sort-sliced/harness/correctness-fuzzer/compare.sh
+31a39a2009066b3739afa5fe765a5e06b1d2f221c9dd0b9dbf8bf5f8dd091dc1  reviews/arrow-rs-sort-sliced/harness/correctness-fuzzer/src/main.rs
+c7ac907df8bf0f3a6f085e28b6211af3422b1684566b13da03e45a1757631983  investigations/arrow-rs-sort-sliced/final/harness/Cargo.toml
+38a6a072a48d16552042ba01aa8fd71eb2197f9f055fadf5b4f60def9d08c68c  investigations/arrow-rs-sort-sliced/final/harness/Cargo.lock
+0858191d30fd3286b60d607f0883fef06ed98790d2ffeefb1cc8ded8d71f23cd  investigations/arrow-rs-sort-sliced/final/harness/build.sh
+e4786dabac36c1b8ad8e03013951102d575287f35536b9d2f907a895dd9912b1  investigations/arrow-rs-sort-sliced/final/harness/src/lib.rs
+419a9eda25d6971919610da82ace4b28098e6abff7d4ccaa6c703949f7c2a85d  investigations/arrow-rs-sort-sliced/final/harness/src/bin/alloc.rs
+66b58fed496ffa8189f260c3f285be5e68d51456cb7874b99986b4af2ed1ee52  investigations/arrow-rs-sort-sliced/final/harness/src/bin/count.rs
+8df3ab2eef4b3009cc1d840d6ba4d2b7221172d426b7421d6b30d4d215d6f3d8  investigations/arrow-rs-sort-sliced/final/harness/src/bin/mixed.rs
+66c1aff90b75cb870d8e20e15f9f17fcb6d86de845090be38fef69d753c28e09  investigations/arrow-rs-sort-sliced/final/harness/src/bin/timing.rs
+9a510080fc82e2e6018709433096dd0eaf6b5fca353fc1179e5d8c61f73b70ac  prepare.sh
+d0739b4e7680d5c077f16e926e45f6ba0ce2b1281d1b0417247dcc3196a85f03  controls.sh
+a313114711798cd734cbb9d2f578557b671844f21cf54c3c9ecca1655393906c  limits.rs
+e15cd83bfc567c8c42d950841bea4cda6dad8876dd67720fd7150fa5315c2521  measure.py

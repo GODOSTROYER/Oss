@@ -1,0 +1,181 @@
+diff --git a/ballista/core/src/execution_plans/pipelined/writer.rs b/ballista/core/src/execution_plans/pipelined/writer.rs
+--- a/ballista/core/src/execution_plans/pipelined/writer.rs
++++ b/ballista/core/src/execution_plans/pipelined/writer.rs
+@@ -684,3 +684,177 @@
+         Arc::new(self.clone())
+     }
+ }
++
++#[cfg(test)]
++mod queue_probe {
++    use std::time::Duration;
++
++    use datafusion::arrow::array::{AsArray, Int64Array};
++    use datafusion::arrow::datatypes::{DataType, Field, Int64Type, Schema};
++    use datafusion::physical_plan::expressions::col;
++    use datafusion::physical_plan::stream::RecordBatchStreamAdapter;
++    use futures::{FutureExt, TryStreamExt};
++
++    use super::*;
++
++    fn ids(batch: &RecordBatch) -> &[i64] {
++        batch.column(0).as_primitive::<Int64Type>().values()
++    }
++
++    fn check(output: &Output, batches: &[RecordBatch], expected: &[i64]) {
++        assert!(batches.iter().all(|b| b.num_rows() == 4));
++        let actual: Vec<_> = batches.iter().flat_map(ids).copied().collect();
++        assert_eq!(actual, expected);
++        let bytes: usize = batches.iter().map(RecordBatch::get_array_memory_size).sum();
++        assert_eq!(output.rows.load(Ordering::Relaxed), expected.len() as u64);
++        assert_eq!(output.batches.load(Ordering::Relaxed), batches.len() as u64);
++        assert_eq!(output.bytes.load(Ordering::Relaxed), bytes as u64);
++    }
++
++    // Poll the actual writer and queues on this task. No timers decide which
++    // consumer makes progress. The final timeout guards against a hang.
++    async fn observe(cap: usize, held: &[usize], cancel: bool) -> Result<u64> {
++        let wait = Duration::from_secs(5);
++        let partitions = held.len() + 1;
++        let peer = (0..partitions).find(|p| !held.contains(p)).unwrap();
++        let schema =
++            Arc::new(Schema::new(vec![Field::new("id", DataType::Int64, false)]));
++        let batch = |rows: Vec<i64>| {
++            RecordBatch::try_new(schema.clone(), vec![Arc::new(Int64Array::from(rows))])
++        };
++        let mut partitioner = BatchPartitioner::try_new(
++            Partitioning::Hash(vec![col("id", &schema)?], partitions),
++            metrics::Time::new(),
++            0,
++            1,
++        )?;
++
++        // Pick distinct IDs by destination so no particular hash seed is assumed.
++        let mut keys = vec![vec![]; partitions];
++        for piece in partitioner.partition_iter(batch((0..128).collect())?)? {
++            let (partition, sample) = piece?;
++            keys[partition].extend_from_slice(ids(&sample));
++        }
++        // Fill one queue slot per held reader. Buffer another three
++        // rows per held output, then complete every output in the same
++        // batch. The last four peer rows detect premature input polling.
++        let p = &keys[peer][..8];
++        let mut rows = vec![];
++        for &i in held {
++            rows.extend_from_slice(&keys[i][..4]);
++        }
++        for &i in held {
++            rows.extend_from_slice(&keys[i][4..7]);
++        }
++        rows.extend_from_slice(&p[..held.len()]);
++        rows.extend(held.iter().map(|&i| keys[i][7]));
++        rows.extend_from_slice(&p[held.len()..]);
++        let total = rows.len();
++        let rows = batch(rows)?;
++        let batches = (0..total / 4).map(move |i| Ok(rows.slice(i * 4, 4)));
++        let stream = Box::pin(RecordBatchStreamAdapter::new(
++            schema.clone(),
++            futures::stream::iter(batches),
++        ));
++        let key = TaskKey {
++            job_id: "probe".into(),
++            stage_id: 1,
++            task_id: 0,
++        };
++        let registry = PipelinedRegistry::new("local");
++        let (producer, sinks) =
++            ProducerOutputs::new(schema.clone(), 0..partitions, false, cap, None, wait);
++        registry.register(key.clone(), producer)?;
++        let outputs = Arc::new(Outputs::new(
++            (0..partitions).collect(),
++            sinks,
++            Some((schema, 4)),
++        ));
++        let mut held_streams = vec![];
++        for &i in held {
++            held_streams.push(registry.open(&key, i, wait).await?.stream);
++        }
++        let mut peer_stream = registry.open(&key, peer, wait).await?.stream;
++        let input_rows = metrics::Count::new();
++        let drive = async {
++            drive_hashed(
++                stream,
++                partitioner,
++                outputs.clone(),
++                metrics::Time::new(),
++                input_rows.clone(),
++            )
++            .await?;
++            outputs.finish().await
++        };
++        tokio::pin!(drive);
++        assert!(futures::poll!(&mut drive).is_pending());
++        let read = input_rows.value();
++        let queued = outputs.slots[held[0]].rows.load(Ordering::Relaxed);
++        let sent = outputs.slots[peer].rows.load(Ordering::Relaxed);
++        let first = peer_stream.try_next().now_or_never().transpose()?.flatten();
++        assert_eq!(read, if cap == 1 { total - 4 } else { total });
++        for &i in held {
++            assert_eq!(outputs.slots[i].rows.load(Ordering::Relaxed), queued);
++        }
++        assert_eq!(queued, 4 * cap as u64);
++        assert_eq!(first.is_some(), sent > 0);
++        assert!(sent <= queued);
++
++        // Release or drop held readers only after the snapshot.
++        if cancel {
++            held_streams.clear();
++        }
++        let drain = futures::future::try_join_all(
++            held_streams
++                .into_iter()
++                .map(|stream| stream.try_collect::<Vec<_>>()),
++        );
++        let (_, held_batches, tail) = tokio::time::timeout(wait, async {
++            tokio::try_join!(drive, drain, peer_stream.try_collect::<Vec<_>>())
++        })
++        .await
++        .expect("drain timed out")?;
++        assert_eq!(input_rows.value(), total);
++        let peer_batches: Vec<_> = first.into_iter().chain(tail).collect();
++        check(&outputs.slots[peer], &peer_batches, p);
++        if cancel {
++            let output = &outputs.slots[held[0]];
++            assert!(!output.is_open());
++            assert_eq!(output.rows.load(Ordering::Relaxed), queued);
++            assert_eq!(output.batches.load(Ordering::Relaxed), 1);
++        } else {
++            assert_eq!(held.len(), held_batches.len());
++            for (&i, batches) in held.iter().zip(&held_batches) {
++                check(&outputs.slots[i], batches, &keys[i][..8]);
++            }
++        }
++        println!(
++            "probe cap={cap} held={held:?} cancel={cancel} read={read} held_rows={queued} peer_rows={sent}"
++        );
++        Ok(sent)
++    }
++
++    #[tokio::test]
++    #[ignore = "manual comparison of writer scheduling strategies"]
++    async fn queue_progress() -> Result<()> {
++        let prefix = observe(1, &[0], false).await?;
++        assert_eq!(observe(1, &[0], true).await?, prefix);
++        assert_eq!(observe(1, &[1], false).await?, 4);
++        assert_eq!(observe(2, &[0], false).await?, 8);
++        // Two full queues exhaust the experimental two-write window.
++        assert_eq!(observe(1, &[0, 1], false).await?, 0);
++        Ok(())
++    }
++
++    #[tokio::test]
++    #[ignore = "expected to fail with ordered sends"]
++    async fn full_first_output_allows_peer_progress() -> Result<()> {
++        assert_eq!(
++            observe(1, &[0], false).await?,
++            4,
++            "peer stalled behind output zero"
++        );
++        Ok(())
++    }
++}

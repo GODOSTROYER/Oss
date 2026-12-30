@@ -1,0 +1,13 @@
+checkout,version,case,searched,sliced
+main,base,short20k,4093696,48867712
+main,base,line1MiB,134742016,2097152
+main,base,line8MiB,8594128896,16777216
+main,source,short20k,4093696,8093696
+main,source,line1MiB,134742016,2097152
+main,source,line8MiB,8594128896,16777216
+pr,base,short20k,4000000,48867712
+pr,base,line1MiB,1048576,2097152
+pr,base,line8MiB,8388608,16777216
+pr,source,short20k,4000000,8093696
+pr,source,line1MiB,1048576,2097152
+pr,source,line8MiB,8388608,16777216

@@ -14,6 +14,13 @@ all 99 test invocations passed. The overlay with released dependencies
 also passed the 99 invocations, 15 mixed cases and 4,092 nested cases. The counts below come
 from the original build.
 
+[PR 20464](https://github.com/apache/pinot/pull/20464) already covers
+dictionary expressions. Pushdown modes also exist in
+[19408](https://github.com/apache/pinot/pull/19408) and
+[19589](https://github.com/apache/pinot/pull/19589).
+The remaining case is a plain nullable single-value scan with pushdown
+disabled. This covers only part of the open issue.
+
 **Owner decision.** Discuss the scope of part 2 first. The proposal changes how
 the default AND path combines a specific pair of filters. It leaves the
 multi-value expression work in [PR 20407](https://github.com/apache/pinot/pull/20407)

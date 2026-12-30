@@ -1,0 +1,32 @@
+diff --git a/arrow-cast/src/base64.rs b/arrow-cast/src/base64.rs
+index 0bd847b..3fbdee3 100644
+--- a/arrow-cast/src/base64.rs
++++ b/arrow-cast/src/base64.rs
+@@ -56,8 +56,17 @@ pub fn b64_decode<E: Engine, O: OffsetSizeTrait>(
+     engine: &E,
+     array: &GenericBinaryArray<O>,
+ ) -> Result<GenericBinaryArray<O>, ArrowError> {
+-    let estimated_len = array.values().len(); // This is an overestimate
+-    let mut buffer = vec![0; estimated_len];
++    // Earlier rows write at most three bytes per four symbols. The engine
++    // can require a complete three-byte group for the next row's last
++    // quantum, even on invalid input. The combined estimate can therefore
++    // fall short by up to two bytes, e.g. for ["eHg", "A"].
++    let estimate = base64::decoded_len_estimate(array.values().len());
++    let extra = if estimate > 0 && array.len() > 1 {
++        2
++    } else {
++        0
++    };
++    let mut buffer = vec![0; estimate + extra];
+ 
+     let mut offsets = Vec::with_capacity(array.len() + 1);
+     offsets.push(O::usize_as(0));
+@@ -76,6 +85,7 @@ pub fn b64_decode<E: Engine, O: OffsetSizeTrait>(
+         offsets.push(O::usize_as(offset));
+     }
+ 
++    buffer.truncate(offset);
+     // Safety: offsets monotonically increasing by construction
+     let offsets = unsafe { OffsetBuffer::new_unchecked(offsets.into()) };
+ 

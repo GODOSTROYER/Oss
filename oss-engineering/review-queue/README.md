@@ -1,6 +1,6 @@
 # Owner review packages
 
-**[All 24 contributions and remaining decisions](HANDOFF.md)** · **20** ready for owner review, **2** ready as feedback on existing PRs, **2** for comparison.
+**[All 24 contributions and remaining decisions](HANDOFF.md)** · **20** ready for owner review, **4** ready as feedback on existing PRs.
 
 The [original ranking](../research/ranked-opportunities.md) numbered the first
 17 opportunities. Ranks 18–22 here correspond to Arrow findings H2–H6 in
@@ -8,7 +8,7 @@ that order. Rank 23 is the Ray v2 finding and rank 24 covers both Airflow
 findings from the two unnumbered entries that follow H6. Use the
 [dated handoff](HANDOFF.md) for current review stages.
 Rank 1 has its own [List and LargeList review package](../pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md).
-The [integrity verifier](HANDOFF.md#checking-the-handoff-itself) covers ranks 2–24.
+The [selected patches](SELECTED.md) and [offline checks](HANDOFF.md#checking-the-handoff-itself) cover all 24 ranks. See the [Arrow workspace run](ARROW.md) for combined tests and [the current sorting replay](arrow-current/) for rank 1.
 The stand-alone Ray setup is in [RAY.md](RAY.md).
 
 For an [offline check of all 24 ranks](HANDOFF.md#checking-the-handoff-itself),

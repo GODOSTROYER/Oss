@@ -9,6 +9,10 @@ gRPC evaluator cases. Without the change, six freshness tests reproduced
 the extra sampling. An independent calendar check matched all 12 serialized
 UTC policies and six error messages across six schedules.
 
+[PR 33952](current/cron33952/) would replace the engine and remove
+two names this patch depends on. It still samples intervals through
+a new native API. Remeasure that code before considering a port.
+
 The [additional UTC check](bounds/) matched exact gaps for 49,345
 daily schedules. Of 25 sampled calendars, the bound matched 21 minima and
 was conservative for four. Six more expressions used the original path.

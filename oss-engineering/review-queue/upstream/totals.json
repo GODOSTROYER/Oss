@@ -1,0 +1,23 @@
+{
+  "capped": 61,
+  "closed": 1006,
+  "open": 649,
+  "paths": 20704,
+  "prs": 1655,
+  "scopes": {
+    "commit": 48,
+    "issue": 48,
+    "open_followup": 66,
+    "open_pr": 49,
+    "pr": 124,
+    "recent_pr": 84
+  },
+  "selected": 333,
+  "selected_closed_unmerged": 87,
+  "selected_merged": 161,
+  "selected_open": 85,
+  "shared": 391,
+  "shared_closed_unmerged": 103,
+  "shared_merged": 183,
+  "shared_open": 105
+}

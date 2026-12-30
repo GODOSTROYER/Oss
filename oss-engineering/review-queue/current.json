@@ -1,0 +1,586 @@
+{
+  "as_of": "2026-12-30",
+  "sources": {
+    "airflow-full": {
+      "repo": "apache/airflow",
+      "branch": "main",
+      "revision": "652d726721ae359dbdaa91e7cbc368ea23fa229f"
+    },
+    "arrow": {
+      "repo": "apache/arrow-rs",
+      "branch": "main",
+      "revision": "709214ce90abf4ac21c22e593b3a01e8f7be97d7"
+    },
+    "ballista": {
+      "repo": "apache/datafusion-ballista",
+      "branch": "main",
+      "revision": "1cbfa362ad19687112d5c57f682ffda30b5c555f"
+    },
+    "calcite": {
+      "repo": "apache/calcite",
+      "branch": "main",
+      "revision": "190f1ef14c2f22218f84f03a0dedbe9ecf9dd414"
+    },
+    "dagster-full": {
+      "repo": "dagster-io/dagster",
+      "branch": "master",
+      "revision": "f368dc5fc892f5de8ebfe2dd7d39fe668da0ef12"
+    },
+    "delta": {
+      "repo": "delta-io/delta-kernel-rs",
+      "branch": "main",
+      "revision": "d2b28655c81b2e893786b1d9780d4c48cd212053"
+    },
+    "hf": {
+      "repo": "huggingface/datasets",
+      "branch": "main",
+      "revision": "5ab545f9b35dfd85413b17870f54bbf70d357ba6"
+    },
+    "karpenter": {
+      "repo": "kubernetes-sigs/karpenter",
+      "branch": "main",
+      "revision": "1d3c506231753c815f364bd1d4a0a522a4066b89"
+    },
+    "pinot": {
+      "repo": "apache/pinot",
+      "branch": "master",
+      "revision": "167b8612b13abc55fd8624b611ac7e5ce6fc19ab"
+    },
+    "polars": {
+      "repo": "pola-rs/polars",
+      "branch": "main",
+      "revision": "5017d1e882882dcc40a643eb09437b5fa7622104"
+    },
+    "ray-full": {
+      "repo": "ray-project/ray",
+      "branch": "master",
+      "revision": "81b15752d806b82afeb994e14b750aff350af7e8"
+    },
+    "spark-full": {
+      "repo": "apache/spark",
+      "branch": "master",
+      "revision": "90c2e97b3256b8fa3fe9415e58ba11a33bb2c8bc"
+    },
+    "tokenizers": {
+      "repo": "huggingface/tokenizers",
+      "branch": "main",
+      "revision": "cf454e3fe7a72d5605b421c119a9ad437417284c"
+    },
+    "vortex": {
+      "repo": "vortex-data/vortex",
+      "branch": "develop",
+      "revision": "dbb05aa271ab9a0039d73f29cf0e5c204e2f35a1"
+    },
+    "zarr": {
+      "repo": "zarr-developers/zarr-python",
+      "branch": "main",
+      "revision": "0627deecb24f2c51db3a792525965c535e9b69e2"
+    }
+  },
+  "ranks": [
+    {
+      "rank": 1,
+      "stage": "Review",
+      "source": "arrow",
+      "patches": [
+        {
+          "file": "implementation/arrow-rs-sort-sliced/list-only/0001-bench.diff",
+          "sha256": "79cc75dbdba78da005a44c663cfcf02df4d8eabb548f5031d0c8ec947b06db0c",
+          "before": {
+            "arrow/benches/sort_kernel.rs": "b94402a048cdd9f6c23c8145345ea3a6d15e13ea4f80f2632af245c157835f19"
+          },
+          "after": {
+            "arrow/benches/sort_kernel.rs": "84cc31b20ea95afc00521ef8d37cd1ec9fb3bc97bd97cc26fde1a341d33543e4"
+          }
+        },
+        {
+          "file": "implementation/arrow-rs-sort-sliced/list-only/0002-fix.diff",
+          "sha256": "eef6dd662016ed83544a77d5d88781cb4f735eaf21fda6606c8ce6e56b507220",
+          "before": {
+            "arrow-ord/src/sort.rs": "4b07b2488ad1ebedd14f590bfc1ef50ef9ba948a239740c79e45bc1a3afbc074"
+          },
+          "after": {
+            "arrow-ord/src/sort.rs": "b562836d19e8a3fb6fdf0241a9e2af95f87a14d28d2acfa0efa6b57cd55e1f9f"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "stage": "Review",
+      "source": "calcite",
+      "patches": [
+        {
+          "file": "review-queue/02-calcite/change.diff",
+          "sha256": "1172122d5d7151cf85869976547463bc709ddfe49a345a4d2cf9b8e022debea7",
+          "before": {
+            "core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableConvention.java": "967b3e5ca98777f068adc60f50cfa9f31ffb08647d29e6215a5fb8787fa9020b",
+            "core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableLimitRule.java": "97cc2ffe9dbfdf625b6618f16642ac7fc5811644feb2dd6f54a2cb031309a819",
+            "core/src/test/java/org/apache/calcite/rel/rules/EnumerableLimitRuleTest.java": "b473313176d74eb15731dd1568fb5fe1eeffbeee7a61ea8ae97fae957cc35207"
+          },
+          "after": {
+            "core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableConvention.java": "28962dda8d95e4239f9ebdec15f48d1bb46e1e6569a46c5a8e2bf8c6283f348a",
+            "core/src/main/java/org/apache/calcite/adapter/enumerable/EnumerableLimitRule.java": "f941fecff8d83d94095f854a4a64ddbd763ba627fa3c42214e0efe1dc043273a",
+            "core/src/test/java/org/apache/calcite/rel/rules/EnumerableLimitRuleTest.java": "f5eb7d2eb2570548a96e40349c0365e8889ea6baa77bbbf384f114db3e9e9b94"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "stage": "Feedback",
+      "source": "hf",
+      "patches": [
+        {
+          "file": "review-queue/03-datasets/review-9426/regression.diff",
+          "sha256": "8fe605886677ab1d1a6c518ae7a09ca2413750bcd05d52d08e491b8ce32524f7",
+          "before": {
+            "tests/test_formatting.py": "db78bafbde026cdee1536e019a8acaa54351479e68833f7c2c61a03829acfd40"
+          },
+          "after": {
+            "tests/test_formatting.py": "073b06229a662557eb638b2c2fa09b3e176141bf0f58be557b43f566b2c4ef55"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "stage": "Feedback",
+      "source": "polars",
+      "patches": [
+        {
+          "file": "review-queue/04-polars/review-31832/chunks.diff",
+          "sha256": "5a2aa599f21bbf669945ae0a4c16e2d3510dfcc3b652dd923a359d8d8f2edc89",
+          "before": {
+            "crates/polars-plan/src/dsl/serializable_plan.rs": "584d90e1b589025b04bfd15ccaba2780416cd3330b03aa7b596493ac6dd0583a"
+          },
+          "after": {
+            "crates/polars-plan/src/dsl/serializable_plan.rs": "8b0be1660243e741868b795b5d20f00c56bff00a077dfc43da2e116632277b01"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "stage": "Review",
+      "source": "vortex",
+      "patches": [
+        {
+          "file": "review-queue/05-vortex/change.diff",
+          "sha256": "3083c933e5ca88a1acb31c0beb3fdd06192950a32c3494aaaca129f62f5745a4",
+          "before": {
+            "encodings/alp/src/alp/compute/take.rs": "364813dce8aab842e18060b478d524da47e824d034dd4c8e9f057df0d03c2e1b",
+            "encodings/fastlanes/src/for_/compute/mod.rs": "4a6fd50cc691f5c620e93ac7a88e922695fd983d150b74f3ce8ee171011c79f5",
+            "encodings/zigzag/src/compute/mod.rs": "1bbbbae9f9b6864d2e06f850c02c704140788ea1074a95c97db18a26ac7ce48e",
+            "vortex-array/src/arrays/dict/take.rs": "c0b755e073eb5ebef0e1b4a080d837e53a03f64ddbf6ab20db4735d82cfc0cd5",
+            "vortex-array/src/arrays/widen/tests/compute.rs": "054d9cbbee0f41f1ba6b4e48276b06c6324db285502af1b2204fb7e08023bbfe"
+          },
+          "after": {
+            "encodings/alp/src/alp/compute/take.rs": "acaa71f924a527da49568d213e2ca7f55f5f3e1b8e30a83eade9ff5f3e7ded03",
+            "encodings/fastlanes/src/for_/compute/mod.rs": "eceb7ee68b1c5029f02f4675e1570cbc641d4e0cda9a0b13802a14c79570eda3",
+            "encodings/zigzag/src/compute/mod.rs": "2f713e2ed6c9a4bde04869eccfc44cceb822f1976b16edf7bbccc551467b3696",
+            "vortex-array/src/arrays/dict/take.rs": "9dac97c9db3939dc5dbb862f21fd820a1cbe49024b786bab740148812b610a73",
+            "vortex-array/src/arrays/widen/tests/compute.rs": "4e6ba1fa4d9f8d210332956246ccf377ca3c51274806d6eed6e0a68c1dd583af"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "stage": "Review",
+      "source": "dagster-full",
+      "patches": [
+        {
+          "file": "review-queue/06-dagster/change.diff",
+          "sha256": "21b00e3a9efb96a33341145ce2b692c8993f5ad9e16a32712e764f85a6dbe8bf",
+          "before": {
+            "python_modules/dagster/dagster/_core/definitions/freshness.py": "15822b9f4ad21349cd414ab2317a2d159b888cac911e0400f84c282c0c63bd87",
+            "python_modules/dagster/dagster/_utils/schedules.py": "9d47536aa6f7aabf373a5205dc2b3f0ed95dc66d8efc68bc71d362b3cd31bca9",
+            "python_modules/dagster/dagster_tests/freshness_tests/test_internal_freshness.py": "b240a40927dd44cf484af1e6798b23ee44897b80494945cbec7bdae519bfc153"
+          },
+          "after": {
+            "python_modules/dagster/dagster/_core/definitions/freshness.py": "3e0f11fc3219d1a7fe3d5a6392fd57a7fed8239f2fcb4acd11a16183fbc3044c",
+            "python_modules/dagster/dagster/_utils/schedules.py": "b68b434a3a03ef2fdc8b5f18d7ecf2abb6721e16ac9471463c6ce40aea2c2b47",
+            "python_modules/dagster/dagster_tests/freshness_tests/test_internal_freshness.py": "150f32941b9468df22ee060c3adcb44c685d9dcf6026c56aa11a47dec9aa6c08"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "stage": "Review",
+      "source": "pinot",
+      "patches": [
+        {
+          "file": "review-queue/07-pinot/change.diff",
+          "sha256": "b26d0863cc84fb05a65a92023aeca672251adda983c6d8ef97f4bec51c4d75da",
+          "before": {
+            "pinot-core/src/main/java/org/apache/pinot/core/operator/dociditerators/ScanBasedDocIdIterator.java": "f435716599799da773e71a30211fb0e7f9655deb1bd8394e78b83678d8810db3",
+            "pinot-core/src/main/java/org/apache/pinot/core/operator/docidsets/AndDocIdSet.java": "b62056e3aa24252d08bfb5bcd1c7d615566331f539a3f0d898ceb54c9519062b",
+            "pinot-core/src/test/java/org/apache/pinot/core/operator/filter/AndFilterOperatorTest.java": "fd6c1357ea7187e5296ea6aa039fb084ee5c44bdb6eef3e657fbb11d44e7eeb5"
+          },
+          "after": {
+            "pinot-core/src/main/java/org/apache/pinot/core/operator/dociditerators/ScanBasedDocIdIterator.java": "3691515fdc653b003b6a3ef53d775fd382ca7057c9d17963715e172557f7d1d9",
+            "pinot-core/src/main/java/org/apache/pinot/core/operator/docidsets/AndDocIdSet.java": "9f4a0a29a797d9d33b8960fb761dc28f3a260941719b9cfd29af9f14e86210c4",
+            "pinot-core/src/test/java/org/apache/pinot/core/operator/filter/AndFilterOperatorTest.java": "22bf0299b2317ae2d500ee2582ec7d75614c49204bec0d5cc9d1c0cc4b6a0e64"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 8,
+      "stage": "Review",
+      "source": "tokenizers",
+      "patches": [
+        {
+          "file": "review-queue/08-tokenizers/word-cache/cache.diff",
+          "sha256": "29145d4ea04c6d2eab21d2e7d18785cd8a5a5ad3359a5e123ed298bc433721e8",
+          "before": {
+            "tokenizers/tk-encode/src/utils/word_cache.rs": "d2c669a562c9b62e36bbca0cbfa63b99a4534d60563fb8d2e47c28060e080b57"
+          },
+          "after": {
+            "tokenizers/tk-encode/src/utils/word_cache.rs": "6f546092ddaaff9bfc12f441c334b9913b7c61e524d3ebacef932da556a650c3"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "stage": "Feedback",
+      "source": "zarr",
+      "patches": [
+        {
+          "file": "review-queue/09-zarr/review-4780/tests-only.diff",
+          "sha256": "3276936528da7284d4fb346972e8eec673ba261c945fc2308b18c766d7634d8f",
+          "before": {
+            "tests/test_codecs/test_v2_cancellation.py": null
+          },
+          "after": {
+            "tests/test_codecs/test_v2_cancellation.py": "d20ecbd077d4c6fd0c7233d5cd6fc0bf0b8b95ee453a2ff5b7b246a630d55979"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 10,
+      "stage": "Review",
+      "source": "spark-full",
+      "patches": [
+        {
+          "file": "review-queue/10-spark/current/optimizer.diff",
+          "sha256": "29c8cfd67512ee9ad3efac4cf4c1f9341eed6c11701c5945f990a8e389776c46",
+          "before": {
+            "sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/Optimizer.scala": "09b296788e850f93727d7b95ffc8c74d1796c1393159e77d54b283ecd1392065",
+            "sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpression.scala": "0f4b3d2c8b0992f6956d4feeb31c66e4d0f37684ac659a2d79977808b096d2cb",
+            "sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/CollapseProjectSuite.scala": "e4cd3cea26eae2786a0da5e7152ba0df7d0030095cf1dfc86022160b9bd2b51e",
+            "sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpressionSuite.scala": "887984e600aec07dd7e04c9538c4a32550313e646b3033cdeaa120ab9ce09f99"
+          },
+          "after": {
+            "sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/Optimizer.scala": "0368c865d6d88f8362d9e2f271588ce7f732d6e30c4bfed7602901dbd93bb643",
+            "sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpression.scala": "ea3916ba9e207c990f519beb9c7004d92a7e58fa3bf8c41394890b554c0e8037",
+            "sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/CollapseProjectSuite.scala": "ebb62dccb3f8dd8907768c281c0bf3e24550f2229bcbcb30bbf188cefff54989",
+            "sql/catalyst/src/test/scala/org/apache/spark/sql/catalyst/optimizer/RewriteWithExpressionSuite.scala": "967d87f2f29359b2751574e4c6a06b57ead32608e0c06e5cd923abbf29be9ec6"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 11,
+      "stage": "Review",
+      "source": "arrow",
+      "patches": [
+        {
+          "file": "review-queue/11-parquet/index/scratch.diff",
+          "sha256": "6143f45a730b49a948ff864413dc602dcd6dc7e73735ff053f6fff19de145c82",
+          "before": {
+            "parquet/src/arrow/decoder/dictionary_index.rs": "162ef1a91608333e267e108513b6a78e7191b8fa34eed3f9753a52a03ea0af0b"
+          },
+          "after": {
+            "parquet/src/arrow/decoder/dictionary_index.rs": "dd03470115e796e644a342d1c6056b64c9c3df9046fb88e4f69f3a64e7634368"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 12,
+      "stage": "Review",
+      "source": "delta",
+      "patches": [
+        {
+          "file": "review-queue/12-delta/change.diff",
+          "sha256": "13daa7e2472044371017bb41c4a2803ad0e2fe35aef72e26074e0e1b8725857a",
+          "before": {
+            "kernel/src/incremental_scan/mod.rs": "e4ee5a053a5808cca42125f216681f95a5b5f389fd828c9159790b7d2efb8109",
+            "kernel/src/log_replay/mod.rs": "d0877126c0eb564a42b1ef6cca5cab4f6cbd910dc6f055fd202c98d69304ac7c",
+            "kernel/tests/incremental_scan.rs": "d8eca1cad6e8df9a380a5eba0c943e56571dd28cd9cf60ad620a5e56388ae60d"
+          },
+          "after": {
+            "kernel/src/incremental_scan/mod.rs": "b60a6a506d2e48c08421d2f1b042229aa78a8054f850b0803e689acefc78a684",
+            "kernel/src/log_replay/mod.rs": "7a7d3d760711dd25f6dd05690f1f23fd05bf11e6bd2c7cb8396de17d78b3452b",
+            "kernel/tests/incremental_scan.rs": "e971381ea8f20481dd0c6a4c4f2c2fe729c3647a2e578058151c3e8b46341218"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 13,
+      "stage": "Review",
+      "source": "karpenter",
+      "patches": [
+        {
+          "file": "review-queue/13-karpenter/change.diff",
+          "sha256": "65893990148f92bb2a7c1362f807b99bccf19c6ee4644bf78faca25efa2dbcf1",
+          "before": {
+            "pkg/controllers/node/termination/controller.go": "89ffc2ee0ea37735143af567f257941cbbcfe82dd726b38265940de67c90debd",
+            "pkg/controllers/nodeclaim/lifecycle/controller.go": "01079236e11eadd00a001c3ec3118b7031040f122adc09b890aaeb85718e1524",
+            "pkg/utils/nodeclaim/nodeclaim.go": "ded1b0bb916e9a7ce84342ebd4a3726a3ea8429ef0350aa25beb87f2276128ac",
+            "pkg/utils/nodeclaim/suite_test.go": "d173022667dc036b6aa5c4e99b54efb1a08fef9bb15509d41930db7150cf7755"
+          },
+          "after": {
+            "pkg/controllers/node/termination/controller.go": "ab3c8e9228d5ffbc6fdaf0b8ec944b2692510d17efda50a13e94a8718c4e20ae",
+            "pkg/controllers/nodeclaim/lifecycle/controller.go": "ceb11a8b788d43090ca7db2f265bbb8e48e932ee22ecb78976c57edd84b2814a",
+            "pkg/utils/nodeclaim/nodeclaim.go": "1466460a015a394f544f5c4b4f67b86b57cddcbbf7707884bf5ea7820cd8adab",
+            "pkg/utils/nodeclaim/suite_test.go": "b8a8144111a2cc20a429d1265d08c3d8a6e963a411e4ce31311570e6274b256c"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 14,
+      "stage": "Feedback",
+      "source": "airflow-full",
+      "patches": [
+        {
+          "file": "review-queue/14-airflow-reader/tail/test.diff",
+          "sha256": "c4f6c0adafdfad0f4737cbec44e35f319e294b352b6abe13d561cc47478f9d31",
+          "before": {
+            "task-sdk/tests/task_sdk/execution_time/test_supervisor.py": "62c76938623a8753d0653e7a7f5dea3f4123e8cca4c318c6be0c7bfd1757ef95"
+          },
+          "after": {
+            "task-sdk/tests/task_sdk/execution_time/test_supervisor.py": "09ba47bfbebe5bd1f8a68a508ba11f1e431a8c53223a2604559a5749103ca113"
+          }
+        },
+        {
+          "file": "review-queue/14-airflow-reader/tail/once.diff",
+          "sha256": "673a1ff5e0dd518eb7f0ca2de4f0170e78e4da9c50fd79003902bef9818a57e0",
+          "before": {
+            "task-sdk/src/airflow/sdk/execution_time/supervisor.py": "b7c60a5b07189b53e4de4ed7340180b9e2d40c5701742af81c4bb7c71b015d43"
+          },
+          "after": {
+            "task-sdk/src/airflow/sdk/execution_time/supervisor.py": "153117663891e98e5f5eb425e7e1115b7322568cbba5ed0586d1f4413bfe3d19"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 15,
+      "stage": "Review",
+      "source": "ballista",
+      "patches": [
+        {
+          "file": "review-queue/15-ballista/change.diff",
+          "sha256": "80dca28292e90fe19fae4a68bba9fd0805fc8d487d7c3c8ab3da8bf7b988831f",
+          "before": {
+            "ballista/core/src/execution_plans/pipelined/tests.rs": "ec88b1301476007c4b531c6dba9b72bd002811aaed175ecf1ade847f49b78365",
+            "benchmarks/src/bin/shuffle_bench.rs": "b80a5ab2f9f00b8f02abc5c7e8860f1dfb45701daecbb1c01ce7aae03a31e50f"
+          },
+          "after": {
+            "ballista/core/src/execution_plans/pipelined/tests.rs": "7af3afee27576c42e468cbd182270cfffeb6b5fd3861a21ab22b5cafe6390f8e",
+            "benchmarks/src/bin/shuffle_bench.rs": "014ff9581652c7a40e2ccb7f8e6a7b96700a654ad7289108b2433d33a129aa69"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 16,
+      "stage": "Review",
+      "source": "ray-full",
+      "patches": [
+        {
+          "file": "review-queue/16-ray-demand/change.diff",
+          "sha256": "619b3f55a19bc8f0977638a75d9a44aaa41664ec917bfc963a42c57ae223b920",
+          "before": {
+            "python/ray/autoscaler/_private/resource_demand_scheduler.py": "c16f9197f5e54b88778c464203c2b84cf3947d38c85ffcf69b3a4d382f859c90",
+            "python/ray/tests/test_resource_demand_scheduler.py": "3656176d6b98f64c307029913f66f73938675447d6ce8c7129456c17f390dadc"
+          },
+          "after": {
+            "python/ray/autoscaler/_private/resource_demand_scheduler.py": "b95b5d4a1916fff9b7821c85a7dab0a0dd54400db1bd7342dcd30dd9404eb7e0",
+            "python/ray/tests/test_resource_demand_scheduler.py": "c982c5343685edbc5addc45ce93dfd77ad7e9a99ae69d73e28829eb17325019c"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 17,
+      "stage": "Review",
+      "source": "arrow",
+      "patches": [
+        {
+          "file": "review-queue/17-base64/engine/regression.diff",
+          "sha256": "a5e30b16c1a82d78cbf9456a230e13c7343c45b44d7ba699732ed4981d4aeb56",
+          "before": {
+            "arrow-cast/tests/base64.rs": null
+          },
+          "after": {
+            "arrow-cast/tests/base64.rs": "fc4feec55f1cbb06811d7aa02420f7fdb7cbd341d63d90d7193bf52d5cd62cb0"
+          }
+        },
+        {
+          "file": "review-queue/17-base64/engine/decode.diff",
+          "sha256": "49b0a27dbab34f00299b654fac81cd48b75ce0ccc8d82b2c7980b40ac2569d17",
+          "before": {
+            "arrow-cast/src/base64.rs": "da93beee25773bb03b8b6ba46c50cadd3693f792dc436e7c802ace55445bcb95"
+          },
+          "after": {
+            "arrow-cast/src/base64.rs": "3bb5e46e722fb1f3403650f972a8d061c56fe0c44b1f75d749278190427077d8"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 18,
+      "stage": "Review",
+      "source": "arrow",
+      "patches": [
+        {
+          "file": "review-queue/18-listview/change.diff",
+          "sha256": "2e58539c16d1e28ead9e33224c6ee574f10a198d87280e7f400e4e989b831abd",
+          "before": {
+            "arrow-select/src/concat.rs": "18be20918a3224576a08defbd4667c85f4be150b5dfd57383348978623f6a2fe"
+          },
+          "after": {
+            "arrow-select/src/concat.rs": "ec34826e80f4a6aaf9410fbc9cacccc1ae134e09e1ad6a354083afdbcbc8c8bc"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 19,
+      "stage": "Review",
+      "source": "arrow",
+      "patches": [
+        {
+          "file": "review-queue/19-run-ends/change.diff",
+          "sha256": "a140b92297602b87c8b8b3a90b91eba2c1ee716ce2811dd9c1f868ce4ee192d9",
+          "before": {
+            "arrow-data/src/transform/run.rs": "fe76479a10c4b7fda2e31d9485bfa38fe7fea35100d98694f324686a844e36b3"
+          },
+          "after": {
+            "arrow-data/src/transform/run.rs": "ebcae37d6233d7ab29f532bb863b476c53b44af50a6598fd0c53b33b917e68ec"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 20,
+      "stage": "Review",
+      "source": "arrow",
+      "patches": [
+        {
+          "file": "review-queue/20-union/change.diff",
+          "sha256": "8f53e63f4662f71829dabb32301fc810e42d96ffa8e5a1cbe3a9fbcbbe446e1a",
+          "before": {
+            "arrow-row/src/lib.rs": "c68fc5f179c6ba5526259fb8b29be404a1c86933cec43951506fb2082cfe01e2"
+          },
+          "after": {
+            "arrow-row/src/lib.rs": "a75e8034ac637e66e761428316737bb3b8a7734a0d186e60bb24ae40347252bf"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 21,
+      "stage": "Review",
+      "source": "arrow",
+      "patches": [
+        {
+          "file": "review-queue/21-dictionary/change.diff",
+          "sha256": "279696db5bcf1e77d3dd72314aaff9cd03351b59855899bf6ddcb9e49bbf5498",
+          "before": {
+            "arrow-ord/src/cmp.rs": "551e2e4de22616ea7924eebfa10e48d07a745cd6f7b61bd7b5ae37c4b18d210e",
+            "arrow-string/src/like.rs": "2be2a0e090b94d0b5938d55dfd26328b706442f45504be38dad27b93b0319722"
+          },
+          "after": {
+            "arrow-ord/src/cmp.rs": "35f1239cb9071b76a51c34550b4423e4fe2d786a607c082c007523c2a488efed",
+            "arrow-string/src/like.rs": "f2893ae33ee710c0b5e85fd1b28bfff3bcf8d312bc3917d34df79f1d106f53a8"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 22,
+      "stage": "Review",
+      "source": "arrow",
+      "patches": [
+        {
+          "file": "review-queue/22-casts/current/casts.diff",
+          "sha256": "a278c844e2b0f6c7265722a9edfa11e82e326e904d85c9b9f9abe17ff4521291",
+          "before": {
+            "arrow-cast/src/cast/binary.rs": "a5975b62503bfdf60965b75543e55b488f44606e6f94aa09717a3782e0006645",
+            "arrow-cast/src/cast/mod.rs": "f40ca6defeb34253006eb14fc3e12a41da9c0a3d175272c0afbfb110abc590c4",
+            "arrow-cast/tests/cast/binary.rs": "ef786641de72f0c8f031e3fbb1852776251ef8c17e0cb6ea355227305d9655b2"
+          },
+          "after": {
+            "arrow-cast/src/cast/binary.rs": "cea1a1b3503f123f4e51d28eb59592dae24e3f977ee7256569676cb4d2a0d533",
+            "arrow-cast/src/cast/mod.rs": "c2a14aadbbda11b464211205d6ef75b08e7d9a29695ee8eaf4b4a9671cbc1535",
+            "arrow-cast/tests/cast/binary.rs": "269260f12e3829cfd1013bced6006de446e5a10baf1668531c576adc717fec09"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 23,
+      "stage": "Review",
+      "source": "ray-full",
+      "patches": [
+        {
+          "file": "review-queue/23-ray-groups/change.diff",
+          "sha256": "8b21502616b03db5f5580529805994dc08976af6d6a40e79241e1aa42e2ddd0f",
+          "before": {
+            "python/ray/autoscaler/v2/_gang_search.py": "82a333e35449a36855877acef95d4f5d677bc15d284e581f1e051786e22c9caa",
+            "python/ray/autoscaler/v2/scheduler.py": "abdc770201b9ad982695aeff7d6ec3511f42cf2fb641ecc8fa32b7072db2eb13",
+            "python/ray/autoscaler/v2/tests/test_gang_search.py": "9b7c77ac52e79a4992a8f52c17d953e8c2064033ef3172e1cfc8fb5d1450ee62",
+            "python/ray/autoscaler/v2/tests/test_scheduler.py": "599f6aecfd8f54c6b4cdad3b4907ed149b03e2a000b3bfbd8ad79dc44c13b68a"
+          },
+          "after": {
+            "python/ray/autoscaler/v2/_gang_search.py": "d38cfef3c5bfb86d249abcd24be064468e91d53f64ece046f076a3067602f0af",
+            "python/ray/autoscaler/v2/scheduler.py": "da9de8aa3ebcb7a41d27da4d4bd7188ee93f6a9a89a9db45020d0b5592f0d509",
+            "python/ray/autoscaler/v2/tests/test_gang_search.py": "a13e8798f1b88ae0a89799d00ec2c7f030e846aabb677e10aa79fb7605560535",
+            "python/ray/autoscaler/v2/tests/test_scheduler.py": "a9ee2b4cc22257446f9eb639541c96ac52e079db8b9b6b070192a1df63971112"
+          }
+        }
+      ]
+    },
+    {
+      "rank": 24,
+      "stage": "Review",
+      "source": "airflow-full",
+      "patches": [
+        {
+          "file": "review-queue/24-airflow-cache/log-fields.diff",
+          "sha256": "f8a453b18b67866f3b8dc30da24f708a9f36adfeddd65ca099d941b9b89b59b9",
+          "before": {
+            "shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py": "4f31d3a38bc3419e435e7fe0e086d84021f354488af6c33bf7c0c793701a4fd3",
+            "shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py": "41e80c68c33e305f90a5faeaa5b1bb02c3fffde25a2ece6a95ec9beff58cfd59"
+          },
+          "after": {
+            "shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py": "736f8757ed116aa774b0614b205fbbe556b17d85b10d1029132526647733ab8f",
+            "shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py": "0e0af1e3ef7d5304d8ee8e0a9366c0da892090c22cbc81ec73bb39c8912db892"
+          }
+        },
+        {
+          "file": "review-queue/24-airflow-cache/model-refresh/model-refresh.diff",
+          "sha256": "711a8859fcb885590c65a68803c928ebb8b2ef883179fd63eb291e0406627b61",
+          "before": {
+            "airflow-core/src/airflow/models/serialized_dag.py": "bd4c54d76008923a82e8db936e1d364ea62a91e83c3049209885482b4dd0cd0d",
+            "airflow-core/tests/unit/models/test_serialized_dag.py": "a71b047fcffa77a5c1b4f9c69aa428d609256c5d9764e3c9ebc0a858c34fec2d"
+          },
+          "after": {
+            "airflow-core/src/airflow/models/serialized_dag.py": "022994f0d240f8d06fc4393e1b61f41387dc20463580b9bc1fba39434311805f",
+            "airflow-core/tests/unit/models/test_serialized_dag.py": "a2ddc7123326c596a50fbd753c8acf3614969c8e0be05d97a05145db775c3bd6"
+          }
+        }
+      ]
+    }
+  ]
+}

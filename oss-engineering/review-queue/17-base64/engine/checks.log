@@ -1,0 +1,82 @@
+Base64 · 30 December 2026 UTC
+Linux x86-64, rustc 1.101.0 (4fe83d837), typos-cli 1.53.0
+testing 735ae7128d571398dd798d7ff004adebeb342883
+parquet-testing 3acde70509f990c4ddfe34bf3ab05890657e766c
+regression.diff a5e30b16c1a82d78cbf9456a230e13c7343c45b44d7ba699732ed4981d4aeb56
+
+Selected main
+709214ce90abf4ac21c22e593b3a01e8f7be97d7
+Cargo.lock c672ca6cea3ca00800723eae80a20ad8fda52c55cdb59d1eddf2387532cae197
+Test-only control
+cargo test --locked -p arrow-cast --test base64
+test decode_estimate_after_an_unpadded_row ... FAILED
+test decode_limits_output_capacity ... FAILED
+test decode_hides_unused_output_after_nulls ... FAILED
+test decode_unpadded_with_conservative_estimate ... FAILED
+test malformed_unpadded_reports_input_error ... FAILED
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+With implementation
+decode.diff 49b0a27dbab34f00299b654fac81cd48b75ce0ccc8d82b2c7980b40ac2569d17
+git diff --check passed
+cargo fmt --all -- --check passed
+typos --config typos.toml passed
+cargo test --locked -p arrow-cast --no-fail-fast
+target,passed,ignored
+Running unittests src/lib.rs arrow_cast,134,0
+Running tests/base64.rs base64,5,0
+Running tests/cast/mod.rs cast,693,0
+Doc-tests arrow_cast,18,0
+Total 850 passed, 0 ignored, 0 failed
+decode_estimate_after_an_unpadded_row ok
+decode_hides_unused_output_after_nulls ok
+decode_limits_output_capacity ok
+decode_unpadded_with_conservative_estimate ok
+malformed_unpadded_reports_input_error ok
+All 850 names and outcomes matched the combined workspace.
+cargo clippy --locked -p arrow-cast --lib --tests -- -D warnings passed
+
+PR 12910
+eb003485ece4d86c3466ca8c78d35ae87b79927a
+Cargo.lock 6f4b0115e354cd1d2e40a1362b185a66ddfe5d928b42a1a8dfd86e813418b0ac
+Test-only control
+cargo test --locked -p arrow-cast --test base64
+test decode_hides_unused_output_after_nulls ... ok
+test decode_estimate_after_an_unpadded_row ... FAILED
+test decode_limits_output_capacity ... FAILED
+test malformed_unpadded_reports_input_error ... FAILED
+test decode_unpadded_with_conservative_estimate ... FAILED
+test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+With implementation
+on-12910.diff 8350e51d8d0a7bc39be33773f968bf789bbed08d6ab4ffc85d20774edbb75873
+git diff --check passed
+cargo fmt --all -- --check passed
+typos --config typos.toml passed
+cargo test --locked -p arrow-cast --no-fail-fast
+target,passed,ignored
+Running unittests src/lib.rs arrow_cast,96,0
+Running tests/base64.rs base64,5,0
+Running tests/cast/mod.rs cast,379,0
+Doc-tests arrow_cast,18,0
+Total 498 passed, 0 ignored, 0 failed
+decode_estimate_after_an_unpadded_row ok
+decode_hides_unused_output_after_nulls ok
+decode_limits_output_capacity ok
+decode_unpadded_with_conservative_estimate ok
+malformed_unpadded_reports_input_error ok
+cargo clippy --locked -p arrow-cast --lib --tests -- -D warnings
+Rust 1.101.0 stopped in unchanged arrow-array/src/builder/generic_bytes_view_builder.rs:311 at clippy::unnecessary_as_slice.
+cargo clippy --locked -p arrow-cast --lib --tests --no-deps -- -D warnings passed with Rust 1.101.0
+PR toolchain 1.100.1 (20ddd01716)
+cargo fmt --all -- --check passed
+cargo clippy --locked --offline -p arrow-cast --lib --tests -- -D warnings passed
+
+Public API runs on four debug builds reproduced the release tables.
+base.csv 6b4a2a0daf036feba1a39007d93bf38fa348f74f42ebb72fa955cbc0075785f3
+fixed.csv 98cd221313a785da6e4e7e60ea041070d0c155d67765ccae601f57ee6f89ca9d
+pr.csv 6ccf1f3718048e0313966f7d336d67c3bc1fcf17e87b1781b19615424998d5c7
+fixed-pr.csv d6f5702b4d6646c6226582deb6aeb38fc5f94129a23ce7d7779674095ba14f9b
+
+base arrays 790240 decoded 220436 input errors 565858 short on valid 100 short on invalid 3846 gap 1 11268 gap 2 236
+pr arrays 790240 decoded 220406 input errors 565328 short on valid 130 short on invalid 4376 gap 1 11268 gap 2 236
+fixed arrays 790240 decoded 220536 input errors 569704 short on valid 0 short on invalid 0 gap 1 11268 gap 2 236
+fixed-pr arrays 790240 decoded 220536 input errors 569704 short on valid 0 short on invalid 0 gap 1 11268 gap 2 236

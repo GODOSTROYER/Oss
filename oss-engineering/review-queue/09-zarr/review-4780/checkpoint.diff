@@ -1,0 +1,20 @@
+diff --git a/src/zarr/codecs/_v2.py b/src/zarr/codecs/_v2.py
+--- a/src/zarr/codecs/_v2.py
++++ b/src/zarr/codecs/_v2.py
+@@ -179,6 +179,8 @@
+     ) -> NDBuffer:
+         if self.compressor is None and not self.filters:
+             # Nothing to run: the stored bytes are only viewed as an array.
++            # A fused batch can otherwise run to completion without yielding.
++            await asyncio.sleep(0)
+             return self._decode_sync(chunk_bytes, chunk_spec)
+         return await asyncio.to_thread(self._decode_sync, chunk_bytes, chunk_spec)
+ 
+@@ -189,6 +191,7 @@
+     ) -> Buffer | None:
+         nbytes = math.prod(chunk_array.shape) * chunk_array.dtype.itemsize
+         if self.compressor is None and not self.filters and nbytes <= _INLINE_ENCODE_MAX_BYTES:
++            await asyncio.sleep(0)
+             return self._encode_sync(chunk_array, chunk_spec)
+         return await asyncio.to_thread(self._encode_sync, chunk_array, chunk_spec)
+ 

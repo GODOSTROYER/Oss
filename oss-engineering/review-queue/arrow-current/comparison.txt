@@ -1,0 +1,8 @@
+arrays 400000, oracle mismatches 0, panics 0, first None
+arrays 400000, oracle mismatches 0, panics 0, first None
+23a5acb532aea86bb0fcf019ae950fb0c3f664b024f7a681b7adce5764805eb2  base.bin
+23a5acb532aea86bb0fcf019ae950fb0c3f664b024f7a681b7adce5764805eb2  cand.bin
+ 94774444 base.bin
+ 94774444 cand.bin
+189548888 total
+arrays 20000, oracle mismatches 7268, panics 0

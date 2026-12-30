@@ -1,0 +1,61 @@
+{
+  "repository": "apache/arrow-rs",
+  "as_of_utc": "2026-12-30",
+  "refs": {
+    "12235": {
+      "commit": "1f5c3835df6651eb0972eee99cc6ee6be1db956b",
+      "status": "open draft",
+      "blobs": {
+        "arrow-row/src/lib.rs": "3d1c78a623362ff47fdbb3e48ba1c4709a1a8c4b"
+      }
+    },
+    "12823": {
+      "commit": "131b5e73ce97087679175acad39d5dd112f82461",
+      "status": "open",
+      "blobs": {
+        "arrow/benches/sort_kernel.rs": "5a220ae9d28688e09e0e2ed4b5e8d5bd6054a4bb",
+        "arrow-ord/src/sort.rs": "b082759a2c897652466fe8b4f0824cd948b60c1d"
+      }
+    },
+    "12933": {
+      "commit": "5e5b76bce80a2518ae12e550a9658378f2427a4d",
+      "status": "closed unmerged",
+      "blobs": {
+        "arrow-ord/src/cmp.rs": "371bbbb39099846603b1c2cb0ecff730697993cc",
+        "arrow-string/src/like.rs": "be2c51c8aa4d2cf1685f53539d296fd3b9669665"
+      }
+    },
+    "12950": {
+      "commit": "304e2e6829a19bc16fbb5b01a605441297d1e454",
+      "status": "closed unmerged",
+      "blobs": {
+        "arrow-ord/src/cmp.rs": "e9ddaef94ca3b4c21c7675cbc399b1206c2a60cf",
+        "arrow-string/src/like.rs": "44afcc1ec0f7d3557fc3244c0c9f404ee7913480"
+      }
+    },
+    "13012": {
+      "commit": "9556875e3fcdcbb3ec2295bca813cb944a7764fe",
+      "status": "open",
+      "blobs": {
+        "arrow/benches/sort_kernel.rs": "5a220ae9d28688e09e0e2ed4b5e8d5bd6054a4bb",
+        "arrow-ord/src/sort.rs": "86a3d88c041ceb3aaf8df577c583e5836e6e66a3",
+        "arrow-cast/src/cast/binary.rs": "5a02721acfe43c455fa8482b711a5f3217c01031",
+        "arrow-cast/src/cast/mod.rs": "ff6c0e0824a64be846d90feb25209d60810ff3f8",
+        "arrow-cast/tests/cast/binary.rs": "64a14bfeeda2c9424da4d4d29bb7a820ffa07be3"
+      }
+    },
+    "main": {
+      "commit": "709214ce90abf4ac21c22e593b3a01e8f7be97d7",
+      "blobs": {
+        "arrow/benches/sort_kernel.rs": "5a220ae9d28688e09e0e2ed4b5e8d5bd6054a4bb",
+        "arrow-ord/src/sort.rs": "bdcb17498efaab3263429364cb3e71208dbfb64e",
+        "arrow-row/src/lib.rs": "0223b56e6423abde3a35d4df1c30e253bd1457df",
+        "arrow-ord/src/cmp.rs": "371bbbb39099846603b1c2cb0ecff730697993cc",
+        "arrow-string/src/like.rs": "6c74847494c2e23fa125461eff955eb71794c875",
+        "arrow-cast/src/cast/binary.rs": "cb459eb9deab47ae820a0eea8f5c007ade7331cc",
+        "arrow-cast/src/cast/mod.rs": "ff6c0e0824a64be846d90feb25209d60810ff3f8",
+        "arrow-cast/tests/cast/binary.rs": "64a14bfeeda2c9424da4d4d29bb7a820ffa07be3"
+      }
+    }
+  }
+}

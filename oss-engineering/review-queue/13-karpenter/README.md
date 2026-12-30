@@ -6,6 +6,12 @@
 
 Reviewed against [9b8f1e89dd5e2505439158b4ba3bc00261c2d554](https://github.com/kubernetes-sigs/karpenter/tree/9b8f1e89dd5e2505439158b4ba3bc00261c2d554).
 
+The [AWS provider discussion](https://github.com/aws/karpenter-provider-aws/issues/10048#issuecomment-8166776687)
+also has a volunteer for bounded batching. The change here adjusts the
+interval after a successful pending delete. It measures calls to the
+provider interface. Provider batching can change the number of API calls
+behind those calls.
+
 **Owner decision.** Decide whether the reduction in calls to the provider interface
 justifies a longer wait for finalizers. Ask for direction on acceptable delay and
 whether a design proposal is needed. This is a core polling experiment. Provider

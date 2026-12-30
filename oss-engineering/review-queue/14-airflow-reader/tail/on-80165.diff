@@ -1,0 +1,23 @@
+diff --git a/task-sdk/src/airflow/sdk/execution_time/supervisor.py b/task-sdk/src/airflow/sdk/execution_time/supervisor.py
+index 218b50a..9dd066e 100644
+--- a/task-sdk/src/airflow/sdk/execution_time/supervisor.py
++++ b/task-sdk/src/airflow/sdk/execution_time/supervisor.py
+@@ -2946,13 +2946,12 @@ def make_buffered_socket_reader(
+     next(gen)
+ 
+     def process(buffer: bytearray, search_from: int = 0) -> bytearray:
+-        # We could have read multiple lines in one go, yield them all
++        # A single read may contain many lines. Copy the partial tail just once.
++        start = 0
+         while (newline_pos := buffer.find(b"\n", search_from)) != -1:
+-            line = buffer[: newline_pos + 1]
+-            gen.send(line)
+-            buffer = buffer[newline_pos + 1 :]  # Update the buffer with remaining data
+-            search_from = 0
+-        return buffer
++            gen.send(buffer[start : newline_pos + 1])
++            start = search_from = newline_pos + 1
++        return buffer[start:] if start else buffer
+ 
+     # Flush any complete lines that arrived before the selector was running.
+     with contextlib.suppress(StopIteration):

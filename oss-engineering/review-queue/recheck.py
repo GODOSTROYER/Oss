@@ -91,6 +91,7 @@ def extra_checks(rank, case, scratch):
     elif rank == 8:
         run(case, "word-cache/check.py")
     elif rank == 9:
+        run(case, "review-4780/check.py")
         run(case, "cooperative/timings.py", matches="cooperative/summary.log")
         run(case, "cooperative/timings.py", "--file", "current/timings.csv", matches="current/summary.log")
         run(case, "current/check_views.py")
@@ -118,6 +119,8 @@ def extra_checks(rank, case, scratch):
             run(case, script, files / "10-v5-ScalarChecks-base.log", files / "10-v5-ScalarChecks-after.log")
         for script in ("compare_growth.py", "test_compare_growth.py"):
             run(case, script, files, "--pattern", "10-v5-{mode}-{side}.log")
+    elif rank == 11:
+        run(case, "index/check.py")
     elif rank == 12:
         run(case, "visitor/check.py")
         files = logs(case, scratch, "12-")
@@ -128,7 +131,10 @@ def extra_checks(rank, case, scratch):
         run(case, "restarts/check.py")
         files = logs(case, scratch, "13-timing")
         run(case, "timing.py", "counts.json", matches=files / "13-timing.log")
+    elif rank == 14:
+        run(case, "tail/check.py")
     elif rank == 15:
+        run(case, "queue-progress/check.py")
         run(case, "-m", "unittest", "test_check")
         files = logs(case, scratch, "15-matrix-")
         names = sorted(f.name for f in files.glob("*.log"))
@@ -139,6 +145,10 @@ def extra_checks(rank, case, scratch):
         if current != saved:
             raise ValueError("Ballista matrix differs from checked.json")
     elif rank == 17:
+        run(case, "oracle/check.py")
+        for version in ("", "-65536", "-262144"):
+            saved = f"engine/counts{version}.csv"
+            run(case, "engine/counts.py", "--saved", saved, matches=saved)
         run(case, "check.py", "measurements.json", "--pairs", 12, "--earlier", "earlier-measurements.json")
     elif rank == 18:
         run(case, "proposals/bounds.py")
@@ -160,6 +170,7 @@ def extra_checks(rank, case, scratch):
     elif rank == 24:
         run(case, "model-refresh/check.py")
         run(case, "warm-path/check.py")
+        run(case, "combined/check.py")
     else:
         return False
     return True
@@ -172,6 +183,14 @@ if __name__ == "__main__":
     os.environ.update(PYTHONDONTWRITEBYTECODE="1", PYTHONOPTIMIZE="0")
     run(ROOT, "-m", "unittest", "test_verify")
     run(ROOT, "verify.py")
+    run(ROOT, "-m", "unittest", "test_pick", "test_arrow_checks")
+    run(ROOT, "pick.py")
+    run(ROOT, "arrow_checks.py")
+    run(ROOT, "arrow-current/check.py")
+    run(ROOT, "arrow-current/compat/verify.py")
+    run(ROOT, "upstream/check.py")
+    run(ROOT / "upstream", "-m", "unittest", "test_check")
+    print("OK selected patches, duplicate search totals, Arrow workspace and PR comparisons", flush=True)
     print("OK 24 handoff links and stages, catalog and evidence for ranks 2–24", flush=True)
     run(ROOT.parent / "benchmarks/scripts", "-m", "unittest",
         "test_report.ReportTest.test_list_only_verification",

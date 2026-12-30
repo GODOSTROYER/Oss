@@ -1,0 +1,101 @@
+diff --git a/arrow-cast/tests/base64.rs b/arrow-cast/tests/base64.rs
+new file mode 100644
+index 0000000..55acc4f
+--- /dev/null
++++ b/arrow-cast/tests/base64.rs
+@@ -0,0 +1,95 @@
++// SPDX-License-Identifier: Apache-2.0
++// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
++// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
++
++use arrow_array::{Array, BinaryArray, LargeBinaryArray};
++use arrow_cast::base64::b64_decode;
++use arrow_schema::ArrowError;
++use base64::engine::general_purpose::{GeneralPurpose, STANDARD, STANDARD_NO_PAD};
++use base64::engine::{DecodeEstimate, DecodeMetadata};
++use base64::{DecodeSliceError, Engine};
++
++#[test]
++fn decode_limits_output_capacity() {
++    // 256 input symbols encode 192 bytes. Leave room for at most one
++    // partially used triple when estimating across rows.
++    let input = BinaryArray::from_iter_values([b"Zm9v"; 64]);
++    let decoded = b64_decode(&STANDARD, &input).unwrap();
++    assert!(decoded.values().capacity() <= 194);
++    assert_eq!(decoded.value_data(), b"foo".repeat(64));
++}
++
++#[test]
++fn decode_hides_unused_output_after_nulls() {
++    let input = LargeBinaryArray::from(vec![Some(b"eHg".as_slice()), None, Some(b"eA".as_slice())]);
++    let decoded = b64_decode(&STANDARD_NO_PAD, &input).unwrap();
++    assert_eq!(decoded.value_offsets(), &[0, 2, 2, 3]);
++    assert_eq!(decoded.nulls(), input.nulls());
++    assert_eq!(decoded.value_data(), b"xxx");
++}
++
++/// Stress the estimate independently of built-in engines, which accept exact output sizes.
++struct Strict;
++
++impl Engine for Strict {
++    type Config = <GeneralPurpose as Engine>::Config;
++    type DecodeEstimate = <GeneralPurpose as Engine>::DecodeEstimate;
++
++    fn padding(&self) -> base64::alphabet::Symbol {
++        STANDARD_NO_PAD.padding()
++    }
++
++    fn config(&self) -> &Self::Config {
++        STANDARD_NO_PAD.config()
++    }
++
++    fn internal_encode(&self, input: &[u8], output: &mut [u8]) -> usize {
++        STANDARD_NO_PAD.internal_encode(input, output)
++    }
++
++    fn internal_decoded_len_estimate(&self, len: usize) -> Self::DecodeEstimate {
++        STANDARD_NO_PAD.internal_decoded_len_estimate(len)
++    }
++
++    fn internal_decode(
++        &self,
++        input: &[u8],
++        output: &mut [u8],
++        estimate: Self::DecodeEstimate,
++    ) -> Result<DecodeMetadata, DecodeSliceError> {
++        if output.len() < estimate.decoded_len_estimate() {
++            return Err(DecodeSliceError::OutputSliceTooSmall);
++        }
++        STANDARD_NO_PAD.internal_decode(input, output, estimate)
++    }
++}
++
++#[test]
++fn decode_unpadded_with_conservative_estimate() {
++    // The last quantum decodes to one byte, but the engine requests three.
++    let input = BinaryArray::from_iter_values([b"eA"]);
++    assert_eq!(b64_decode(&Strict, &input).unwrap().value(0), b"x");
++}
++
++#[test]
++fn malformed_unpadded_reports_input_error() {
++    for value in [b"A".as_slice(), b"AB"] {
++        let input = LargeBinaryArray::from_iter_values([value]);
++        let expected = Strict.decode_slice(value, &mut [0; 3]).unwrap_err();
++        assert!(matches!(expected, DecodeSliceError::DecodeError(_)));
++        let error = b64_decode(&Strict, &input).unwrap_err();
++        assert!(matches!(error, ArrowError::InvalidArgumentError(message)
++            if message == format!("Failed to decode base64: {expected}")));
++    }
++}
++
++#[test]
++fn decode_estimate_after_an_unpadded_row() {
++    // The first value writes two bytes and the second requires three,
++    // although the estimate for all four input symbols is only three.
++    let input = BinaryArray::from_iter_values([b"eHg".as_slice(), b"A"]);
++    let expected = Strict.decode_slice(b"A", &mut [0; 3]).unwrap_err();
++    let error = b64_decode(&Strict, &input).unwrap_err();
++    assert!(matches!(error, ArrowError::InvalidArgumentError(message)
++        if message == format!("Failed to decode base64: {expected}")));
++}

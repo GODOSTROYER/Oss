@@ -1,0 +1,44 @@
+diff --git a/tests/test_codecs/test_v2_cancellation.py b/tests/test_codecs/test_v2_cancellation.py
+new file mode 100644
+index 0000000..21538c6
+--- /dev/null
++++ b/tests/test_codecs/test_v2_cancellation.py
+@@ -0,0 +1,38 @@
++"""Exercise queued cancellation in fused Zarr v2 batches."""
++
++from __future__ import annotations
++
++import asyncio
++
++import numpy as np
++import pytest
++
++from zarr.codecs._v2 import V2Codec
++from zarr.core.array_spec import ArrayConfig, ArraySpec
++from zarr.core.buffer.core import default_buffer_prototype
++from zarr.core.codec_pipeline import FusedCodecPipeline
++from zarr.core.dtype import UInt8
++
++
++@pytest.mark.parametrize("operation", ["decode", "encode"])
++async def test_uncompressed_fused_batch_can_be_cancelled(operation: str) -> None:
++    pipeline = FusedCodecPipeline.from_codecs((V2Codec(filters=None, compressor=None),))
++    data = np.arange(8, dtype="u1")
++    prototype = default_buffer_prototype()
++    spec = ArraySpec(
++        shape=data.shape,
++        dtype=UInt8(),
++        fill_value=0,
++        config=ArrayConfig.from_dict({}),
++        prototype=prototype,
++    )
++    batch = (
++        pipeline.decode([(prototype.buffer.from_bytes(data.tobytes()), spec)] * 8)
++        if operation == "decode"
++        else pipeline.encode([(prototype.nd_buffer.from_numpy_array(data), spec)] * 8)
++    )
++    # Queue cancellation just behind the first step of the batch.
++    task = asyncio.create_task(batch)
++    asyncio.get_running_loop().call_soon(task.cancel)
++    with pytest.raises(asyncio.CancelledError):
++        await task

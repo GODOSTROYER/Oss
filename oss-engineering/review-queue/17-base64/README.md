@@ -1,10 +1,39 @@
-# Arrow Rust · skip hidden Base64 payloads
+# Arrow Rust · size Base64 decode storage by output groups
 
-**Comparison only · strict decoder fixed** · Rank 17 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip) · [Paired measurements](measurements.json)
+**Ready for owner review** · Rank 17 · [All contributions](../HANDOFF.md) · [Current proposal and tests](engine/) · [Row checks](oracle/)
 
-**Base** · [39b2dd79476c45c1500820fcf873ecce716c9dcd](https://github.com/apache/arrow-rs/tree/39b2dd79476c45c1500820fcf873ecce716c9dcd)
+**Original source** · [39b2dd79476c45c1500820fcf873ecce716c9dcd](https://github.com/apache/arrow-rs/tree/39b2dd79476c45c1500820fcf873ecce716c9dcd)
 
-## Draft for discussion
+The [package runs](engine/checks.log) passed 850 tests on main and 498
+on the adapted PR, with no ignores. Strict Clippy passed with each
+checkout's pinned toolchain. The [replay notes](engine/#replay)
+explain a dependency warning when using newer Rust on the PR.
+
+## Draft for owner review
+
+Use the [selected change](engine/) on Arrow main to reserve fewer
+output bytes for dense Base64 data. Keep a small allowance for partial
+groups and truncate the result to the decoded length. A separate
+[adaptation](engine/on-12910.diff) preserves the null and slice logic of
+[PR 12910](https://github.com/apache/arrow-rs/pull/12910). Use only one
+of the implementations. Both have the same [tests](engine/regression.diff).
+
+The [row checks](oracle/) exercise 790,240 arrays on each of four builds.
+Direct built-in engines produced the same logical results on all four.
+An intentionally stricter wrapper stresses the conservative estimate.
+The [dependency's exact-size behavior](engine/#what-to-check) matters when
+interpreting its errors. There is no evidence of a built-in decoding failure.
+
+In [six allocation profiles](engine/#instruction-counts) the selected
+change reserved fewer bytes throughout. One comparison used 7.34% more
+instructions at a particular glibc allocation threshold. Evaluate memory
+and CPU together. No speedup is assumed.
+
+## Earlier null-payload comparison
+
+[Original patch](change.diff) · [Checks](checks.zip) · [Paired measurements](measurements.json)
+
+These older results concern a separate approach that overlaps the open PR.
 
 Null slots may contain physical bytes and a small slice may retain a
 large parent. Skip encoding null slots and reserve decode space from
@@ -15,7 +44,7 @@ sufficient workspace can change which error the engine reports.
 
 AI assistance was used for the implementation, tests, measurements and draft.
 
-## Verified locally
+### Tests of the earlier patch
 
 The revised patch passed 93 unit, 381 integration and 18 documentation
 tests in `arrow-cast`. Focused Clippy passed. Two additional native tests
@@ -24,8 +53,7 @@ two-byte workspace is too small for the strict engine below.
 
 ### Unpadded input and custom engines
 
-The [strict engine](strict.rs) requires its entire conservative estimate,
-as permitted by [base64 0.23.1](https://docs.rs/base64/0.23.1/base64/engine/trait.Engine.html#method.decode_slice).
+The [strict wrapper](strict.rs) deliberately requires the entire conservative estimate.
 The slice `eA` decodes to `x` but may require three bytes of workspace.
 The pinned code supplied ten bytes from its retained parent. Our
 [first patch](https://github.com/GODOSTROYER/Oss/blob/6140cfa2e43db00f278b26739d3d483164df7b64/oss-engineering/review-queue/17-base64/change.diff)
@@ -79,12 +107,14 @@ ranges and resource counters.
 
 ## Owner decision
 
-Keep this as a comparison. As of 29 December, [issue 11082](https://github.com/apache/arrow-rs/issues/11082)
-has [open work by tuannx](https://github.com/apache/arrow-rs/pull/12910).
-Coordinate before proposing anything further. These results cover only
-the local patches and the pinned source. No tests were run against that PR.
+[Issue 11082](https://github.com/apache/arrow-rs/issues/11082) has
+[open work by tuannx](https://github.com/apache/arrow-rs/pull/12910).
+Keep the earlier null-payload implementation as a comparison. Discuss
+output sizing with the PR author. The original measurements linked
+above used only the local patches and the original pin. The [new
+matrix](oracle/) includes the PR itself.
 
-## Replay
+## Replay the earlier comparison
 
 Use the [checkout instructions](../README.md#replay) first. Use [the shared Arrow prerequisites](../HANDOFF.md#arrow-rust-replays). The probe is a local Cargo example and stays outside the patch. The strict engine should print `strict x` for both versions of the sliced case.
 

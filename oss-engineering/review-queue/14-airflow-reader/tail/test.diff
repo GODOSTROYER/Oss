@@ -1,0 +1,39 @@
+diff --git a/task-sdk/tests/task_sdk/execution_time/test_supervisor.py b/task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+index 68844ee..3917bc5 100644
+--- a/task-sdk/tests/task_sdk/execution_time/test_supervisor.py
++++ b/task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+@@ -7100,6 +7100,34 @@ class TestMakeBufferedSocketReader:
+             line = yield
+             received.append(bytes(line))
+ 
++    def test_many_complete_lines_do_not_copy_each_remaining_suffix(self):
++        sliced = 0
++
++        class CountingBuffer(bytearray):
++            def __getitem__(self, key):
++                nonlocal sliced
++                result = super().__getitem__(key)
++                if isinstance(key, slice):
++                    sliced += len(result)
++                    return CountingBuffer(result)
++                return result
++
++        received: list[bytes] = []
++        lines = [b"one\n", b"\n", b"three\n"] * 64
++        data = b"".join(lines) + b"tail"
++        with mock.patch("airflow.sdk.execution_time.supervisor.bytearray", CountingBuffer, create=True):
++            cb, _ = make_buffered_socket_reader(
++                self._collecting_gen(received), data=data, on_close=MagicMock()
++            )
++        assert received == lines
++        assert sliced <= len(data)
++
++        sock = MagicMock()
++        sock.recv_into.return_value = 0
++        assert cb(sock) is False
++        assert cb(sock) is False
++        assert received == [*lines, b"tail"]
++
+     def test_empty_data_dispatches_nothing_before_socket_reads(self):
+         received: list[bytes] = []
+         on_close = MagicMock()

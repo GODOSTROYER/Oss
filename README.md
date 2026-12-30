@@ -1,8 +1,10 @@
 # Oss
 
-**[All 24 contributions](oss-engineering/review-queue/HANDOFF.md)** · **20** ready for owner review, **2** ready as feedback on existing PRs, **2** for comparison.
+**[All 24 contributions](oss-engineering/review-queue/HANDOFF.md)** · **20** ready for owner review, **4** ready as feedback on existing PRs.
 
 Open-source performance investigations, measurements and contribution drafts.
+
+[Open the selected patches](oss-engineering/review-queue/SELECTED.md) to see the source commit and the files to apply for each contribution. See [the prior-work check](oss-engineering/review-queue/UPSTREAM.md) for related or competing implementations. The [combined Arrow run](oss-engineering/review-queue/ARROW.md) tested eight changes together.
 
 Run the [offline checks](oss-engineering/review-queue/HANDOFF.md#checking-the-handoff-itself)
 from this checkout with Python 3.10+ and Git.

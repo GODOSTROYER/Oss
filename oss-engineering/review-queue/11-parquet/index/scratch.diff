@@ -1,0 +1,135 @@
+diff --git a/parquet/src/arrow/decoder/dictionary_index.rs b/parquet/src/arrow/decoder/dictionary_index.rs
+index c27d526..694d2cb 100644
+--- a/parquet/src/arrow/decoder/dictionary_index.rs
++++ b/parquet/src/arrow/decoder/dictionary_index.rs
+@@ -7,6 +7,8 @@ use bytes::Bytes;
+ use crate::encodings::rle::{MAX_RLE_DICTIONARY_BIT_WIDTH, RleDecoder};
+ use crate::errors::{ParquetError, Result};
+ 
++const INDEX_BATCH_SIZE: usize = 1024;
++
+ /// Decoder for `Encoding::RLE_DICTIONARY` indices
+ pub(crate) struct DictIndexDecoder {
+     /// Decoder for the dictionary offsets array
+@@ -14,7 +16,7 @@ pub(crate) struct DictIndexDecoder {
+ 
+     /// We want to decode the offsets in chunks so we will maintain an internal buffer of decoded
+     /// offsets
+-    index_buf: Box<[i32; 1024]>,
++    index_buf: Box<[i32]>,
+     /// Current length of `index_buf`
+     index_buf_len: usize,
+     /// Current offset into `index_buf`. If `index_buf_offset` == `index_buf_len` then we've consumed
+@@ -43,7 +45,7 @@ impl DictIndexDecoder {
+ 
+         Ok(Self {
+             decoder,
+-            index_buf: Box::new([0; 1024]),
++            index_buf: Box::default(),
+             index_buf_len: 0,
+             index_offset: 0,
+             max_remaining_values: num_values.unwrap_or(num_levels),
+@@ -64,14 +66,23 @@ impl DictIndexDecoder {
+ 
+         let mut values_read = 0;
+ 
+-        let index_buf = self.index_buf.as_mut();
+         while values_read < total_to_read {
+             if self.index_offset == self.index_buf_len {
+-                // We've consumed the entire index buffer so we need to reload it before proceeding
+-                let read = self.decoder.get_batch(index_buf)?;
++                // Skipped pages need no scratch space. Size the first refill for
++                // the remaining page, not the caller's (possibly tiny) batch.
++                if self.index_buf.is_empty() {
++                    self.index_buf =
++                        vec![0; self.max_remaining_values.min(INDEX_BATCH_SIZE)].into_boxed_slice();
++                }
++                let read = self.decoder.get_batch(&mut self.index_buf)?;
+                 if read == 0 {
+                     break;
+                 }
++                // Retain the original refill's validation of trailing runs.
++                // A smaller buffer holds every index still allowed by the page.
++                if read < INDEX_BATCH_SIZE && read == self.index_buf.len() {
++                    self.decoder.skip(INDEX_BATCH_SIZE - read)?;
++                }
+                 self.index_buf_len = read;
+                 self.index_offset = 0;
+             }
+@@ -79,7 +90,7 @@ impl DictIndexDecoder {
+             let available = self.index_buf_len - self.index_offset;
+             let n = available.min(total_to_read - values_read);
+ 
+-            f(&index_buf[self.index_offset..self.index_offset + n])?;
++            f(&self.index_buf[self.index_offset..self.index_offset + n])?;
+ 
+             self.index_offset += n;
+             values_read += n;
+@@ -122,6 +133,67 @@ impl DictIndexDecoder {
+ mod tests {
+     use super::*;
+ 
++    #[test]
++    fn dictionary_scratch_after_skip() -> Result<()> {
++        // Twelve copies of key 3, encoded as one run with a bit width of two.
++        let page = Bytes::from_static(&[2, 24, 3]);
++        let mut decoder = DictIndexDecoder::new(page, 16, Some(12))?;
++        assert_eq!(decoder.read(0, |_| unreachable!())?, 0);
++        assert_eq!(decoder.skip(9)?, 9);
++        assert!(decoder.index_buf.is_empty());
++
++        let mut keys = Vec::new();
++        let mut append = |chunk: &[i32]| {
++            keys.extend_from_slice(chunk);
++            Ok(())
++        };
++        assert_eq!(decoder.read(1, &mut append)?, 1);
++        assert_eq!(decoder.index_buf.len(), 3);
++        assert_eq!(decoder.skip(1)?, 1);
++        assert_eq!(decoder.read(2, &mut append)?, 1);
++        assert_eq!(keys, [3, 3]);
++        Ok(())
++    }
++
++    #[test]
++    fn dictionary_scratch_reused_across_refills() -> Result<()> {
++        use crate::encodings::rle::RleEncoder;
++
++        let keys = (0..2051).map(|i| i % 7).collect::<Vec<_>>();
++        let mut encoder = RleEncoder::new(3, RleEncoder::max_buffer_size(3, keys.len()));
++        for &key in &keys {
++            encoder.put(key as u64);
++        }
++        let mut page = vec![3];
++        page.extend(encoder.consume());
++        let mut decoder = DictIndexDecoder::new(page.into(), keys.len(), None)?;
++        let mut decoded = Vec::new();
++        let read = decoder.read(keys.len(), |chunk| {
++            decoded.extend_from_slice(chunk);
++            Ok(())
++        })?;
++        assert_eq!(read, keys.len());
++        assert_eq!(decoded, keys);
++        assert_eq!(decoder.index_buf.len(), 1024);
++        Ok(())
++    }
++
++    #[test]
++    fn dictionary_scratch_checks_the_rest_of_the_run() -> Result<()> {
++        // A run of two key 3s followed by an incomplete run. The old
++        // 1024-value refill rejected it before returning the first key.
++        let page = Bytes::from_static(&[2, 4, 3, 2]);
++        let mut decoder = DictIndexDecoder::new(page, 2, Some(2))?;
++        assert_eq!(decoder.skip(1)?, 1);
++        let error = decoder.read(1, |_| Ok(())).unwrap_err();
++        assert!(
++            error
++                .to_string()
++                .contains("not enough data for RLE decoding")
++        );
++        Ok(())
++    }
++
+     #[test]
+     fn test_dict_index_decoder_empty_data() {
+         let Err(err) = DictIndexDecoder::new(Bytes::new(), 0, None) else {

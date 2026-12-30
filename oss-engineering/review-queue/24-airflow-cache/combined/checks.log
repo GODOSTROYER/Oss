@@ -1,0 +1,106 @@
+Airflow f458d6055395772550d19703b51e67251ab05799
+b7c60a5b07189b53e4de4ed7340180b9e2d40c5701742af81c4bb7c71b015d43  task-sdk/src/airflow/sdk/execution_time/supervisor.py
+bd4c54d76008923a82e8db936e1d364ea62a91e83c3049209885482b4dd0cd0d  airflow-core/src/airflow/models/serialized_dag.py
+4f31d3a38bc3419e435e7fe0e086d84021f354488af6c33bf7c0c793701a4fd3  shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py
+62c76938623a8753d0653e7a7f5dea3f4123e8cca4c318c6be0c7bfd1757ef95  task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+a71b047fcffa77a5c1b4f9c69aa428d609256c5d9764e3c9ebc0a858c34fec2d  airflow-core/tests/unit/models/test_serialized_dag.py
+41e80c68c33e305f90a5faeaa5b1bb02c3fffde25a2ece6a95ec9beff58cfd59  shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py
+d074d237be5b0a978d75b18cb9a98c03b75eb8a8aa2f64879ff95483d252b504  devel-common/src/tests_common/pytest_plugin.py
+1 file already formatted
+All checks passed!
+1 file reformatted, 1 file left unchanged
+All checks passed!
+uv 0.13.9 (x86_64-unknown-linux-gnu)
+ruff 0.17.8
+Python 3.12.14
+apache-airflow-core 3.4.1
+apache-airflow-task-sdk 1.4.1
+apache-airflow-providers-standard 1.23.0
+pytest 9.2.0
+pytest-asyncio 1.5.0
+pytest-mock 3.17.0
+pytest-timeout 2.4.0
+time-machine 3.6.0
+SQLAlchemy 2.1.10
+structlog 26.1.0
+before
+change,initial_zlib,final_zlib,last_owner,last_path,records
+owner,0,0,before,first.py,2
+owner,0,1,before,first.py,2
+owner,1,0,before,first.py,2
+owner,1,1,before,first.py,2
+move,0,0,before,first.py,2
+move,0,1,before,first.py,2
+move,1,0,before,first.py,2
+move,1,1,before,first.py,2
+====== 8 failed, 419 passed, 1 xfailed, 35 warnings in 306.49s (0:05:06) =======
+      7 airflow-core/tests/unit/api_fastapi/common/test_dagbag.py
+     21 airflow-core/tests/unit/api_fastapi/core_api/routes/public/test_tasks.py
+     45 airflow-core/tests/unit/models/test_dagbag.py
+    108 airflow-core/tests/unit/models/test_serialized_dag.py
+    225 shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py
+      3 task-sdk/tests/task_sdk/execution_time/test_reader_sockets.py
+     19 task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py::TestSecretsMasker::test_exc_tb XFAIL [  1%]
+shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py::TestShouldHideValueForKey::test_reuses_log_field_decisions_but_still_redacts_values FAILED [ 14%]
+shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py::TestShouldHideValueForKey::test_log_field_cache_tracks_config_changes FAILED [ 14%]
+shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py::TestShouldHideValueForKey::test_log_field_cache_excludes_arbitrary_keys FAILED [ 14%]
+airflow-core/tests/unit/models/test_serialized_dag.py::TestSerializedDagModel::test_data_after_in_place_refresh[raw-serialized_dags-task-owner] FAILED [ 70%]
+airflow-core/tests/unit/models/test_serialized_dag.py::TestSerializedDagModel::test_data_after_in_place_refresh[raw-serialized_dags-bundle-move] FAILED [ 70%]
+airflow-core/tests/unit/models/test_serialized_dag.py::TestSerializedDagModel::test_data_after_in_place_refresh[compress-serialized_dags-task-owner] FAILED [ 70%]
+airflow-core/tests/unit/models/test_serialized_dag.py::TestSerializedDagModel::test_data_after_in_place_refresh[compress-serialized_dags-bundle-move] FAILED [ 70%]
+task-sdk/tests/task_sdk/execution_time/test_supervisor.py::TestMakeBufferedSocketReader::test_many_complete_lines_do_not_copy_each_remaining_suffix FAILED [ 95%]
+E   AssertionError: Expected 'sub' to not have been called. Called 12 times.
+E   AssertionError: Expected 'sub' to not have been called. Called 4 times.
+E   AttributeError: 'SecretsMasker' object has no attribute '_log_field_cache'
+E   AssertionError: assert 'before' == 'after'
+E   AssertionError: assert 'first.py' == 'moved.py'
+E   AssertionError: assert 'before' == 'after'
+E   AssertionError: assert 'first.py' == 'moved.py'
+E   AssertionError: assert 68832 <= 708
+153117663891e98e5f5eb425e7e1115b7322568cbba5ed0586d1f4413bfe3d19  task-sdk/src/airflow/sdk/execution_time/supervisor.py
+022994f0d240f8d06fc4393e1b61f41387dc20463580b9bc1fba39434311805f  airflow-core/src/airflow/models/serialized_dag.py
+736f8757ed116aa774b0614b205fbbe556b17d85b10d1029132526647733ab8f  shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py
+09ba47bfbebe5bd1f8a68a508ba11f1e431a8c53223a2604559a5749103ca113  task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+a2ddc7123326c596a50fbd753c8acf3614969c8e0be05d97a05145db775c3bd6  airflow-core/tests/unit/models/test_serialized_dag.py
+0e0af1e3ef7d5304d8ee8e0a9366c0da892090c22cbc81ec73bb39c8912db892  shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py
+6 files already formatted
+All checks passed!
+after
+change,initial_zlib,final_zlib,last_owner,last_path,records
+owner,0,0,after,first.py,2
+owner,0,1,after,first.py,2
+owner,1,0,after,first.py,2
+owner,1,1,after,first.py,2
+move,0,0,before,moved.py,2
+move,0,1,before,moved.py,2
+move,1,0,before,moved.py,2
+move,1,1,before,moved.py,2
+=========== 427 passed, 1 xfailed, 35 warnings in 291.92s (0:04:51) ============
+      7 airflow-core/tests/unit/api_fastapi/common/test_dagbag.py
+     21 airflow-core/tests/unit/api_fastapi/core_api/routes/public/test_tasks.py
+     45 airflow-core/tests/unit/models/test_dagbag.py
+    108 airflow-core/tests/unit/models/test_serialized_dag.py
+    225 shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py
+      3 task-sdk/tests/task_sdk/execution_time/test_reader_sockets.py
+     19 task-sdk/tests/task_sdk/execution_time/test_supervisor.py
+Same 428 test IDs before and after.
+6263d9cc408363b9cb78b05de06b4d3d796fc255a9428a7fb5a7d21696edb92b  -
+
+Distinct warning messages matched before and after, with source locations omitted.
+PytestConfigWarning Unknown config option: forbidden_warnings
+PytestRemovedIn10Warning Class-scoped fixtures defined as instance methods are deprecated.
+PytestUnknownMarkWarning Unknown pytest.mark.db_test
+PytestUnknownMarkWarning Unknown pytest.mark.enable_redact
+PytestUnknownMarkWarning Unknown pytest.mark.execution_timeout
+PytestUnknownMarkWarning Unknown pytest.mark.flaky
+SAWarning Object of type <SerializedDagModel> not in session, add operation along 'DagVersion.serialized_dag' will not proceed
+UserWarning Task 'mapped_task' was never mapped!
+
+Integration controls in fresh copies of the combined sources
+old-model caught by AssertionError: Wrong owner, path or UTF-8 message
+repeated-tail caught by AssertionError: Expected exactly two records
+stale-rule caught by AssertionError: Logger rule changed in place
+stage input_bytes masked_records slice_bytes
+before 21422 193 2099150
+after 21422 193 42844

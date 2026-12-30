@@ -9,10 +9,17 @@ Review these two independent changes on
 They touch different files. Neither depends on the
 [socket reader](../14-airflow-reader/).
 
+In the [combined run on f458d605](combined/), all three changes passed
+427 tests with one expected failure. Eight regressions failed on the
+unchanged sources. The same 193 masked records arrived in order,
+including the final incomplete line. The reader made 42,844 bytes of
+slices for that burst, down from 2,099,150. These results overlap the
+per-package tests below.
+
 - [Refresh retained Dags](model-refresh/) fixes stale task owners and
   file paths after an in-place update. All four regressions failed on
   the original implementation and passed after the fix. The selected
-  suites passed 181 tests on current main. A separate diagnostic shows
+  suites passed 181 tests on the selected revision. A separate diagnostic shows
   that [PR 80068](https://github.com/apache/airflow/pull/80068) can still
   return an old path through its endpoint cache even with this model fix.
 - [Log fields](log-fields.diff) reuses six masking decisions. The

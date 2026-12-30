@@ -1,0 +1,26 @@
+ballista/core/src/execution_plans/pipelined/writer.rs: OK
+Cargo.lock: OK
+ballista/core/src/execution_plans/pipelined/tests.rs: OK
+benchmarks/src/bin/shuffle_bench.rs: OK
+rustc 1.101.0 (4fe83d837 2026-12-22)
+libprotoc 32.0
+ordered
+5861335a9f9a03839dba29a5a7da6eda077cbc018fc8b4b89858d7f3be4d0cbf  ballista/core/src/execution_plans/pipelined/writer.rs
+suite passed=28 failed=0 ignored=2
+matching observations across 20 runs
+probe cap=1 held=[0] cancel=false read=12 held_rows=4 peer_rows=0
+probe cap=1 held=[0] cancel=true read=12 held_rows=4 peer_rows=0
+probe cap=1 held=[1] cancel=false read=12 held_rows=4 peer_rows=4
+probe cap=2 held=[0] cancel=false read=16 held_rows=8 peer_rows=8
+probe cap=1 held=[0, 1] cancel=false read=20 held_rows=4 peer_rows=0
+peer progress assertion exit=101
+window
+0b433997b6cbb7bd92faacaa3835cec13615e29d9b566f6a606a11519f8ea0b8  ballista/core/src/execution_plans/pipelined/writer.rs
+suite passed=28 failed=0 ignored=2
+matching observations across 20 runs
+probe cap=1 held=[0] cancel=false read=12 held_rows=4 peer_rows=4
+probe cap=1 held=[0] cancel=true read=12 held_rows=4 peer_rows=4
+probe cap=1 held=[1] cancel=false read=12 held_rows=4 peer_rows=4
+probe cap=2 held=[0] cancel=false read=16 held_rows=8 peer_rows=8
+probe cap=1 held=[0, 1] cancel=false read=20 held_rows=4 peer_rows=0
+peer progress assertion exit=0

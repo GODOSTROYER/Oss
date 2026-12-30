@@ -1,0 +1,82 @@
+target,passed,ignored
+Running unittests src/lib.rs arrow,23,0
+Running tests/array_equal.rs array_equal,54,0
+Running tests/array_transform.rs array_transform,39,0
+Running tests/array_validation.rs array_validation,58,0
+Running tests/schema.rs schema,1,0
+Running tests/shrink_to_fit.rs shrink_to_fit,1,0
+Running unittests src/lib.rs arrow_arith,277,0
+Running unittests src/lib.rs arrow_array,953,1
+Running unittests src/lib.rs arrow_avro,434,0
+Running unittests src/lib.rs arrow_bit_utils,19,0
+Running unittests src/lib.rs arrow_buffer,441,0
+Running unittests src/lib.rs arrow_cast,179,0
+Running tests/base64.rs base64,5,0
+Running tests/cast/mod.rs cast,702,0
+Running unittests src/lib.rs arrow_cmp,56,0
+Running unittests src/lib.rs arrow_csv,127,0
+Running unittests src/lib.rs arrow_data,103,0
+Running unittests src/lib.rs arrow_flight,47,0
+Running tests/client.rs client,36,0
+Running tests/encode_decode.rs encode_decode,30,0
+Running unittests src/lib.rs arrow_integration_test,14,0
+Running unittests src/lib.rs arrow_integration_testing,1,0
+Running unittests src/bin/arrow-file-to-stream.rs arrow_file_to_stream,0,0
+Running unittests src/bin/arrow-json-integration-test.rs arrow_json_integration_test,0,0
+Running unittests src/bin/arrow-stream-to-file.rs arrow_stream_to_file,0,0
+Running unittests src/bin/flight-test-integration-client.rs flight_test_integration_client,0,0
+Running unittests src/bin/flight-test-integration-server.rs flight_test_integration_server,0,0
+Running tests/ipc_reader.rs ipc_reader,5,0
+Running tests/ipc_writer.rs ipc_writer,4,0
+Running unittests src/lib.rs arrow_ipc,185,0
+Running tests/test_delta_dictionary.rs test_delta_dictionary,7,0
+Running unittests src/lib.rs arrow_json,229,0
+Running unittests src/lib.rs arrow_ord,281,0
+Running unittests src/lib.rs arrow_pyarrow,0,0
+Running unittests src/lib.rs arrow_row,131,0
+Running unittests src/lib.rs arrow_schema,195,0
+Running unittests src/lib.rs arrow_select,631,0
+Running unittests src/lib.rs arrow_string,541,0
+Running unittests src/main.rs gen,0,0
+Running unittests src/lib.rs parquet,2062,1
+Running tests/arrow_reader/mod.rs arrow_reader,163,1
+Running tests/arrow_writer/mod.rs arrow_writer,125,0
+Running tests/encryption/mod.rs encryption,2,0
+Running tests/geospatial.rs geospatial,0,0
+Running tests/ieee754_nan_interop.rs ieee754_nan_interop,2,0
+Running unittests src/lib.rs parquet_geospatial,34,0
+Running unittests src/lib.rs parquet_variant,210,0
+Running tests/proptest.rs proptest,8,0
+Running tests/variant_interop.rs variant_interop,10,0
+Running unittests src/lib.rs parquet_variant_compute,392,0
+Running unittests src/lib.rs parquet_variant_json,52,15
+Running unittests src/lib.rs parquet_derive,27,0
+Running unittests src/lib.rs parquet_derive_test,13,0
+Doc-tests arrow,13,0
+Doc-tests arrow_arith,16,0
+Doc-tests arrow_array,212,2
+Doc-tests arrow_avro,25,1
+Doc-tests arrow_bit_utils,1,0
+Doc-tests arrow_buffer,112,0
+Doc-tests arrow_cast,21,0
+Doc-tests arrow_cmp,0,0
+Doc-tests arrow_csv,14,0
+Doc-tests arrow_data,14,0
+Doc-tests arrow_flight,22,0
+Doc-tests arrow_integration_test,0,0
+Doc-tests arrow_integration_testing,0,0
+Doc-tests arrow_ipc,13,0
+Doc-tests arrow_json,19,0
+Doc-tests arrow_ord,7,0
+Doc-tests arrow_pyarrow,0,2
+Doc-tests arrow_row,8,0
+Doc-tests arrow_schema,45,0
+Doc-tests arrow_select,21,0
+Doc-tests arrow_string,10,0
+Doc-tests parquet,86,7
+Doc-tests parquet_geospatial,0,0
+Doc-tests parquet_variant,63,0
+Doc-tests parquet_variant_compute,16,0
+Doc-tests parquet_variant_json,6,0
+Doc-tests parquet_derive,2,4
+Doc-tests parquet_derive_test,0,0

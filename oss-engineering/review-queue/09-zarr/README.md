@@ -1,8 +1,25 @@
-# Zarr · avoid worker dispatch for raw format 2 reads
+# Zarr · Keep fused raw v2 batches cancellable
 
-**Ready for owner review** · Rank 9 · [All contributions](../HANDOFF.md) · [Revised patch](cooperative/cooperative.diff)
+**Ready for owner feedback on PR 4780** · Rank 9 · [All contributions](../HANDOFF.md) · [Tests](review-4780/tests-only.diff)
 
 **Original base** · [57ba26fc3193c6fc3e6e0d6b58860f4d0e31ca84](https://github.com/zarr-developers/zarr-python/tree/57ba26fc3193c6fc3e6e0d6b58860f4d0e31ca84)
+
+[PR 4780](https://github.com/zarr-developers/zarr-python/pull/4780) already
+moves raw reads and small writes inline. The [two proposed tests](review-4780/)
+exercise cancellation after a fused batch has started. They passed on main
+and failed on the PR head. With one scheduling point in each inline branch,
+the PR passed all 97 focused tests. The wider replay passed 3,350 tests
+with 34 skips and two expected failures.
+
+Review the tests first. The [small scheduling change](review-4780/checkpoint.diff)
+is for that PR alone. Its 1 MiB write threshold is unchanged. Separate PR
+[4783](https://github.com/zarr-developers/zarr-python/pull/4783) avoids
+a copy when encoding. Both cancellation tests passed there independently.
+Follow Zarr's guidance on personal review and communication.
+
+## Local comparison
+
+The following results cover the earlier read-only alternative.
 
 [The replay on 0627deec](current/) passed 3,486 tests across three disjoint
 selections, with 34 skips and two expected failures. All 36 sparse-batch
@@ -10,7 +27,7 @@ observations matched on two runs. The revised path delivered pending
 cancellation on all six fused cases. The inline version completed instead.
 The revised version used less CPU than stock in 68 of 72 fresh pairs.
 
-Use the [cooperative version](cooperative/) on its own. It retains the
+The [cooperative version](cooperative/) was tested separately. It retains the
 direct read of a contiguous buffer and yields to the event loop after
 each eligible decode. The original inline version could finish an entire
 fused batch before handling a pending cancellation. The revised version
@@ -23,7 +40,7 @@ The revised version used 18.4% to 44.4% of stock CPU time by median
 paired ratio. Yielding cost 5.5% to 62.2% over the first inline version.
 Treat these as local measurements. Review cancellation behavior first.
 
-## Draft for discussion
+## Earlier draft
 
 The [earlier patch](change.diff), [test archive](checks.zip) and
 [paired results](measurements.json) below describe the original
@@ -50,7 +67,7 @@ A discarded [write experiment](write-experiment-measurements.json) ran some writ
 
 Zarr’s [contribution guide](https://github.com/zarr-developers/zarr-python/blob/57ba26fc3193c6fc3e6e0d6b58860f4d0e31ca84/docs/contributing.md#communication-must-be-your-own) requires personal review of every change. Write the proposal and replies in your own words. Use this draft for internal review only.
 
-Consider this narrower read-only change separately from replacing `to_thread` across the pipeline. The submission counts and output checks are the strongest evidence. Rerun the timer and mixed workloads on a quiet machine before drawing conclusions about latency or write throughput.
+Keep the earlier read-only change as a comparison for PR 4780. The submission counts and output checks are the strongest evidence. Rerun the timer and mixed workloads on a quiet machine before drawing conclusions about latency or write throughput.
 
 ## Replay
 

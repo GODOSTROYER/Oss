@@ -1,0 +1,40 @@
+diff --git a/arrow-cast/src/base64.rs b/arrow-cast/src/base64.rs
+index 996462b..17f8e2c 100644
+--- a/arrow-cast/src/base64.rs
++++ b/arrow-cast/src/base64.rs
+@@ -93,6 +93,17 @@ pub fn b64_decode<E: Engine, O: OffsetSizeTrait>(
+     engine: &E,
+     array: &GenericBinaryArray<O>,
+ ) -> Result<GenericBinaryArray<O>, ArrowError> {
++    // A decoder may require a full final triple even for a short or invalid
++    // last group. Earlier unpadded rows can leave the combined estimate
++    // short by two bytes, e.g. for ["eHg", "A"].
++    let workspace = |symbols| {
++        let estimate = base64::decoded_len_estimate(symbols);
++        if estimate > 0 && array.len() > 1 {
++            estimate + 2
++        } else {
++            estimate
++        }
++    };
+     let src_offsets = array.offsets();
+     let mut offsets = Vec::with_capacity(array.len() + 1);
+     offsets.push(O::usize_as(0));
+@@ -101,7 +112,7 @@ pub fn b64_decode<E: Engine, O: OffsetSizeTrait>(
+     let mut buffer = match array.nulls().filter(|n| n.null_count() > 0) {
+         None => {
+             let estimated_len = src_offsets.last().as_usize() - src_offsets.first().as_usize();
+-            let mut buffer = vec![0; estimated_len];
++            let mut buffer = vec![0; workspace(estimated_len)];
+             for i in 0..array.len() {
+                 let len = engine
+                     .decode_slice(array.value(i), &mut buffer[offset..])
+@@ -123,7 +134,7 @@ pub fn b64_decode<E: Engine, O: OffsetSizeTrait>(
+                 .valid_slices()
+                 .map(|(start, end)| src_offsets[end].as_usize() - src_offsets[start].as_usize())
+                 .sum();
+-            let mut buffer = vec![0; estimated_len];
++            let mut buffer = vec![0; workspace(estimated_len)];
+ 
+             for (start, end) in nulls.valid_slices() {
+                 offsets.resize(start + 1, O::usize_as(offset));

@@ -9,6 +9,12 @@ The [local cluster replay](../16-ray-demand/cluster/) adds a workload with
 limits. All 18 comparisons preserved the scheduler's decisions. At cap 64
 on the full queue, deep node copies fell from 30 to 22.
 
+[Draft 67120](https://github.com/ray-project/ray/pull/67120) handles
+placement groups spanning multiple hosts. It retains the pending-sibling
+deep copy. Recheck ownership, labels and retries if that branch or the
+[selector](https://github.com/ray-project/ray/pull/68678) and
+[fallback](https://github.com/ray-project/ray/pull/68679) changes land.
+
 ## Draft for discussion
 
 Placement-group trials repeatedly deep-copy exhausted scheduling nodes.

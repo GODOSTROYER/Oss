@@ -1,0 +1,125 @@
+Python 3.12.14
+zarr 3.5.0
+numpy 2.5.5
+numcodecs 0.18.0
+pytest 9.2.0
+pytest-asyncio 1.5.0
+hypothesis 6.179.0
+coverage 7.18.1
+ruff 0.17.8
+parent aecf8c5fc06332046e1c29d33d7eba0e99a6ba79
+inline c889a06e82fc34cbd62665af4300b770c8d34887
+target 0627deecb24f2c51db3a792525965c535e9b69e2
+parent aecf8c5fc06332046e1c29d33d7eba0e99a6ba79
+ changes/4293.misc.md   |  1 +
+ src/zarr/codecs/_v2.py | 13 +++++++++++++
+ tests/test_v2.py       | 48 ++++++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 62 insertions(+)
+c42f797c4b2cb407010dfbabb1d57f637639ee212456bc2e33f36a479015646e  inline/src/zarr/codecs/_v2.py
+eed91e1955482294a30b3af1f3dac2900341b036db2b4d8d174cd0580815be8a  cooperative/src/zarr/codecs/_v2.py
+2834f2de5767f339849cee5455c3f5e573abff923adf399752c31f1894d84f2c  inline/tests/test_v2.py
+d20ecbd077d4c6fd0c7233d5cd6fc0bf0b8b95ee453a2ff5b7b246a630d55979  target/tests/test_codecs/test_v2_cancellation.py
+2 files already formatted
+All checks passed!
+parent original
+2 passed in 0.28s
+target original
+2 passed in 0.36s
+inline v2
+2 failed, 95 passed in 4.99s
+FAILED tests/test_codecs/test_v2_cancellation.py::test_uncompressed_fused_batch_can_be_cancelled[decode]
+FAILED tests/test_codecs/test_v2_cancellation.py::test_uncompressed_fused_batch_can_be_cancelled[encode]
+cooperative v2
+97 passed in 6.28s
+projected v2
+2 failed, 95 passed in 5.77s
+FAILED tests/test_codecs/test_v2_cancellation.py::test_uncompressed_fused_batch_can_be_cancelled[decode]
+FAILED tests/test_codecs/test_v2_cancellation.py::test_uncompressed_fused_batch_can_be_cancelled[encode]
+adjusted v2
+97 passed in 3.02s
+inline views
+1 failed, 2 passed in 0.17s
+E   Failed: DID NOT RAISE CancelledError
+FAILED ::test_v2_fused_decode_yields_to_cancellation - Failed: DID NOT RAISE ...
+variant order filters slots encoded_before_callback cancelled
+inline C none 37 29 False
+inline C none 128 102 False
+inline C empty 37 29 False
+inline C empty 128 102 False
+inline F none 37 29 False
+inline F none 128 102 False
+inline F empty 37 29 False
+inline F empty 128 102 False
+variant order bytes encode_workers decode_workers
+inline C 1048575 0 0
+inline C 1048576 0 0
+inline C 1048577 1 0
+inline F 1048575 0 0
+inline F 1048576 0 0
+inline F 1048577 1 0
+cooperative views
+3 passed in 0.10s
+variant order filters slots encoded_before_callback cancelled
+cooperative C none 37 1 True
+cooperative C none 128 1 True
+cooperative C empty 37 1 True
+cooperative C empty 128 1 True
+cooperative F none 37 1 True
+cooperative F none 128 1 True
+cooperative F empty 37 1 True
+cooperative F empty 128 1 True
+variant order bytes encode_workers decode_workers
+cooperative C 1048575 0 0
+cooperative C 1048576 0 0
+cooperative C 1048577 1 0
+cooperative F 1048575 0 0
+cooperative F 1048576 0 0
+cooperative F 1048577 1 0
+All 36 read rows matched the reference.
+inline fused 37 2 29 completed
+inline fused 128 2 102 completed
+inline fused 37 4 29 completed
+inline fused 128 4 102 completed
+inline fused 37 8 29 completed
+inline fused 128 8 102 completed
+cooperative fused 37 2 1 cancelled
+cooperative fused 128 2 1 cancelled
+cooperative fused 37 4 1 cancelled
+cooperative fused 128 4 1 cancelled
+cooperative fused 37 8 1 cancelled
+cooperative fused 128 8 1 cancelled
+........................................................................ [ 74%]
+.........................                                                [100%]
+97 passed in 2.69s
+Covered checkpoints [183, 194]
+
+Matched all 36 sparse-batch scheduling observations.
+Separate decode and encode failures on the original PR head
+E   Failed: DID NOT RAISE CancelledError
+E   Failed: DID NOT RAISE CancelledError
+FAILED tests/test_codecs/test_v2_cancellation.py::test_uncompressed_fused_batch_can_be_cancelled[decode]
+FAILED tests/test_codecs/test_v2_cancellation.py::test_uncompressed_fused_batch_can_be_cancelled[encode]
+
+Expanded codec selection on the PR head with the tests and checkpoint
+SKIPPED [4] tests/test_codecs/test_cast_value.py:177: cast-value-rs not installed
+SKIPPED [6] tests/test_codecs/test_cast_value.py:224: cast-value-rs not installed
+SKIPPED [1] tests/test_codecs/test_cast_value.py:257: cast-value-rs not installed
+SKIPPED [1] tests/test_codecs/test_cast_value.py:288: cast-value-rs not installed
+SKIPPED [1] tests/test_codecs/test_cast_value.py:337: cast-value-rs not installed
+SKIPPED [1] tests/test_codecs/test_cast_value.py:434: cast-value-rs not installed
+SKIPPED [1] tests/test_codecs/test_cast_value.py:573: cast-value-rs not installed
+SKIPPED [7] tests/test_codecs/test_numcodecs.py:807: could not import 'pcodec': No module named 'pcodec'
+SKIPPED [6] tests/test_codecs/test_numcodecs.py:830: could not import 'pcodec': No module named 'pcodec'
+SKIPPED [1] tests/test_codecs/test_sharding.py:714: store does not support deletes
+SKIPPED [4] tests/test_codec_pipeline.py:153: cast-value-rs not installed
+SKIPPED [1] tests/test_fused_pipeline.py:658: sync fast path for inner chunks is specific to FusedCodecPipeline
+3350 passed, 34 skipped, 2 xfailed in 208.45s (0:03:28)
+Expected failures from test_generic_bytes_codec, repeated with -rx
+XFAIL tests/test_codecs/test_numcodecs.py::test_generic_bytes_codec[PCodec] - numcodecs.pcodec is not available: An implementation for codec 'pcodec' is not available. Register one explicitly using the codec registry (see https://numcodecs.readthedocs.io/en/stable/registry.html#numcodecs.registry.register_codec), or install a Python package that registers a codec implementation with numcodecs. Known packages supporting this codec: numcodecs[pcodec].
+XFAIL tests/test_codecs/test_numcodecs.py::test_generic_bytes_codec[ZFPY] - numcodecs.zfpy is not available: An implementation for codec 'zfpy' is not available. Register one explicitly using the codec registry (see https://numcodecs.readthedocs.io/en/stable/registry.html#numcodecs.registry.register_codec), or install a Python package that registers a codec implementation with numcodecs. Known packages supporting this codec: numcodecs[zfpy].
+
+Independent checkout of PR 4783 with the same two tests only
+b9d7c6ab7ef48129782d8dbd8f0d57f4a8a23376 Jay Christie
+perf: do not copy uncompressed v2 chunks when encoding
+parent aecf8c5fc06332046e1c29d33d7eba0e99a6ba79
+2 passed in 0.23s

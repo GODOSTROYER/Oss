@@ -9,6 +9,14 @@ and placement groups to the synthetic workload below. The schedulers
 made the same decisions in 18 comparisons. On the full queue at cap 64,
 the patch reduced fit checks from 258 to 46.
 
+The [issue author](https://github.com/ray-project/ray/issues/63812)
+already posted a batching implementation and measurements. Treat this
+as a refinement of that proposal. Coordinate with the author first.
+This version measures how many bundles fit using the default scorer,
+retains the existing subtraction path and adds mixed-type and custom
+scorer controls. The merged [v2 batching change](https://github.com/ray-project/ray/pull/67807)
+affects a different scheduler.
+
 ## Draft for discussion
 
 Repeated bundles make the v1 scheduler score the same node type and walk the same

@@ -1,0 +1,101 @@
+Zarr 0627deecb24f2c51db3a792525965c535e9b69e2
+Python 3.12.14
+zarr 3.5.0
+numpy 2.5.5
+numcodecs 0.18.0
+pytest 9.2.0
+pytest-asyncio 1.5.0
+hypothesis 6.179.0
+coverage 7.18.1
+ruff 0.17.8
+
+SHA256 for the tested codec
+ff555d85bbabcd1f9902a52153dd526bbe1c188d55f709e9656286c694b41202  base/src/zarr/codecs/_v2.py
+3cd695cc40eeac1cc0f5567e6f3a1064ade25b6fa0ab0100cc7f61d359b9f7c1  inline/src/zarr/codecs/_v2.py
+d5f407a98ead4655d2cf8c2f3716f5b5c9e9fabfaaf7fa8e797f5de38e0c8f66  cooperative/src/zarr/codecs/_v2.py
+
+Focused controls
+base
+FAILED tests/test_codecs/test_v2_threading.py::test_v2_codec_thread_dispatch[16-None-None-0-C]
+FAILED tests/test_codecs/test_v2_threading.py::test_v2_codec_thread_dispatch[16-None-None-0-F]
+FAILED tests/test_codecs/test_v2_threading.py::test_v2_codec_thread_dispatch[511-None-None-0-C]
+FAILED tests/test_codecs/test_v2_threading.py::test_v2_codec_thread_dispatch[511-None-None-0-F]
+FAILED tests/test_codecs/test_v2_threading.py::test_v2_codec_thread_dispatch[512-None-None-0-C]
+FAILED tests/test_codecs/test_v2_threading.py::test_v2_codec_thread_dispatch[512-None-None-0-F]
+FAILED tests/test_codecs/test_v2_threading.py::test_v2_codec_thread_dispatch[513-None-None-0-C]
+FAILED tests/test_codecs/test_v2_threading.py::test_v2_codec_thread_dispatch[513-None-None-0-F]
+FAILED tests/test_codecs/test_v2_threading.py::test_v2_raw_decode_is_a_view[C]
+FAILED tests/test_codecs/test_v2_threading.py::test_v2_raw_decode_is_a_view[F]
+10 failed, 11 passed in 2.23s
+inline
+FAILED tests/test_codecs/test_v2_threading.py::test_v2_fused_decode_yields_to_cancellation
+E       Failed: DID NOT RAISE CancelledError
+1 failed, 20 passed in 4.89s
+cooperative
+21 passed in 1.92s
+
+Focused coverage, compatibility and worker dispatch
+Coverage.py 7.18.1
+Executable lines added to codec [17, 20, 33, 181, 189, 190, 191, 193, 194]
+Uncovered executable lines added to codec []
+Branches per added line (total, taken) {181: (2, 2), 190: (2, 2)}
+26 v2 arrays matched NumPy, 100 chunks and all metadata matched byte-for-byte, 8 short-read errors matched
+base verified 58 read-only views across 16 dtypes, C/F layouts, byte orders and missing chunks. Submissions = 58
+base offloaded fixed byte strings, Unicode, void and record dtypes.
+base ran the custom filter and compressor on workers in both directions.
+base rejected two truncated reads, propagated cancellation and read again.
+after verified 58 read-only views across 16 dtypes, C/F layouts, byte orders and missing chunks. Submissions = 0
+after offloaded fixed byte strings, Unicode, void and record dtypes.
+after ran the custom filter and compressor on workers in both directions.
+after rejected two truncated reads, propagated cancellation and read again.
+raw reads 7 cases, 233 chunks, before/after submissions 233 0
+codec reads 2 cases, 128 chunks, before/after submissions 128 128
+writes 9 cases, 361 chunks, before/after submissions 361 361
+
+Concurrency-one cancellation log matched cooperative/cancellation.log
+bb7b84406a61129063db78110d741515216456ba654e5d34f02cced3e292afbe  results/cancellation.log
+aa2bf46e91917439f44b695b45e8cfb9791c0c35a93283e53036d3d9e6015487  in-flight.log
+
+Expanded cooperative codec and pipeline suite
+3364 passed, 34 skipped, 2 xfailed in 415.41s (0:06:55)
+
+Ruff and worker-count checker
+ruff 0.17.8
+2 files already formatted
+All checks passed!
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.335s
+
+OK
+
+Buffer prototypes, CPU views, registry entry points and concurrency
+..................                                                       [100%]
+18 passed in 2.58s
+
+New append axis and rejection tests
+........................................................................ [ 69%]
+................................                                         [100%]
+104 passed in 34.69s
+
+Source comparison
+Previous 57ba26fc3193c6fc3e6e0d6b58860f4d0e31ca84
+Replay   0627deecb24f2c51db3a792525965c535e9b69e2
+git diff --exit-code over the three candidate paths passed
+All changed paths between revisions
+A	changes/4732.bugfix.md
+A	changes/4775.bugfix.md
+M	pyproject.toml
+M	src/zarr/core/array.py
+M	tests/test_api.py
+M	tests/test_array.py
+M	tests/test_attributes.py
+M	tests/test_group.py
+M	tests/test_indexing.py
+M	tests/test_metadata/test_v3.py
+M	tests/test_store/test_fsspec.py
+M	tests/test_store/test_zip.py
+
+Paired timing data and recomputed summary
+336baf510b84698914cf32de3381c9ff793ee5b0e71dc74dd70bdf8bfc723543  results/timings.csv
+8441115cadaa538a867ae38f4e78501e53895629cf98da8df2806ce4256037a3  results/summary.log

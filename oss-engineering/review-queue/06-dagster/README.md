@@ -2,7 +2,12 @@
 
 **Ready for owner review** · [Change](change.diff) · [Tests](checks.zip) · [CPU samples](measurements.json) · [Investigation](../../research/dossiers/dagster-34675.md)
 
-**Source** · dagster-io/dagster [b1e8728e8b179686b32b94b3b5850f93ae5891bc](https://github.com/dagster-io/dagster/tree/b1e8728e8b179686b32b94b3b5850f93ae5891bc)
+**Original source** · dagster-io/dagster [b1e8728e8b179686b32b94b3b5850f93ae5891bc](https://github.com/dagster-io/dagster/tree/b1e8728e8b179686b32b94b3b5850f93ae5891bc)
+
+[The replay on f368dc5f](current/) passed 354 tests, including all 16 local
+gRPC evaluator cases. Without the change, six freshness tests reproduced
+the extra sampling. An independent calendar check matched all 12 serialized
+UTC policies and six error messages across six schedules.
 
 The [additional UTC check](bounds/) matched exact gaps for 49,345
 daily schedules. Of 25 sampled calendars, the bound matched 21 minima and

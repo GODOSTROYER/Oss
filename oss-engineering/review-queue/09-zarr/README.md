@@ -2,7 +2,13 @@
 
 **Ready for owner review** · Rank 9 · [All contributions](../HANDOFF.md) · [Revised patch](cooperative/cooperative.diff)
 
-**Base** · [57ba26fc3193c6fc3e6e0d6b58860f4d0e31ca84](https://github.com/zarr-developers/zarr-python/tree/57ba26fc3193c6fc3e6e0d6b58860f4d0e31ca84)
+**Original base** · [57ba26fc3193c6fc3e6e0d6b58860f4d0e31ca84](https://github.com/zarr-developers/zarr-python/tree/57ba26fc3193c6fc3e6e0d6b58860f4d0e31ca84)
+
+[The replay on 0627deec](current/) passed 3,486 tests across three disjoint
+selections, with 34 skips and two expected failures. All 36 sparse-batch
+observations matched on two runs. The revised path delivered pending
+cancellation on all six fused cases. The inline version completed instead.
+The revised version used less CPU than stock in 68 of 72 fresh pairs.
 
 Use the [cooperative version](cooperative/) on its own. It retains the
 direct read of a contiguous buffer and yields to the event loop after
@@ -12,7 +18,7 @@ stopped after the first chunk at all four tested batch sizes, including
 4,096. The expanded suite passed 3,364 tests with 34 skipped and two
 expected failures.
 
-The [new measurements](cooperative/summary.log) cover six workloads.
+The [earlier measurements](cooperative/summary.log) cover six workloads.
 The revised version used 18.4% to 44.4% of stock CPU time by median
 paired ratio. Yielding cost 5.5% to 62.2% over the first inline version.
 Treat these as local measurements. Review cancellation behavior first.

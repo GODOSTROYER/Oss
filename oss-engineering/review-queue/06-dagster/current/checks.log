@@ -1,0 +1,67 @@
+Dagster f368dc5fc892f5de8ebfe2dd7d39fe668da0ef12
+Python 3.12.14
+pytest 9.2.0
+ruff 0.17.7
+Unmodified files
+15822b9f4ad21349cd414ab2317a2d159b888cac911e0400f84c282c0c63bd87  python_modules/dagster/dagster/_core/definitions/freshness.py
+9d47536aa6f7aabf373a5205dc2b3f0ed95dc66d8efc68bc71d362b3cd31bca9  python_modules/dagster/dagster/_utils/schedules.py
+b240a40927dd44cf484af1e6798b23ee44897b80494945cbec7bdae519bfc153  python_modules/dagster/dagster_tests/freshness_tests/test_internal_freshness.py
+Patched files
+3e0f11fc3219d1a7fe3d5a6392fd57a7fed8239f2fcb4acd11a16183fbc3044c  python_modules/dagster/dagster/_core/definitions/freshness.py
+b68b434a3a03ef2fdc8b5f18d7ecf2abb6721e16ac9471463c6ce40aea2c2b47  python_modules/dagster/dagster/_utils/schedules.py
+150f32941b9468df22ee060c3adcb44c685d9dcf6026c56aa11a47dec9aa6c08  python_modules/dagster/dagster_tests/freshness_tests/test_internal_freshness.py
+3 files already formatted
+All checks passed!
+base loaded all three source packages from archive
+6 failed, 27 passed, 5 warnings in 20.67s
+FAILED test_cron_policy_interval_without_sampling[0 10 * * *-interval0]
+FAILED test_cron_policy_interval_without_sampling[0 6,12 * * *-interval1]
+FAILED test_cron_policy_interval_without_sampling[* * * * *-interval2]
+FAILED test_cron_policy_interval_without_sampling[*/15 7-18 * * 1-5-interval3]
+FAILED test_cron_policy_interval_without_sampling[*/7 * * * *-interval4]
+FAILED test_cron_policy_interval_without_sampling[0,59 0,23 * * *-interval5]
+after loaded all three source packages from archive
+33 passed, 5 warnings in 13.80s
+PASS 6 constructions, 6 round trips, 6 rejections, 2 explicit local sampled minima
+      6 E   AssertionError: Expected 'schedule_execution_time_iterator' to not have been called. Called 2 times.
+
+cron
+262 passed in 193.29s (0:03:13)
+schedules
+8 passed in 3.97s
+snapshots
+35 passed, 3 warnings in 7.02s
+evaluators
+16 passed in 464.85s (0:07:44)
+
+Daily schedules: 49,345 exact matches across 355 minute and 139 hour fields.
+Calendar schedules: 25 sampled UTC minima, 21 tight and 4 conservative bounds.
+Fallbacks: 6 date, weekday, month or randomized expressions deferred.
+Conservative and deferred UTC boundaries
+base 12 round trips, 6 rejections, 30 UTC sampler calls
+after 12 round trips, 6 rejections, 24 UTC sampler calls
+Serialized policy and rejection text matched byte for byte
+c859053bf20ddc90a3cb4dd87d6743a2e6f70cc72faf8579e99efd473e37e0f4  zones-base.log
+c859053bf20ddc90a3cb4dd87d6743a2e6f70cc72faf8579e99efd473e37e0f4  zones-after.log
+e698d08b088413872ff6c0e08c5349f26dfd13801e1b42daea4ce9a84af578d7  edges-base.log
+e698d08b088413872ff6c0e08c5349f26dfd13801e1b42daea4ce9a84af578d7  edges-after.log
+
+Source comparison
+Previous b1e8728e8b179686b32b94b3b5850f93ae5891bc
+Replay   f368dc5fc892f5de8ebfe2dd7d39fe668da0ef12
+git diff --exit-code over exported paths passed
+All changed paths between revisions
+M	.github/workflows/build-docs.yml
+M	docs/docs/about/contributing-docs/index.md
+M	docs/docs/getting-started/ai-tools/plugin.md
+M	docs/docs/getting-started/ai-tools/skills.md
+M	docs/docs/integrations/libraries/airlift/index.md
+M	docs/docs/migration/airflow-to-dagster/airflow-component-tutorial.md
+M	docs/docs/migration/airflow-to-dagster/basic-migration.md
+M	docs/docs/migration/airflow-to-dagster/index.md
+A	docs/docs/partials/_AirliftAirflowVersions.md
+M	docs/docs/partials/_UseAirliftComponent.md
+M	docs/vercel.ts
+M	python_modules/libraries/dagster-airflow/README.md
+M	python_modules/libraries/dagster-airflow/pyproject.toml
+M	python_modules/libraries/dagster-airlift/README.md

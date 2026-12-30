@@ -1,0 +1,13 @@
+case metric base_us inline_us cooperative_us cooperative/base faster/12 cooperative/inline
+single cpu 8744.4 2379.9 2640.1 0.297 11 1.343
+single wall 27473.7 2374.6 2649.6 0.140 11 1.439
+small-C cpu 7926.2 2441.4 2798.5 0.379 12 1.219
+small-C wall 16508.8 2436.2 2786.9 0.207 12 1.220
+repeated-F cpu 15727.8 4609.8 9750.8 0.580 10 1.528
+repeated-F wall 45893.6 9632.0 18084.8 0.536 8 1.713
+cap-one cpu 134604.9 10259.9 36457.6 0.190 12 2.576
+cap-one wall 408183.1 23118.7 96850.5 0.199 12 3.591
+batched cpu 10553.4 2229.7 2795.0 0.355 11 1.355
+batched wall 23045.0 2225.9 3129.6 0.186 11 1.359
+fused cpu 17382.4 1997.3 3411.7 0.177 12 1.571
+fused wall 44023.9 2098.6 5928.0 0.109 12 1.342

@@ -45,7 +45,7 @@ The selected revision passed all [13 focused utility cases](interval.log). The s
 
 ```bash
 (cd "$AFTER" && go test -mod=readonly -count=1 -v \
-    -run '^TestInstanceTerminationPollInterval ./pkg/utils/nodeclaim)
+    -run '^TestInstanceTerminationPollInterval' ./pkg/utils/nodeclaim)
 scratch=$(mktemp -d)
 python3 -B ../replay.py "$BASE" "$AFTER" --output "$scratch/counts.json"
 cmp ../counts.json "$scratch/counts.json"

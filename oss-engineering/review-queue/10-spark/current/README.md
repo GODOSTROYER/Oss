@@ -2,6 +2,11 @@
 
 [Patch](optimizer.diff) · [Shared tests](../build.sh) · [Runtime revision](runtime.json) · [Full classpath](classpath.sha256) · [Saved-result checker](check.py)
 
+The [native Catalyst build](native.md) passed 379 JUnit tests and
+399 ScalaTest cases. One case was ignored. The ScalaTest names and
+outcomes matched the master overlay below. The
+[dependency manifest](native-jars.csv) covers all 222 Maven test dependencies.
+
 Review the two rules in [this patch](optimizer.diff) together. It preserves
 the newer `KeepWithInPlace` cleanup in both paths through
 `RewriteWithExpression`. The two rules and two modified test files were

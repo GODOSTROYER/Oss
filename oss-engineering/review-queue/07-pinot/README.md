@@ -9,8 +9,9 @@
 Reviewed against [ae3b30a9dc0403e57ba2055628687b74ad3a6e04](https://github.com/apache/pinot/tree/ae3b30a9dc0403e57ba2055628687b74ad3a6e04).
 
 The [selected revision rerun](current/) used Pinot source at `167b861`
-and the same released dependencies. All 99 tests, 15 mixed cases and
-4,092 nested cases passed on the revised code. The counts below come
+and the project's Maven wrapper. All 18 selected projects built and
+all 99 test invocations passed. The overlay with released dependencies
+also passed the 99 invocations, 15 mixed cases and 4,092 nested cases. The counts below come
 from the original build.
 
 **Owner decision.** Discuss the scope of part 2 first. The proposal changes how

@@ -87,6 +87,7 @@ def extra_checks(rank, case, scratch):
         run(case, "current/calendar_check.py", matches="current/policies.log")
     elif rank == 7:
         run(case, "current/check.py")
+        run(case, "current/native.py")
     elif rank == 8:
         run(case, "word-cache/check.py")
     elif rank == 9:
@@ -99,6 +100,8 @@ def extra_checks(rank, case, scratch):
         run(case, "current/classpath.py")
         run(case, "current/check.py")
         run(case, "current/test_inputs.py")
+        run(case, "current/native.py")
+        run(case, "current/test_native.py")
         files = logs(case, scratch, "10-v5-")
         outcomes = []
         for side in ("base", "after"):

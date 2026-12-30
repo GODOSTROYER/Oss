@@ -29,10 +29,10 @@ and limitations. Smaller is better for operation counts. Timings are workload-sp
 | 4 | [Polars · LazyFrame IPC chunk compatibility](04-polars/) | Feedback | All 63 reads matched across three writers and readers at the same schema fingerprint. PyArrow checked 2,958,755 rows. The PR wrote 77 chunks for a 20 MB IPC payload. | Review [the compatibility test](04-polars/review-31832/) against PR 31832. Polars requires human verification and authorship of upstream messages. |
 | 5 | [Vortex · dictionary takes](05-vortex/) | Review | 6,887 library tests passed, one ignored. Both builds passed 14 release tests. In the matched sweep, all five patched ALP expansions ran faster in every pair. | Review patched ALP first. Near-equal plain ALP and ZigZag can cost more memory. The sweep does not establish a universal threshold. |
 | 6 | [Dagster · avoid repeated cron freshness validation](06-dagster/) | Review | 354 tests passed, including 16 local gRPC cases. The bound matched 49,345 daily gaps. A 400-year calendar check matched all 18 recorded outcomes. | Review [the six UTC calendars](06-dagster/current/) and the conservative bounds. Local daylight transitions use the existing sampler. |
-| 7 | [Pinot · nullable scans](07-pinot/) | Review | 17 modules built and all 99 invocations passed. With a 1% index, reads fell from 235,721 to 2,353 for 1,180 rows. Another 4,092 nested scans matched per build. | Check the [selected source overlay](07-pinot/current/) and confirm part 2 scope with Pinot maintainers. |
+| 7 | [Pinot · nullable scans](07-pinot/) | Review | 18 projects built and all 99 invocations passed. With a 1% index, reads fell from 235,721 to 2,353 for 1,180 rows. Another 4,092 nested scans matched per build. | Review the [Maven and overlay runs](07-pinot/current/) and confirm the scope of part 2 with maintainers. |
 | 8 | [Tokenizers · word cache storage](08-tokenizers/) | Review | 295 library tests passed, or 296 with PR 2929. The cache released 25,165,808 more bytes after a 6 MiB spill was evicted. | Review [the word cache change](08-tokenizers/word-cache/) and extra allocations on alternating spills. The original scratch buffer patch overlaps PR 2929. |
 | 9 | [Zarr · cancellable raw format 2 reads](09-zarr/) | Review | 3,486 tests passed with 34 skips and two expected failures. All 36 sparse-batch outcomes matched. CPU time fell in 68 of 72 pairs against stock. | Review the [cancellation results](09-zarr/current/) and the CPU cost of yielding, especially at a concurrency cap of one. |
-| 10 | [Spark · nested SQL expressions](10-spark/) | Review | 399 tests passed on the master overlay and 398 on the runtime-matched overlay. All 185 outcomes matched per comparison. Of 64 growth measurements, 29 fell and 35 were unchanged. | Check [the two builds](10-spark/current/) and scope. Failing CASE and column DELETE still grow exponentially. |
+| 10 | [Spark · nested SQL expressions](10-spark/) | Review | The Catalyst build passed 379 JUnit and 399 ScalaTest cases with one ignored. The overlays matched all 185 outcomes per comparison. Of 64 growth measurements, 29 fell and 35 held steady. | Review the [native build](10-spark/current/native.md) and the remaining growth in failing expressions and DELETE conditions. |
 | 11 | [Parquet · wide dictionary pages](11-parquet/) | Comparison | 2,442 tests passed, nine ignored. Six paired runs across 24 workloads found a repeated UTF-8 slowdown. | [PR #12947](https://github.com/apache/arrow-rs/pull/12947) covers binary dictionaries. Coordinate before further work. |
 | 12 | [Delta Kernel · incremental scan keys](12-delta/) | Review | 11,030 tests passed, 15 ignored. Median live bytes fell 5.2% to 49.9% across five workloads. Each workload made fewer allocation calls in all six pairs. | Review the [hashing tradeoff](12-delta/visitor/) and pruned re-adds in [issue 4683](https://github.com/delta-io/delta-kernel-rs/issues/4683). |
 | 13 | [Karpenter · reduce termination polling](13-karpenter/) | Review | On `1d3c5062` the full build, targeted vet, 123 Kubernetes specs and 13 interval cases passed. Earlier runs covered 60 simulations and a 29.998 s cleanup lag after restart. | Review the [timing boundary](13-karpenter/restarts/) and acceptable delay. A polling cap cannot bound queue delays. |
@@ -52,14 +52,12 @@ and limitations. Smaller is better for operation counts. Timings are workload-sp
 
 All 24 ranks have executed tests. The scope differs by project.
 
-- **16 compiled project or module builds** cover ranks 1, 2, 4, 5, 7, 8, 11,
+- **17 compiled project or module builds** cover ranks 1, 2, 4, 5, 7, 8, 10, 11,
   12, 13, 15 and 17–22. Rank 1 includes a complete Rust workspace test run.
   The other ranks use selected packages, suites or individual tests.
 - **Three Python projects** ran pytest from source for ranks 3, 6 and 9.
-- **Three sets of modified source files** ran against separately built
-  runtimes. Rank 10 compiled the Scala optimizer changes against Spark
-  snapshot JARs. Ranks 14 and 24 ran the Airflow changes in installed
-  environments.
+- **Two Airflow contributions** at ranks 14 and 24 ran modified sources
+  in installed environments.
 - **Two Ray scheduler changes** at ranks 16 and 23 used project tests
   with a pinned binary distribution. Both also replayed demand captured from
   a local cluster across three worker caps.

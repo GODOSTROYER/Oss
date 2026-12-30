@@ -5,8 +5,10 @@
 **Original base** · [957429001bb47df5b160c3791abd44db3d840f07](https://github.com/apache/spark/tree/957429001bb47df5b160c3791abd44db3d840f07)
 
 The [updated rules](current/) preserve the newer marker cleanup.
-The candidate passed 399 tests on the master overlay and 398 on the
-runtime-matched overlay. Each unchanged build failed the same three
+In the [Maven module build](current/native.md), 379 JUnit tests
+and 399 ScalaTest cases passed. One ScalaTest case was ignored. The
+same 399 ScalaTest cases passed on the master overlay, and 398 passed
+on the runtime-matched overlay. Each unchanged build failed the same three
 growth tests. Both comparisons matched all 185 results and the same
 growth series. The [classpath manifest](current/classpath.sha256)
 covers all 201 JARs for both new runs. See [the scope and warnings](current/)

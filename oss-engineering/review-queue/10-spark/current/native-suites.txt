@@ -1,0 +1,13 @@
+org.apache.spark.sql.catalyst.optimizer.CollapseProjectSuite
+org.apache.spark.sql.catalyst.optimizer.RewriteWithExpressionSuite
+org.apache.spark.sql.catalyst.optimizer.ConstantFoldingSuite
+org.apache.spark.sql.catalyst.optimizer.FoldablePropagationSuite
+org.apache.spark.sql.catalyst.optimizer.OptimizerSuite
+org.apache.spark.sql.catalyst.optimizer.PushFoldableIntoBranchesSuite
+org.apache.spark.sql.catalyst.optimizer.SimplifyConditionalSuite
+org.apache.spark.sql.catalyst.optimizer.ColumnPruningSuite
+org.apache.spark.sql.catalyst.optimizer.FilterPushdownSuite
+org.apache.spark.sql.catalyst.optimizer.AggregateOptimizeSuite
+org.apache.spark.sql.catalyst.optimizer.ConvertToLocalRelationSuite
+org.apache.spark.sql.catalyst.expressions.ConditionalExpressionSuite
+org.apache.spark.sql.catalyst.expressions.NullExpressionsSuite

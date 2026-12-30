@@ -1,8 +1,8 @@
 # Contribution handoff
 
-**29 December 2026 · [codex/finish-arrow-sort](https://github.com/GODOSTROYER/Oss/tree/codex/finish-arrow-sort)**
+**30 December 2026 · [codex/finish-arrow-sort](https://github.com/GODOSTROYER/Oss/tree/codex/finish-arrow-sort)**
 
-**18** ready for owner review, **1** partly ready, **5** for comparison. **Zero upstream submissions or merges** are recorded for this work.
+**18** ready for owner review, **1** ready as feedback on existing PRs, **1** partly ready, **4** for comparison. **Zero upstream submissions or merges** are recorded for this work.
 
 The [inventory](../research/repository-inventory.md) covers 83 screenings of
 81 repositories. The [ranking](../research/ranked-opportunities.md) records
@@ -12,9 +12,10 @@ for overlapping work and prior proposals.
 
 | Stage | Ranks | Count | Meaning |
 |---|---|---:|---|
-| Review | 1, 2, 5, 6, 7, 9, 10, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23 | 18 | A patch, checks, evidence and draft are ready for the owner's decision. |
+| Review | 1, 2, 5, 6, 7, 9, 10, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23 | 18 | The owner can review the independent patch, tests and measured tradeoffs. |
+| Feedback | 3 | 1 | Review the evidence and proposed tests with the author of the linked PR. The original alternative stays archived. |
 | Split | 24 | 1 | Rank 24 has two independent patches. Review log masking. Use task reads for comparison only. |
-| Comparison | 3, 4, 8, 11, 17 | 5 | The measurements are useful, but another contributor has overlapping work. Coordinate first. |
+| Comparison | 4, 8, 11, 17 | 4 | The measurements are useful, but another contributor has overlapping work. Coordinate first. |
 
 ## All 24 contributions
 
@@ -25,7 +26,7 @@ and limitations. Smaller is better for operation counts. Timings are workload-sp
 |---|---|---|---|---|
 | 1 | [Arrow Rust · sort sliced List and LargeList arrays](../pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md) | Review | 8,912 tests passed and 34 were ignored. Sort indices matched for 200,000 List and LargeList inputs and 200,000 ListView controls. | Keep ListView separate. The broader version slowed some unsliced inputs. |
 | 2 | [Calcite · join planning](02-calcite/) | Review | Six native tests and 11 populated queries passed. All 13 matrix estimates matched. Four-table expressions fell from 80,812 to 26,363. | Review sort sharing and limit-rule selection separately. |
-| 3 | [Datasets · format nested lists for NumPy, JAX and TensorFlow](03-datasets/) | Comparison | 676 formatter comparisons matched across three backends. | Coordinate with [PR 9426](https://github.com/huggingface/datasets/pull/9426) and [PR 9416](https://github.com/huggingface/datasets/pull/9416). Compare edge cases. |
+| 3 | [Datasets · streamed JAX weights and TensorFlow IDs](03-datasets/) | Feedback | Two public API regressions reproduced on PR 9426. The follow-up matched 676 checks across three backends. | Review [the tests and follow-up](03-datasets/review-9426/) with the author. PR 9416 matched the 199 NumPy checks. |
 | 4 | [Polars · LazyFrame serialization](04-polars/) | Comparison | 109 library tests and 12 override cases passed. All 28 plan reads passed. PyArrow checked 2,958,755 rows. Five nonempty fixtures improved both ways in all 12 pairs. | Coordinate with [PR 31832](https://github.com/pola-rs/polars/pull/31832) and follow the project’s policy on human authorship. |
 | 5 | [Vortex · dictionary takes](05-vortex/) | Review | 6,887 library tests passed, one ignored. Both builds passed 14 release tests. In the matched sweep, all five patched ALP expansions ran faster in every pair. | Review patched ALP first. Near-equal plain ALP and ZigZag can cost more memory. The sweep does not establish a universal threshold. |
 | 6 | [Dagster · avoid repeated cron freshness validation](06-dagster/) | Review | 295 tests passed. Both builds agreed at six time-zone boundaries and rejected all six durations one microsecond over the limit. | Review the existing UTC-only validation and avoid duplicating cache work. |
@@ -44,7 +45,7 @@ and limitations. Smaller is better for operation counts. Timings are workload-sp
 | 19 | [Arrow Rust · run-end extension](19-run-ends/) | Review | 115 tests passed. Both builds matched 648,960 requests on x86-64 and WASI. The 32-bit wide-tail failure was fixed. Six workloads were faster in all 12 pairs. | Review the early repeated range, slower in 8 of 12 pairs. The 32-bit test used WASI. |
 | 20 | [Arrow Rust · dense unions](20-union/) | Review | 139 tests passed. Both builds matched 896 dictionary slices and 851,966 other encoded rows. Seven of 13 release inputs requested fewer bytes. Six, including the near-full case, matched. | Review the two-to-one cutoff. Coordinate with [PR #12235](https://github.com/apache/arrow-rs/pull/12235) on child nulls. |
 | 21 | [Arrow Rust · dictionary comparisons and LIKE](21-dictionary/) | Review | 838 tests passed and 551,282 row checks matched per build. In 12 pairs, 42 of 77 main workloads improved every time. All 24 ordered-search records matched the model. | Check the bitmap cost, distinct LIKE regressions and the nine-key cycle beyond the eight-result cache. |
-| 22 | [Arrow Rust · binary casts](22-casts/) | Review | 500 tests passed. No IPC growth in 13 layouts. Short inline views ran faster in 32 of 36 pairs. Three-row inline outputs grew by 16 bytes. | Review dense buffer sharing and inline construction separately. Repeat wide nullable workloads on a quiet host. |
+| 22 | [Arrow Rust · binary casts](22-casts/) | Review | All 856 tests passed on the current port. On the original pin, 13 IPC layouts had no growth. Short inline views ran faster in 32 of 36 pairs. | Use the [port for 709214c](22-casts/current/casts.diff). Review the extra 16 bytes on three-row inline outputs. |
 | 23 | [Ray v2 · placement groups](23-ray-groups/) | Review | 633 tests passed. Both trace sets, two selector retries and five ownership checks passed on the pinned scheduler. | Confirm a cluster workload and recheck [PR 68679](https://github.com/ray-project/ray/pull/68679) before integration. |
 | 24 | [Airflow · reuse masking decisions and task reads](24-airflow-cache/) | Split | 303 passed, one expected failure and 52 compressed repeats. Masker substitutions fell from 384 to 12. Five task reads needed one decode. | Review log masking. Compare the cache with [PR 80068](https://github.com/apache/airflow/pull/80068). |
 
@@ -69,7 +70,7 @@ overlap. No rank is marked as having passed a project's full upstream CI.
 ## How to review
 
 1. Start with one rank. Keep this repository available because some replay scripts use the earlier investigation harnesses.
-2. Follow the [checkout steps](README.md#replay) and set `CASE` to that directory. Apply only its patches in a disposable checkout. Rank 1 has separate instructions.
+2. Follow the instructions for the selected patch and source revision in the rank's review notes. Use the [original checkout steps](README.md#replay) only for the original experiment. Use a disposable checkout for each version.
 3. Read the test scope, expected negative controls and measured regressions. Rerun in a fresh output directory. The included CPU, allocation and timing measures cannot predict production performance.
 4. Review each changed line and check current issue ownership, competing work, project rules and credit. Keep the AI disclosure. This repository contains owner review materials. No upstream issues, comments or pull requests were created.
 
@@ -102,7 +103,7 @@ python3 -B oss-engineering/review-queue/recheck.py
 
 It verifies the saved rank 1 report and patch hashes, the 24 handoff rows
 and the evidence catalog for ranks 2–24. It also runs the Python checks
-for selected records at ranks 2, 4, 5, 9, 10, 12, 13, 15 and 17–22.
+for selected records at ranks 2–5, 9, 10, 12, 13, 15 and 17–22.
 Use `--verbose` for the underlying test and comparison output. It reads
 archived results and runs local models and checker tests. Use the
 individual replay instructions to rebuild the upstream code or collect

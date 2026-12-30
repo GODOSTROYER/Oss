@@ -1,8 +1,16 @@
 # Datasets · Convert uniform Python lists in one formatter call
 
-**Comparison only** · [Change](change.diff) · [Checks](checks.zip) · [NumPy and JAX samples](measurements.json) · [TensorFlow samples](tf-measurements.json) · [Investigation](../../research/dossiers/hf-datasets-formatters.md)
+**[Review feedback and two regression tests](review-9426/)** · [Original comparison](change.diff) · [Checks](checks.zip) · [NumPy and JAX samples](measurements.json) · [TensorFlow samples](tf-measurements.json) · [Investigation](../../research/dossiers/hf-datasets-formatters.md)
 
 **Source** · huggingface/datasets [adb6f8cb62607f6f13440a474a4b02877f81fc72](https://github.com/huggingface/datasets/tree/adb6f8cb62607f6f13440a474a4b02877f81fc72)
+
+## Recommended review
+
+Start with the [public API tests and compatibility checks](review-9426/).
+They isolate changes in JAX numeric promotion and the TensorFlow structure
+of mixed-width IDs on PR 9426. Both regressions reproduce on the PR and
+pass on main. The proposed follow-up to that PR matches all 676 comparison
+cases. The original optimization below remains a separate experiment.
 
 ## Draft for discussion
 
@@ -53,11 +61,8 @@ implementation. Confirm weak typing on the supported JAX
 versions and on accelerators. These are local CPU examples. They exclude
 training, real tokenizer throughput, downloads and device transfer.
 
-The two open proposals were checked separately against the same base with
-`git apply --check`. Those checks say nothing about runtime behavior. Compare
-JAX weak types and device placement, TensorFlow signed zero and subnormal
-values, NumPy strides and writeability, integer boundaries, subclass behavior
-and warnings. The numbers above measure this local proposal.
+The figures above describe the original local proposal. See the [new
+comparison](review-9426/results.log) for executed checks against each PR.
 
 ## Replay
 

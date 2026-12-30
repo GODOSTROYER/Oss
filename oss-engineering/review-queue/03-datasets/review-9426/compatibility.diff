@@ -1,0 +1,98 @@
+diff --git a/src/datasets/formatting/formatting.py b/src/datasets/formatting/formatting.py
+index 2a34218..2cd0e0a 100644
+--- a/src/datasets/formatting/formatting.py
++++ b/src/datasets/formatting/formatting.py
+@@ -442,23 +442,34 @@ class Formatter(Generic[RowFormat, ColumnFormat, BatchFormat]):
+ 
+ class TensorFormatter(Formatter[RowFormat, ColumnFormat, BatchFormat]):
+     @classmethod
+-    def _get_uniform_primitive_spec(cls, data_struct):
++    def _get_uniform_primitive_spec(cls, data_struct, *, strict=False):
++        if strict and type(data_struct) not in (list, tuple):
++            return None
+         if not data_struct:
+             return None
+         first = data_struct[0]
+         first_type = type(first)
+         if first_type in (int, float, bool):
+             if all(type(x) is first_type for x in data_struct):
+-                if first_type is int and (min(data_struct) < -(1 << 63) or max(data_struct) >= (1 << 63)):
+-                    return None
++                if first_type is int:
++                    # TF infers dtypes per scalar. JAX uses int32 unless x64 mode is enabled.
++                    bound = 1 << (31 if strict else 63)
++                    if min(data_struct) < -bound or max(data_struct) >= bound:
++                        return None
++                if strict and first_type is float:
++                    # TF scalar conversion can treat signed zeros and subnormals differently.
++                    limits = np.finfo(np.float32)
++                    lo, hi = float(limits.tiny), float(limits.max)
++                    if not all(lo <= abs(x) <= hi for x in data_struct):
++                        return None
+                 return ((len(data_struct),), first_type)
+             return None
+         if first_type in (list, tuple):
+-            first_spec = cls._get_uniform_primitive_spec(first)
++            first_spec = cls._get_uniform_primitive_spec(first, strict=strict)
+             if first_spec is None:
+                 return None
+             for item in data_struct[1:]:
+-                if type(item) is not first_type or cls._get_uniform_primitive_spec(item) != first_spec:
++                if type(item) is not first_type or cls._get_uniform_primitive_spec(item, strict=strict) != first_spec:
+                     return None
+             return ((len(data_struct),) + first_spec[0], first_spec[1])
+         return None
+diff --git a/src/datasets/formatting/jax_formatter.py b/src/datasets/formatting/jax_formatter.py
+index eb2d394..accf37e 100644
+--- a/src/datasets/formatting/jax_formatter.py
++++ b/src/datasets/formatting/jax_formatter.py
+@@ -147,8 +147,17 @@ class JaxFormatter(TensorFormatter[Mapping, "jax.Array", Mapping]):
+             if data_struct.dtype == object:  # jax arrays cannot be instantied from an array of objects
+                 return self._consolidate([self.recursive_tensorize(substruct) for substruct in data_struct])
+         elif isinstance(data_struct, (list, tuple)):
+-            if self._get_uniform_primitive_spec(data_struct) is not None:
+-                return self._tensorize(data_struct)
++            # A direct conversion can differ from stacking on non-default devices.
++            if not self.jnp_array_kwargs and self.device == str(jax.devices()[0]):
++                spec = self._get_uniform_primitive_spec(data_struct, strict=True)
++                if spec is not None:
++                    shape, leaf_type = spec
++                    values = self._tensorize(data_struct)
++                    if leaf_type is bool:
++                        return values
++                    # Keep the weak type of stacked Python scalars for mixed-precision arithmetic.
++                    cast = jax.vmap(jax.lax.full_like, in_axes=(None, 0))
++                    return cast(leaf_type(), values.ravel()).reshape(shape)
+             return self._consolidate([self.recursive_tensorize(substruct) for substruct in data_struct])
+         return self._tensorize(data_struct)
+ 
+diff --git a/src/datasets/formatting/np_formatter.py b/src/datasets/formatting/np_formatter.py
+index ec982fd..9074477 100644
+--- a/src/datasets/formatting/np_formatter.py
++++ b/src/datasets/formatting/np_formatter.py
+@@ -96,7 +96,11 @@ class NumpyFormatter(TensorFormatter[Mapping, np.ndarray, Mapping]):
+             if data_struct.dtype == object:
+                 return self._consolidate([self.recursive_tensorize(substruct) for substruct in data_struct])
+         if isinstance(data_struct, (list, tuple)):
+-            if self._get_uniform_primitive_spec(data_struct) is not None:
++            if (
++                not self.np_array_kwargs
++                and type(data_struct) in (list, tuple)
++                and self._get_uniform_primitive_spec(data_struct) is not None
++            ):
+                 return self._tensorize(data_struct)
+             return self._consolidate([self.recursive_tensorize(substruct) for substruct in data_struct])
+         return self._tensorize(data_struct)
+diff --git a/src/datasets/formatting/tf_formatter.py b/src/datasets/formatting/tf_formatter.py
+index a997179..65d0162 100644
+--- a/src/datasets/formatting/tf_formatter.py
++++ b/src/datasets/formatting/tf_formatter.py
+@@ -102,7 +102,7 @@ class TFFormatter(TensorFormatter[Mapping, "tf.Tensor", Mapping]):
+             if data_struct.dtype == object:  # tf tensors cannot be instantied from an array of objects
+                 return self._consolidate([self.recursive_tensorize(substruct) for substruct in data_struct])
+         elif isinstance(data_struct, (list, tuple)):
+-            if self._get_uniform_primitive_spec(data_struct) is not None:
++            if not self.tf_tensor_kwargs and self._get_uniform_primitive_spec(data_struct, strict=True) is not None:
+                 return self._tensorize(data_struct)
+             return self._consolidate([self.recursive_tensorize(substruct) for substruct in data_struct])
+         return self._tensorize(data_struct)

@@ -1,0 +1,20 @@
+arrow-rs 709214ce90abf4ac21c22e593b3a01e8f7be97d7
+a278c844e2b0f6c7265722a9edfa11e82e326e904d85c9b9f9abe17ff4521291  casts.diff
+Same added and removed lines as the original diff, in order
+cargo test --locked --offline -p arrow-cast
+test cast::binary::tests::test_binary_view_value_length_limits ... ok
+test cast::binary::tests::test_view_buffer_sharing_limits ... ok
+test binary::test_dense_fixed_binary_casts_share_sliced_values ... ok
+test binary::test_fixed_binary_nullable_slice_discards_null_bytes ... ok
+test binary::test_fixed_binary_small_slices_release_parent ... ok
+test binary::test_large_utf8_dense_to_binary_view ... ok
+test binary::test_large_utf8_mixed_view_payload ... ok
+test binary::test_large_utf8_mostly_inline_values ... ok
+test binary::test_large_utf8_slice_to_binary_view ... ok
+test binary::test_large_utf8_small_slices_release_parent ... ok
+test binary::test_fixed_inline_views_compact_nullable_slice ... ok
+test result: ok. 136 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.39s
+test result: ok. 702 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+cargo clippy --locked --offline -p arrow-cast --lib --tests -- -D warnings
+Finished `dev` profile [unoptimized] target(s) in 1m 23s

@@ -75,6 +75,8 @@ def extra_checks(rank, case, scratch):
             for name in ("tests", "matrix", "chain"):
                 (files / f"02-final-{side}-{name}.log").rename(files / side / f"{name}.log")
         run(case, "negative.py", "compare.py", files)
+    elif rank == 3:
+        run(case, "review-9426/check.py", matches="review-9426/results.log")
     elif rank == 4:
         files = logs(case, scratch, "04-verified-")
         run(case, "check_plans.py", "measurements.json", files / "04-verified-plans.log", "--require-ipc")

@@ -1,8 +1,30 @@
 # Arrow Rust · share values in binary and string casts
 
-**Ready for owner review** · Rank 22 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip) · [Paired measurements](measurements.json)
+**Ready for owner review** · Rank 22 · [All contributions](../HANDOFF.md) · [30 December port](current/casts.diff) · [Original patch](change.diff) · [Checks](checks.zip) · [Paired measurements](measurements.json)
 
 **Base** · [39b2dd79476c45c1500820fcf873ecce716c9dcd](https://github.com/apache/arrow-rs/tree/39b2dd79476c45c1500820fcf873ecce716c9dcd)
+
+## Current Arrow checkout
+
+Use [casts.diff](current/casts.diff) on [Arrow Rust
+709214c](https://github.com/apache/arrow-rs/tree/709214ce90abf4ac21c22e593b3a01e8f7be97d7).
+Upstream parameterized the binary cast tests. The original test hunk no
+longer applies. The port preserves the new upstream cases and has exactly
+the same added and removed lines as the original patch.
+
+[All 856 tests passed](current/checks.log), including 11 new tests.
+Clippy passed. The IPC, timing and instruction results below were measured
+on the original pin. To replay the port, set `CASE` to this package's
+absolute path and run in a clean checkout at the linked commit.
+
+```bash
+set -euo pipefail
+git submodule update --init
+git apply --check --whitespace=error "$CASE/current/casts.diff"
+git apply --whitespace=error "$CASE/current/casts.diff"
+cargo test --locked -p arrow-cast
+cargo clippy --locked -p arrow-cast --lib --tests -- -D warnings
+```
 
 ## Draft for discussion
 

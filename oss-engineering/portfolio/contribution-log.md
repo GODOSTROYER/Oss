@@ -1,16 +1,16 @@
 # Contribution log
 
-**[Engineering record for all 24 ranks](../review-queue/HANDOFF.md)** · **18** ready for owner review, **1** partly ready, **5** for comparison.
+**[Engineering record for all 24 ranks](../review-queue/HANDOFF.md)** · **18** ready for owner review, **1** ready as feedback on existing PRs, **1** partly ready, **4** for comparison.
 
 The single record of what has and has not been done. Update a row on the day its status changes. Every CV line, profile text or application answer takes its status word from here.
 
-**State on 2026-12-29 UTC.** No upstream issue, comment, pull request, review, vote or merge is recorded for this workspace. GitHub lists the research repository as public. This log does not establish the owner's activity outside the workspace.
+**State on 2026-12-30 UTC.** No upstream issue, comment, pull request, review, vote or merge is recorded for this workspace. GitHub lists the research repository as public. This log does not establish the owner's activity outside the workspace.
 
 Links in the tables below that point to an upstream issue point to **other people's** issues. They show the topic, not our work.
 
 ## Owner review record
 
-Updated 29 December 2026. **18** ready for owner review, **1** partly ready, **5** for comparison. These are AI-assisted local proposals.
+Updated 30 December 2026. **18** ready for owner review, **1** ready as feedback on existing PRs, **1** partly ready, **4** for comparison. These are AI-assisted local proposals.
 The [full queue](../review-queue/HANDOFF.md) identifies which patches
 are ready to review and which overlap other contributors' work. Evidence reflects the linked version.
 
@@ -18,7 +18,7 @@ are ready to review and which overlap other contributors' work. Evidence reflect
 |---|---|---|---|
 | 1 | [Arrow Rust · sort sliced List and LargeList arrays](../pull-requests/arrow-rs-sort-sliced/CONTRIBUTION-REPORT.md) | Review | 8,912 tests passed and 34 were ignored. Sort indices matched for 200,000 List and LargeList inputs and 200,000 ListView controls. |
 | 2 | [Calcite · join planning](../review-queue/02-calcite/) | Review | Six native tests and 11 populated queries passed. All 13 matrix estimates matched. Four-table expressions fell from 80,812 to 26,363. |
-| 3 | [Datasets · format nested lists for NumPy, JAX and TensorFlow](../review-queue/03-datasets/) | Comparison | 676 formatter comparisons matched across three backends. |
+| 3 | [Datasets · streamed JAX weights and TensorFlow IDs](../review-queue/03-datasets/) | Feedback | Two public API regressions reproduced on PR 9426. The follow-up matched 676 checks across three backends. |
 | 4 | [Polars · LazyFrame serialization](../review-queue/04-polars/) | Comparison | 109 library tests and 12 override cases passed. All 28 plan reads passed. PyArrow checked 2,958,755 rows. Five nonempty fixtures improved both ways in all 12 pairs. |
 | 5 | [Vortex · dictionary takes](../review-queue/05-vortex/) | Review | 6,887 library tests passed, one ignored. Both builds passed 14 release tests. In the matched sweep, all five patched ALP expansions ran faster in every pair. |
 | 6 | [Dagster · avoid repeated cron freshness validation](../review-queue/06-dagster/) | Review | 295 tests passed. Both builds agreed at six time-zone boundaries and rejected all six durations one microsecond over the limit. |
@@ -37,7 +37,7 @@ are ready to review and which overlap other contributors' work. Evidence reflect
 | 19 | [Arrow Rust · run-end extension](../review-queue/19-run-ends/) | Review | 115 tests passed. Both builds matched 648,960 requests on x86-64 and WASI. The 32-bit wide-tail failure was fixed. Six workloads were faster in all 12 pairs. |
 | 20 | [Arrow Rust · dense unions](../review-queue/20-union/) | Review | 139 tests passed. Both builds matched 896 dictionary slices and 851,966 other encoded rows. Seven of 13 release inputs requested fewer bytes. Six, including the near-full case, matched. |
 | 21 | [Arrow Rust · dictionary comparisons and LIKE](../review-queue/21-dictionary/) | Review | 838 tests passed and 551,282 row checks matched per build. In 12 pairs, 42 of 77 main workloads improved every time. All 24 ordered-search records matched the model. |
-| 22 | [Arrow Rust · binary casts](../review-queue/22-casts/) | Review | 500 tests passed. No IPC growth in 13 layouts. Short inline views ran faster in 32 of 36 pairs. Three-row inline outputs grew by 16 bytes. |
+| 22 | [Arrow Rust · binary casts](../review-queue/22-casts/) | Review | All 856 tests passed on the current port. On the original pin, 13 IPC layouts had no growth. Short inline views ran faster in 32 of 36 pairs. |
 | 23 | [Ray v2 · placement groups](../review-queue/23-ray-groups/) | Review | 633 tests passed. Both trace sets, two selector retries and five ownership checks passed on the pinned scheduler. |
 | 24 | [Airflow · reuse masking decisions and task reads](../review-queue/24-airflow-cache/) | Split | 303 passed, one expected failure and 52 compressed repeats. Masker substitutions fell from 384 to 12. Five task reads needed one decode. |
 
@@ -119,7 +119,7 @@ GSoC contributors must be a student or an open source beginner. The FAQ still co
 
 | Source | Issues opened | Pull requests opened | How to find out |
 |---|---|---|---|
-| From this workspace, up to 2026-12-29 | 0 | 0 | this log |
+| From this workspace, up to 2026-12-30 | 0 | 0 | this log |
 | Owner's earlier public work | unknown | unknown | GitHub searches `is:issue author:<login>` and `is:pr author:<login>`, plus accounts on Jira and GitLab |
 | Reviews and comments | 0 from here; earlier unknown | - | the FAQ does not say whether these count; ask gsoc-support@google.com if it matters |
 
@@ -179,4 +179,4 @@ Fill in only after the event has happened.
 | \<project> | Verified release candidate \<version>, non-binding vote | \<mailing list permalink> | release verification | Submitted | \<YYYY-MM-DD> | \<output file> | \<yes / no and why> |
 | \<project> | Benchmark of \<change> on \<machine> | \<link to the comment> | benchmark report | Submitted | \<YYYY-MM-DD> | \<raw results> | \<yes / no and why> |
 
-Active work and submission counts updated 2026-12-29. Other research and policy summaries retain their original dates.
+Active work and submission counts updated 2026-12-30. Other research and policy summaries retain their original dates.

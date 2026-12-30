@@ -1,0 +1,137 @@
+suite	source	description	status
+Termination	suite_test.go:112	Termination / Reconciliation / should delete nodes	passed
+Termination	suite_test.go:123	Termination / Reconciliation / should delete nodes without nodeclaims	passed
+Termination	suite_test.go:132	Termination / Reconciliation / should delete nodes with duplicate nodeclaims	passed
+Termination	suite_test.go:143	Termination / Reconciliation / should ignore nodes not managed by this Karpenter instance	passed
+Termination	suite_test.go:152	Termination / Reconciliation / should delete nodeclaims associated with nodes	passed
+Termination	suite_test.go:170	Termination / Reconciliation / should not race if deleting nodes in parallel	passed
+Termination	suite_test.go:202	Termination / Reconciliation / should exclude nodes from load balancers when terminating	passed
+Termination	suite_test.go:225	Termination / Reconciliation / should not evict pods that tolerate karpenter disruption taint with equal operator	passed
+Termination	suite_test.go:256	Termination / Reconciliation / should not evict pods that tolerate karpenter disruption taint with exists operator	passed
+Termination	suite_test.go:289	Termination / Reconciliation / should evict pods that tolerate the node.kubernetes.io/unschedulable taint	passed
+Termination	suite_test.go:317	Termination / Reconciliation / should delete nodes that have pods without an ownerRef	passed
+Termination	suite_test.go:348	Termination / Reconciliation / should delete nodes with terminal pods	passed
+Termination	suite_test.go:368	Termination / Reconciliation / should fail to evict pods that violate a PDB	passed
+Termination	suite_test.go:415	Termination / Reconciliation / should evict pods in order and wait until pods are fully deleted	passed
+Termination	suite_test.go:485	Termination / Reconciliation / should evict non-critical pods first	passed
+Termination	suite_test.go:523	Termination / Reconciliation / should not evict static pods	passed
+Termination	suite_test.go:564	Termination / Reconciliation / should not delete nodes until all pods are deleted	passed
+Termination	suite_test.go:609	Termination / Reconciliation / should delete nodes with no underlying instance even if not fully drained	passed
+Termination	suite_test.go:643	Termination / Reconciliation / should not delete nodes with no underlying instance if the node is still Ready	passed
+Termination	suite_test.go:675	Termination / Reconciliation / should bypass pods which are stuck terminating past their grace period	passed
+Termination	suite_test.go:696	Termination / Reconciliation / should not evict a new pod with the same name using the old pod's eviction queue key	passed
+Termination	suite_test.go:751	Termination / Reconciliation / should preemptively delete pods to satisfy their terminationGracePeriodSeconds	passed
+Termination	suite_test.go:777	Termination / Reconciliation / should not gate past-deadline pods behind graceful eviction of earlier tiers	passed
+Termination	suite_test.go:810	Termination / Reconciliation / should only delete pods when their terminationGracePeriodSeconds is less than the the node's remaining terminationGracePeriod	passed
+Termination	suite_test.go:845	Termination / Reconciliation / should update deletion timestamp for terminating pods when it is after node deletion timestamp	passed
+Termination	suite_test.go:880	Termination / Reconciliation / should not finish draining until minDrainTime has passed	passed
+Termination	suite_test.go:909	Termination / Reconciliation / VolumeAttachments / should wait for volume attachments	passed
+Termination	suite_test.go:935	Termination / Reconciliation / VolumeAttachments / should only wait for volume attachments associated with drainable pods	passed
+Termination	suite_test.go:978	Termination / Reconciliation / VolumeAttachments / should wait for volume attachments until the nodeclaim's termination grace period expires	passed
+Termination	suite_test.go:1010	Termination / Metrics / should fire the terminationSummary metric when deleting nodes	passed
+Termination	suite_test.go:1024	Termination / Metrics / should fire the nodesTerminated counter metric when deleting nodes	passed
+Termination	suite_test.go:1038	Termination / Metrics / should fire the lifetime duration histogram metric when deleting nodes	passed
+Lifecycle	initialization_test.go:117	Initialization / Initialization / should consider the NodeClaim initialized when all initialization conditions are met	passed
+Lifecycle	initialization_test.go:118	Initialization / Initialization / should ignore NodeClaims which aren't managed by this Karpenter instance	passed
+Lifecycle	initialization_test.go:120	Initialization / shouldn't consider the nodeClaim initialized when it has not registered	passed
+Lifecycle	initialization_test.go:171	Initialization / should add the initialization label to the node when the nodeClaim is initialized	passed
+Lifecycle	initialization_test.go:214	Initialization / should not initialize a node while its NodeClaim is rebooting	passed
+Lifecycle	initialization_test.go:262	Initialization / should not re-initialize a rebooted node until the pods its reboot deleted finish terminating	passed
+Lifecycle	initialization_test.go:307	Initialization / should re-initialize a rebooted node without waiting on a pod deleted after the reboot succeeded	passed
+Lifecycle	initialization_test.go:326	Initialization / should not consider the Node to be initialized when the status of the Node is NotReady	passed
+Lifecycle	initialization_test.go:370	Initialization / should not consider the Node to be initialized when all requested resources aren't registered	passed
+Lifecycle	initialization_test.go:421	Initialization / should consider the node to be initialized once all the resources are registered	passed
+Lifecycle	initialization_test.go:485	Initialization / should not consider the Node to be initialized when all startupTaints aren't removed	passed
+Lifecycle	initialization_test.go:558	Initialization / should consider the Node to be initialized once the startupTaints are removed	passed
+Lifecycle	initialization_test.go:625	Initialization / should not consider the Node to be initialized when all ephemeralTaints aren't removed	passed
+Lifecycle	initialization_test.go:695	Initialization / should consider the Node to be initialized once the ephemeralTaints are removed	passed
+Lifecycle	initialization_test.go:775	Initialization / should not consider the Node to be initialized while a readiness.k8s.io/ taint is present, and initialize once it is removed	passed
+Lifecycle	launch_test.go:75	Launch / Launch / should launch an instance when a new NodeClaim is created	passed
+Lifecycle	launch_test.go:76	Launch / Launch / should ignore NodeClaims which aren't managed by this Karpenter instance	passed
+Lifecycle	launch_test.go:78	Launch / should add the Launched status condition after creating the NodeClaim	passed
+Lifecycle	launch_test.go:92	Launch / should delete the nodeclaim if InsufficientCapacity is returned from the cloudprovider	passed
+Lifecycle	launch_test.go:100	Launch / should emit InsufficientCapacityError events for the pods mapped to the nodeclaim	passed
+Lifecycle	launch_test.go:128	Launch / should delete the nodeclaim if NodeClassNotReady is returned from the cloudprovider	passed
+Lifecycle	launch_test.go:136	Launch / should set nodeClaim status condition from the condition message received if error returned is CreateError	passed
+Lifecycle	liveness_test.go:97	Liveness / Liveness / should delete the nodeClaim when the Node hasn't registered past the registration timeout	passed
+Lifecycle	liveness_test.go:98	Liveness / Liveness / should ignore NodeClaims not managed by this Karpenter instance	passed
+Lifecycle	liveness_test.go:100	Liveness / shouldn't delete the nodeClaim when the node has registered past the registration timeout	passed
+Lifecycle	liveness_test.go:130	Liveness / should delete the NodeClaim when the NodeClaim hasn't launched past the launch timeout	passed
+Lifecycle	liveness_test.go:159	Liveness / should not delete the NodeClaim when the NodeClaim hasn't launched before the launch timeout	passed
+Lifecycle	liveness_test.go:188	Liveness / should respect a custom launch timeout configured via the LaunchTimeout var	passed
+Lifecycle	liveness_test.go:224	Liveness / should use the status condition transition time for launch timeout, not the creation timestamp	passed
+Lifecycle	liveness_test.go:264	Liveness / should use the status condition transition time for registration timeout, not the creation timestamp	passed
+Lifecycle	liveness_test.go:304	Liveness / should update NodeRegistrationHealthy status condition to False if it was previously set to True and there are >=2 registration failures	passed
+Lifecycle	liveness_test.go:354	Liveness / should update NodeRegistrationHealthy status condition to False if it was previously set to Unknown and there are >=2 registration failures	passed
+Lifecycle	liveness_test.go:403	Liveness / should not update NodeRegistrationHealthy status condition if nodePool owning the nodeClaim is deleted	passed
+Lifecycle	registration_test.go:139	Registration / Registration / should match the nodeClaim to the Node when the Node comes online	passed
+Lifecycle	registration_test.go:140	Registration / Registration / should ignore NodeClaims not managed by this Karpenter instance	passed
+Lifecycle	registration_test.go:142	Registration / should add the owner reference to the Node when the Node comes online	passed
+Lifecycle	registration_test.go:161	Registration / should not add the owner reference to the Node when the Node already has the owner reference	passed
+Lifecycle	registration_test.go:197	Registration / should sync the karpenter.sh/registered label to the Node and remove the karpenter.sh/unregistered taint when the Node comes online	passed
+Lifecycle	registration_test.go:216	Registration / should succeed registration if the karpenter.sh/unregistered taint is not present and emit an event	passed
+Lifecycle	registration_test.go:245	Registration / should sync the labels to the Node when the Node comes online	passed
+Lifecycle	registration_test.go:271	Registration / should sync the annotations to the Node when the Node comes online	passed
+Lifecycle	registration_test.go:299	Registration / should sync the taints to the Node when the Node comes online, if node label do not sync taints is not present	passed
+Lifecycle	registration_test.go:320	Registration / should sync the taints to the Node when the Node comes online, if node label do not sync taints is present but key is not true	passed
+Lifecycle	registration_test.go:347	Registration / should not sync the taints to the Node when the Node comes online, with node label do not sync taints	passed
+Lifecycle	registration_test.go:377	Registration / should not sync the startupTaints to the Node when the Node comes online, with node label do not sync taints	passed
+Lifecycle	registration_test.go:410	Registration / should sync the startupTaints to the Node when the Node comes online, if node label do not sync taints is not present	passed
+Lifecycle	registration_test.go:435	Registration / should sync the startupTaints to the Node when the Node comes online, if node label do not sync taints is present but key is not true	passed
+Lifecycle	registration_test.go:466	Registration / should not re-sync the startupTaints to the Node when the startupTaints are removed	passed
+Lifecycle	registration_test.go:495	Registration / should add NodeRegistrationHealthy=true on the nodePool if registration succeeds and if it was previously false	passed
+Lifecycle	registration_test.go:531	Registration / should not add NodeRegistrationHealthy=true on the nodePool if registration succeeds once and if it had previously failed twice in the registrationHealthBuffer	passed
+Lifecycle	registration_test.go:616	Registration / should not update NodeRegistrationHealthy status condition if nodePool owning the nodeClaim is deleted	passed
+Lifecycle	registration_test.go:668	Registration / RegistrationHooks / should complete registration when a single hook passes	passed
+Lifecycle	registration_test.go:697	Registration / RegistrationHooks / should defer registration when a hook returns false	passed
+Lifecycle	registration_test.go:733	Registration / RegistrationHooks / should return error when a hook returns an error	passed
+Lifecycle	registration_test.go:762	Registration / RegistrationHooks / should defer registration when the second hook returns false with multiple hooks	passed
+Lifecycle	registration_test.go:799	Registration / RegistrationHooks / should complete registration when multiple hooks all pass	passed
+Lifecycle	registration_test.go:834	Registration / RegistrationHooks / should call all hooks in parallel and list all pending hooks in status	passed
+Lifecycle	registration_test.go:876	Registration / RegistrationHooks / should complete registration after a hook transitions from not ready to ready	passed
+Lifecycle	registration_test.go:917	Registration / RegistrationHooks / should complete registration with empty hooks slice	passed
+Lifecycle	registration_test.go:937	Registration / RegistrationHooks / should complete registration with nil hooks slice	passed
+Lifecycle	registration_test.go:957	Registration / RegistrationHooks / should propagate labels added by a registration hook to both the node and the nodeclaim	passed
+Lifecycle	suite_test.go:114	Finalizer / TerminationFinalizer / should add the finalizer if it doesn't exist	passed
+Lifecycle	suite_test.go:131	Finalizer / TerminationFinalizer / shouldn't add the finalizer to NodeClaims not managed by this instance of Karpenter	passed
+Lifecycle	suite_test.go:155	Finalizer / TerminationFinalizer / should update status conditions to the latest generation when finalizing	passed
+Lifecycle	suite_test.go:189	Finalizer / should update observedGeneration if generation increases after all conditions are marked True	passed
+Lifecycle	suite_test.go:335	DRA Initialization Gating / holds initialization until the expected driver publishes a complete pool (a)	passed
+Lifecycle	suite_test.go:348	DRA Initialization Gating / does not consider an incomplete pool satisfied (b)	passed
+Lifecycle	suite_test.go:362	DRA Initialization Gating / does not let stale older-generation slices satisfy a newer incomplete pool (b2)	passed
+Lifecycle	suite_test.go:371	DRA Initialization Gating / requires every expected driver to publish a complete pool (c)	passed
+Lifecycle	suite_test.go:387	DRA Initialization Gating / ignores slices published before a reboot until the drivers publish new ones (f)	passed
+Lifecycle	suite_test.go:413	DRA Initialization Gating / ignores slices published between reboots when a node reboots again before re-initializing (g)	passed
+Lifecycle	suite_test.go:433	DRA Initialization Gating / initializes a NodeClaim with no requested-dra-drivers annotation (d)	passed
+Lifecycle	suite_test.go:439	DRA Initialization Gating / skips the gate when DRA is disabled (e)	passed
+Lifecycle	termination_test.go:126	Termination / Termination / should delete the node and the CloudProvider NodeClaim when NodeClaim deletion is triggered	passed
+Lifecycle	termination_test.go:127	Termination / Termination / should ignore NodeClaims which aren't managed by this Karpenter instance	passed
+Lifecycle	termination_test.go:129	Termination / shouldn't mark the root condition of the NodeClaim as unknown when setting the Termination condition	passed
+Lifecycle	termination_test.go:173	Termination / should delete the NodeClaim when the spec resource.Quantity values will change during deserialization	passed
+Lifecycle	termination_test.go:198	Termination / should requeue reconciliation if cloudProvider Delete returns an error other than NodeClaimNotFoundError	passed
+Lifecycle	termination_test.go:216	Termination / should not remove the finalizer and terminate the NodeClaim if the cloudProvider instance is still around	passed
+Lifecycle	termination_test.go:233	Termination / should delete multiple Nodes if multiple Nodes map to the NodeClaim	passed
+Lifecycle	termination_test.go:270	Termination / should not delete the NodeClaim until all the Nodes are removed	passed
+Lifecycle	termination_test.go:297	Termination / should not call Delete() on the CloudProvider if the NodeClaim hasn't been launched yet	passed
+Lifecycle	termination_test.go:308	Termination / should not delete nodes without provider ids if the NodeClaim hasn't been launched yet	passed
+Lifecycle	termination_test.go:329	Termination / should not annotate the node if the NodeClaim has no terminationGracePeriod	passed
+Lifecycle	termination_test.go:350	Termination / should annotate the node if the NodeClaim has a terminationGracePeriod	passed
+Lifecycle	termination_test.go:373	Termination / should not change the annotation if the NodeClaim has a terminationGracePeriod and the annotation already exists	passed
+Lifecycle	termination_test.go:400	Termination / should not delete Nodes if the NodeClaim is not registered	passed
+NodeClaimUtils	suite_test.go:175	NodeClaimUtils / should update the owner for a Node to a NodeClaim	passed
+NodeClaimUtils	suite_test.go:197	NodeClaimUtils / List / should filter by provider ID	passed
+NodeClaimUtils	suite_test.go:215	NodeClaimUtils / List / should filter by NodePool	passed
+NodeClaimUtils	suite_test.go:238	NodeClaimUtils / List / should filter managed NodeClaims	passed
+TestInstanceTerminationPollInterval	suite_test.go	above_floor	passed
+TestInstanceTerminationPollInterval	suite_test.go	at_cap	passed
+TestInstanceTerminationPollInterval	suite_test.go	at_floor	passed
+TestInstanceTerminationPollInterval	suite_test.go	below_cap	passed
+TestInstanceTerminationPollInterval	suite_test.go	clock_skew	passed
+TestInstanceTerminationPollInterval	suite_test.go	false	passed
+TestInstanceTerminationPollInterval	suite_test.go	first_poll_after_long_drain	passed
+TestInstanceTerminationPollInterval	suite_test.go	long_termination	passed
+TestInstanceTerminationPollInterval	suite_test.go	missing_timestamp	passed
+TestInstanceTerminationPollInterval	suite_test.go	nil_claim	passed
+TestInstanceTerminationPollInterval	suite_test.go	no_conditions	passed
+TestInstanceTerminationPollInterval	suite_test.go	only_drained	passed
+TestInstanceTerminationPollInterval	suite_test.go	unknown	passed

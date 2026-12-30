@@ -23,7 +23,9 @@ paths, drain logic, watches and rate limiters stay in place.
 
 ## Results
 
-The full Go build, targeted `go vet` and all three changed packages passed.
+The [repeat run on `1d3c5062`](current/) passed the full Go build, targeted
+`go vet` and all three changed packages. One local control plane restarted
+during setup. No individual tests needed retries.
 The local Kubernetes test server ran 32 termination, 87 lifecycle and 4 NodeClaim
 utility specs. The new Go test also passed all 13 interval cases.
 

@@ -1,0 +1,70 @@
+Karpenter 1d3c506231753c815f364bd1d4a0a522a4066b89
+Patch and patched files
+65893990148f92bb2a7c1362f807b99bccf19c6ee4644bf78faca25efa2dbcf1  change.diff
+7568f4899eee704417ab1c81f34b1bce1edbf0749f439ba160cc8ad0998c3498  go.mod
+e142dac6dfbd361d8e187440e37624516e4ec1a8c05aea0840abb04406274bc0  go.sum
+ab3c8e9228d5ffbc6fdaf0b8ec944b2692510d17efda50a13e94a8718c4e20ae  pkg/controllers/node/termination/controller.go
+ceb11a8b788d43090ca7db2f265bbb8e48e932ee22ecb78976c57edd84b2814a  pkg/controllers/nodeclaim/lifecycle/controller.go
+1466460a015a394f544f5c4b4f67b86b57cddcbbf7707884bf5ea7820cd8adab  pkg/utils/nodeclaim/nodeclaim.go
+b8a8144111a2cc20a429d1265d08c3d8a6e963a411e4ce31311570e6274b256c  pkg/utils/nodeclaim/suite_test.go
+go version go1.27.5 linux/amd64
+KUBECONFIG=/dev/null USE_EXISTING_CLUSTER=false K8S_VERSION=1.36.2
+b8956dc9f7479b1f15c46d03edae5dd9db508932840f91a9818e67717fcb1850  etcd
+6770be17296ef36b656ad84e52b043007fb9a47ba0445c224097323291b1b33b  kube-apiserver
+1e9045ec32bea85da43de85f0065358529ea7c7a152eca78154fba5b58c27d82  kubectl
+etcd Version: 3.6.8
+Git SHA: 4e814e2
+Go Version: go1.24.13
+Go OS/Arch: linux/amd64
+Kubernetes v1.36.2
+Client Version: v1.36.2
+Testing ./pkg/controllers/node/termination
+Ran 32 of 32 Specs in 301.845 seconds
+SUCCESS! -- 32 Passed | 0 Failed | 0 Pending | 0 Skipped
+--- PASS: TestAPIs (301.91s)
+ok  	sigs.k8s.io/karpenter/pkg/controllers/node/termination	302.075s
+Testing ./pkg/controllers/nodeclaim/lifecycle
+Ran 87 of 87 Specs in 237.498 seconds
+SUCCESS! -- 87 Passed | 0 Failed | 0 Pending | 0 Skipped
+--- PASS: TestAPIs (237.53s)
+ok  	sigs.k8s.io/karpenter/pkg/controllers/nodeclaim/lifecycle	237.662s
+Testing ./pkg/utils/nodeclaim
+Ran 4 of 4 Specs in 30.484 seconds
+SUCCESS! -- 4 Passed | 0 Failed | 0 Pending | 0 Skipped
+--- PASS: TestAPIs (30.49s)
+--- PASS: TestInstanceTerminationPollInterval (0.00s)
+ok  	sigs.k8s.io/karpenter/pkg/utils/nodeclaim	31.817s
+Targeted build passed
+Targeted vet passed
+Full go build ./... passed
+
+Native Ginkgo random seeds and selected counts
+termination
+Random Seed: 3744
+Will run 32 of 32 specs
+lifecycle
+Random Seed: 3744
+Will run 87 of 87 specs
+nodeclaim
+Random Seed: 3744
+Will run 4 of 4 specs
+
+Ordinary Go interval subtests
+    --- PASS: TestInstanceTerminationPollInterval/nil_claim (0.00s)
+    --- PASS: TestInstanceTerminationPollInterval/no_conditions (0.00s)
+    --- PASS: TestInstanceTerminationPollInterval/only_drained (0.00s)
+    --- PASS: TestInstanceTerminationPollInterval/false (0.00s)
+    --- PASS: TestInstanceTerminationPollInterval/unknown (0.00s)
+    --- PASS: TestInstanceTerminationPollInterval/missing_timestamp (0.00s)
+    --- PASS: TestInstanceTerminationPollInterval/clock_skew (0.00s)
+    --- PASS: TestInstanceTerminationPollInterval/first_poll_after_long_drain (0.00s)
+    --- PASS: TestInstanceTerminationPollInterval/at_floor (0.00s)
+    --- PASS: TestInstanceTerminationPollInterval/above_floor (0.00s)
+    --- PASS: TestInstanceTerminationPollInterval/below_cap (0.00s)
+    --- PASS: TestInstanceTerminationPollInterval/at_cap (0.00s)
+    --- PASS: TestInstanceTerminationPollInterval/long_termination (0.00s)
+
+Verified envtest release
+envtest-v1.36.2-linux-amd64.tar.gz: OK
+Saved case table
+8332f054fec05e5bbd94e093ceec69d721433fb66905c861a93f4ce27f4c36e8  cases.tsv

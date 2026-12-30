@@ -1083,10 +1083,16 @@
       }
     },
     "files": {
-      "README.md": "effc4dbeafd3fec98576d92918a1b7077d0509f518404b38c8fcc367ac4e214a",
+      "README.md": "9eccb9d0f90f65454921d4741fdc8da72d31c0fb479d7b4262e743ee73526900",
       "change.diff": "65893990148f92bb2a7c1362f807b99bccf19c6ee4644bf78faca25efa2dbcf1",
       "checks.zip": "86f26237b9ef9c9cb084d30b822d531e7477de5a00b75ac8b67c0e22d781ce2f",
       "counts.json": "218902b4606fbde0be10e40a8d23b8b1d4cc793efcd67bc4f04674b90a7c3c37",
+      "current/README.md": "3d5e7b384bf1eb9b2ceae5c843678f2059912b7fdcd32a63c76076934ea2740a",
+      "current/cases.tsv": "8332f054fec05e5bbd94e093ceec69d721433fb66905c861a93f4ce27f4c36e8",
+      "current/check.py": "280ed8d09e80ba9ad8a5f8ed7cc36d80945b5d5b9fbee6fcb7f02576c29fde2a",
+      "current/checks.log": "10257c23101c5e122d2da9d18e673f6dbeaa9538149127e5b3fa161dc350b874",
+      "current/envtest.sha512": "b227d32229bf07f03278d02e10cc3c71f2e1a7ebe413909da6aaab7b2aa46f5f",
+      "current/replay.sh": "f5b10f1f8a72240f15f799702d04e245f9710e4f15a7b38583b99fc8948f16d3",
       "probe_test.go": "f95d099cc730db55aa32568db28f5c4057604adefc136e40509db6dca577b096",
       "replay.py": "3e5d51d45a84ae49e285794fe9039cec4f5e8b845e1cafd8b4770933f18bc39a",
       "restarts/README.md": "0582646ab919562d03db449daea99a496b0aae11b93d48a8f10780afbacc319f",

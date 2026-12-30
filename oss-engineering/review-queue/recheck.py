@@ -121,6 +121,7 @@ def extra_checks(rank, case, scratch):
         run(case, "heap/verify_samples.py", "measurements.json", matches=files / "12-verified.log")
         run(case, "model/state_model.py", matches=files / "12-state-model.log")
     elif rank == 13:
+        run(case, "current/check.py")
         run(case, "restarts/check.py")
         files = logs(case, scratch, "13-timing")
         run(case, "timing.py", "counts.json", matches=files / "13-timing.log")

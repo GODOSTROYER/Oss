@@ -8,6 +8,11 @@
 
 Reviewed against [ae3b30a9dc0403e57ba2055628687b74ad3a6e04](https://github.com/apache/pinot/tree/ae3b30a9dc0403e57ba2055628687b74ad3a6e04).
 
+The [selected revision rerun](current/) used Pinot source at `167b861`
+and the same released dependencies. All 99 tests, 15 mixed cases and
+4,092 nested cases passed on the revised code. The counts below come
+from the original build.
+
 **Owner decision.** Discuss the scope of part 2 first. The proposal changes how
 the default AND path combines a specific pair of filters. It leaves the
 multi-value expression work in [PR 20407](https://github.com/apache/pinot/pull/20407)

@@ -1,0 +1,246 @@
+diff --git a/airflow-core/docs/faq.rst b/airflow-core/docs/faq.rst
+index 5e83a0ab..21c6c999 100644
+--- a/airflow-core/docs/faq.rst
++++ b/airflow-core/docs/faq.rst
+@@ -732,8 +732,9 @@ options to 0 disables eviction, so the API server retains every deserialized Dag
+ matching the behavior before 3.2.2.
+ 
+ The cache is keyed by Dag version ID. Lookups by Dag ID always check the latest serialized row,
+-reusing the cached deserialized Dag when its version ID and hash are unchanged. Version-specific
+-lookups are periodically checked against the database according to
++reusing the cached deserialized Dag when its version ID, hash and source match. The source check
++compares the file location and bundle name for uncompressed rows and a digest of the stored bytes
++for compressed rows. Version-specific lookups are periodically checked against the database according to
+ ``[core] min_serialized_dag_update_interval``. The ``dag_cache_ttl`` setting controls eviction and
+ memory usage independently of these freshness checks.
+ 
+diff --git a/airflow-core/src/airflow/config_templates/config.yml b/airflow-core/src/airflow/config_templates/config.yml
+index 969841c6..bf9c402a 100644
+--- a/airflow-core/src/airflow/config_templates/config.yml
++++ b/airflow-core/src/airflow/config_templates/config.yml
+@@ -1777,7 +1777,9 @@ api:
+ 
+         The cache is keyed by Dag version ID. Lookups by Dag ID
+         (e.g., viewing a Dag's details) fetch the latest serialized row, but reuse
+-        its cached deserialized Dag when the version ID and hash are unchanged.
++        its cached deserialized Dag when the version ID, hash and source match.
++        This checks the file location and bundle name for uncompressed rows
++        and a digest of the stored bytes for compressed rows.
+       version_added: 3.2.2
+       type: integer
+       example: ~
+diff --git a/airflow-core/src/airflow/models/dagbag.py b/airflow-core/src/airflow/models/dagbag.py
+index eb73cfb1..5033704d 100644
+--- a/airflow-core/src/airflow/models/dagbag.py
++++ b/airflow-core/src/airflow/models/dagbag.py
+@@ -45,6 +45,18 @@ if TYPE_CHECKING:
+     from airflow.serialization.definitions.dag import SerializedDAG
+ 
+ 
++_SourceKey = tuple[str | None, str | None] | bytes
++
++
++def _source_key(serdag: SerializedDagModel) -> _SourceKey:
++    """Track source fields omitted by SerializedDagModel.hash without inflating compressed rows."""
++    if (data := serdag._data) is not None:
++        dag = data.get("dag", {})
++        return dag.get("fileloc"), dag.get("bundle_name")
++    # Keep a fixed-size digest so the cache can release the compressed payload.
++    return hashlib.sha256(serdag._data_compressed or b"").digest()
++
++
+ class _CacheEntry(NamedTuple):
+     """A cached deserialized DAG plus the metadata needed to detect staleness on lookup."""
+ 
+@@ -54,6 +66,7 @@ class _CacheEntry(NamedTuple):
+     # DB. Entries validated within [core] min_serialized_dag_update_interval are served without a
+     # DB round-trip, so a version rewritten in place is served stale for at most that interval.
+     last_validated: float
++    source_key: _SourceKey
+ 
+ 
+ class DBDagBag:
+@@ -89,14 +102,20 @@ class DBDagBag:
+     def _on_cache_size(self, *, rate: float = 1.0) -> None:
+         """Handle a change in the Dag cache size."""
+ 
+-    def _read_dag(self, serdag: SerializedDagModel) -> SerializedDAG | None:
+-        """Read and cache a SerializedDAG (with its ``dag_hash`` for staleness detection)."""
++    def _read_dag(
++        self, serdag: SerializedDagModel, *, source_key: _SourceKey | None = None
++    ) -> SerializedDAG | None:
++        """Cache a deserialized Dag with its hash and source key."""
++        if source_key is None:
++            source_key = _source_key(serdag)
+         serdag.load_op_links = self.load_op_links
+         dag = serdag.dag
+         if not dag:
+             return None
+         with self._lock:
+-            self._dags[serdag.dag_version_id] = _CacheEntry(dag, serdag.dag_hash, time.monotonic())
++            self._dags[serdag.dag_version_id] = _CacheEntry(
++                dag, serdag.dag_hash, time.monotonic(), source_key
++            )
+         self._on_cache_size(rate=0.1)
+         return dag
+ 
+@@ -244,11 +263,12 @@ class DBDagBag:
+         if not (serdag := SerializedDagModel.get(dag_id, session=session)):
+             return None
+ 
++        source_key = _source_key(serdag)
+         with self._lock:
+             cached = self._dags.get(serdag.dag_version_id)
+             if cached is not None:
+-                # The latest-row query already loaded dag_hash, so no revalidation query is needed.
+-                if cached.dag_hash == serdag.dag_hash:
++                # A bundle move can change the file location under the same version and hash.
++                if cached.dag_hash == serdag.dag_hash and cached.source_key == source_key:
+                     self._dags[serdag.dag_version_id] = cached._replace(last_validated=time.monotonic())
+                 else:
+                     # A serialized Dag can be updated in place without changing its version ID.
+@@ -259,7 +279,7 @@ class DBDagBag:
+             self._on_cache_hit()
+             return cached.dag
+         self._on_cache_miss()
+-        return self._read_dag(serdag)
++        return self._read_dag(serdag, source_key=source_key)
+ 
+ 
+ class CachedDBDagBag(DBDagBag):
+diff --git a/airflow-core/tests/unit/models/test_dagbag.py b/airflow-core/tests/unit/models/test_dagbag.py
+index 0cb28cce..49258f80 100644
+--- a/airflow-core/tests/unit/models/test_dagbag.py
++++ b/airflow-core/tests/unit/models/test_dagbag.py
+@@ -51,6 +51,7 @@ CACHE_METRIC_SUFFIXES = ("cache_hit", "cache_miss", "cache_clear", "cache_size")
+ METRIC_PREFIXES = ["api_server.dag_bag", "scheduler.dag_bag"]
+ 
+ STUB_PREFIX = "test.dag_bag"
++SOURCE_KEY = ("first.py", "testing")
+ 
+ 
+ def _stub_dag_bag(*, cache_size: int, cache_ttl: int = 0) -> CachedDBDagBag:
+@@ -123,7 +124,7 @@ class TestDBDagBag:
+         """A recently validated entry is served straight from cache with no DB query at all."""
+         mock_dag = MagicMock(spec=SerializedDAG)
+         # Just-validated entry, well within the (default 30s) revalidation window.
+-        self.db_dag_bag._dags["v1"] = _CacheEntry(mock_dag, "hash1", time.monotonic())
++        self.db_dag_bag._dags["v1"] = _CacheEntry(mock_dag, "hash1", time.monotonic(), SOURCE_KEY)
+ 
+         result = self.db_dag_bag.get_dag("v1", session=self.session)
+ 
+@@ -137,7 +138,7 @@ class TestDBDagBag:
+         This is the intended throttle tradeoff: staleness is bounded by the window, not zero.
+         """
+         stale_dag = MagicMock(spec=SerializedDAG)
+-        self.db_dag_bag._dags["v1"] = _CacheEntry(stale_dag, "old_hash", time.monotonic())
++        self.db_dag_bag._dags["v1"] = _CacheEntry(stale_dag, "old_hash", time.monotonic(), SOURCE_KEY)
+         # The DB has a different hash now, but we are inside the window so it is never consulted.
+         self.session.scalar.return_value = "new_hash"
+ 
+@@ -151,7 +152,7 @@ class TestDBDagBag:
+         """Past the window, a hit is revalidated by hash and served (window restarted)."""
+         mock_dag = MagicMock(spec=SerializedDAG)
+         # last_validated=0.0 is far in the past, so the entry is revalidated.
+-        self.db_dag_bag._dags["v1"] = _CacheEntry(mock_dag, "hash1", 0.0)
++        self.db_dag_bag._dags["v1"] = _CacheEntry(mock_dag, "hash1", 0.0, SOURCE_KEY)
+         self.session.scalar.return_value = "hash1"
+ 
+         result = self.db_dag_bag.get_dag("v1", session=self.session)
+@@ -168,7 +169,7 @@ class TestDBDagBag:
+         stale_dag = MagicMock(spec=SerializedDAG)
+         fresh_dag = MagicMock(spec=SerializedDAG)
+         # last_validated=0.0 forces revalidation regardless of the window.
+-        self.db_dag_bag._dags["v1"] = _CacheEntry(stale_dag, "old_hash", 0.0)
++        self.db_dag_bag._dags["v1"] = _CacheEntry(stale_dag, "old_hash", 0.0, SOURCE_KEY)
+         mock_serdag = MagicMock(spec=SerializedDagModel)
+         mock_serdag.dag = fresh_dag
+         mock_serdag.dag_version_id = "v1"
+@@ -189,7 +190,7 @@ class TestDBDagBag:
+     def test_get_dag_reloads_when_cached_version_deleted(self):
+         """A cached entry whose serialized row no longer exists must not be served."""
+         stale_dag = MagicMock(spec=SerializedDAG)
+-        self.db_dag_bag._dags["v1"] = _CacheEntry(stale_dag, "old_hash", 0.0)
++        self.db_dag_bag._dags["v1"] = _CacheEntry(stale_dag, "old_hash", 0.0, SOURCE_KEY)
+         self.session.scalar.return_value = None  # validation finds no row
+         self.session.get.return_value = None  # version is gone
+ 
+@@ -210,19 +211,20 @@ class TestDBDagBag:
+     @patch(STATS_PATH, autospec=True)
+     @patch.object(SerializedDagModel, "get", autospec=True)
+     def test_get_latest_version_of_dag_returns_cached_dag(self, mock_get, mock_stats, stats_prefix):
+-        """Reuse the cached deserialized Dag when the version and hash match."""
++        """Reuse a Dag when its version, hash and source match."""
+         dag_bag = (
+             CachedDBDagBag(cache_size=10, cache_ttl=60, stats_prefix=stats_prefix)
+             if stats_prefix
+             else DBDagBag()
+         )
+         cached_dag = MagicMock(spec=SerializedDAG)
+-        dag_bag._dags["v1"] = _CacheEntry(cached_dag, "hash1", 0.0)
++        dag_bag._dags["v1"] = _CacheEntry(cached_dag, "hash1", 0.0, SOURCE_KEY)
+         mock_serdag = MagicMock(spec=SerializedDagModel)
+         # A different Dag proves the result came from the cache without deserialization.
+         mock_serdag.dag = MagicMock(spec=SerializedDAG)
+         mock_serdag.dag_version_id = "v1"
+         mock_serdag.dag_hash = "hash1"
++        mock_serdag._data = {"dag": {"fileloc": "first.py", "bundle_name": "testing"}}
+         mock_get.return_value = mock_serdag
+ 
+         result = dag_bag.get_latest_version_of_dag("test_dag", session=self.session)
+@@ -238,13 +240,21 @@ class TestDBDagBag:
+             mock_stats.incr.assert_not_called()
+ 
+     @pytest.mark.parametrize("stats_prefix", [None, *METRIC_PREFIXES])
+-    @pytest.mark.parametrize("cached_hash", [None, "old_hash"], ids=["not-cached", "hash-changed"])
++    @pytest.mark.parametrize(
++        ("cached_hash", "source_key"),
++        [
++            pytest.param(None, SOURCE_KEY, id="not-cached"),
++            pytest.param("old_hash", SOURCE_KEY, id="hash-changed"),
++            pytest.param("hash1", ("moved.py", "testing"), id="path-changed"),
++            pytest.param("hash1", ("first.py", "another"), id="bundle-changed"),
++        ],
++    )
+     @patch(STATS_PATH, autospec=True)
+     @patch.object(SerializedDagModel, "get", autospec=True)
+     def test_get_latest_version_of_dag_emits_cache_miss(
+-        self, mock_get, mock_stats, cached_hash, stats_prefix
++        self, mock_get, mock_stats, cached_hash, source_key, stats_prefix
+     ):
+-        """Emit a miss when the latest Dag is absent from the cache or its hash changed."""
++        """Emit a miss when the latest Dag is absent or its hash or source changed."""
+         dag_bag = (
+             CachedDBDagBag(cache_size=10, cache_ttl=60, stats_prefix=stats_prefix)
+             if stats_prefix
+@@ -252,11 +262,12 @@ class TestDBDagBag:
+         )
+         fresh_dag = MagicMock(spec=SerializedDAG)
+         if cached_hash is not None:
+-            dag_bag._dags["v1"] = _CacheEntry(MagicMock(spec=SerializedDAG), cached_hash, 0.0)
++            dag_bag._dags["v1"] = _CacheEntry(MagicMock(spec=SerializedDAG), cached_hash, 0.0, SOURCE_KEY)
+         mock_serdag = MagicMock(spec=SerializedDagModel)
+         mock_serdag.dag = fresh_dag
+         mock_serdag.dag_version_id = "v1"
+         mock_serdag.dag_hash = "hash1"
++        mock_serdag._data = {"dag": {"fileloc": source_key[0], "bundle_name": source_key[1]}}
+         mock_get.return_value = mock_serdag
+ 
+         result = dag_bag.get_latest_version_of_dag("test_dag", session=self.session)
+@@ -264,6 +275,7 @@ class TestDBDagBag:
+         assert result is fresh_dag
+         mock_get.assert_called_once_with("test_dag", session=self.session)
+         assert dag_bag._dags["v1"].dag is fresh_dag
++        assert dag_bag._dags["v1"].source_key == source_key
+         if stats_prefix:
+             mock_stats.incr.assert_called_once_with(f"{stats_prefix}.cache_miss")
+         else:
+@@ -603,7 +615,7 @@ class TestDBDagBagCache:
+         dag_bag = _stub_dag_bag(cache_size=10, cache_ttl=60)
+         mock_session = MagicMock()
+         # last_validated=0.0 forces revalidation; the hash matches, so it counts as a hit.
+-        dag_bag._dags["test_version"] = _CacheEntry(MagicMock(), "hash1", 0.0)
++        dag_bag._dags["test_version"] = _CacheEntry(MagicMock(), "hash1", 0.0, SOURCE_KEY)
+         mock_session.scalar.return_value = "hash1"
+ 
+         dag_bag._get_dag("test_version", mock_session)

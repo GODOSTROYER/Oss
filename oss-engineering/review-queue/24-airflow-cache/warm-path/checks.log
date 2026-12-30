@@ -1,0 +1,252 @@
+Airflow · warm latest lookup · PR 80068 author discussion
+Source revision
+03a2ae587f94092ebec7bd076781618143d939d3
+Supplement applied directly to the PR head
+ airflow-core/docs/faq.rst                          |  5 +--
+ .../src/airflow/config_templates/config.yml        |  4 ++-
+ airflow-core/src/airflow/models/dagbag.py          | 32 +++++++++++++++----
+ airflow-core/tests/unit/models/test_dagbag.py      | 36 ++++++++++++++--------
+ 4 files changed, 56 insertions(+), 21 deletions(-)
+git diff --check passed
+Separate diagnostic applied cleanly over the supplement
+Ruff formatting and lint on both changed Python files and the three replay helpers
+3 files already formatted
+All checks passed!
+2 files already formatted
+All checks passed!
+Configuration parsed with PyYAML 6.0.5
+
+Dependency versions
+git version 2.56.1
+uv 0.13.9 (x86_64-unknown-linux-gnu)
+ruff 0.17.8
+Python 3.12.14
+SQLite 3.53.1
+SQLAlchemy 2.1.10
+apache-airflow 3.4.1
+apache-airflow-core 3.4.1
+apache-airflow-providers-common-compat 1.24.0
+apache-airflow-providers-common-io 1.11.3
+apache-airflow-providers-common-sql 3.2.1
+apache-airflow-providers-git 1.1.1
+apache-airflow-providers-smtp 3.2.3
+apache-airflow-providers-standard 1.23.0
+apache-airflow-task-sdk 1.4.1
+kubernetes 37.0.3
+pytest 9.2.0
+pytest-asyncio 1.5.0
+pytest-mock 3.17.0
+pytest-timeout 2.4.0
+pytest-unordered 0.8.0
+time-machine 3.6.0
+
+SHA-256 of inputs and records
+c9ba6e2d12c2f77e3626233ac7e2f71da37436b8c4188cd87045ae703b128d1b  warm-path.diff
+6f3eaebe963f693c25a24e4970a91aacb02df9572f50e8f37b20e4976fcd8c3c  controls.sh
+38b152e0beca4dcf02eecda5fe8e90da4f92dab6e55bdcb919b17b521e402a88  replay.sh
+4134eddc7b144bc963d03532968e068c612d442b9f7f0e4c4aa6806c00cf053c  check.py
+7fb9414b150b3f2ea5fd1f347eec4eed5d132f865a8b942fd04b6b78ce756324  cost.py
+9e379cd4c452b7c25349e0f7ae77bac32e255867adf47ee9a3f16f4044cdac3a  test_latest_controls.py
+84711f7f95407202a595c934a64e2f0ed435165137b642884fb133df4b5b4dd0  both.csv
+307c443dd8813b4a61b16906ddd45231b5da8efa7220ff444667cc8fe427e4b6  cost-repeat.csv
+dfe1929d762f6a013c53fe1d49052f22091444e577997967f48d71c707cf75b0  cost.csv
+0b46575fe628cc0e4e7a8b6ab26fb5be788661860b885553b69ec840301dd100  warm.csv
+711a8859fcb885590c65a68803c928ebb8b2ef883179fd63eb291e0406627b61  ../model-refresh/model-refresh.diff
+5fa3865d39f69081f23bc3744476440495dfb36a883a03f76a7b24d6a49511e6  ../model-refresh/probe.py
+a9a5866bd26f4a20974ad82dde99d78c42d329af3f123a2b89944170c6f23caa  ../model-refresh/discussion/prewarmed-move.diff
+
+FULL=1 bash replay.sh PR_CHECKOUT NEW_OUTPUT_DIR
+PR 80068 · 03a2ae587f94092ebec7bd076781618143d939d3
+airflow-core/src/airflow/models/dagbag.py: OK
+airflow-core/tests/unit/models/test_dagbag.py: OK
+airflow-core/src/airflow/models/serialized_dag.py: OK
+airflow-core/tests/unit/models/test_serialized_dag.py: OK
+devel-common/src/tests_common/pytest_plugin.py: OK
+1 file reformatted
+pr
+4 files already formatted
+All checks passed!
+ab077823254eea6f725933e9c7964be11cc5fb98ff17daf94ff5b87a2c128ad5  airflow-core/src/airflow/models/dagbag.py
+bd4c54d76008923a82e8db936e1d364ea62a91e83c3049209885482b4dd0cd0d  airflow-core/src/airflow/models/serialized_dag.py
+a71b047fcffa77a5c1b4f9c69aa428d609256c5d9764e3c9ebc0a858c34fec2d  airflow-core/tests/unit/models/test_serialized_dag.py
+2affd2204c4d9bcf6f83f29f4ad4bedc8eecd720a4f1cdd1a1f50f1a75243dfb  airflow-core/tests/unit/models/test_dagbag.py
+======================== 1 failed, 3 warnings in 8.89s =========================
+E   AssertionError: assert 'first.py' == 'moved.py'
+model
+4 files already formatted
+All checks passed!
+ab077823254eea6f725933e9c7964be11cc5fb98ff17daf94ff5b87a2c128ad5  airflow-core/src/airflow/models/dagbag.py
+022994f0d240f8d06fc4393e1b61f41387dc20463580b9bc1fba39434311805f  airflow-core/src/airflow/models/serialized_dag.py
+a2ddc7123326c596a50fbd753c8acf3614969c8e0be05d97a05145db775c3bd6  airflow-core/tests/unit/models/test_serialized_dag.py
+2affd2204c4d9bcf6f83f29f4ad4bedc8eecd720a4f1cdd1a1f50f1a75243dfb  airflow-core/tests/unit/models/test_dagbag.py
+======================== 1 failed, 3 warnings in 3.28s =========================
+E   AssertionError: assert 'first.py' == 'moved.py'
+warm
+4 files already formatted
+All checks passed!
+c63416aa56a5553c4c6e7e3d5dda25d93152ed8fa8a8d2012ec34e9d04bcec55  airflow-core/src/airflow/models/dagbag.py
+bd4c54d76008923a82e8db936e1d364ea62a91e83c3049209885482b4dd0cd0d  airflow-core/src/airflow/models/serialized_dag.py
+a71b047fcffa77a5c1b4f9c69aa428d609256c5d9764e3c9ebc0a858c34fec2d  airflow-core/tests/unit/models/test_serialized_dag.py
+aca3c1fec1cb3dcc8f5647bd2b21412c2cdb3c147596a41ce91b0fbb85710be9  airflow-core/tests/unit/models/test_dagbag.py
+======================== 1 passed, 3 warnings in 3.79s =========================
+================= 189 passed, 29 warnings in 356.28s (0:05:56) =================
+both
+4 files already formatted
+All checks passed!
+c63416aa56a5553c4c6e7e3d5dda25d93152ed8fa8a8d2012ec34e9d04bcec55  airflow-core/src/airflow/models/dagbag.py
+022994f0d240f8d06fc4393e1b61f41387dc20463580b9bc1fba39434311805f  airflow-core/src/airflow/models/serialized_dag.py
+a2ddc7123326c596a50fbd753c8acf3614969c8e0be05d97a05145db775c3bd6  airflow-core/tests/unit/models/test_serialized_dag.py
+aca3c1fec1cb3dcc8f5647bd2b21412c2cdb3c147596a41ce91b0fbb85710be9  airflow-core/tests/unit/models/test_dagbag.py
+======================== 1 passed, 3 warnings in 5.63s =========================
+================= 193 passed, 29 warnings in 385.10s (0:06:25) =================
+All four 16-case matrices matched.
+
+The fixture extraction auto-removed unused imports and formatted its generated subset.
+
+warm
+104 passed airflow-core/tests/unit/models/test_serialized_dag.py
+57 passed airflow-core/tests/unit/models/test_dagbag.py
+21 passed airflow-core/tests/unit/api_fastapi/core_api/routes/public/test_tasks.py
+7 passed airflow-core/tests/unit/api_fastapi/common/test_dagbag.py
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_get_latest_version_of_dag_returns_cached_dag[None] PASSED [ 60%]
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_get_latest_version_of_dag_returns_cached_dag[api_server.dag_bag] PASSED [ 60%]
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_get_latest_version_of_dag_returns_cached_dag[scheduler.dag_bag] PASSED [ 61%]
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_get_latest_version_of_dag_emits_cache_miss[not-cached-None] PASSED [ 61%]
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_get_latest_version_of_dag_emits_cache_miss[not-cached-api_server.dag_bag] PASSED [ 62%]
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_get_latest_version_of_dag_emits_cache_miss[not-cached-scheduler.dag_bag] PASSED [ 62%]
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_get_latest_version_of_dag_emits_cache_miss[hash-changed-None] PASSED [ 63%]
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_get_latest_version_of_dag_emits_cache_miss[hash-changed-api_server.dag_bag] PASSED [ 64%]
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_get_latest_version_of_dag_emits_cache_miss[hash-changed-scheduler.dag_bag] PASSED [ 64%]
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_get_latest_version_of_dag_emits_cache_miss[path-changed-None] PASSED [ 65%]
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_get_latest_version_of_dag_emits_cache_miss[path-changed-api_server.dag_bag] PASSED [ 65%]
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_get_latest_version_of_dag_emits_cache_miss[path-changed-scheduler.dag_bag] PASSED [ 66%]
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_get_latest_version_of_dag_emits_cache_miss[bundle-changed-None] PASSED [ 66%]
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_get_latest_version_of_dag_emits_cache_miss[bundle-changed-api_server.dag_bag] PASSED [ 67%]
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_get_latest_version_of_dag_emits_cache_miss[bundle-changed-scheduler.dag_bag] PASSED [ 67%]
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_latest_lookup_follows_same_hash_bundle_move PASSED [ 70%]
+================= 189 passed, 29 warnings in 356.28s (0:05:56) =================
+
+both
+108 passed airflow-core/tests/unit/models/test_serialized_dag.py
+57 passed airflow-core/tests/unit/models/test_dagbag.py
+21 passed airflow-core/tests/unit/api_fastapi/core_api/routes/public/test_tasks.py
+7 passed airflow-core/tests/unit/api_fastapi/common/test_dagbag.py
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_get_latest_version_of_dag_returns_cached_dag[None] PASSED [ 61%]
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_get_latest_version_of_dag_returns_cached_dag[api_server.dag_bag] PASSED [ 61%]
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_get_latest_version_of_dag_returns_cached_dag[scheduler.dag_bag] PASSED [ 62%]
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_get_latest_version_of_dag_emits_cache_miss[not-cached-None] PASSED [ 62%]
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_get_latest_version_of_dag_emits_cache_miss[not-cached-api_server.dag_bag] PASSED [ 63%]
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_get_latest_version_of_dag_emits_cache_miss[not-cached-scheduler.dag_bag] PASSED [ 63%]
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_get_latest_version_of_dag_emits_cache_miss[hash-changed-None] PASSED [ 64%]
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_get_latest_version_of_dag_emits_cache_miss[hash-changed-api_server.dag_bag] PASSED [ 64%]
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_get_latest_version_of_dag_emits_cache_miss[hash-changed-scheduler.dag_bag] PASSED [ 65%]
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_get_latest_version_of_dag_emits_cache_miss[path-changed-None] PASSED [ 65%]
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_get_latest_version_of_dag_emits_cache_miss[path-changed-api_server.dag_bag] PASSED [ 66%]
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_get_latest_version_of_dag_emits_cache_miss[path-changed-scheduler.dag_bag] PASSED [ 66%]
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_get_latest_version_of_dag_emits_cache_miss[bundle-changed-None] PASSED [ 67%]
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_get_latest_version_of_dag_emits_cache_miss[bundle-changed-api_server.dag_bag] PASSED [ 67%]
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_get_latest_version_of_dag_emits_cache_miss[bundle-changed-scheduler.dag_bag] PASSED [ 68%]
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_latest_lookup_follows_same_hash_bundle_move PASSED [ 70%]
+================= 193 passed, 29 warnings in 385.10s (0:06:25) =================
+
+Distinct warnings
+PytestConfigWarning: Unknown config option: forbidden_warnings
+PytestUnknownMarkWarning: Unknown pytest.mark.db_test - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+SAWarning: Object of type <SerializedDagModel> not in session, add operation along 'DagVersion.serialized_dag' will not proceed
+UserWarning: Task 'mapped_task' was never mapped!
+
+bash controls.sh REPLAY_RESULTS NEW_OUTPUT_DIR
+airflow/models/dagbag.py: OK
+pr
+airflow/models/serialized_dag.py: OK
+ab077823254eea6f725933e9c7964be11cc5fb98ff17daf94ff5b87a2c128ad5  airflow/models/dagbag.py
+======================== 12 failed in 149.83s (0:02:29) ========================
+model
+airflow/models/serialized_dag.py: OK
+ab077823254eea6f725933e9c7964be11cc5fb98ff17daf94ff5b87a2c128ad5  airflow/models/dagbag.py
+======================== 12 failed in 135.09s (0:02:15) ========================
+warm
+airflow/models/serialized_dag.py: OK
+c63416aa56a5553c4c6e7e3d5dda25d93152ed8fa8a8d2012ec34e9d04bcec55  airflow/models/dagbag.py
+======================== 12 passed in 126.44s (0:02:06) ========================
+both
+airflow/models/serialized_dag.py: OK
+c63416aa56a5553c4c6e7e3d5dda25d93152ed8fa8a8d2012ec34e9d04bcec55  airflow/models/dagbag.py
+======================== 12 passed in 102.53s (0:01:42) ========================
+All fixed-clock outcomes matched.
+Recorded seven CPU samples for each method and payload.
+
+pr
+airflow-core::test_latest_after_move_at_fixed_time[earlier-raw-raw] FAILED [  8%]
+airflow-core::test_latest_after_move_at_fixed_time[earlier-raw-compressed] FAILED [ 16%]
+airflow-core::test_latest_after_move_at_fixed_time[earlier-compressed-raw] FAILED [ 25%]
+airflow-core::test_latest_after_move_at_fixed_time[earlier-compressed-compressed] FAILED [ 33%]
+airflow-core::test_latest_after_move_at_fixed_time[later-raw-raw] FAILED [ 41%]
+airflow-core::test_latest_after_move_at_fixed_time[later-raw-compressed] FAILED [ 50%]
+airflow-core::test_latest_after_move_at_fixed_time[later-compressed-raw] FAILED [ 58%]
+airflow-core::test_latest_after_move_at_fixed_time[later-compressed-compressed] FAILED [ 66%]
+airflow-core::test_latest_after_move_at_fixed_time[identical-raw-raw] FAILED [ 75%]
+airflow-core::test_latest_after_move_at_fixed_time[identical-raw-compressed] FAILED [ 83%]
+airflow-core::test_latest_after_move_at_fixed_time[identical-compressed-raw] FAILED [ 91%]
+airflow-core::test_latest_after_move_at_fixed_time[identical-compressed-compressed] FAILED [100%]
+     12 E   AssertionError: assert 'first.py' == 'moved.py'
+======================== 12 failed in 149.83s (0:02:29) ========================
+
+model
+airflow-core::test_latest_after_move_at_fixed_time[earlier-raw-raw] FAILED [  8%]
+airflow-core::test_latest_after_move_at_fixed_time[earlier-raw-compressed] FAILED [ 16%]
+airflow-core::test_latest_after_move_at_fixed_time[earlier-compressed-raw] FAILED [ 25%]
+airflow-core::test_latest_after_move_at_fixed_time[earlier-compressed-compressed] FAILED [ 33%]
+airflow-core::test_latest_after_move_at_fixed_time[later-raw-raw] FAILED [ 41%]
+airflow-core::test_latest_after_move_at_fixed_time[later-raw-compressed] FAILED [ 50%]
+airflow-core::test_latest_after_move_at_fixed_time[later-compressed-raw] FAILED [ 58%]
+airflow-core::test_latest_after_move_at_fixed_time[later-compressed-compressed] FAILED [ 66%]
+airflow-core::test_latest_after_move_at_fixed_time[identical-raw-raw] FAILED [ 75%]
+airflow-core::test_latest_after_move_at_fixed_time[identical-raw-compressed] FAILED [ 83%]
+airflow-core::test_latest_after_move_at_fixed_time[identical-compressed-raw] FAILED [ 91%]
+airflow-core::test_latest_after_move_at_fixed_time[identical-compressed-compressed] FAILED [100%]
+     12 E   AssertionError: assert 'first.py' == 'moved.py'
+======================== 12 failed in 135.09s (0:02:15) ========================
+
+warm
+airflow-core::test_latest_after_move_at_fixed_time[earlier-raw-raw] PASSED [  8%]
+airflow-core::test_latest_after_move_at_fixed_time[earlier-raw-compressed] PASSED [ 16%]
+airflow-core::test_latest_after_move_at_fixed_time[earlier-compressed-raw] PASSED [ 25%]
+airflow-core::test_latest_after_move_at_fixed_time[earlier-compressed-compressed] PASSED [ 33%]
+airflow-core::test_latest_after_move_at_fixed_time[later-raw-raw] PASSED [ 41%]
+airflow-core::test_latest_after_move_at_fixed_time[later-raw-compressed] PASSED [ 50%]
+airflow-core::test_latest_after_move_at_fixed_time[later-compressed-raw] PASSED [ 58%]
+airflow-core::test_latest_after_move_at_fixed_time[later-compressed-compressed] PASSED [ 66%]
+airflow-core::test_latest_after_move_at_fixed_time[identical-raw-raw] PASSED [ 75%]
+airflow-core::test_latest_after_move_at_fixed_time[identical-raw-compressed] PASSED [ 83%]
+airflow-core::test_latest_after_move_at_fixed_time[identical-compressed-raw] PASSED [ 91%]
+airflow-core::test_latest_after_move_at_fixed_time[identical-compressed-compressed] PASSED [100%]
+======================== 12 passed in 126.44s (0:02:06) ========================
+
+both
+airflow-core::test_latest_after_move_at_fixed_time[earlier-raw-raw] PASSED [  8%]
+airflow-core::test_latest_after_move_at_fixed_time[earlier-raw-compressed] PASSED [ 16%]
+airflow-core::test_latest_after_move_at_fixed_time[earlier-compressed-raw] PASSED [ 25%]
+airflow-core::test_latest_after_move_at_fixed_time[earlier-compressed-compressed] PASSED [ 33%]
+airflow-core::test_latest_after_move_at_fixed_time[later-raw-raw] PASSED [ 41%]
+airflow-core::test_latest_after_move_at_fixed_time[later-raw-compressed] PASSED [ 50%]
+airflow-core::test_latest_after_move_at_fixed_time[later-compressed-raw] PASSED [ 58%]
+airflow-core::test_latest_after_move_at_fixed_time[later-compressed-compressed] PASSED [ 66%]
+airflow-core::test_latest_after_move_at_fixed_time[identical-raw-raw] PASSED [ 75%]
+airflow-core::test_latest_after_move_at_fixed_time[identical-raw-compressed] PASSED [ 83%]
+airflow-core::test_latest_after_move_at_fixed_time[identical-compressed-raw] PASSED [ 91%]
+airflow-core::test_latest_after_move_at_fixed_time[identical-compressed-compressed] PASSED [100%]
+======================== 12 passed in 102.53s (0:01:42) ========================
+
+warm: 16 cases, 8 warm file locations corrected, all other cells unchanged
+both: 16 cases, 8 warm file locations corrected, all other cells unchanged
+cost.csv
+tasks raw_bytes compressed_bytes median_cpu_us_raw_key compressed_key inflate_json
+10 4262 675 1.208 2.255 74.661
+100 61362 17380 0.69 14.395 1285.315
+500 688962 304529 1.12 596.084 18698.477
+cost-repeat.csv
+tasks raw_bytes compressed_bytes median_cpu_us_raw_key compressed_key inflate_json
+10 4267 680 0.62 2.099 126.765
+100 61367 17386 0.873 40.55 1645.901
+500 688967 304533 0.638 233.327 13390.912

@@ -51,6 +51,14 @@ before consuming its summary, with the stream still alive.
 The global allocator counts include background threads. These measurements
 do not establish peak heap, process memory, CPU cost or latency.
 
+The [visitor replay](visitor/) isolates the cost of key ownership from
+the rest of the scan. With preallocated sets and 4,096 copies of a live
+key in a seeded stream, the revised visitor made 12,288 hash calls versus
+4,096 and avoided 4,096 string allocations. With new live keys and empty
+sets, hashes fell from 12,287 to 4,096. The two versions agreed on all
+16 streams, including eight getter failures, in both initial states at
+three batch widths. These counts cannot predict CPU time.
+
 A [bounded model](model/) compared the previous visitor, the revised
 visitor and an independent chronological replay on 219,556 synthetic
 inputs. Selection and summaries matched. On 24,278 inputs the documented

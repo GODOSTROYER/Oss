@@ -83,6 +83,8 @@ def extra_checks(rank, case, scratch):
         run(case, "check_plans.py", "measurements.json", files / "04-verified-plans.log", "--require-ipc")
     elif rank == 5:
         vortex(case, scratch)
+    elif rank == 7:
+        run(case, "current/check.py")
     elif rank == 8:
         run(case, "word-cache/check.py")
     elif rank == 9:
@@ -107,10 +109,12 @@ def extra_checks(rank, case, scratch):
         for script in ("compare_growth.py", "test_compare_growth.py"):
             run(case, script, files, "--pattern", "10-v5-{mode}-{side}.log")
     elif rank == 12:
+        run(case, "visitor/check.py")
         files = logs(case, scratch, "12-")
         run(case, "heap/verify_samples.py", "measurements.json", matches=files / "12-verified.log")
         run(case, "model/state_model.py", matches=files / "12-state-model.log")
     elif rank == 13:
+        run(case, "restarts/check.py")
         files = logs(case, scratch, "13-timing")
         run(case, "timing.py", "counts.json", matches=files / "13-timing.log")
     elif rank == 15:
@@ -144,6 +148,7 @@ def extra_checks(rank, case, scratch):
         run(case, "ir/counts.py", ".", "ir/counts.csv", matches="ir/counts.csv")
     elif rank == 24:
         run(case, "model-refresh/check.py")
+        run(case, "warm-path/check.py")
     else:
         return False
     return True

@@ -1,0 +1,30 @@
+=== RUN   TestInstanceTerminationPollInterval
+=== RUN   TestInstanceTerminationPollInterval/nil_claim
+=== RUN   TestInstanceTerminationPollInterval/no_conditions
+=== RUN   TestInstanceTerminationPollInterval/only_drained
+=== RUN   TestInstanceTerminationPollInterval/false
+=== RUN   TestInstanceTerminationPollInterval/unknown
+=== RUN   TestInstanceTerminationPollInterval/missing_timestamp
+=== RUN   TestInstanceTerminationPollInterval/clock_skew
+=== RUN   TestInstanceTerminationPollInterval/first_poll_after_long_drain
+=== RUN   TestInstanceTerminationPollInterval/at_floor
+=== RUN   TestInstanceTerminationPollInterval/above_floor
+=== RUN   TestInstanceTerminationPollInterval/below_cap
+=== RUN   TestInstanceTerminationPollInterval/at_cap
+=== RUN   TestInstanceTerminationPollInterval/long_termination
+--- PASS: TestInstanceTerminationPollInterval (0.00s)
+    --- PASS: TestInstanceTerminationPollInterval/nil_claim (0.00s)
+    --- PASS: TestInstanceTerminationPollInterval/no_conditions (0.00s)
+    --- PASS: TestInstanceTerminationPollInterval/only_drained (0.00s)
+    --- PASS: TestInstanceTerminationPollInterval/false (0.00s)
+    --- PASS: TestInstanceTerminationPollInterval/unknown (0.00s)
+    --- PASS: TestInstanceTerminationPollInterval/missing_timestamp (0.00s)
+    --- PASS: TestInstanceTerminationPollInterval/clock_skew (0.00s)
+    --- PASS: TestInstanceTerminationPollInterval/first_poll_after_long_drain (0.00s)
+    --- PASS: TestInstanceTerminationPollInterval/at_floor (0.00s)
+    --- PASS: TestInstanceTerminationPollInterval/above_floor (0.00s)
+    --- PASS: TestInstanceTerminationPollInterval/below_cap (0.00s)
+    --- PASS: TestInstanceTerminationPollInterval/at_cap (0.00s)
+    --- PASS: TestInstanceTerminationPollInterval/long_termination (0.00s)
+PASS
+ok  	sigs.k8s.io/karpenter/pkg/utils/nodeclaim	0.163s

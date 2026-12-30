@@ -19,6 +19,16 @@ They touch different files. Neither depends on the
   [current rerun](log-refresh/) passed 224 tests with one expected failure
   and matched 118,000 decisions, redactions and merges.
 
+## Separate feedback for the PR author
+
+The [warm-cache supplement](warm-path/) targets only PR 80068. It
+corrected all eight stale file locations in each 16-case comparison.
+The 12 fixed-clock checks passed with the supplement on its own and
+with both fixes. The four selected test files passed 189 tests with the
+supplement alone and 193 with both. Checking compressed payloads adds
+work on each cache hit. An explicit version lookup can still return a
+stale path until a latest lookup refreshes the entry or it is evicted.
+
 ## Original paired experiment
 
 [Task reads](task-reads.diff) remains a comparison with PR 80068.

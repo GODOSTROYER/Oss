@@ -1,0 +1,3 @@
+3691515fdc653b003b6a3ef53d775fd382ca7057c9d17963715e172557f7d1d9  pinot-core/src/main/java/org/apache/pinot/core/operator/dociditerators/ScanBasedDocIdIterator.java
+9f4a0a29a797d9d33b8960fb761dc28f3a260941719b9cfd29af9f14e86210c4  pinot-core/src/main/java/org/apache/pinot/core/operator/docidsets/AndDocIdSet.java
+22bf0299b2317ae2d500ee2582ec7d75614c49204bec0d5cc9d1c0cc4b6a0e64  pinot-core/src/test/java/org/apache/pinot/core/operator/filter/AndFilterOperatorTest.java

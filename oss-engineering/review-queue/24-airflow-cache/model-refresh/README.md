@@ -98,6 +98,8 @@ The [test outcomes](discussion/prewarmed-move.log) show `first.py` from
 the PR's warm cache. This failure is expected on the PR with or without
 the model fix. On main and the PR base the test passes in both cases.
 Keep this diagnostic separate from the proposed model patch.
+The [PR-only supplement](../warm-path/) fixes the warm latest lookup
+and includes tests for moves with identical timestamps.
 
 To reproduce the example in an Airflow development checkout of the PR
 head, set `PACKAGE` to the absolute path of this directory. From that

@@ -572,9 +572,14 @@
     "files": {
       "Mixed.java": "f6452e7cf88ef26355d7b6c774b6a3c0c7c8f36be553e77a6340d7d4a6c9d554",
       "Probe.java": "b1cf947992e09227370e40c897e65e05b0ef2bba4fce401749a12afa20ee9dbf",
-      "README.md": "6bd9b635f1c8aeae16de992ce03ee652a0cd44bd9ff5fa22e67da34a25b03c1d",
+      "README.md": "4cc492c7b960e02e87119b9782703b03365a3950d14e5421f092e810c4a9ae01",
       "change.diff": "b26d0863cc84fb05a65a92023aeca672251adda983c6d8ef97f4bec51c4d75da",
       "checks.zip": "9105f3aa96e55d41e695b7888b676fc55391db51d52465b4567a1cd28ca81bad",
+      "current/README.md": "f708783e3a684a261195dc119567c63dee9fd0e949cc13498006cf74866531d7",
+      "current/after.sha256": "923094bc1c294cac88b459d165fd6042c65f0dbb8dfdbfb3f6bc6c82122586c5",
+      "current/base.sha256": "9e6ba1e1fe696dc5841b5422974f2b858c88296ad3692552aca91626ab976229",
+      "current/check.py": "d8d13b5f8f59d6df4b232a0f51c77b4fb83b61e49a0054461cd881fe6dd2750b",
+      "current/results.log": "f3fa67759fd4d6551c47b697688f6364291b6a05ad08d0b8ecafb05d51b3a36e",
       "dependencies.xml": "192e573b50f3f7c1b308446544cd35ed61cbd40a5c96857cd19ffbb42e58e1f0",
       "measurements.json": "f299cb15fc9882df069d90f48a9c09ed55091a716c3ee9a76676e41036323322",
       "nesting/Nesting.java": "e54368b482025f92205789628e7f42a0768e9b56f336ac04b173289eabdfcb25",
@@ -979,7 +984,7 @@
       }
     },
     "files": {
-      "README.md": "5408266942204f53cb6e571f61f74045013adc67f3036e34d01ee1aaef066b8e",
+      "README.md": "736d8aba600ca5bcaddb0fdcd491fa4461e0cc74426d9653182e8be0093a95bb",
       "change.diff": "13daa7e2472044371017bb41c4a2803ad0e2fe35aef72e26074e0e1b8725857a",
       "checks.zip": "35b57767c6c53ee8719238c7df7fb35ff27064343b2a208642b0b54d2b94bc64",
       "heap/README.md": "5097bded3c2dc798017bb24b8e03f4b0b8e1963e11dba00409416b1536244fd1",
@@ -993,7 +998,12 @@
       "heap/verify_samples.py": "97be6b269bcf37123fab445c67fde8d2fe248d8a99b7717d27029d73b644e9ed",
       "measurements.json": "c4a351773f66d5f74b48abaacb154bbbf3c95267faf8d286a5bf0e11b258aac4",
       "model/README.md": "2ed02d9742588177232e52c8214d2e782a2f7244665ea5b493c37234bf88608f",
-      "model/state_model.py": "7e07a33b89c104c6e83576a376ce119a80044611ff441c2d32a4ad3f83e6181b"
+      "model/state_model.py": "7e07a33b89c104c6e83576a376ce119a80044611ff441c2d32a4ad3f83e6181b",
+      "visitor/README.md": "2e352bcd813a096b5b3c28e30a6f0e5b5e3454b8c7a5727d21aa01df92966e07",
+      "visitor/check.py": "b93e9c9cb6c88b9faadafc82404278304bb187024a67e4802329c2ed4c610f64",
+      "visitor/extract.py": "2ae7e12065d2b69bbf28428e46c31c4f01d6f4ea6ec7361836a5f6254aa470f1",
+      "visitor/results.log": "69118ab87a9c250adcd099aeac136ce48c529ce1ed7a6be052d726559ea03cbe",
+      "visitor/visitor.rs": "7e1b6deef436f8ae20baa4f4ce0bfacbf77f3e9a2afdef373157c2a424d60b44"
     }
   },
   {
@@ -1047,12 +1057,17 @@
       }
     },
     "files": {
-      "README.md": "dc32709d0d74c726fb83568b7ed42c808e2430f10e7b35684f55e54550c4c557",
+      "README.md": "effc4dbeafd3fec98576d92918a1b7077d0509f518404b38c8fcc367ac4e214a",
       "change.diff": "65893990148f92bb2a7c1362f807b99bccf19c6ee4644bf78faca25efa2dbcf1",
       "checks.zip": "86f26237b9ef9c9cb084d30b822d531e7477de5a00b75ac8b67c0e22d781ce2f",
       "counts.json": "218902b4606fbde0be10e40a8d23b8b1d4cc793efcd67bc4f04674b90a7c3c37",
       "probe_test.go": "f95d099cc730db55aa32568db28f5c4057604adefc136e40509db6dca577b096",
       "replay.py": "3e5d51d45a84ae49e285794fe9039cec4f5e8b845e1cafd8b4770933f18bc39a",
+      "restarts/README.md": "71abfe5f56ac44e08d459b55488d5e4b65a514ec3f6f2301f997d0007cc38533",
+      "restarts/check.py": "01eaecb69cbd324acd6c23223d0aa9758922397f1776ec043619c535e077fc21",
+      "restarts/interval.log": "1e523b79b4553b0f6094b9074fed47e6ded668662171d02afaee02dbff51b668",
+      "restarts/restart_test.go": "bfdff30e82858e5b25e7e527dde17db59c72e8a00cc502346e41c2d2afdf7400",
+      "restarts/results.log": "94f8bbf2b581c5445102b983db6cfef9ec3acc2f4a534ebbb842e72aa32079aa",
       "timing.py": "ccd493dceca5f3a0dec162dfccf8590c8d3534f34027d8946d77b2c52883664f"
     }
   },
@@ -2001,7 +2016,7 @@
       }
     },
     "files": {
-      "README.md": "aed3557865602ea122711558fbb761123ea23438c7fa6f37684bf96deaed4f3f",
+      "README.md": "3814b5b84521236cc147376d7eacc3eafc251261e364fe48b001c18df4869af8",
       "check.sh": "e32491c352f1e3159378f0c662e7bc99729c984e85701c945bb7aba1630c0a94",
       "checks.zip": "e3b8a7884bb12acb87933c92260a077396ccf705d14c5dd69b523c31bd3fa7e8",
       "earlier-measurements.json": "8ec1b5774fb44021781f8c99f98d0f10979ec1568c722c68d8995750515bf7ec",
@@ -2013,7 +2028,7 @@
       "log-refresh/results.log": "4b3a1c91ce67774a94fb39f3a199a51e18e7acb92c86601733d260a953a942df",
       "mask_equivalence.py": "860b598e9b4a61c4b770e085a2e2e0f2b92b56d71da5a2ef14abb23f8a3d1285",
       "measurements.json": "d2242283c80ac357507cb9490df8cce18d43c1c9f1d6d9587e521687a3013e0b",
-      "model-refresh/README.md": "c89ff9353069bf294ee8e6de925cfe952ff165687a1e03260551068f6884cff9",
+      "model-refresh/README.md": "6d55ec7db315dee15b78d658bed14d7ffec7f43bec6e9f9b7b167143edfb99d5",
       "model-refresh/check.py": "8cee0ff88b151c294111c4142542d2d2da08a772329bbf15ef6e48c049618741",
       "model-refresh/checks.log": "8cd818caabae31bdaf5a77bf8b8422e24f5b5391ac526b048235276a64008bee",
       "model-refresh/discussion/prewarmed-move.diff": "a9a5866bd26f4a20974ad82dde99d78c42d329af3f123a2b89944170c6f23caa",
@@ -2030,7 +2045,19 @@
       "overlap.py": "c3bcf8bc942608e9d3d3c4ede6ccc987fb045221e604bc34f7fcea1b6d36b0c8",
       "probe.py": "145bfcceab6e876c43d281581e70e9d40571d22e275614da1256353a05263a7e",
       "retained.py": "a8509976c5fd9c1335a9ce0c9a41bee3c320be76c53b1525bc1cc56ae261d9d8",
-      "task-reads.diff": "653786d9268b6a8d2554c2fe310b3b7ba389e07de36d615960027a6a7feb2334"
+      "task-reads.diff": "653786d9268b6a8d2554c2fe310b3b7ba389e07de36d615960027a6a7feb2334",
+      "warm-path/README.md": "df64a69b646aaf7a638774aae10dc466cfcb9429cd25b8d1b85586da59209035",
+      "warm-path/both.csv": "84711f7f95407202a595c934a64e2f0ed435165137b642884fb133df4b5b4dd0",
+      "warm-path/check.py": "19577b1ca59cf6e63c546e56d1e5101e0c10891208f912b7247abb11c3dc4201",
+      "warm-path/checks.log": "ffac8f4cf8b388331a9e34f93ed963ac85b75bc6939ac7f2fc3f59d24b6779af",
+      "warm-path/controls.sh": "6f3eaebe963f693c25a24e4970a91aacb02df9572f50e8f37b20e4976fcd8c3c",
+      "warm-path/cost-repeat.csv": "307c443dd8813b4a61b16906ddd45231b5da8efa7220ff444667cc8fe427e4b6",
+      "warm-path/cost.csv": "dfe1929d762f6a013c53fe1d49052f22091444e577997967f48d71c707cf75b0",
+      "warm-path/cost.py": "7fb9414b150b3f2ea5fd1f347eec4eed5d132f865a8b942fd04b6b78ce756324",
+      "warm-path/replay.sh": "38b152e0beca4dcf02eecda5fe8e90da4f92dab6e55bdcb919b17b521e402a88",
+      "warm-path/test_latest_controls.py": "9e379cd4c452b7c25349e0f7ae77bac32e255867adf47ee9a3f16f4044cdac3a",
+      "warm-path/warm-path.diff": "c9ba6e2d12c2f77e3626233ac7e2f71da37436b8c4188cd87045ae703b128d1b",
+      "warm-path/warm.csv": "0b46575fe628cc0e4e7a8b6ab26fb5be788661860b885553b69ec840301dd100"
     }
   }
 ]

@@ -46,8 +46,8 @@ to observed NodeClaim cleanup.
 
 Per path the candidate made fewer Delete calls at 11 durations and tied at 9.
 Cleanup was later in 11, earlier in 4 and unchanged in 5. These deliberately
-chosen boundary cases have no production frequency weights. The largest added
-lag was 29.012 seconds. A 30 second requested interval places no bound on
+chosen boundary cases have no production frequency weights. In those 60
+comparisons the largest added lag was 29.012 seconds. A 30 second requested interval places no bound on
 wall-clock queue delay. The Unknown change only occurs at the next reconcile
 after 50 seconds. An actual watch could trigger it sooner.
 
@@ -65,8 +65,14 @@ into a second changes the modeled lag from 29.998 seconds to 0.003.
 At 159 milliseconds, a Node update at 150.025 seconds can bring cleanup
 forward to 25 milliseconds after disappearance. Without that event, if
 workers are unavailable from second 179 to 183, the modeled lag reaches
-33 seconds. These are hypothetical schedules separate from the controller
-measurements.
+33 seconds. The update and outage scenarios are modeled.
+
+The [restart replay](restarts/) tested both boundary times on the
+selected Karpenter revision. It persisted status as JSON and reconstructed
+each controller and client between reconciles. Both controller paths
+measured 29.998003400 seconds of lag at 159 ms and 0.002963866 at
+160 ms. The baseline lag was zero for both. The ten scenarios per
+build also included provider failures and status conflicts.
 
 ## Replay
 

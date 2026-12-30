@@ -1,0 +1,20 @@
+RESTART base ready offset=0s calls=13 delays=[5s 5s 5s 5s 5s 5s 5s 5s]
+RESTART base ready offset=750ms calls=13 delays=[5s 5s 5s 5s 5s 5s 5s 5s]
+RESTART base ready offset=999.999999ms calls=13 delays=[5s 5s 5s 5s 5s 5s 5s 5s]
+TIMER base ready offset=159ms calls=32 lag_ns=0
+TIMER base ready offset=160ms calls=32 lag_ns=0
+RESTART base unregistered offset=0s calls=12 delays=[5s 5s 5s 5s 5s 5s 5s 5s]
+RESTART base unregistered offset=750ms calls=12 delays=[5s 5s 5s 5s 5s 5s 5s 5s]
+RESTART base unregistered offset=999.999999ms calls=12 delays=[5s 5s 5s 5s 5s 5s 5s 5s]
+TIMER base unregistered offset=159ms calls=31 lag_ns=0
+TIMER base unregistered offset=160ms calls=31 lag_ns=0
+RESTART after ready offset=0s calls=13 delays=[5s 5s 5s 5s 17.5s 29.75s 30s 30s]
+RESTART after ready offset=750ms calls=13 delays=[5s 5s 5s 5.1875s 17.6875s 29.9375s 30s 30s]
+RESTART after ready offset=999.999999ms calls=13 delays=[5s 5s 5s 5.249999999s 17.749999999s 29.999999999s 30s 30s]
+TIMER after ready offset=159ms calls=16 lag_ns=29998003400
+TIMER after ready offset=160ms calls=15 lag_ns=2963866
+RESTART after unregistered offset=0s calls=12 delays=[5s 5s 5s 5s 17.5s 29.75s 30s 30s]
+RESTART after unregistered offset=750ms calls=12 delays=[5s 5s 5s 5.1875s 17.6875s 29.9375s 30s 30s]
+RESTART after unregistered offset=999.999999ms calls=12 delays=[5s 5s 5s 5.249999999s 17.749999999s 29.999999999s 30s 30s]
+TIMER after unregistered offset=159ms calls=15 lag_ns=29998003400
+TIMER after unregistered offset=160ms calls=14 lag_ns=2963866

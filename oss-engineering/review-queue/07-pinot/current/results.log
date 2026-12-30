@@ -1,0 +1,28 @@
+JDK 25.0.5.1
+Compared 69 Java source inputs with the original overlay
+Changed input pinot-spi/src/main/java/org/apache/pinot/spi/utils/CommonConstants.java
+Original b7efa017de8d0af0d43b9455678c95bf29d1dea43d3822011fb1fb44128c7607
+Selected 1633a06106128e759f5d34c55487bc777ca1516af88537714696d5fb42f39d3d
+pinot-core-1.6.1.jar Implementation-Version: 1.6.1-e5a6a4036005ff1d6d1d9484051c9b7e6ed4b1d4
+pinot-segment-local-1.6.1.jar Implementation-Version: 1.6.1-e5a6a4036005ff1d6d1d9484051c9b7e6ed4b1d4
+pinot-common-1.6.1.jar Implementation-Version: 1.6.1-e5a6a4036005ff1d6d1d9484051c9b7e6ed4b1d4
+pinot-segment-spi-1.6.1.jar Implementation-Version: 1.6.1-e5a6a4036005ff1d6d1d9484051c9b7e6ed4b1d4
+lz4-java-1.12.1.jar
+pinot-timeseries-spi-1.6.1.jar Implementation-Version: 1.6.1-e5a6a4036005ff1d6d1d9484051c9b7e6ed4b1d4
+pinot-spi-1.6.1.jar Implementation-Version: 1.6.1-e5a6a4036005ff1d6d1d9484051c9b7e6ed4b1d4
+RoaringBitmap-1.7.2.jar
+testng-7.12.0.jar
+mockito-core-5.25.0.jar
+Classpath entries 267
+SHA-256 over binary JAR digests in classpath order a4926faebfdbf49bc8ced0751e06e8b65b4fca8d2c9f617214e038c16059c193
+
+FAILED: org.apache.pinot.core.operator.filter.AndFilterOperatorTest.testNullableScanWithOnlyNullCandidates
+FAILED: org.apache.pinot.core.operator.filter.AndFilterOperatorTest.testNullableScanWithIndex(OFF, false)
+FAILED: org.apache.pinot.core.operator.filter.AndFilterOperatorTest.testNullableScanWithIndex(OFF, true)
+Total tests run: 99, Passes: 96, Failures: 3, Skips: 0
+Total tests run: 99, Passes: 99, Failures: 0, Skips: 0
+PASS BASE 15 cases, exact rows and read IDs, scan statistics, closed contexts
+PASS AFTER 15 cases, exact rows and read IDs, scan statistics, closed contexts
+
+base cases=[1023, 1023, 1023, 1023] value reads=[18414, 18414, 18414, 18414]
+after cases=[1023, 1023, 1023, 1023] value reads=[6117, 6097, 9673, 9663]

@@ -1,8 +1,12 @@
-# Ray v2 · copy scheduling nodes only on mutation
+# Ray v2 · reuse unchanged nodes during scheduling trials
 
 **Ready for owner review** · Rank 23 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip) · [Paired measurements](measurements.json)
 
 **Base** · [b0190aefc5fe90096a76fa2a5ed05464aab42206](https://github.com/ray-project/ray/tree/b0190aefc5fe90096a76fa2a5ed05464aab42206)
+
+[Prior work](../upstream/ray/) already filters exhausted nodes and uses
+shallow snapshots in gang search. The remaining change removes a full
+copy inside `_try_schedule`. Candidate simulations still copy nodes.
 
 The [local cluster replay](../16-ray-demand/cluster/) adds a workload with
 24 pending tasks and four placement groups, plus cancellations and capacity

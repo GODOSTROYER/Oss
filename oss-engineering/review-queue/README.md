@@ -16,6 +16,18 @@ run `python3 -B recheck.py` here in a full checkout with Python 3.10+ and Git.
 
 ## Replay
 
+For current review, use [the selected patches](SELECTED.md), including
+the feedback packages for 3, 4, 9 and 14. Run `python3 -B pick.py`
+here to check the selection. The [export instructions](SELECTED.md)
+show how to check a local source tree and extract the requested diffs.
+
+### Reproduce the original experiments
+
+The commands below use the original revision and top-level diffs for
+ranks 2–24. These can differ from the current selection. Use them only
+when reproducing the corresponding historical results. This also applies
+to earlier replay sections inside individual packages.
+
 Use Bash, Git and Python 3.10 or newer. Run in a scratch directory with sufficient
 disk for each upstream project. The examples assume paths without spaces.
 Start in this directory. Set `CASE` to any package below it. Read its review
@@ -43,7 +55,7 @@ export BASE="$OUT/base" AFTER="$OUT/after"
 ```
 
 Continue only after the checkout block succeeds. Use fresh worktrees for each package, even when two cases use the same repository.
-Only the files in `*.diff` are proposed upstream edits. The probe, comparisons
+This checkout reproduces the original patch set. The probe, comparisons
 and check logs belong here. A source archive may omit test fixtures,
 symlinks, submodules or generated files. Prefer a Git checkout for replay.
 

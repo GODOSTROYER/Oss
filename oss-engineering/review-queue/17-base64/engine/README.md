@@ -9,6 +9,9 @@ for the array and allows up to two extra bytes for a partial last group
 across row boundaries. The decoder still processes each row separately.
 A very short input can reserve more space than before.
 
+A fresh checkout reproduced all four CSVs for the two revisions and
+all three instruction-count tables byte for byte.
+
 ## Choose one implementation
 
 | Checkout | Apply, in order |

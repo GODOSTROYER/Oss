@@ -1,0 +1,126 @@
+pass,rank,repository,query,returned,results
+open,1,apache/arrow-rs,"""ListArray""",5,12864 11027 12392 12096 12595
+open,1,apache/arrow-rs,"""sort_list""",0,
+open,1,apache/arrow-rs,"""sort_list_to_indices""",0,
+open,1,apache/arrow-rs,"""sort_to_indices""",0,
+open,1,apache/arrow-rs,"""sort_to_indices_list""",0,
+open,2,apache/calcite,"""EnumerableConvention""",0,
+open,2,apache/calcite,"""EnumerableLimitRule""",0,
+open,2,apache/calcite,"""EnumerableLimitSortRule""",0,
+open,2,apache/calcite,"""pushDownJoinPredicates""",0,
+open,3,huggingface/datasets,"""JaxFormatter""",2,9426 8445
+open,3,huggingface/datasets,"""TFFormatter""",2,9426 8445
+open,3,huggingface/datasets,"""Tensorflow formatter""",1,8756
+open,3,huggingface/datasets,"""formatter""",22,9426 9416 9404 8380 9184 9001 8964 8757 8756 8639 8519 8504 8503 8501 8470 8445 8440 8432 8422 8420 8402 8254
+open,3,huggingface/datasets,"""weak_type""",0,
+open,4,pola-rs/polars,"""ChunkedBytesCursor""",0,
+open,4,pola-rs/polars,"""DataFrameWrapper""",0,
+open,4,pola-rs/polars,"""LazyFrame serialize""",6,31832 31740 30448 30287 28499 29064
+open,4,pola-rs/polars,"""serializable_plan""",0,
+open,4,pola-rs/polars,"""serialize_dsl""",0,
+open,5,vortex-data/vortex,"""TakeExecuteAdaptor""",0,
+open,5,vortex-data/vortex,"""TakeKernel""",0,
+open,5,vortex-data/vortex,"""WidenArray""",1,11901
+open,5,vortex-data/vortex,"""ZigZag""",14,11906 12103 12104 12122 12277 12356 12358 12434 13042 13547 13044 13175 13119 13068
+open,5,vortex-data/vortex,"""dict_take""",0,
+open,5,vortex-data/vortex,"""take_dict""",0,
+open,6,dagster-io/dagster,"""CronFreshnessPolicy""",0,
+open,6,dagster-io/dagster,"""croniter""",3,34679 34549 33952
+open,6,dagster-io/dagster,"""get_latest_completed_cron_tick""",0,
+open,6,dagster-io/dagster,"""is_valid_cron_schedule""",0,
+open,6,dagster-io/dagster,"""minimum_interval_seconds""",0,
+open,7,apache/pinot,"""AndDocIdSet""",1,12244
+open,7,apache/pinot,"""ScanBasedDocIdIterator""",1,12244
+open,7,apache/pinot,"""ScanBasedFilterOperator""",0,
+open,7,apache/pinot,"""isNullHandlingEnabled""",0,
+open,8,huggingface/tokenizers,"""BPE cache""",3,2867 2766 2741
+open,8,huggingface/tokenizers,"""MergeHotColdQueue""",0,
+open,8,huggingface/tokenizers,"""WordCache""",5,2868 2867 2803 2766 2741
+open,8,huggingface/tokenizers,"""cache memory""",1,2741
+open,8,huggingface/tokenizers,"""cache_capacity""",1,2741
+open,9,zarr-developers/zarr-python,"""V2Codec""",0,
+open,9,zarr-developers/zarr-python,"""_v2.py""",1,3332
+open,9,zarr-developers/zarr-python,"""cancellation""",2,4289 4343
+open,9,zarr-developers/zarr-python,"""to_thread""",2,2863 4719
+open,9,zarr-developers/zarr-python,"""v2 codec""",7,4693 4502 4373 3559 3332 3961 3875
+open,10,apache/spark,"""CollapseProject""",22,60756 60450 59437 61204 61335 61792 61213 60869 60839 36552 60560 58484 58144 60658 60941 60296 59655 60385 60147 58882 59791 58424
+open,10,apache/spark,"""RewriteWithExpression""",8,61650 60869 61359 61370 60551 58867 58882 58117
+open,10,apache/spark,"""SPARK-62350""",0,
+open,10,apache/spark,"""alwaysInlineCommonExpr""",2,60869 58117
+open,11,apache/arrow-rs,"""DictDecoder""",0,
+open,11,apache/arrow-rs,"""DictIndexDecoder""",0,
+open,11,apache/arrow-rs,"""dictionary_index""",0,
+open,11,apache/arrow-rs,"""read_dict""",0,
+open,11,apache/arrow-rs,"""set_dict""",1,12481
+open,12,delta-io/delta-kernel-rs,"""FileActionKey""",2,4235 3295
+open,12,delta-io/delta-kernel-rs,"""incremental scan dedup""",0,
+open,12,delta-io/delta-kernel-rs,"""incremental scan""",17,4523 4577 4235 4654 4069 3598 3744 4102 4121 3628 3358 3316 3359 3312 3399 2825 2857
+open,12,delta-io/delta-kernel-rs,"""incremental_scan""",8,4577 4235 4654 3598 4102 3358 3359 2825
+open,13,kubernetes-sigs/karpenter,"""DeleteDelay""",0,
+open,13,kubernetes-sigs/karpenter,"""EnsureTerminated""",0,
+open,13,kubernetes-sigs/karpenter,"""InstanceTerminating""",2,3256 3689
+open,13,kubernetes-sigs/karpenter,"""termination controller""",11,3329 3737 3256 3610 3188 3625 3679 3441 3443 3543 3330
+open,13,kubernetes-sigs/karpenter,"""terminationGracePeriod""",12,3563 3354 3329 3734 3688 3188 2310 3543 3595 3552 3539 3568
+open,14,apache/airflow,"""_read_log_messages""",0,
+open,14,apache/airflow,"""_read_logs""",0,
+open,14,apache/airflow,"""fragmented log""",0,
+open,14,apache/airflow,"""supervisor.py log""",1,78030
+open,15,apache/datafusion-ballista,"""backpressure""",0,
+open,15,apache/datafusion-ballista,"""fan out""",0,
+open,15,apache/datafusion-ballista,"""pipelined""",9,2982 3153 3125 3053 3109 3085 2809 2904 2818
+open,15,apache/datafusion-ballista,"""shuffle_bench""",1,2809
+open,16,ray-project/ray,"""63812""",0,
+open,16,ray-project/ray,"""ResourceDemandScheduler""",3,67120 69247 67686
+open,16,ray-project/ray,"""_get_nodes_for""",0,
+open,16,ray-project/ray,"""get_bin_pack_residual""",0,
+open,16,ray-project/ray,"""resource_demand_scheduler""",0,
+open,17,apache/arrow-rs,"""b64_decode""",1,12910
+open,17,apache/arrow-rs,"""base64""",1,12910
+open,17,apache/arrow-rs,"""decoded_len_estimate""",0,
+open,18,apache/arrow-rs,"""LargeListView""",8,12998 12964 12889 12659 12185 12886 12254 12086
+open,18,apache/arrow-rs,"""ListView""",15,12998 12433 12762 12964 12889 12659 12977 12185 12890 12888 12190 12886 12392 12254 12086
+open,18,apache/arrow-rs,"""concat_list_view""",0,
+open,19,apache/arrow-rs,"""MutableArrayData""",11,11874 11875 12649 11872 12231 10927 12708 11656 12692 11527 11999
+open,19,apache/arrow-rs,"""RunArray""",9,12414 12889 12864 12890 12231 12852 12708 12096 11764
+open,19,apache/arrow-rs,"""RunEndEncoded""",12,12660 12889 12864 11874 12923 12649 11872 12886 12231 12477 12454 11062
+open,19,apache/arrow-rs,"""extend_run""",0,
+open,20,apache/arrow-rs,"""RowConverter""",2,12982 12289
+open,20,apache/arrow-rs,"""UnionArray""",2,12231 12096
+open,20,apache/arrow-rs,"""dense union""",15,12433 12415 12660 12889 11907 12941 12890 12888 12190 12186 12886 12231 12454 12096 12235
+open,20,apache/arrow-rs,"""encode_dense_union""",0,
+open,21,apache/arrow-rs,"""apply_cmp""",0,
+open,21,apache/arrow-rs,"""compare_op""",0,
+open,21,apache/arrow-rs,"""dictionary LIKE""",3,12663 11285 12469
+open,21,apache/arrow-rs,"""dictionary comparison""",3,12433 12694 11062
+open,21,apache/arrow-rs,"""like.rs""",0,
+open,22,apache/arrow-rs,"""BinaryView""",21,12889 12659 12039 12186 12618 12551 12531 12886 12542 12593 10927 11655 12813 12812 12289 12763 11279 12664 12307 12086 12428
+open,22,apache/arrow-rs,"""FixedSizeBinary""",9,12433 12889 12185 12333 12903 12618 12793 12234 12350
+open,22,apache/arrow-rs,"""LargeBinary""",4,12889 12779 12289 11285
+open,22,apache/arrow-rs,"""cast_binary""",0,
+open,23,ray-project/ray,"""SchedulingNode""",1,67686
+open,23,ray-project/ray,"""_gang_search""",0,
+open,23,ray-project/ray,"""gang scheduling""",14,69107 69257 63629 66580 69338 69206 67120 68365 66906 68369 63741 63208 62016 63155
+open,23,ray-project/ray,"""get_nodes""",0,
+open,23,ray-project/ray,"""peek_nodes""",0,
+open,23,ray-project/ray,"""schedulingcontext""",3,68363 68364 68368
+open,24,apache/airflow,"""SecretsMasker""",4,78564 78483 76518 78567
+open,24,apache/airflow,"""SerializedDagModel""",16,77023 80045 73818 80061 80056 79995 78854 79905 73405 79427 78212 68947 78694 72378 76706 73966
+open,24,apache/airflow,"""__data_cache""",0,
+open,24,apache/airflow,"""get_latest_versions""",0,
+open,24,apache/airflow,"""log fields sensitive""",1,77758
+updates,,apache/airflow,updated:2026-12-30T00:00:00Z..2026-12-30T05:45:53Z,57,80179 79457 79981 78926 79821 80183 80178 78651 80160 80181 80042 80041 76220 69688 69896 79822 79350 77985 79672 79674 79764 77758 80175 79965 80176 74540 77777 79994 79668 73150 77099 71576 76328 80089 80100 77747 61229 70205 72272 73779 74845 74934 75179 76729 76730 76731 77077 80173 76215 76214 76218 80116 79857 78564 79384 76311 79536
+updates,,apache/airflow,updated:2026-12-30T05:45:54Z..2026-12-30T11:31:47Z,88,78640 80196 79753 77347 79071 76965 72475 74557 80195 80194 80117 78065 80162 74007 80106 79578 80103 79998 80001 79999 80053 79997 80151 80155 77562 79503 80137 80187 76315 74854 79055 79289 80008 79657 79580 77386 79533 79884 80029 78862 79794 79834 79739 80043 80040 80193 80149 80192 79590 79988 79593 79717 80060 80174 79504 80010 79761 76980 79778 80112 79930 80191 80184 80113 77859 80185 80190 80188 79058 80115 80078 80059 74542 78864 79740 80182 79054 80000 80180 79742 79749 79059 80177 79666 79614 78906 79325 80186
+updates,,apache/arrow-rs,updated:2026-12-30T00:00:00Z..2026-12-30T11:31:47Z,30,12624 13012 13008 12995 13011 13010 13009 13007 13006 13005 12998 11238 12858 13003 13002 12462 12480 13001 12433 12415 12377 12989 12999 11017 11864 12000 12762 12414 12660 11715
+updates,,apache/calcite,updated:2026-12-30T00:00:00Z..2026-12-30T11:31:47Z,10,5602 5614 5613 5612 5589 4970 5603 5575 5611 5610
+updates,,apache/datafusion-ballista,updated:2026-12-30T00:00:00Z..2026-12-30T11:31:47Z,1,2980
+updates,,apache/pinot,updated:2026-12-30T00:00:00Z..2026-12-30T11:31:47Z,17,20510 20737 20736 20735 20738 15111 20734 20728 13084 20263 20678 20733 20723 20725 20732 18668 20414
+updates,,apache/spark,updated:2026-12-30T00:00:00Z..2026-12-30T11:31:47Z,89,62011 61848 61947 62012 61963 61956 61902 61961 61614 60514 60513 61831 61830 61024 61958 61954 62010 58932 61808 62006 61565 61966 61575 58656 61953 61598 61650 61915 61930 59431 60894 62009 62008 61428 61726 61995 61279 60837 60756 60750 60749 60450 61473 61973 61972 61653 37950 62007 62001 61998 61996 61994 61980 61979 61982 61991 61999 62005 61560 60175 61943 62004 61955 62003 61969 60242 61825 60601 61039 58977 61882 61763 61951 61968 60934 61861 62002 59583 62000 61777 61778 61776 61960 61126 61992 59572 61971 59574 61615
+updates,,dagster-io/dagster,updated:2026-12-30T00:00:00Z..2026-12-30T11:31:47Z,11,34724 34388 34612 34721 34718 34722 34720 34719 34717 34716 34714
+updates,,delta-io/delta-kernel-rs,updated:2026-12-30T00:00:00Z..2026-12-30T11:31:47Z,16,4735 4734 4733 4737 4268 4523 4267 4359 4269 4266 3829 4732 4264 3965 3853 4730
+updates,,huggingface/datasets,updated:2026-12-30T00:00:00Z..2026-12-30T11:31:47Z,6,9442 9415 9441 9440 9439 8878
+updates,,huggingface/tokenizers,updated:2026-12-30T00:00:00Z..2026-12-30T11:31:47Z,5,2952 2951 2950 2786 2949
+updates,,kubernetes-sigs/karpenter,updated:2026-12-30T00:00:00Z..2026-12-30T11:31:47Z,2,3791 3732
+updates,,pola-rs/polars,updated:2026-12-30T00:00:00Z..2026-12-30T11:31:47Z,37,31885 31902 31744 31518 31454 31860 31859 31858 31857 29805 31893 31912 31890 31909 31914 29811 31913 31746 31884 31886 31882 31833 31883 31614 31911 31910 31865 27527 31908 31897 31898 31907 31906 31905 31904 31903 31288
+updates,,ray-project/ray,updated:2026-12-30T00:00:00Z..2026-12-30T11:31:47Z,64,69554 69332 69469 69520 69548 69552 68903 68979 69378 69516 65162 53417 68988 69540 69544 69545 68983 58896 56962 68545 68546 69098 69462 69534 69513 69458 68775 69536 69478 69477 69202 68995 68782 69521 69538 69197 69524 68792 69325 69539 69526 69537 69134 69121 69120 69109 69107 69106 69104 69103 69099 69095 68963 68896 68892 68701 68693 68685 68395 68105 67749 67747 67694 69356
+updates,,vortex-data/vortex,updated:2026-12-30T00:00:00Z..2026-12-30T11:31:47Z,10,13729 13397 11604 11652 11655 11656 11664 11666 11669 13728
+updates,,zarr-developers/zarr-python,updated:2026-12-30T00:00:00Z..2026-12-30T11:31:47Z,17,4684 4743 4791 4790 4789 4788 4787 4786 4785 4784 4783 4782 4781 4780 4779 4778 4777

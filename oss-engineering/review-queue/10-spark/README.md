@@ -5,14 +5,20 @@
 **Original base** · [957429001bb47df5b160c3791abd44db3d840f07](https://github.com/apache/spark/tree/957429001bb47df5b160c3791abd44db3d840f07)
 
 The [updated rules](current/) preserve the newer marker cleanup.
-In the [Maven module build](current/native.md), 379 JUnit tests
-and 399 ScalaTest cases passed. One ScalaTest case was ignored. The
+[Maven built Catalyst](current/native.md) on both `90c2e97b` and
+`eeea0738`. Each run passed the same 379 JUnit and 399 ScalaTest cases
+with one ScalaTest case ignored. The
 same 399 ScalaTest cases passed on the master overlay, and 398 passed
 on the runtime-matched overlay. Each unchanged build failed the same three
 growth tests. Both comparisons matched all 185 results and the same
 growth series. The [classpath manifest](current/classpath.sha256)
 covers all 201 JARs for both new runs. See [the scope and warnings](current/)
 before comparing these results with the original experiments.
+
+A [mixed-qualifier check](current/qualifiers.md) found a limit of the
+selected change. The same column can have two qualifiers. The production
+changes in [PR 59655](https://github.com/apache/spark/pull/59655) let
+the early fold handle that case as well.
 
 ## Draft for discussion
 

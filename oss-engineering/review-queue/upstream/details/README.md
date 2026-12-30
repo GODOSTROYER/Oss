@@ -30,7 +30,7 @@ decode encoded values before gathering.
   `test_take_keeps_constant_values`. It expects `taken.is::<Widen>()`.
   The draft [declines expanding takes](https://github.com/vortex-data/vortex/blob/f388b601d37f82550de1ede49ed65c42fb09f27a/vortex-array/src/arrays/widen/compute/take.rs#L22-L27).
   Retain the value check and confirm the representation before keeping
-  that assertion. Our production change leaves Widen alone.
+  that assertion. The selected patch leaves Widen's production code alone.
 - #11906 stacks on [#11905](https://github.com/vortex-data/vortex/pull/11905).
   Resolve the import conflict and measure blocked FoR separately. Its new
   `take_blocked` path could be bypassed by early decoding. Recheck
@@ -46,11 +46,15 @@ into null skipping. Ordinary scans still
 [default to false](https://github.com/apache/pinot/blob/167b8612b13abc55fd8624b611ac7e5ce6fc19ab/pinot-core/src/main/java/org/apache/pinot/core/operator/filter/ScanBasedFilterOperator.java#L45-L51).
 Review selective bitmap filtering of a nested single-value scan with
 pushdown disabled. Consider empty-input cleanup independently.
+[#20407](https://github.com/apache/pinot/pull/20407) covers multi-value
+expressions.
 
 **[10 · Spark](../../10-spark/current/)** — Rebase the two rules
 together for [SPARK-62350](https://issues.apache.org/jira/browse/SPARK-62350).
-Guarded early folding limits repeated substitution for eligible scalar
-trees. It leaves other sources of expansion.
+The closed [#60816](https://github.com/apache/spark/pull/60816) and
+[#61167](https://github.com/apache/spark/pull/61167) explicitly leave
+nested `NULLIF` expansion open. Guarded early folding limits repeated
+substitution for eligible scalar trees.
 
 - #60869 conflicts in `RewriteWithExpression` and its suite. Preserve
   lambda evaluation boundaries, its cheap-duplication checks and both
@@ -68,10 +72,12 @@ statistics. Preserve that update before discarding a duplicate. Reconcile
 #4102's checkpoint range and newest-first replay. Pruned Adds suppress
 older actions within the range. Invalidation of an existing base cache
 remains [#4683](https://github.com/delta-io/delta-kernel-rs/issues/4683).
+[#4718](https://github.com/delta-io/delta-kernel-rs/pull/4718) handles
+ordinary scan replay.
 
-**[13 · Karpenter](../../13-karpenter/)** — Ask whether fewer successful
-pending-delete polls justify extra finalizer delay. #3610 configures
-failed reconciliations. A [provider contributor](https://github.com/aws/karpenter-provider-aws/issues/10048#issuecomment-8166776687)
+**[13 · Karpenter](../../13-karpenter/)** — Ask whether polling less often
+after a successful asynchronous `Delete` justifies extra finalizer delay.
+#3610 controls retries on errors. A [provider contributor](https://github.com/aws/karpenter-provider-aws/issues/10048#issuecomment-8166776687)
 volunteered to batch termination lookups. Report controller calls separately
 from AWS requests and keep [#3744](https://github.com/kubernetes-sigs/karpenter/issues/3744)
 open for the broader work.

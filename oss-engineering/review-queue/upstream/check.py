@@ -48,6 +48,10 @@ def targets(queue):
                 prior[repo[rank], name].add(rank)
     # The inline V2 PR adds cases here, while the feedback adds a separate module.
     prior[repo[9], "tests/test_v2.py"].add(9)
+    # The retained-row experiment is now feedback on the earlier PR 76706.
+    for name in ("airflow-core/src/airflow/models/serialized_dag.py",
+                 "airflow-core/tests/unit/models/test_serialized_dag.py"):
+        prior[repo[24], name].add(24)
     return repo, selected, prior
 
 

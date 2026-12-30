@@ -1,0 +1,416 @@
+CollapseProjectSuite:
+- collapse two deterministic, independent projects into one
+- collapse two deterministic, dependent projects into one
+- do not collapse nondeterministic projects
+- collapse two nondeterministic, independent projects into one
+- collapse one nondeterministic, one deterministic, independent projects into one
+- collapse project into aggregate
+- do not collapse common nondeterministic project and aggregate
+- SPARK-36718: do not collapse project if non-cheap expressions will be repeated
+- SPARK-62350: collapse repeated reads of a foldable column without exponential growth
+- SPARK-62350: preserve propagation of repeated nulls before ANSI division
+- SPARK-62350: early folding preserves null checks around repeated producers
+- SPARK-62158: collapse project with an OBJECT creation expression
+- SPARK-39699: collapse project with collection creation expressions
+- preserve top-level alias metadata while collapsing projects
+- SPARK-62350: repeated reads preserve metadata inherited from a foldable field
+- collapse redundant alias through limit
+- collapse redundant alias through local limit
+- collapse redundant alias through repartition
+- collapse redundant alias through sample
+- SPARK-36086: CollapseProject should keep output schema name
+- ES-1102888: collapse project duplicating aggregate expressions in UDF
+- SPARK-53399: Merge Python UDFs with same evalType
+- SPARK-53399: Don't merge Python UDFs with different evalType
+- SPARK-59413: Collate is cheap when its value child is cheap
+RewriteWithExpressionSuite:
+- simple common expression
+- applyForExpression inlines a literal referenced more than once
+- applyForExpression inlines a non-literal referenced at most once
+- applyForExpression rejects a non-literal referenced more than once
+- applyForExpression inlines a tree of literals referenced more than once
+- applyForExpression rejects an impure foldable definition referenced more than once
+- applyForExpression rejects canonicalized common expression ids
+- applyForExpression rejects current_time referenced more than once
+- applyForExpression rejects a TIME -> TIMESTAMP cast referenced more than once
+- applyForExpression rejects a TIME -> TIMESTAMP_LTZ cast referenced more than once
+- applyForExpression inlines a non-TIME timestamp-target cast referenced more than once
+- applyForExpression inlines an inner def referencing a foldable outer def
+- applyForExpression rejects an inner def referencing a per-row outer def
+- applyForExpression handles nested With
+- applyForExpression leaves expressions without With unchanged
+- applyForExpression defers a ref to an outer common expression to the enclosing With
+- applyForExpression rejects current_timestamp that ComputeCurrentTime has not folded
+- applyForExpression inlines current_timestamp folded to one shared literal
+- applyForExpression inlines current_database folded by ReplaceCurrentLike
+- applyForExpression inlines a special datetime value folded by SpecialDatetimeValues
+- applyForExpression inlines a TIME -> TIMESTAMP cast stabilized by ComputeCurrentTime
+- applyForExpression inlines a stabilized TIME -> TIMESTAMP_LTZ cast
+- non-cheap common expression
+- nested WITH expression in the definition expression
+- SPARK-62350: nested NULLIF stays small when its projects collapse
+- SPARK-62350: nested BETWEEN stays small in a branch or a command
+- nested WITH expression in the main expression
+- correlated nested WITH expression is supported
+- WITH expression in filter
+- WITH expression in join condition: only reference left child
+- WITH expression in join condition: only reference right child
+- WITH expression in join condition: reference both children
+- SPARK-59962: a With in a command's condition is inlined instead of hoisted
+- SPARK-59962: a nondeterministic definition in a command keeps its With if read twice
+- SPARK-59962: a definition in a DECLARE VARIABLE default is not inlined like a command's
+- SPARK-59954: a With in a DECLARE VARIABLE default leaves the variable names alone
+- SPARK-58902: a With left in a conditional branch of an aggregate still converges
+- SPARK-58902: a cheap or single-reference definition in a branch is still inlined
+- SPARK-62350: folding a repeated definition defers errors to the selected branch
+- SPARK-62350: inlining an impure foldable preserves per-copy evaluation
+- SPARK-58902: an inner substitution that duplicates an outer reference is counted
+- SPARK-58902: a reference inside a sibling definition keeps that definition memoized
+- SPARK-58902: a branch-local With keeps only the definitions worth memoizing
+- SPARK-58902: a cheap definition is only inlined if it is also deterministic
+- WITH expression inside conditional expression
+- WITH in a conditional branch referencing an outer common expression
+- SPARK-61920: a With in a MERGE instruction is not pre-evaluated under MergeRows
+- WITH expression in grouping exprs
+- WITH expression in aggregate exprs
+- WITH common expression is aggregate function
+- aggregate functions in child of WITH expression with ref is not supported
+- WITH expression nested in aggregate function
+- WITH expression in window exprs
+- WITH common expression is window function
+- window functions in child of WITH expression with ref is not supported
+- SPARK-48252: TempResolvedColumn in common expression
+- SPARK-50679: duplicated common expressions in different With
+- SPARK-50683: inline the common expression in With if used once
+- a common expression in an external lookup join's condition is inlined at its references
+- SPARK-60338: a With in a Variant canonicalization stays in a filtered aggregate
+- a With in a KeepWithInPlace stays where it is, also when rebuilt or optimized again
+- a KeepWithInPlace is dropped once no With is left in it
+- SPARK-62678: a row value ordering reads its leading field in place after a rebuild
+ConstantFoldingSuite:
+- constantFolding folds a foldable expression tree to a literal
+- constantFolding folds nested foldable subtrees
+- constantFolding folds only the foldable parts of a partially-foldable tree
+- constantFolding returns a literal unchanged
+- eliminate subqueries
+- Constant folding test: expressions only have literals
+- Constant folding test: expressions have attribute references and literals in arithmetic operations
+- Constant folding test: expressions have attribute references and literals in predicates
+- Constant folding test: expressions have foldable functions
+- Constant folding test: expressions have nonfoldable functions
+- Constant folding test: expressions have null literals
+- Constant folding test: Fold In(v, list) into true or false
+- SPARK-33544: Constant folding test with side effects
+- SPARK-33544: Constant folding test CreateArray
+- SPARK-60820: Do not fold the size of CreateArray over an ANSI cast in a non-ANSI session
+- SPARK-60868: Do not fold the size of CreateArray over a LEGACY cast that can fail
+- Fold the size of CreateArray only over CreateArray and CreateNamedStruct
+- SPARK-60849: Constant folding test CreateMap
+- SPARK-37907: InvokeLike support ConstantFolding
+- SPARK-40380: InvokeLike should only constant-fold to serializable types
+- SPARK-39106: Correct conditional expression constant folding
+- SPARK-63364: Remove AssertNestedNotNull if the value cannot fail the check
+- SPARK-62181: Remove AssertNestedNotNull of an OBJECT, but keep its type
+- SPARK-44527: Replace ScalarSubquery with null if its maxRows is 0
+- SPARK-53360: Once strategy with ConstantFolding's idempotence should not be broken
+FoldablePropagationSuite:
+- Propagate from subquery
+- Propagate to select clause
+- Propagate to where clause
+- Propagate to orderBy clause
+- Propagate to groupBy clause
+- Propagate in a complex query
+- Propagate in subqueries of Union queries
+- Propagate in inner join
+- Propagate in expand
+- Propagate above outer join
+- SPARK-32635: Replace references with foldables coming only from the node's children
+- SPARK-32951: Foldable propagation from Aggregate
+- SPARK-37904: Improve rebalance in FoldablePropagation
+- SPARK-48419: Foldable propagation replace foldable column should use origin column name
+OptimizerSuite:
+- Optimizer exceeds max iterations
+- Optimizer per rule validation catches dangling references
+- Optimizer per rule validation catches invalid aggregation expressions
+- SPARK-49924: Keep containsNull after ArrayCompact replacement
+- SPARK-56840: NullIf is replaced with an If containing a typed null
+PushFoldableIntoBranchesSuite:
+- Push down EqualTo through If
+- Push down other BinaryComparison through If
+- Push down other BinaryOperator through If
+- Push down other BinaryExpression through If
+- Push down EqualTo through CaseWhen
+- Push down other BinaryComparison through CaseWhen
+- Push down other BinaryOperator through CaseWhen
+- Push down other BinaryExpression through CaseWhen
+- Push down BinaryExpression through If/CaseWhen backwards
+- SPARK-33848: Push down cast through If/CaseWhen
+- SPARK-33848: Push down abs through If/CaseWhen
+- SPARK-33848: Push down cast with binary expression through If/CaseWhen
+- SPARK-33848: Push down dateTimeExpression with binary expression through If/CaseWhen
+- SPARK-33847: Remove the CaseWhen if elseValue is empty and other outputs are null
+- SPARK-33884: simplify CaseWhen clauses with (true and false) and (false and true)
+- SPARK-37270: Fix push foldable into CaseWhen branches if elseValue is empty
+SimplifyConditionalSuite:
+- SPARK-61482: drop the EvalOnlyWhen marker once its child has no UDF
+- SPARK-61482: keep the EvalOnlyWhen marker when the If and marker conditions differ
+- SPARK-61482: keep the EvalOnlyWhen marker when a UDF remains in its child
+- SPARK-61482: a marker whose condition folds to null becomes null
+- simplify if
+- remove unnecessary if when the outputs are semantic equivalence
+- remove unreachable branches
+- remove entire CaseWhen if only the else branch is reachable
+- remove entire CaseWhen if the first branch is always true
+- simplify CaseWhen, prune branches following a definite true
+- simplify CaseWhen if all the outputs are semantic equivalence
+- simplify if when one clause is null and another is boolean
+- SPARK-33845: remove unnecessary if when the outputs are boolean type
+- SPARK-33847: Remove the CaseWhen if elseValue is empty and other outputs are null
+- SPARK-33884: simplify CaseWhen clauses with (true and false) and (false and true)
+- SPARK-37270: Remove elseValue if it is null Literal
+ColumnPruningSuite:
+- Column pruning for an external lookup join keeps the lookup columns its parent reads
+- Column pruning for an external lookup semi or anti join keeps no lookup column
+- Column pruning for Generate when Generate.unrequiredChildIndex = child.output
+- Column pruning for Generate computes the pass-through positions for the pruned child
+- Fill Generate.unrequiredChildIndex if possible
+- Another fill Generate.unrequiredChildIndex if possible
+- SPARK-62702: Nested column aliasing keeps Generate.unrequiredChildIndex on the same columns
+- SPARK-62702: Keep a child column the generator no longer reads while nested column aliasing rewrites the Generate
+- Nested column pruning for Generate
+- Column pruning for Project on Sort
+- Column pruning for Expand
+- Column pruning on Filter
+- Column pruning on except/intersect/distinct
+- Column pruning on Project
+- Eliminate the Project with an empty projectList
+- column pruning for group
+- column pruning for group with alias
+- column pruning for Project(ne, Limit)
+- push down project past sort
+- Column pruning on Window with useless aggregate functions
+- Column pruning on Window with selected agg expressions
+- Column pruning on Window in select
+- Column pruning on Union
+- SPARK-60850: stream-stream join retains event time during column pruning
+- SPARK-60850: left-semi right-input pruning retains event time
+- SPARK-60850: batch and stream-static joins keep their original pruning
+- SPARK-60850: actual event-time references are retained in either mode
+- SPARK-60850: event-time aliases survive repeated column pruning
+- SPARK-60850: column pruning does not resurrect explicitly removed event time
+- SPARK-60850: chained joins keep legacy pruning
+- SPARK-60850: join followed by aggregation keeps legacy pruning
+- SPARK-60850: joins with residual predicates keep legacy pruning
+- SPARK-60850: materialized CTE joins keep legacy pruning
+- SPARK-60850: ambiguous event-time inputs keep legacy pruning
+- SPARK-60850: window-valued event time keeps legacy pruning
+- Remove redundant projects in column pruning rule
+- Column pruning on MapPartitions
+- push project down into sample
+- SPARK-24696 ColumnPruning rule fails to remove extra Project
+- SPARK-36559 Prune and drop distributed-sequence if the produced column is not referred
+- SPARK-39445: Remove the window if windowExpressions is empty in column pruning
+- Column pruning for BinBy
+FilterPushdownSuite:
+- eliminate subqueries
+- simple push down
+- combine redundant filters
+- do not combine non-deterministic filters even if they are identical
+- SPARK-60980: a condition that can fail is not combined ahead of a non-deterministic or throwable one
+- SPARK-60882: a condition that can not fail is combined ahead of a non-deterministic or throwable one
+- SPARK-61886: a condition over a column that can fail is not combined ahead of a non-deterministic one
+- SPARK-62069: a condition that can fail is not combined after a throwable one
+- SPARK-16164: Filter pushdown should keep the ordering in the logical plan
+- SPARK-16994: filter should not be pushed through limit
+- can't push without rewrite
+- SPARK-59693: Do double evaluation when configured
+- SPARK-59693: Make sure that we handle the case where everything is expensive
+- SPARK-59693: avoid evaluating scalar Python UDFs twice
+- SPARK-59693: all Python function expressions are expensive
+- SPARK-60905: Push a filter on a Python UDF alias when Python UDFs are not expensive
+- SPARK-59693: Case 1 - multiple filters not referencing projection aliases
+- SPARK-59693: Case 2 - multiple filters with inexpensive alias references
+- SPARK-59693: Avoid double evaluation with projections can't push past certain items
+- SPARK-59693: Case 1, 2, and 3 make sure we leave up and push down correctly.
+- SPARK-60632: Push a filter on a LIKE/RLIKE alias with a cheap constant pattern
+- SPARK-60632: Do not push a filter on a LIKE/RLIKE alias with a backtracking pattern
+- SPARK-60632: Do not push a filter on a LIKE/RLIKE alias with version 0 of the estimate
+- SPARK-60602: a cheap throwable condition is not pushed ahead of an expensive one
+- SPARK-60602: a cheap condition over a throwable alias is not pushed ahead of an expensive one
+- SPARK-60602: the conditions left above the projection keep their written order
+- SPARK-60602: a non-deterministic condition left above the projection keeps its written order
+- SPARK-60633: a throwable condition is not pushed through a Python UDF evaluation ahead of the conditions before it
+- SPARK-60633: a throwable condition is not pushed through a sort ahead of a non-deterministic condition before it
+- SPARK-60633: a throwable condition is not pushed through a generate that can drop rows
+- SPARK-60633: a throwable condition is not pushed through an aggregate ahead of the conditions before it
+- SPARK-60633: a condition over a throwable alias is not pushed through an aggregate ahead of the conditions before it
+- SPARK-60633: a throwable condition is not pushed through a window ahead of the conditions before it
+- SPARK-60633: a throwable condition is not pushed through a union ahead of a non-deterministic condition before it
+- SPARK-60633: a throwable condition is not pushed through a watermark ahead of the conditions before it
+- nondeterministic: can always push down filter through project with deterministic field
+- nondeterministic: can't push down filter through project with nondeterministic field
+- nondeterministic: can't push down filter through aggregate with nondeterministic field
+- nondeterministic: push down part of filter through aggregate with deterministic field
+- Can't push down nondeterministic filter through aggregate
+- filters: combines filters
+- joins: push to either side
+- joins: push to one side
+- joins: do not push down non-deterministic filters into join condition
+- SPARK-61924: joins: do not push a condition that can fail ahead of a non-deterministic one
+- SPARK-62091: joins: do not push a condition that can fail ahead of a throwable condition of an inner join
+- SPARK-62091: joins: do not push a condition that can fail ahead of a throwable condition of a left semi or left anti join
+- joins: push to one side after transformCondition
+- joins: rewrite filter to push to either side
+- joins: push down left semi join
+- joins: push down left outer join #1
+- joins: push down right outer join #1
+- joins: push down left outer join #2
+- joins: push down right outer join #2
+- joins: push down left outer join #3
+- joins: push down right outer join #3
+- joins: push down left outer join #4
+- joins: push down right outer join #4
+- joins: push down left outer join #5
+- joins: push down right outer join #5
+- joins: can't push down
+- joins: conjunctive predicates
+- joins: conjunctive predicates #2
+- joins: conjunctive predicates #3
+- joins: push down where clause into left anti join
+- joins: only push down join conditions to the right of a left anti join
+- joins: only push down join conditions to the right of an existence join
+- as-of joins: push a left-side where condition into the left side
+- as-of joins: keep right-side and two-side where conditions above the join
+- as-of joins: do not push down non-deterministic where conditions
+- as-of joins: do not push down predicates with raise_error
+- SPARK-62137: as-of joins: do not push a where condition that can fail ahead of a throwable join condition
+- SPARK-62137: as-of joins: do not push a condition that can fail ahead of a throwable as-of key
+- as-of joins: push a right-side join condition into the right side
+- as-of joins: push a left-side join condition only for an inner join
+- as-of joins: push a where condition and a join condition together
+- as-of joins: PushDownPredicates visits an as-of join with no filter above it
+- generate: predicate referenced no generated column
+- generate: non-deterministic predicate referenced no generated column
+- generate: part of conjuncts referenced generated column
+- generate: all conjuncts referenced generated column
+- aggregate: push down filter when filter on group by expression
+- aggregate: don't push down filter when filter not on group by expression
+- aggregate: push down filters partially which are subset of group by expressions
+- aggregate: push down filters with alias
+- aggregate: push down filters with literal
+- aggregate: don't push down filters that are nondeterministic
+- SPARK-17712: aggregate: don't push down filters that are data-independent
+- aggregate: don't push filters if the aggregate has no grouping expressions
+- SPARK-32940: aggregate: push filters through first, last and collect
+- union
+- union filter pushdown w/reference to grand-child field
+- expand
+- predicate subquery: push down simple
+- predicate subquery: push down complex
+- SPARK-20094: don't push predicate with IN subquery into join condition
+- Window: predicate push down -- basic
+- SPARK-62164: predicate push down through a window with an OBJECT as partition key
+- Window: predicate push down -- predicates with compound predicate using only one column
+- Window: predicate push down -- multi window expressions with the same window spec
+- Window: predicate push down -- multi window specification - 1
+- Window: predicate push down -- multi window specification - 2
+- Window: predicate push down -- predicates with multiple partitioning columns
+- Window: predicate push down -- complex predicate with the same expressions !!! IGNORED !!!
+- Window: no predicate push down -- predicates are not from partitioning keys
+- Window: no predicate push down -- partial compound partition key
+- Window: no predicate push down -- complex predicates containing non partitioning columns
+- Window: no predicate push down -- complex predicate with different expressions
+- watermark pushdown: no pushdown on watermark attribute #1
+- watermark pushdown: no pushdown for nondeterministic filter
+- watermark pushdown: full pushdown
+- watermark pushdown: no pushdown on watermark attribute #2
+- push down predicate through expand
+- SPARK-28345: PythonUDF predicate should be able to pushdown to join
+- push down filter predicates through inner join
+- push down join predicates through inner join
+- push down complex predicates through inner join
+- SPARK-61938: do not push down throwable predicates of a join condition
+- push down predicates(with NOT predicate) through inner join
+- push down predicates through left join
+- push down predicates through right join
+- SPARK-32302: avoid generating too many predicates
+- push down predicate through multiple joins
+- SPARK-37828: Push down filters through RebalancePartitions
+- SPARK-46707: push down predicate with sequence (without step) through joins
+- SPARK-46707: push down predicate with sequence (without step) through aggregates
+- SPARK-46707: combine predicate with sequence (without step) with other filters
+- SPARK-58627: do not push down predicate with raise_error through joins
+- SPARK-58627: do not push down predicate with a throwing child of sequence through joins
+- SPARK-58627: do not combine predicate with raise_error with other filters
+- SPARK-61927: do not push down a CHECK constraint through joins
+- push down deterministic predicate through BinBy
+- SPARK-60150: push a filter on a float/double grouping key with the normalized key
+- SPARK-60150: normalize only the keys that can change a pushed filter's result
+- SPARK-60150: normalize aliases computed from a float/double key after alias expansion
+- SPARK-60150: push down comparisons on a float/double grouping key unchanged
+- SPARK-60150: normalize grouping expressions and complex keys in pushed filters
+- SPARK-60150: don't normalize a pushed filter twice
+- SPARK-60150: keep a normalization-sensitive filter above a pandas UDF aggregate
+- SPARK-60150: push a filter below a streaming aggregate unnormalized, as before
+- SPARK-60150: normalizeGroupingExpressions
+- SPARK-63165: a filter that does not use TO_FILE is pushed below it
+- SPARK-63165: a filter on the result of TO_FILE stays above it
+- SPARK-63165: a throwable filter after one on TO_FILE is not pushed below it
+- SPARK-63165: a filter is not pushed below TO_FILE of a nondeterministic path
+- SPARK-63165: with double evaluation allowed, TO_FILE is copied into the pushed filter
+AggregateOptimizeSuite:
+- remove literals in grouping expression
+- do not remove all grouping expressions if they are all literals
+- Remove aliased literals
+- remove repetition in grouping expression
+- SPARK-34808: Remove left join if it only has distinct on left side
+- SPARK-34808: Remove right join if it only has distinct on right side
+- SPARK-34808: Should not remove left join if select 2 join sides
+- SPARK-34808: aggregateExpressions only contains groupingExpressions
+- SPARK-37292: Removes outer join if it only has DISTINCT on streamed side with alias
+- SPARK-38489: Aggregate.groupOnly support foldable expressions
+- SPARK-38886: Remove outer join if aggregate functions are duplicate agnostic on streamed side
+ConvertToLocalRelationSuite:
+- Project on LocalRelation should be turned into a single LocalRelation
+- Filter on LocalRelation should be turned into a single LocalRelation
+- SPARK-63143: a limit on a streaming LocalRelation is kept
+- SPARK-27798: Expression reusing output shouldn't override values in local relation
+- SPARK-58208: ConvertToLocalRelation uses fresh stateful project expressions
+- an expression that reads a file is not evaluated on a LocalRelation
+- SPARK-63165: TO_FILE is not evaluated on a LocalRelation
+ConditionalExpressionSuite:
+- if
+- case when
+- if/case when - null flags of non-primitive types
+- case key when
+- case key when - internal pattern matching expects a List while apply takes a Seq
+- SPARK-22705: case when should use less global variables
+- SPARK-27551: informative error message of mismatched types for case when
+- SPARK-27917 test semantic equals of CaseWhen
+- SPARK-49396 accurate nullability check
+- EvalOnlyWhen evaluates like IF(cond, child, NULL)
+- EvalOnlyWhen does not evaluate its child when the condition is not true
+- EvalOnlyWhen rejects a non-boolean condition
+- EvalOnlyWhen.udfConditions reports the condition each UDF needs
+NullExpressionsSuite:
+- isnull and isnotnull
+- AssertNotNUll
+- IsNaN
+- nanvl
+- coalesce
+- SPARK-16602 Nvl should support numeric-string cases
+- SPARK-56840: NullIf replacement preserves its data type before type coercion
+- SPARK-56840: NullIf accepts unresolved nested fields during inlined function construction
+- SPARK-59496: NullIf result validates only its always-evaluated predicate
+- SPARK-59496: NullIf has linear or doubling construction growth
+- AtLeastNNonNulls
+- SPARK-34857: AtLeastNNonNulls toString
+- Coalesce should not throw 64KiB exception
+- SPARK-22705: Coalesce should use less global variables
+- Coalesce with a non-nullable pure fallback compiles to a ternary with no global state
+- Coalesce ternary fast path over a BoundReference first arg and a primitive fallback
+- Coalesce reuses the probed ExprCode when the non-nullable fallback emits code
+- AtLeastNNonNulls should not throw 64KiB exception
+Suites: completed 13, aborted 0
+Tests: succeeded 399, failed 0, canceled 0, ignored 1, pending 0
+All tests passed.

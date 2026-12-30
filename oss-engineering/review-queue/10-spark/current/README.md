@@ -26,6 +26,12 @@ leaks in `SimplifyConditionalSuite` on the matched baseline,
 `ConvertToLocalRelationSuite` on its candidate and `FoldablePropagationSuite`
 on the master candidate. All suites completed. These are local tests.
 
+An independent replay of both profiles with the 201 verified JARs
+reproduced the suite counts, the three expected failures per baseline,
+185 matched outcomes and 64 growth measurements per comparison.
+The [mixed-qualifier experiment](qualifiers.md) tests the interaction
+with PR 59655 separately.
+
 ## Scope and limits
 
 The two overlays use a shared Spark 5.0.0-SNAPSHOT classpath. For the

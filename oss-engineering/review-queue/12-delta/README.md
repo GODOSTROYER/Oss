@@ -2,7 +2,29 @@
 
 **Ready for owner review** · Rank 12 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip) · [Paired measurements](measurements.json)
 
-**Base** · [bfa35448832c3a2abc28e0b7d4ade4a26caee4e7](https://github.com/delta-io/delta-kernel-rs/tree/bfa35448832c3a2abc28e0b7d4ade4a26caee4e7)
+**Original base** · [bfa35448832c3a2abc28e0b7d4ade4a26caee4e7](https://github.com/delta-io/delta-kernel-rs/tree/bfa35448832c3a2abc28e0b7d4ade4a26caee4e7)
+
+## Selected revision
+
+On [d2b28655](https://github.com/delta-io/delta-kernel-rs/tree/d2b28655c81b2e893786b1d9780d4c48cd212053)
+the same patch passed 10,969 library tests and all 66 incremental scan
+tests. The library ignored 15 tests. Both pruned newest-Add cases passed.
+Rust 1.101.0 passed Clippy with warnings denied. Formatting passed with
+warnings about nightly-only configuration. The heap measurements below
+come from the original experiment.
+
+Starting at that clean revision with `HERE` set to this folder, run
+
+```bash
+set -euo pipefail
+test "$(git rev-parse HEAD)" = d2b28655c81b2e893786b1d9780d4c48cd212053
+git apply --whitespace=error "$HERE/change.diff"
+git diff --check
+cargo fmt -p delta_kernel -- --check
+args=(--locked -p delta_kernel --lib --test incremental_scan --features adaptive-metadata-in-dev)
+cargo test "${args[@]}" --no-fail-fast
+cargo clippy "${args[@]}" -- -D warnings
+```
 
 ## Draft for discussion
 
@@ -16,7 +38,7 @@ AI assistance was used for the implementation, tests, measurements and draft.
 
 The [heap harness](heap/README.md) generated five workloads over four tables. The new `retag` fixture has 100,000 actions on 2,000 paths. The [independent Python replay](heap/check_retag.py) matched the 1,000 selected paths and their version tags at input widths 1, 251 and 1,000. The middle width creates 100 partial input batches. Selecting older matching actions would admit 500 removed and 500 pruned paths and give all 1,000 selected paths stale tags.
 
-The Rust library passed 10,964 tests with 15 ignored. All 66 incremental scan tests passed, including pruned newest Adds, deletion vectors and commits split across batches. See `12-native.log`.
+On the original revision the Rust library passed 10,964 tests with 15 ignored. All 66 incremental scan tests passed, including pruned newest Adds, deletion vectors and commits split across batches. See `12-native.log`.
 
 Both builds returned all 1,000 selected paths with their expected numeric
 epochs at caps of 1, 251 and 1,000 rows on both the four-commit and

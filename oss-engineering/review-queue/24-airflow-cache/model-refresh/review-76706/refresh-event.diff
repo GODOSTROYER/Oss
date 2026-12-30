@@ -1,0 +1,15 @@
+diff --git a/airflow-core/src/airflow/models/serialized_dag.py b/airflow-core/src/airflow/models/serialized_dag.py
+index e5daf6a5..3dae0ae3 100644
+--- a/airflow-core/src/airflow/models/serialized_dag.py
++++ b/airflow-core/src/airflow/models/serialized_dag.py
+@@ -1173,3 +1173,10 @@ def _drop_decoded_data_on_expire(target: SerializedDagModel | None, attrs) -> No
+     # The target is None for an instance that is already garbage collected.
+     if target is not None:
+         target._drop_decoded_data()
++
++
++@event.listens_for(SerializedDagModel, "refresh")
++def _drop_decoded_data_on_refresh(target: SerializedDagModel, context, attrs) -> None:
++    # A populate_existing query can replace the payload without first expiring the row.
++    if attrs is None or "_data" in attrs or "_data_compressed" in attrs:
++        target._drop_decoded_data()

@@ -1,13 +1,19 @@
 # Airflow · Refresh retained serialized Dags after an in-place write
 
-**Ready for owner review** · [Standalone patch and tests](model-refresh.diff) · [Replay](replay.sh) · [Probe](probe.py) · [Saved checks](checks.log)
+**Earlier comparison for draft 76706** · [Standalone patch and tests](model-refresh.diff) · [Replay](replay.sh) · [Probe](probe.py) · [Saved checks](checks.log)
+
+**Use the [draft-specific feedback](review-76706/) for review.** The
+[existing draft](https://github.com/apache/airflow/pull/76706) already
+passes the four original tests below. Keep this standalone implementation
+for comparison with the two cache invalidation strategies. It is excluded
+from the selected patches.
 
 This patch fixes a stale read in `SerializedDagModel.data`. It applies independently
 of the task endpoint optimization, the log masker and
 [PR 80068](https://github.com/apache/airflow/pull/80068) by aashish254.
 It changes two files. Neither appears in that PR.
 
-## Review draft
+## Original draft for comparison
 
 **Fix stale task data after refreshing a serialized Dag**
 

@@ -3,10 +3,12 @@
 set -euo pipefail
 if [[ $# != 3 ]]; then
     echo "usage: bash replay.sh MAIN_CHECKOUT PR_CHECKOUT NEW_OUTPUT_DIR" >&2
+    echo "   or: bash replay.sh --draft-76706 PR_CHECKOUT NEW_OUTPUT_DIR" >&2
     exit 2
 fi
 here=$(cd "$(dirname "$0")" && pwd)
-main=$(realpath "$1")
+main=$1
+if [[ $main != --draft-76706 ]]; then main=$(realpath "$1"); fi
 review=$(realpath "$2")
 out=$(realpath -m "$3")
 : "${UV_PROJECT_ENVIRONMENT:?Set an absolute path to the prepared Airflow test environment}"
@@ -48,21 +50,39 @@ exercise() {
     git -C "$repo" archive "$revision:devel-common" src pyproject.toml | tar -xf - -C "$root/devel-common"
     cd "$root"
     printf '%s %s\n' "$pair" "$revision"
-    sha256sum -c <<EOF
+    if [[ $pair == draft ]]; then
+        sha256sum -c <<EOF
+66e4898efb2e632c18559971f92fdc826fc0cc6eb6d8e4350d1ee7002fee76e7  $src
+e8e43740f333a8d25e8f38b16bec10b332dae593abcc481bf3f22cc815ad7f9e  $tests
+15ab499740efd52b1c4934ad7ccc61536d7e983c43de11dcb66caad2542ef4e8  $plugin
+EOF
+    else
+        sha256sum -c <<EOF
 bd4c54d76008923a82e8db936e1d364ea62a91e83c3049209885482b4dd0cd0d  $src
 a71b047fcffa77a5c1b4f9c69aa428d609256c5d9764e3c9ebc0a858c34fec2d  $tests
 d074d237be5b0a978d75b18cb9a98c03b75eb8a8aa2f64879ff95483d252b504  $plugin
 EOF
+    fi
     # Only load the session, Dag factory and bundle fixtures these tests use.
     fixtures="$root/upstream_airflow_fixtures.py"
-    sed -n '1,66p;1084,1749p;2045,2053p;3363,3392p;3439,3449p' "$plugin" > "$fixtures"
+    if [[ $pair == draft ]]; then
+        sed -n '1,65p;1020,1685p;1981,1989p;3283,3312p;3359,3369p' "$plugin" > "$fixtures"
+    else
+        sed -n '1,66p;1084,1749p;2045,2053p;3363,3392p;3439,3449p' "$plugin" > "$fixtures"
+    fi
     run_ruff format "$fixtures"
     run_ruff check --fix "$fixtures"
     git apply --no-index --whitespace=error --include="$tests" "$here/model-refresh.diff"
+    local patch="$here/model-refresh.diff" selector=test_data_after_in_place_refresh
+    if [[ $pair == draft ]]; then
+        git apply --no-index --whitespace=error "$here/review-76706/repopulate.diff"
+        patch="$here/review-76706/refresh-event.diff"
+        selector+=" or test_data_after_repopulate or test_row_read_again_after_a_rollback"
+    fi
     for side in before after; do
         label="$pair-$side"
         if [[ $side == after ]]; then
-            git apply --no-index --whitespace=error --include="$src" "$here/model-refresh.diff"
+            git apply --no-index --whitespace=error --include="$src" "$patch"
             run_ruff format --check "$src" "$tests"
             run_ruff check "$src" "$tests"
         fi
@@ -74,24 +94,38 @@ EOF
         cp -rL task-sdk/src/airflow/sdk "$overlay/airflow/sdk"
         cp "$overlay/airflow/provider_info.schema.json" "$overlay/airflow/sdk/_shared/providers_discovery/"
         export PYTHONPATH="$root:$overlay:$root/devel-common/src"
+        if [[ $pair == draft ]]; then
+            export PYTHONPATH="$PYTHONPATH:$root/shared/secrets_masker/src"
+        fi
         export AIRFLOW_HOME="$out/home-$label" AIRFLOW__CORE__LOAD_EXAMPLES=False
         mkdir "$AIRFLOW_HOME"
         export AIRFLOW__DATABASE__SQL_ALCHEMY_CONN="sqlite:///$AIRFLOW_HOME/airflow.db"
         run_core python -c 'from airflow.utils import db; db.initdb()' > "$out/$label-init.log" 2>&1
         rc=0
         log="$out/$label.log"
-        run_test "$tests" -k test_data_after_in_place_refresh > "$log" 2>&1 || rc=$?
+        run_test "$tests" -k "$selector" > "$log" 2>&1 || rc=$?
         tail -1 "$log"
         if [[ $side == before ]]; then
             [[ $rc == 1 ]]
-            grep -q '4 failed, 104 deselected' "$log"
+            if [[ $pair == draft ]]; then
+                grep -q '4 failed, 6 passed, 120 deselected' "$log"
+                [[ $(grep -c '^FAILED .*::test_data_after_repopulate' "$log") == 4 ]]
+            else
+                grep -q '4 failed, 104 deselected' "$log"
+            fi
             [[ $(grep -c "^E .*AssertionError: assert 'before' == 'after'" "$log") == 2 ]]
             [[ $(grep -c "^E .*AssertionError: assert 'first.py' == 'moved.py'" "$log") == 2 ]]
         else
             [[ $rc == 0 ]]
-            grep -q '4 passed, 104 deselected' "$log"
+            if [[ $pair == draft ]]; then
+                grep -q '10 passed, 120 deselected' "$log"
+            else
+                grep -q '4 passed, 104 deselected' "$log"
+            fi
         fi
-        run_core python "$here/probe.py" "$overlay" "$out/$label.csv" > "$out/$label-probe.log" 2>&1
+        local extra=()
+        if [[ $pair == draft ]]; then extra=(--repopulate); fi
+        run_core python "$here/probe.py" "$overlay" "$out/$label.csv" "${extra[@]}" > "$out/$label-probe.log" 2>&1
         if [[ ${FULL:-0} == 1 && $side == after ]]; then
             # Example Dags require the bundled workday timetable.
             export AIRFLOW__CORE__LOAD_EXAMPLES=True
@@ -102,12 +136,21 @@ EOF
                 main) expected=181 ;;
                 base) expected=177 ;;
                 pr) expected=186 ;;
+                draft) expected=196 ;;
             esac
             grep -q " $expected passed," "$log"
         fi
     done
 }
 
+if [[ $main == --draft-76706 ]]; then
+    exercise draft "$review" 8089c8faa374ba56d5d85b3d4bed5ae07646ffb1
+    run_core python "$here/check.py" --draft "$out"
+    for side in before after; do
+        cmp "$out/draft-$side.csv" "$here/review-76706/draft-$side.csv"
+    done
+    exit 0
+fi
 exercise main "$main" 652d726721ae359dbdaa91e7cbc368ea23fa229f
 exercise base "$review" b7dc9ed9d73d7f36bbb2cd683ccaf8bf602712a1
 exercise pr "$review" 03a2ae587f94092ebec7bd076781618143d939d3

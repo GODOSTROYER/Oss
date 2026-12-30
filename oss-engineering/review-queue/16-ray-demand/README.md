@@ -10,7 +10,8 @@ made the same decisions in 18 comparisons. On the full queue at cap 64,
 the patch reduced fit checks from 258 to 46.
 
 The [issue author](https://github.com/ray-project/ray/issues/63812)
-already posted a batching implementation and measurements. Treat this
+already posted an implementation for batching launches and avoiding repeated
+scans, together with measurements. See [the comparison](../upstream/ray/). Treat this
 as a refinement of that proposal. Coordinate with the author first.
 This version measures how many bundles fit using the default scorer,
 retains the existing subtraction path and adds mixed-type and custom

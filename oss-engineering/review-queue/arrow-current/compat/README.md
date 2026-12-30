@@ -1,6 +1,6 @@
 # Arrow Rust pull request overlap
 
-On 30 December 2026 UTC, the four selected patches applied separately to
+On 30 December 2026 UTC, the five diffs for four selected contributions applied to
 [main at 709214c](https://github.com/apache/arrow-rs/tree/709214ce90abf4ac21c22e593b3a01e8f7be97d7).
 None of the five PRs below had landed. The closest overlap is the dense
 union encoder. Coordinate with its author before proposing a second change.

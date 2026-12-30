@@ -2,36 +2,36 @@ repository,number,state,revision,selected_ranks,other_ranks,changed_files,shared
 apache/airflow,48791,merged,5f6e5937e1d9b4b35b8a006f24909a68e3c2c5ed,,24,5,airflow-core/src/airflow/config_templates/config.yml
 apache/airflow,54449,merged,b399d45ed69c0917d9a6265da0d2e0a9c822528a,14 24,,59,shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py | shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py | task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
 apache/airflow,55068,merged,ade3a179642e65699e18e8f2c0110e19c198865d,,24,19,airflow-core/src/airflow/api_fastapi/common/dagbag.py | airflow-core/src/airflow/models/dagbag.py | airflow-core/tests/unit/models/test_dagbag.py
-apache/airflow,58062,closed_unmerged,31dfa0c7a9539e575a00ced233be4c143645b250,24,,2,airflow-core/src/airflow/models/serialized_dag.py
+apache/airflow,58062,closed_unmerged,31dfa0c7a9539e575a00ced233be4c143645b250,,24,2,airflow-core/src/airflow/models/serialized_dag.py
 apache/airflow,60804,merged,d31c6efd695d6e5a91ddabf80b4ceb4295bc685c,,24,11,airflow-core/src/airflow/api_fastapi/common/dagbag.py | airflow-core/src/airflow/config_templates/config.yml | airflow-core/src/airflow/models/dagbag.py | airflow-core/tests/unit/models/test_dagbag.py
 apache/airflow,62343,merged,c54a02d812c20a11fd50478ebd7b46a04bcb0f9d,,24,61,airflow-core/src/airflow/config_templates/config.yml
 apache/airflow,62645,merged,2e5d6dde42b655644e1cd4c2d9c8c11ac5809561,14,,22,task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
 apache/airflow,64326,closed_unmerged,f5e2154e168f3a86494552cd2c7a8296398ae06b,,24,6,airflow-core/src/airflow/api_fastapi/common/dagbag.py | airflow-core/src/airflow/config_templates/config.yml | airflow-core/src/airflow/models/dagbag.py
 apache/airflow,65834,closed_unmerged,4cc8dd078a83411e80223e224f3f57d3c121ddfb,,24,2,airflow-core/src/airflow/models/dagbag.py | airflow-core/tests/unit/models/test_dagbag.py
-apache/airflow,66474,closed_unmerged,169433e0af9cd6227c7ffb3b09bcc1ccc8d08260,24,,3,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
-apache/airflow,66491,merged,2dd8806ef6842c616f153c2519548fad01d18eb7,24,,19,airflow-core/src/airflow/models/serialized_dag.py
+apache/airflow,66474,closed_unmerged,169433e0af9cd6227c7ffb3b09bcc1ccc8d08260,,24,3,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,66491,merged,2dd8806ef6842c616f153c2519548fad01d18eb7,,24,19,airflow-core/src/airflow/models/serialized_dag.py
 apache/airflow,66862,merged,006e91061522def39e32fcd1f1b32d7577de37a0,,24,11,airflow-core/src/airflow/api_fastapi/common/dagbag.py | airflow-core/src/airflow/config_templates/config.yml | airflow-core/src/airflow/models/dagbag.py | airflow-core/tests/unit/models/test_dagbag.py
-apache/airflow,67545,closed_unmerged,ac676f87dfca3bc45a2225e30dcb3f79e3847fed,24,,2,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
-apache/airflow,67572,closed_unmerged,64ebca0f7f767a4a09f46f388061b49121aafb2f,24,,7,airflow-core/src/airflow/config_templates/config.yml | airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
-apache/airflow,68336,merged,e111b231e2a62c307e3c948167d2e0e6e59abbed,24,,2,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,67545,closed_unmerged,ac676f87dfca3bc45a2225e30dcb3f79e3847fed,,24,2,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,67572,closed_unmerged,64ebca0f7f767a4a09f46f388061b49121aafb2f,,24,7,airflow-core/src/airflow/config_templates/config.yml | airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,68336,merged,e111b231e2a62c307e3c948167d2e0e6e59abbed,,24,2,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
 apache/airflow,68558,merged,64bb7adb31322806af1146750ba398bd38c25ef3,,24,3,airflow-core/src/airflow/models/dagbag.py | airflow-core/tests/unit/models/test_dagbag.py
 apache/airflow,68624,merged,e826ee27f0cd73d771716085954202b6e37fdd60,24,,3,shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py | shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py
-apache/airflow,68635,closed_unmerged,25d8319eeb9970c54d6b851433f458ceeedef0f0,24,,4,airflow-core/src/airflow/models/serialized_dag.py
-apache/airflow,68906,merged,3f9506fa2f437328825dad82940678064e3337b5,24,,3,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
-apache/airflow,68947,open,f2100d6aa45f010b03c0a559b8913e978ed72633,24,,2,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,68635,closed_unmerged,25d8319eeb9970c54d6b851433f458ceeedef0f0,,24,4,airflow-core/src/airflow/models/serialized_dag.py
+apache/airflow,68906,merged,3f9506fa2f437328825dad82940678064e3337b5,,24,3,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,68947,open,f2100d6aa45f010b03c0a559b8913e978ed72633,,24,2,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
 apache/airflow,69253,merged,ffe148c1bba2152833bfb2def4dc5f88e88e27d3,14,,4,task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
 apache/airflow,69281,closed_unmerged,1eaab11dd7e406faad90db3d3e3dc6bcbad4349c,,24,6,airflow-core/src/airflow/models/dagbag.py | airflow-core/tests/unit/models/test_dagbag.py
 apache/airflow,69523,merged,8946656c67aba2b09458b3ca01245a88b319d292,14,,4,task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
 apache/airflow,69688,open,0592c25b078d625ed72728b2b00ef9000291701f,14,,21,task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
 apache/airflow,69815,closed_unmerged,140948198788fb3c47bd0a946f33d3b60f9da7bb,,24,4,airflow-core/src/airflow/config_templates/config.yml | airflow-core/src/airflow/models/dagbag.py | airflow-core/tests/unit/models/test_dagbag.py
-apache/airflow,70207,closed_unmerged,016df6a4a2f916bd5aa977fabc4af9f2fca5e2d4,24,,2,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
-apache/airflow,70715,closed_unmerged,d25c03758025c120cde7c246cc3c553998807f7b,24,,2,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
-apache/airflow,70838,merged,b6f6473c1392e97b64dc311fb247c7cbd7e06756,24,,4,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,70207,closed_unmerged,016df6a4a2f916bd5aa977fabc4af9f2fca5e2d4,,24,2,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,70715,closed_unmerged,d25c03758025c120cde7c246cc3c553998807f7b,,24,2,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,70838,merged,b6f6473c1392e97b64dc311fb247c7cbd7e06756,,24,4,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
 apache/airflow,70956,closed_unmerged,825985f2b35b40785383dbe419245bdab610ec02,24,,6,airflow-core/src/airflow/config_templates/config.yml | shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py | shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py
 apache/airflow,71220,open,d9aa8a41f927c35d1a49d456f9f8bac09c7fe4cb,,24,21,airflow-core/src/airflow/config_templates/config.yml
 apache/airflow,71286,closed_unmerged,32b26b833b1bde70b11f3b8a03df67f13291c0ba,14,,7,task-sdk/src/airflow/sdk/execution_time/supervisor.py
 apache/airflow,71307,open,fe9365ed8b440b194adad658a0846e196554a3c0,14,,14,task-sdk/src/airflow/sdk/execution_time/supervisor.py
-apache/airflow,71500,closed_unmerged,ecee7a37d4fa73079093a5d320fe295ddf4934b7,24,,3,airflow-core/src/airflow/models/dagbag.py | airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_dagbag.py
+apache/airflow,71500,closed_unmerged,ecee7a37d4fa73079093a5d320fe295ddf4934b7,,24,3,airflow-core/src/airflow/models/dagbag.py | airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_dagbag.py
 apache/airflow,71669,closed_unmerged,dc465eab4b575579c6301644cc6f9ab19cb128b3,14,,2,task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
 apache/airflow,71811,closed_unmerged,3edfe347dc0572b265358d82a7a9b8e27f8ff1cb,14,,5,task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
 apache/airflow,72236,open,ce8416c529321555be846a0d151b5d9eaabf8ec4,,24,4,airflow-core/src/airflow/config_templates/config.yml
@@ -52,34 +52,34 @@ apache/airflow,75561,merged,17203b4e78566cfb33cd03cac1871b51ecea38e1,14,,4,task-
 apache/airflow,75659,open,be0e923b8c18ad713454c6c6b45040411bac72de,,24,17,airflow-core/src/airflow/config_templates/config.yml
 apache/airflow,76017,open,2f9d7121efafe10b67b4b6a1ea107c12b4f8f7a0,,24,6,airflow-core/src/airflow/config_templates/config.yml
 apache/airflow,76142,merged,21dbf8d1667667ac39e833eafcbb1a5a54af3b3a,24,,2,shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py | shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py
-apache/airflow,76180,closed_unmerged,fe72ebe6c9b92db06d12a9a1793a8d593eb69931,24,,11,airflow-core/src/airflow/models/dagbag.py | airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_dagbag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,76180,closed_unmerged,fe72ebe6c9b92db06d12a9a1793a8d593eb69931,,24,11,airflow-core/src/airflow/models/dagbag.py | airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_dagbag.py | airflow-core/tests/unit/models/test_serialized_dag.py
 apache/airflow,76215,merged,3c2341c669028f1628c98a34ba69dc86d8fc29a8,,24,5,airflow-core/src/airflow/models/dagbag.py | airflow-core/tests/unit/models/test_dagbag.py
 apache/airflow,76303,closed_unmerged,0f5aee2191898f48bfe92a6bbaed1f192fec18f2,14,24,81,airflow-core/src/airflow/config_templates/config.yml | task-sdk/src/airflow/sdk/execution_time/supervisor.py
 apache/airflow,76423,merged,285cd816b486fa13a019ab826baaf0c450aae8aa,14,,5,task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
 apache/airflow,76873,open,b328a78a756184b181266d580a51ed8b81f21494,,24,19,airflow-core/src/airflow/config_templates/config.yml
 apache/airflow,76894,closed_unmerged,04496e9e38c8792db19b97d70d7266d5e4623f18,24,,2,shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py | shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py
-apache/airflow,77023,open,5cadd3a01c498b3b74b1053abe97a2024d812eb5,24,,27,airflow-core/src/airflow/models/serialized_dag.py
-apache/airflow,77047,open,3e0488231360cde2be57460561dd4fd582032ee0,24,,47,airflow-core/src/airflow/models/serialized_dag.py
+apache/airflow,77023,open,5cadd3a01c498b3b74b1053abe97a2024d812eb5,,24,27,airflow-core/src/airflow/models/serialized_dag.py
+apache/airflow,77047,open,3e0488231360cde2be57460561dd4fd582032ee0,,24,47,airflow-core/src/airflow/models/serialized_dag.py
 apache/airflow,77232,open,08f3e2d9ab8a90ebea232e7327b3022aacb08a6f,24,,3,shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py | shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py
 apache/airflow,77981,open,75e432dbc531c67823f89fa4046acb3212d57ad2,,24,6,airflow-core/src/airflow/config_templates/config.yml
 apache/airflow,78226,merged,80842a28433bef5c4c3d4c99dbaacd7f19d272e2,24,,18,shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py | shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py
-apache/airflow,78378,open,dac2288e641ed6a8333530ffaf1c11a5ea73575c,24,,16,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,78378,open,dac2288e641ed6a8333530ffaf1c11a5ea73575c,,24,16,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
 apache/airflow,78476,closed_unmerged,afc7607ef95e52c85dd193c759af7aa9169bac2d,14,,4,task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
 apache/airflow,78483,open,3554426b71b7d61448a82e83940ba7cb135f5578,24,,2,shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py | shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py
 apache/airflow,78564,open,87a982caa6ea218f1559cce7cf2e6dda9ecca43f,24,,24,shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py | shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py
 apache/airflow,78567,open,a5850a05d1c7c134f30d64c0fb46192d7c605e8f,14,,12,task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
 apache/airflow,78617,open,36a7e269c97d2bc6dbbe2034b4ae085d1d11b087,14,,2,task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
-apache/airflow,78705,open,e9b7af354f3850eb443ef54be2bc9bed1f4d0c22,24,,8,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
-apache/airflow,78745,open,edfac5ec361b5f906bd239348ea428453659f617,24,,2,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
-apache/airflow,78854,open,273dc63ec3fe73edc6c4484fd9b9175286ed42dc,24,,8,airflow-core/src/airflow/models/dagbag.py | airflow-core/src/airflow/models/serialized_dag.py
+apache/airflow,78705,open,e9b7af354f3850eb443ef54be2bc9bed1f4d0c22,,24,8,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,78745,open,edfac5ec361b5f906bd239348ea428453659f617,,24,2,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,78854,open,273dc63ec3fe73edc6c4484fd9b9175286ed42dc,,24,8,airflow-core/src/airflow/models/dagbag.py | airflow-core/src/airflow/models/serialized_dag.py
 apache/airflow,78902,merged,c7bbaae89e3a2263fa17a24efe97529678c72752,,24,3,airflow-core/src/airflow/config_templates/config.yml
 apache/airflow,79231,open,dec8a9960107568982d16a28dd04a592c806dc7a,14 24,,23,shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py | shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py | task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
-apache/airflow,79427,open,41546805dac063aabbe475ab2874de99f30a210f,24,,7,airflow-core/src/airflow/models/serialized_dag.py
+apache/airflow,79427,open,41546805dac063aabbe475ab2874de99f30a210f,,24,7,airflow-core/src/airflow/models/serialized_dag.py
 apache/airflow,79508,open,ce098cd3e78222eff0c1e8f4d6e598e3b1757957,14,,37,task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py
 apache/airflow,79694,open,ab1cae0305217962439fe04c3cf42632dc103801,24,,11,shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py | shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py
-apache/airflow,79905,open,c48737001b367cb939351a751239bbcb9ddcf29f,24,,3,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
-apache/airflow,80045,open,42dbf266837bbd82b2e9e55120d04a376b826312,24,,2,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
-apache/airflow,80056,open,0d81c93c5cfcde99086d7a49a470ad6e61b48266,24,,4,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,79905,open,c48737001b367cb939351a751239bbcb9ddcf29f,,24,3,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,80045,open,42dbf266837bbd82b2e9e55120d04a376b826312,,24,2,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
+apache/airflow,80056,open,0d81c93c5cfcde99086d7a49a470ad6e61b48266,,24,4,airflow-core/src/airflow/models/serialized_dag.py | airflow-core/tests/unit/models/test_serialized_dag.py
 apache/airflow,80061,open,74737174121a2441b3c3bdbaba072f5e82dcd5d6,,24,2,airflow-core/src/airflow/models/dagbag.py | airflow-core/tests/unit/models/test_dagbag.py
 apache/airflow,80068,open,03a2ae587f94092ebec7bd076781618143d939d3,,24,4,airflow-core/src/airflow/config_templates/config.yml | airflow-core/src/airflow/models/dagbag.py | airflow-core/tests/unit/models/test_dagbag.py
 apache/airflow,80165,open,9edde6f7d28a1afd70ce1e2ee2044e9fa4cb86f9,14,,2,task-sdk/src/airflow/sdk/execution_time/supervisor.py | task-sdk/tests/task_sdk/execution_time/test_supervisor.py

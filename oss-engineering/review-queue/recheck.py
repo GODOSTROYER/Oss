@@ -103,6 +103,7 @@ def extra_checks(rank, case, scratch):
         run(case, "current/test_inputs.py")
         run(case, "current/native.py")
         run(case, "current/test_native.py")
+        run(case, "current/check_qualifiers.py")
         files = logs(case, scratch, "10-v5-")
         outcomes = []
         for side in ("base", "after"):
@@ -169,6 +170,7 @@ def extra_checks(rank, case, scratch):
         run(case, "ir/counts.py", ".", "ir/counts.csv", matches="ir/counts.csv")
     elif rank == 24:
         run(case, "model-refresh/check.py")
+        run(case, "model-refresh/check.py", "--draft")
         run(case, "warm-path/check.py")
         run(case, "combined/check.py")
     else:
@@ -189,6 +191,7 @@ if __name__ == "__main__":
     run(ROOT, "arrow-current/check.py")
     run(ROOT, "arrow-current/compat/verify.py")
     run(ROOT, "upstream/check.py")
+    run(ROOT, "upstream/followup.py")
     run(ROOT / "upstream", "-m", "unittest", "test_check")
     print("OK selected patches, duplicate search totals, Arrow workspace and PR comparisons", flush=True)
     print("OK 24 handoff links and stages, catalog and evidence for ranks 2–24", flush=True)

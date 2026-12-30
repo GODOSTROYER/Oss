@@ -1,12 +1,14 @@
 # Airflow · Task SDK reader on main
 
-[Patch](../change.diff) · [Recorded checks](checks.log) · [Socket cases](socket_cases.py) · [Replay](replay.sh)
+**Archived comparison.** For feedback on PR 80165, use [only the tail copy change](../tail/).
+
+[Original experiment](../change.diff) · [Recorded checks](checks.log) · [Socket cases](socket_cases.py) · [Replay](replay.sh)
 
 The [main snapshot](https://github.com/apache/airflow/tree/652d726721ae359dbdaa91e7cbc368ea23fa229f)
 has identical Git blobs for both files changed by the [original proposal](../README.md).
 Four other SDK source files changed since [the first run](https://github.com/apache/airflow/tree/b7dc9ed9d73d7f36bbb2cd683ccaf8bf602712a1).
-A fresh export of main accepted the same patch. The results support owner review
-of the narrower search and copy change.
+A fresh export of main accepted the earlier patch. The numbers below
+include both the cursor and copy changes.
 
 | Source under test | Selected SDK tests | Additional socket cases |
 |---|---:|---:|
@@ -23,7 +25,7 @@ unexpected exceptions and cleanup.
 ## What the extra cases cover
 
 The new [socket cases](socket_cases.py) import the real supervisor and check
-its file path. They run separately from the proposed upstream patch.
+its file path. They run separately from the original experiment.
 OpenAI Codex assisted with these review checks.
 
 - One case uses the supervisor's selector with four local socket pairs.

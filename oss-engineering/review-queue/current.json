@@ -567,18 +567,6 @@
             "shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py": "736f8757ed116aa774b0614b205fbbe556b17d85b10d1029132526647733ab8f",
             "shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py": "0e0af1e3ef7d5304d8ee8e0a9366c0da892090c22cbc81ec73bb39c8912db892"
           }
-        },
-        {
-          "file": "review-queue/24-airflow-cache/model-refresh/model-refresh.diff",
-          "sha256": "711a8859fcb885590c65a68803c928ebb8b2ef883179fd63eb291e0406627b61",
-          "before": {
-            "airflow-core/src/airflow/models/serialized_dag.py": "bd4c54d76008923a82e8db936e1d364ea62a91e83c3049209885482b4dd0cd0d",
-            "airflow-core/tests/unit/models/test_serialized_dag.py": "a71b047fcffa77a5c1b4f9c69aa428d609256c5d9764e3c9ebc0a858c34fec2d"
-          },
-          "after": {
-            "airflow-core/src/airflow/models/serialized_dag.py": "022994f0d240f8d06fc4393e1b61f41387dc20463580b9bc1fba39434311805f",
-            "airflow-core/tests/unit/models/test_serialized_dag.py": "a2ddc7123326c596a50fbd753c8acf3614969c8e0be05d97a05145db775c3bd6"
-          }
         }
       ]
     }

@@ -1,0 +1,43 @@
+diff --git a/airflow-core/tests/unit/models/test_serialized_dag.py b/airflow-core/tests/unit/models/test_serialized_dag.py
+index 157b728b..75ef9a3f 100644
+--- a/airflow-core/tests/unit/models/test_serialized_dag.py
++++ b/airflow-core/tests/unit/models/test_serialized_dag.py
+@@ -1391,6 +1391,38 @@ class TestSerializedDagModel:
+             "dag_changed"
+         ]
+ 
++    @pytest.mark.parametrize("change", ["task-owner", "bundle-move"])
++    def test_data_after_repopulate(self, dag_maker, session, testing_dag_bundle, change):
++        """Replacing mapped columns without expiring a row must also refresh decoded task data."""
++        with dag_maker("repopulate_dag", session=session, fileloc="first.py") as dag:
++            task = EmptyOperator(task_id="task", owner="before")
++        row = SDM.get(dag.dag_id, session=session)
++        version, old_hash = row.dag_version_id, row.dag_hash
++        assert row.dag.get_task("task").owner == "before"
++        assert row.dag.fileloc == "first.py"
++        session.commit()
++
++        if change == "task-owner":
++            task.owner = "after"
++            bundle = "dag_maker"
++        else:
++            dag.fileloc = "moved.py"
++            bundle = self.TEST_BUNDLE_NAME
++        with create_session(scoped=False) as writer:
++            assert SDM.write_dag(LazyDeserializedDAG.from_dag(dag), bundle_name=bundle, session=writer)
++
++        stmt = select(SDM).where(SDM.dag_id == dag.dag_id).execution_options(populate_existing=True)
++        assert session.scalar(stmt) is row
++        assert row.dag_version_id == version
++        if change == "task-owner":
++            assert row.dag_hash != old_hash
++        else:
++            assert row.dag_hash == old_hash
++        data = row.data
++        assert row.dag.get_task("task").owner == task.owner
++        assert row.dag.fileloc == dag.fileloc
++        assert row.data is data
++
+     def test_row_read_again_after_a_rollback_serves_a_definition_written_in_place_since(
+         self, testing_dag_bundle, session
+     ):

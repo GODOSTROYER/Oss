@@ -2,7 +2,7 @@
 
 [Review status and results](HANDOFF.md) · [Source and patch hashes](current.json) · [Export utility](pick.py)
 
-On 30 December 2026, **28 patches** applied cleanly to **56 files** across
+On 30 December 2026, **27 patches** applied cleanly to **54 files** across
 **15 repositories** at the revisions below. These are the files to review.
 Earlier proposals and controls stay in the individual packages. The four feedback
 rows concern existing PRs. Ranks 3, 4 and 9 select tests. Rank 14
@@ -10,7 +10,9 @@ selects a test and a copy optimization adapted to main. For the PR
 versions, see the [Datasets compatibility fix](03-datasets/review-9426/),
 [Polars format checks](04-polars/review-31832/), [Zarr cancellation
 checkpoints](09-zarr/review-4780/) and [Airflow follow-up](14-airflow-reader/tail/).
-Discuss these with the authors before proposing any upstream changes.
+Rank 24 selects only the six log fields. Its separate [DAG reload
+checks](24-airflow-cache/model-refresh/review-76706/) are feedback on draft
+76706. Discuss feedback with the authors before proposing changes.
 
 This is a source compatibility check. The test scope and actual build
 revisions appear in the linked records. Many recorded runs used an
@@ -66,4 +68,4 @@ hashes before and after. It does not edit the supplied working trees.
 | 21 | [Arrow Rust · dictionary comparisons and LIKE](21-dictionary/) | Review | [apache/arrow-rs `709214ce`](https://github.com/apache/arrow-rs/tree/709214ce90abf4ac21c22e593b3a01e8f7be97d7) | [change.diff](21-dictionary/change.diff) |
 | 22 | [Arrow Rust · binary casts](22-casts/) | Review | [apache/arrow-rs `709214ce`](https://github.com/apache/arrow-rs/tree/709214ce90abf4ac21c22e593b3a01e8f7be97d7) | [casts.diff](22-casts/current/casts.diff) |
 | 23 | [Ray v2 · placement groups](23-ray-groups/) | Review | [ray-project/ray `81b15752`](https://github.com/ray-project/ray/tree/81b15752d806b82afeb994e14b750aff350af7e8) | [change.diff](23-ray-groups/change.diff) |
-| 24 | [Airflow · serialized Dags and log field checks](24-airflow-cache/) | Review | [apache/airflow `652d7267`](https://github.com/apache/airflow/tree/652d726721ae359dbdaa91e7cbc368ea23fa229f) | [log-fields.diff](24-airflow-cache/log-fields.diff) · [model-refresh.diff](24-airflow-cache/model-refresh/model-refresh.diff) |
+| 24 | [Airflow · log field decisions](24-airflow-cache/) | Review | [apache/airflow `652d7267`](https://github.com/apache/airflow/tree/652d726721ae359dbdaa91e7cbc368ea23fa229f) | [log-fields.diff](24-airflow-cache/log-fields.diff) |

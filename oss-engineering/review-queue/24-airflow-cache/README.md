@@ -1,34 +1,34 @@
-# Airflow · Refresh serialized Dags and reuse log masking decisions
+# Airflow · Reuse masking decisions for six log fields
 
-**Ready for owner review** · Rank 24 · [All contributions](../HANDOFF.md)
+**Ready for owner review** · Rank 24 · [Log field patch](log-fields.diff) · [Selected results](log-refresh/) · [All contributions](../HANDOFF.md)
 
 **Original source** · apache/airflow [b7dc9ed9d73d7f36bbb2cd683ccaf8bf602712a1](https://github.com/apache/airflow/tree/b7dc9ed9d73d7f36bbb2cd683ccaf8bf602712a1)
 
-Review these two independent changes on
+Review [log-fields.diff](log-fields.diff) on
 [Airflow 652d726](https://github.com/apache/airflow/tree/652d726721ae359dbdaa91e7cbc368ea23fa229f).
-They touch different files. Neither depends on the
-[socket reader](../14-airflow-reader/).
+It reuses decisions about six standard field names while still masking
+values and respecting configuration changes. The [current run](log-refresh/)
+passed 224 tests with one expected failure and matched 118,000 decisions,
+redactions and merges. Review the [earlier attempts and issue comments](../upstream/airflow/)
+and coordinate on [issue 71721](https://github.com/apache/airflow/issues/71721).
 
-In the [combined run on f458d605](combined/), all three changes passed
-427 tests with one expected failure. Eight regressions failed on the
-unchanged sources. The same 193 masked records arrived in order,
-including the final incomplete line. The reader made 42,844 bytes of
-slices for that burst, down from 2,099,150. These results overlap the
-per-package tests below.
+## Separate feedback on serialized Dags
 
-- [Refresh retained Dags](model-refresh/) fixes stale task owners and
-  file paths after an in-place update. All four regressions failed on
-  the original implementation and passed after the fix. The selected
-  suites passed 181 tests on the selected revision. A separate diagnostic shows
-  that [PR 80068](https://github.com/apache/airflow/pull/80068) can still
-  return an old path through its endpoint cache even with this model fix.
-- [Log fields](log-fields.diff) reuses six masking decisions. The
-  [current rerun](log-refresh/) passed 224 tests with one expected failure
-  and matched 118,000 decisions, redactions and merges.
+- [Draft 76706](https://github.com/apache/airflow/pull/76706) already clears
+  cached data on expiration and passes all four of our original refresh
+  tests. [Additional tests on the draft](model-refresh/review-76706/)
+  reproduce stale data after `populate_existing`. The model-level
+  reproducer uses a deliberate reload. We found no built-in endpoint
+  or scheduler path triggering that sequence.
+- The [standalone model change](model-refresh/) is retained for comparison.
+  It passed 181 tests on `652d726`. The [combined run](combined/) with
+  log masking and the socket reader passed 427 tests with one expected
+  failure on `f458d605`. All 193 masked records arrived in order.
+  These results overlap the individual runs.
 
-## Separate feedback for the PR author
+### Endpoint cache on PR 80068
 
-The [warm-cache supplement](warm-path/) targets only PR 80068. It
+The [warm-cache supplement](warm-path/) targets only [PR 80068](https://github.com/apache/airflow/pull/80068). It
 corrected all eight stale file locations in each 16-case comparison.
 The 12 fixed-clock checks passed with the supplement on its own and
 with both fixes. The four selected test files passed 189 tests with the
@@ -41,7 +41,7 @@ stale path until a latest lookup refreshes the entry or it is evicted.
 [Task reads](task-reads.diff) remains a comparison with PR 80068.
 The [checks](checks.zip) and [paired samples](measurements.json) below
 combine that earlier endpoint patch with log masking. They do not measure
-the new model-only fix.
+the archived model-only fix.
 
 The two patches passed 303 tests with one expected failure. All 52 model
 tests also passed with compression enabled. The paired measurements used
@@ -146,7 +146,10 @@ These results do not demonstrate a fix for that historical report.
 
 ## Replay
 
-Use the [checkout instructions](../README.md#replay) with both patches applied.
+This reproduces the original paired experiment with `task-reads.diff` and
+`log-fields.diff`. For the selected patch alone, use [the log field
+replay](log-refresh/). Use the [checkout instructions](../README.md#replay)
+for the original pair.
 Use Python 3.12.14 and a prepared Airflow test environment in
 `UV_PROJECT_ENVIRONMENT`. The recorded run used the 3.4.1 core and 1.4.1
 Task SDK dependency sets with the standard and Git providers, the Kubernetes Python client, pytest

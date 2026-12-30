@@ -1,0 +1,36 @@
+rank,repository,scope,query,limit,returned,results
+24,apache/airflow,open_pr,"latest dag updated:2026-12-15..2026-12-18",100,13,79285 79213 77952 79061 73085 78863 73692 68947 77873 75429 77633 78435 74561
+24,apache/airflow,open_pr,"latest dag updated:2026-12-19..2026-12-22",100,16,78378 76693 73920 71558 79209 78061 77759 77069 75659 77736 79037 79249 77998 77437 78603 78207
+24,apache/airflow,open_pr,"latest dag updated:2026-12-23..2026-12-26",100,42,79897 79439 77451 79747 78637 75803 79767 77179 79700 79905 77206 79508 79762 78930 74568 73086 79107 74635 79829 72236 74571 76559 74838 74916 74583 75945 79736 79646 76873 78992 75396 77483 71307 79696 74434 76194 75381 73405 74212 71220 72511 77981
+24,apache/airflow,open_pr,"latest dag updated:>=2026-12-27",100,53,80068 80048 80055 80045 80061 80123 78145 80056 79995 79129 80050 79381 78095 79623 79887 72715 80117 79925 79983 78288 79598 79268 76980 80053 77772 76965 75400 79903 76653 76556 74542 77023 68359 79666 67947 73783 79273 79774 75367 79289 69688 67931 75212 79742 77777 76220 64109 69575 74225 76883 79045 78554 65618
+24,apache/airflow,open_pr,"""SerializedDagModel""",100,16,79427 80061 78694 78212 79905 80056 80045 73818 79995 73966 78854 68947 72378 73405 76706 77023
+24,apache/airflow,open_pr,"""_data_compressed""",100,1,78854
+24,apache/airflow,open_pr,"""dag_hash"" cache",100,4,80068 78854 73966 75659
+24,apache/airflow,open_pr,"""serialized_dag.py"" refresh",100,2,79905 78854
+24,apache/airflow,open_pr,"""SerializedDagModel.data""",100,0,
+24,apache/airflow,open_pr,"""SecretsMasker""",100,4,78483 76518 78567 78564
+24,apache/airflow,open_pr,"""should_hide_value_for_key""",100,1,78564
+24,apache/airflow,open_pr,"""sensitive_variables_fields""",100,0,
+24,apache/airflow,open_pr,"""log masking"" cache",100,1,78567
+24,apache/airflow,open_pr,"""structured"" ""masker""",100,2,78483 77758
+14,apache/airflow,open_pr,"""make_buffered_socket_reader""",100,1,80165
+14,apache/airflow,open_pr,"""buffered socket reader""",100,1,80165
+14,apache/airflow,open_pr,"""supervisor"" ""newline""",100,0,
+14,apache/airflow,open_pr,"""log socket"" ""buffer""",100,2,78617 75297
+24,apache/airflow,open_pr,"""71721"" in:title,body,comments",100,1,74562
+24,apache/airflow,open_pr,"""69814"" in:title,body,comments",100,1,80068
+14,apache/airflow,open_pr,"""66158"" in:title,body,comments",100,1,80165
+24,apache/airflow,open_pr,"""__data_cache""",100,0,
+24,apache/airflow,open_pr,"""_drop_decoded_data""",100,0,
+24,apache/airflow,open_pr,"""SerializedDagModel"" ""expire""",100,1,72378
+24,apache/airflow,open_pr,"""serialized"" ""populate_existing""",100,1,72378
+24,apache/airflow,open_pr,"""serialized"" ""expire"" cache",100,3,74535 77204 79231
+24,apache/airflow,open_pr,"""serialized"" ""rollback"" ""session""",100,5,77945 80050 77926 72378 75396
+24,apache/airflow,open_pr,"""pending partition"" author:hussein-awala",100,1,76706
+24,apache/airflow,open_pr,"""serialized"" author:hussein-awala",100,4,79517 79529 79516 36504
+24,apache/airflow,open_pr,"""secret masking"" ""cache""",100,2,78567 77530
+24,apache/airflow,open_pr,"""sensitive"" ""cache"" ""log""",100,4,80083 75978 79231 36504
+14,apache/airflow,open_pr,"""log"" ""socket"" ""newline""",100,1,80165
+14,apache/airflow,open_pr,"""socket"" ""copy"" ""buffer""",100,1,73816
+24,apache/airflow,open_pr,"""serialized"" ""dag"" ""stale"" ""cache""",100,6,80068 78854 74577 73966 75396 75659
+24,apache/airflow,open_pr,"""cached"" ""serialized"" ""dag"" in:title",100,0,

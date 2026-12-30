@@ -2,6 +2,10 @@
 
 [Results](checks.log) · [Replay](replay.sh) · [Integration probe](flow.py)
 
+This earlier comparison includes the model patch now set aside in favor
+of [feedback on PR 76706](../model-refresh/review-76706/). Rank 24 selects
+[only the log fields](../log-refresh/).
+
 This replay applies three changes together to a local export of
 [Airflow f458d605](https://github.com/apache/airflow/tree/f458d6055395772550d19703b51e67251ab05799).
 

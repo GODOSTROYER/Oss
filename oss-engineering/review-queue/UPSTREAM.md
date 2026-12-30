@@ -1,11 +1,13 @@
 # Has someone already done this work?
 
-[All 24 contributions](HANDOFF.md) · [Selected patches](SELECTED.md) · [Detailed PR matches](upstream/matches.csv)
+[All 24 contributions](HANDOFF.md) · [Selected patches](SELECTED.md) · [First search](upstream/matches.csv) · [Additional matches](upstream/followup/matches.csv)
 
-**Four existing PRs cover the original direction.** Use ranks 3, 4, 9 and
-14 for feedback. For the other 20, the selected changes still have a
+**Ranks 3, 4, 9 and 14 are feedback on existing PRs.**
+For the other 20, the selected changes still have a
 distinct scope in the public work checked here. This includes two narrowed
-Arrow changes at ranks 11 and 17. Keep their original proposals archived.
+Arrow changes at ranks 11 and 17. Rank 24 now selects log masking only.
+The [additional search](upstream/followup/) found an existing Airflow
+draft that passes all four of the original retained-row regressions.
 The Ray v1 idea at rank 16 already has code from the issue author. Credit
 that work and coordinate before proposing a refinement.
 
@@ -32,28 +34,35 @@ addresses one part of a broader issue.
 | [7 · Pinot · nullable scans](07-pinot/) | Partial | [20464 merged](https://github.com/apache/pinot/pull/20464) covers dictionary expressions. [19408 merged](https://github.com/apache/pinot/pull/19408) and [19589 merged](https://github.com/apache/pinot/pull/19589) already push restrictions when enabled. The remaining work covers part of [20465](https://github.com/apache/pinot/issues/20465), a selective bitmap and nested nullable single-value scan with pushdown off. [20407](https://github.com/apache/pinot/pull/20407) concerns multi-value expressions. |
 | [8 · Tokenizers · word cache storage](08-tokenizers/) | Separate | [2929](https://github.com/huggingface/tokenizers/pull/2929) covers pooled scratch in [2927](https://github.com/huggingface/tokenizers/issues/2927). The word cache fix passed alongside it. [2867](https://github.com/huggingface/tokenizers/pull/2867) and [2868](https://github.com/huggingface/tokenizers/pull/2868) grow the word table and logical budget. They leave excess reservation after ordinary eviction. |
 | [9 · Zarr · cancellation in fused v2 reads and writes](09-zarr/) | Feedback | [4780](https://github.com/zarr-developers/zarr-python/pull/4780) addresses [4293](https://github.com/zarr-developers/zarr-python/issues/4293) with inline raw reads and small writes. [Cancellation tests](09-zarr/review-4780/) fail there. They pass on [4783](https://github.com/zarr-developers/zarr-python/pull/4783), which avoids a write copy. Keep the older read optimization archived. |
-| [10 · Spark · nested SQL expressions](10-spark/) | Coordinate | [SPARK-62350](https://issues.apache.org/jira/browse/SPARK-62350) remains open. The guarded fold controls expansion. Check rule order with [60869](https://github.com/apache/spark/pull/60869) for lambdas, [61370](https://github.com/apache/spark/pull/61370) for commands and [61650](https://github.com/apache/spark/pull/61650) for CASE. [60816 closed](https://github.com/apache/spark/pull/60816) and [61167 closed](https://github.com/apache/spark/pull/61167) did not resolve the ticket. |
+| [10 · Spark · nested SQL expressions](10-spark/) | Coordinate | [SPARK-62350](https://issues.apache.org/jira/browse/SPARK-62350) remains open. Our early fold and [59655](https://github.com/apache/spark/pull/59655) address different steps. [Together](10-spark/current/qualifiers.md) they handle references with different qualifiers. Check rule order with [60869](https://github.com/apache/spark/pull/60869), [61370](https://github.com/apache/spark/pull/61370) and [61650](https://github.com/apache/spark/pull/61650). [60816 closed](https://github.com/apache/spark/pull/60816) and [61167 closed](https://github.com/apache/spark/pull/61167) did not resolve the ticket. |
 | [11 · Parquet · defer dictionary index allocation](11-parquet/) | Narrowed | [12947](https://github.com/apache/arrow-rs/pull/12947) overlaps the earlier dictionary value gather in [11303](https://github.com/apache/arrow-rs/issues/11303). [11168 merged](https://github.com/apache/arrow-rs/pull/11168) concerns deferred page decoding. The selected index scratch change applies to [12947](https://github.com/apache/arrow-rs/pull/12947) and passed the same decoder matrix. |
 | [12 · Delta Kernel · incremental scan keys](12-delta/) | Coordinate | The selected lookup avoids a duplicate key allocation in [3235](https://github.com/delta-io/delta-kernel-rs/issues/3235). [4102](https://github.com/delta-io/delta-kernel-rs/pull/4102) covers checkpoints and [4577](https://github.com/delta-io/delta-kernel-rs/pull/4577) changes Remove tracking for stats. Revisit their interaction and the pruned re-add semantics in [4683](https://github.com/delta-io/delta-kernel-rs/issues/4683). |
 | [13 · Karpenter · reduce termination polling](13-karpenter/) | Partial | This reduces repeat polling after a pending delete. [3610](https://github.com/kubernetes-sigs/karpenter/pull/3610) configures retries on errors. [3744](https://github.com/kubernetes-sigs/karpenter/issues/3744) covers broader provider traffic. A [provider volunteer](https://github.com/aws/karpenter-provider-aws/issues/10048#issuecomment-8166776687) proposed batching. Keep API savings separate from controller call counts. |
 | [14 · Airflow · copy the unfinished log line once](14-airflow-reader/) | Feedback | [80165 draft](https://github.com/apache/airflow/pull/80165) already carries the scan cursor. The [follow-up](14-airflow-reader/tail/) copies the suffix once per read. Credit [71669 closed](https://github.com/apache/airflow/pull/71669). [79253](https://github.com/apache/airflow/pull/79253) handles trigger finalization. No claim that [66158](https://github.com/apache/airflow/issues/66158) is fixed. |
 | [15 · Ballista · pipeline backpressure](15-ballista/) | Coordinate | [2670 merged](https://github.com/apache/datafusion-ballista/pull/2670) introduced the writer, [2671 merged](https://github.com/apache/datafusion-ballista/pull/2671) and [2980 merged](https://github.com/apache/datafusion-ballista/pull/2980) handle HLL collection. The selected benchmark addresses the measurement request in [2674](https://github.com/apache/datafusion-ballista/issues/2674). [2809 draft](https://github.com/apache/datafusion-ballista/pull/2809) changes compression and conflicts in four benchmark regions. The [queue probe](15-ballista/queue-progress/) is independent. |
-| [16 · Ray v1 · repeated demands](16-ray-demand/) | Credit first | The author of [63812](https://github.com/ray-project/ray/issues/63812) posted a batching implementation. This is a refinement with scorer and input guards, observed fit and an earlier scan restart. Coordinate with the author. [67807 merged](https://github.com/ray-project/ray/pull/67807) addresses counted requests in v2. |
+| [16 · Ray v1 · repeated demands](16-ray-demand/) | Credit first | The author of [63812](https://github.com/ray-project/ray/issues/63812) already batches launches and avoids repeated scans. [This refinement](upstream/ray/) uses measured fit, a first-candidate cursor and scorer and numeric guards. Coordinate on v1 first. [67807 merged](https://github.com/ray-project/ray/pull/67807) covers v2. |
 | [17 · Arrow Rust · Base64 decode capacity](17-base64/) | Narrowed | [12910](https://github.com/apache/arrow-rs/pull/12910) already handles retained null payloads in [11082](https://github.com/apache/arrow-rs/issues/11082). Use the new capacity change and tests separately. The [adaptation](17-base64/engine/) passed 498 tests on that PR. |
 | [18 · Arrow Rust · ListView concatenation](18-listview/) | Separate | [12938 merged](https://github.com/apache/arrow-rs/pull/12938) concerns Utf8View and BinaryView buffers. [12595 draft](https://github.com/apache/arrow-rs/pull/12595) sizes List and Map offsets. [12185 draft](https://github.com/apache/arrow-rs/pull/12185) narrows ListViews for IPC. This change trims the in-memory concat interval and preserves nonempty null views. |
 | [19 · Arrow Rust · run-end extension](19-run-ends/) | Separate | [11546 merged](https://github.com/apache/arrow-rs/pull/11546) corrected slice offsets. [12506](https://github.com/apache/arrow-rs/pull/12506) targets physical-index lookup and [12852](https://github.com/apache/arrow-rs/pull/12852) handles child rollback. The selected patch bounds work during extension of a run-end encoded range. |
 | [20 · Arrow Rust · dense unions](20-union/) | Coordinate | [11771 merged](https://github.com/apache/arrow-rs/pull/11771) fixed union ordering. [12235 draft](https://github.com/apache/arrow-rs/pull/12235) changes the same row encoder and still converts full children. The [draft-specific adaptation](arrow-current/compat/) slices rows and logical nulls together. [12186 draft](https://github.com/apache/arrow-rs/pull/12186) applies similar bounds in IPC. |
 | [21 · Arrow Rust · dictionary comparisons and LIKE](21-dictionary/) | Separate | [12933 closed](https://github.com/apache/arrow-rs/pull/12933) and [12950 closed](https://github.com/apache/arrow-rs/pull/12950) specialized ILIKE and fixed binary comparisons. [12127 closed](https://github.com/apache/arrow-rs/pull/12127) optimized result expansion. The selected change evaluates sparse dictionary keys selectively. Recheck the cutoff and the distinct-key regression. |
 | [22 · Arrow Rust · binary casts](22-casts/) | Coordinate | [13012](https://github.com/apache/arrow-rs/pull/13012) changes a shared binary import and another cast path. The [import adjustment](arrow-current/compat/) preserves the selected cast logic on that branch. [11359 merged](https://github.com/apache/arrow-rs/pull/11359) fixes list and map inputs. |
-| [23 · Ray v2 · placement groups](23-ray-groups/) | Coordinate | [64175 merged](https://github.com/ray-project/ray/pull/64175) filters exhausted nodes, [67807 merged](https://github.com/ray-project/ray/pull/67807) batches counted demands and [68238 merged](https://github.com/ray-project/ray/pull/68238) reduces repeated scoring. [67120 draft](https://github.com/ray-project/ray/pull/67120) retains pending-sibling deep copies. Check copy ownership and retry labels with [68678](https://github.com/ray-project/ray/pull/68678) and [68679](https://github.com/ray-project/ray/pull/68679). |
-| [24 · Airflow · serialized Dags and log field checks](24-airflow-cache/) | Separate | [80068](https://github.com/apache/airflow/pull/80068) optimizes latest Dag lookup in [69814](https://github.com/apache/airflow/issues/69814). [68336 merged](https://github.com/apache/airflow/pull/68336) refreshes bundle metadata. This change refreshes a retained ORM payload. Keep [cache feedback](24-airflow-cache/warm-path/) separate. Someone volunteered on [71721](https://github.com/apache/airflow/issues/71721). Coordinate the log-field change. [69815 closed](https://github.com/apache/airflow/pull/69815) and [75232 closed](https://github.com/apache/airflow/pull/75232) closed without merging. |
+| [23 · Ray v2 · placement groups](23-ray-groups/) | Coordinate | [64175 merged](https://github.com/ray-project/ray/pull/64175) and [65171 merged](https://github.com/ray-project/ray/pull/65171) filter exhausted nodes. [67807 merged](https://github.com/ray-project/ray/pull/67807) batches requests, [68238 merged](https://github.com/ray-project/ray/pull/68238) reduces rescoring and [68819 merged](https://github.com/ray-project/ray/pull/68819) adds a shallow snapshot. [This change](upstream/ray/) removes a second copy. Recheck label changes with [67120 draft](https://github.com/ray-project/ray/pull/67120), [68678](https://github.com/ray-project/ray/pull/68678) and [68679](https://github.com/ray-project/ray/pull/68679). |
+| [24 · Airflow · log field decisions](24-airflow-cache/) | Narrowed | Review six log fields only. Coordinate on [71721](https://github.com/apache/airflow/issues/71721). [75232 closed](https://github.com/apache/airflow/pull/75232) and [69815 closed](https://github.com/apache/airflow/pull/69815) cover earlier attempts. [76706 draft](https://github.com/apache/airflow/pull/76706) passes the original Dag reload tests. The [repopulation cases](24-airflow-cache/model-refresh/review-76706/) are feedback. [80068](https://github.com/apache/airflow/pull/80068) concerns [69814](https://github.com/apache/airflow/issues/69814) and [68336 merged](https://github.com/apache/airflow/pull/68336) refreshes bundle metadata. See the [Airflow search](upstream/airflow/). |
 
 ## What was checked
 
+Across both searches, **579 queries returned 2,165 distinct PRs**
+alongside issue and commit results. **349 PRs** touched at least
+one selected file (113 open, 157 merged, 79 closed without merging).
+Including earlier work gives **435 PRs**. The [additional pass](upstream/followup/)
+contributed 510 new PRs, including 44 new file matches.
+These are counts of PRs touching a path. They cannot measure duplicated behavior.
+
 Searches ran on 30 December 2026 UTC. The [follow-up reference check](upstream/references.csv)
-ended on 2026-12-30 at 11:21 UTC. It covered 18 GitHub issues and their public
-comments, 91 selected PRs (37 open, 18 open drafts,
-27 merged, 9 closed without merging) and all 15 source branches.
+ended on 2026-12-30 at 11:47 UTC. It covered 18 GitHub issues and their public
+comments, 104 selected PRs (44 open, 22 open drafts,
+29 merged, 9 closed without merging) and all 15 source branches.
 The issues include one related AWS provider issue. All were open.
 The separate Apache Jira check found CALCITE-7903 and SPARK-62350
 open and unassigned. The [Arrow compatibility checks](arrow-current/compat/)
@@ -62,16 +71,18 @@ checks 37 paths across nine branches in Vortex, Spark, Delta and Karpenter.
 Four have conflicts with the selected changes. Two of those already
 conflicted with the unchanged snapshots.
 
+### Original search, compared to the revised selection
+
 | Check | Count | What it counts |
 |---|---:|---|
 | Searches | 419 | PRs in all states, open PRs, issues and commits |
 | PRs | 1,655 | Distinct repository and PR number pairs returned |
 | Open | 649 | Includes drafts |
 | Closed | 1,006 | Includes merges |
-| Selected files | 333 | PRs sharing a selected path, including 85 open, 161 merged and 87 closed without merging |
+| Selected files | 309 | PRs sharing a selected path, including 74 open, 157 merged and 78 closed without merging |
 | All tracked files | 391 | Also include earlier experiments and the upstream V2 test path, giving 105 open, 183 merged and 103 closed without merging |
 
-The [queries](upstream/queries.csv) retain the rank, repository, search
+The [first search queries](upstream/queries.csv) retain the rank, repository, search
 terms, limit and returned IDs. They include issue numbers, class and
 function names, symptoms and alternative terminology. The open follow-up
 pass revisited broad results with an open-only filter. 61 queries
@@ -100,7 +111,7 @@ applicability and does not confer test results on a newer checkout.
 | apache/calcite | [`190f1ef1`](https://github.com/apache/calcite/tree/190f1ef14c2f22218f84f03a0dedbe9ecf9dd414) | [`190f1ef1`](https://github.com/apache/calcite/tree/190f1ef14c2f22218f84f03a0dedbe9ecf9dd414) | 0 | Same revision. |
 | apache/datafusion-ballista | [`1cbfa362`](https://github.com/apache/datafusion-ballista/tree/1cbfa362ad19687112d5c57f682ffda30b5c555f) | [`076d1a88`](https://github.com/apache/datafusion-ballista/tree/076d1a883d7378e7f8358a8e326625ba4635d1be) | [1](https://github.com/apache/datafusion-ballista/compare/1cbfa362ad19687112d5c57f682ffda30b5c555f...076d1a883d7378e7f8358a8e326625ba4635d1be) | The staged writer changed. Both revisions passed the queue comparison. |
 | apache/pinot | [`167b8612`](https://github.com/apache/pinot/tree/167b8612b13abc55fd8624b611ac7e5ce6fc19ab) | [`15bbfdd7`](https://github.com/apache/pinot/tree/15bbfdd77f97282e794b120cc84b719f9478e8b2) | [1](https://github.com/apache/pinot/compare/167b8612b13abc55fd8624b611ac7e5ce6fc19ab...15bbfdd77f97282e794b120cc84b719f9478e8b2) | The new DDL tests are outside the three target files. |
-| apache/spark | [`90c2e97b`](https://github.com/apache/spark/tree/90c2e97b3256b8fa3fe9415e58ba11a33bb2c8bc) | [`eeea0738`](https://github.com/apache/spark/tree/eeea07384d43f1e3c73629634b5fca827cb08b9f) | [3](https://github.com/apache/spark/compare/90c2e97b3256b8fa3fe9415e58ba11a33bb2c8bc...eeea07384d43f1e3c73629634b5fca827cb08b9f) | Optimizer.scala changed for UNION. The selected diff still applies. See the [Catalyst build](10-spark/current/native.md). |
+| apache/spark | [`90c2e97b`](https://github.com/apache/spark/tree/90c2e97b3256b8fa3fe9415e58ba11a33bb2c8bc) | [`eeea0738`](https://github.com/apache/spark/tree/eeea07384d43f1e3c73629634b5fca827cb08b9f) | [3](https://github.com/apache/spark/compare/90c2e97b3256b8fa3fe9415e58ba11a33bb2c8bc...eeea07384d43f1e3c73629634b5fca827cb08b9f) | Optimizer.scala changed for UNION. The [second Catalyst build](10-spark/current/native.md) matched all 779 named outcomes. |
 | dagster-io/dagster | [`f368dc5f`](https://github.com/dagster-io/dagster/tree/f368dc5fc892f5de8ebfe2dd7d39fe668da0ef12) | [`f368dc5f`](https://github.com/dagster-io/dagster/tree/f368dc5fc892f5de8ebfe2dd7d39fe668da0ef12) | 0 | Same revision. |
 | delta-io/delta-kernel-rs | [`d2b28655`](https://github.com/delta-io/delta-kernel-rs/tree/d2b28655c81b2e893786b1d9780d4c48cd212053) | [`d2b28655`](https://github.com/delta-io/delta-kernel-rs/tree/d2b28655c81b2e893786b1d9780d4c48cd212053) | 0 | Same revision. |
 | huggingface/datasets | [`5ab545f9`](https://github.com/huggingface/datasets/tree/5ab545f9b35dfd85413b17870f54bbf70d357ba6) | [`5ab545f9`](https://github.com/huggingface/datasets/tree/5ab545f9b35dfd85413b17870f54bbf70d357ba6) | 0 | Same revision. |

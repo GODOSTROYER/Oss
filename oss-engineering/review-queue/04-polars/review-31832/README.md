@@ -48,6 +48,31 @@ code, process settings or public APIs. On the PR and its parent, the
 test. The unmodified PR passed 63 with one ignored. The selected
 feature set emits unused-code warnings.
 
+## Check on the selected main revision
+
+On [5017d1e8](https://github.com/pola-rs/polars/tree/5017d1e882882dcc40a643eb09437b5fa7622104),
+the selected test also passed in the `polars-plan` library run. There
+were 64 passes and one ignored case (`test_alp_size`). Both tests in
+`dsl::serializable_plan::tests` passed with each of three writer limits.
+The new test sets its own input splits. Only the surrounding serialization
+path depends on the writer setting.
+
+From that clean checkout with `HERE` set to this folder, use the pinned
+nightly toolchain and the locked dependencies.
+
+```bash
+set -euo pipefail
+test "$(git rev-parse HEAD)" = 5017d1e882882dcc40a643eb09437b5fa7622104
+git apply --whitespace=error "$HERE/chunks.diff"
+export RUSTUP_TOOLCHAIN=nightly-2026-12-16 POLARS_MAX_THREADS=1
+unset POLARS_SERIALIZE_LAZYFRAME_MAX_BYTE_SLICE_LEN
+args=(--locked -p polars-plan --lib --features serde,is_between)
+cargo test "${args[@]}"
+for n in 1 19 256; do
+    POLARS_SERIALIZE_LAZYFRAME_MAX_BYTE_SLICE_LEN="$n" cargo test "${args[@]}" dsl::serializable_plan::tests
+done
+```
+
 ## Replay
 
 For a local check of the saved table run `python3 -B check.py`.

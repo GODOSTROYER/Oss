@@ -26,6 +26,16 @@ and unclaimed annotations. A metadata request to an unrelated repository
 failed. The build resolved the recorded dependencies. The Maven format
 phase skipped its source checks.
 
+## Second build on a newer revision
+
+[eeea0738](https://github.com/apache/spark/tree/eeea07384d43f1e3c73629634b5fca827cb08b9f)
+changed `Optimizer.scala` in the alias and projection rules for `UNION`.
+The selected patch applied directly. A fresh offline Catalyst build on
+that checkout compiled the same number of production and test sources.
+The [checker](native.py) matched all 779 named outcomes above, including
+the ignored test, and verified the paths, order and SHA-256 digests for
+both classpaths. These results repeat the earlier coverage.
+
 ## Dependencies
 
 The CSV records SHA-256 digests and classpath order for the 151 compile
@@ -42,18 +52,23 @@ Run `python3 -B native.py` here to verify the saved results. Run
 `python3 -B test_native.py` to exercise the checker against changed inputs.
 
 For a fresh run, start at the root of a disposable, clean Spark checkout
-at the selected revision. Use an absolute path for `HERE` pointing at
+at either tested revision. Use an absolute path for `HERE` pointing at
 this folder. Set `OUT` to an existing directory outside the checkout.
 Use an absolute directory for `REPO` containing the Maven cache. The
 [settings](native-settings.xml) enable the Apache snapshot repository.
 Use an existing matching cache when possible. The `-nsu` flag suppresses
 updates to cached snapshots. Without that cache Maven can resolve
 different dependencies or fail if a snapshot has expired. Checking
-the saved hashes is essential before comparing results.
+the saved hashes is essential before comparing results. The second
+build used offline mode (`-o`) and requires that cache.
 
 ```bash
 set -euo pipefail
-test "$(git rev-parse HEAD)" = 90c2e97b3256b8fa3fe9415e58ba11a33bb2c8bc
+case "$(git rev-parse HEAD)" in
+  90c2e97b3256b8fa3fe9415e58ba11a33bb2c8bc) mode=() ;;
+  eeea07384d43f1e3c73629634b5fca827cb08b9f) mode=(-o) ;;
+  *) echo "Use one of the two tested commits" >&2; exit 1 ;;
+esac
 test -z "$(git status --porcelain)"
 git apply --whitespace=error "$HERE/optimizer.diff"
 git diff --check
@@ -61,7 +76,7 @@ export SPARK_LOCAL_IP=127.0.0.1 SPARK_ANSI_SQL_MODE=true
 export JAVA_TOOL_OPTIONS="-XX:ActiveProcessorCount=2"
 export MAVEN_OPTS="-Xss16m -Xmx4g -XX:ReservedCodeCacheSize=256m"
 suites=$(paste -sd, "$HERE/native-suites.txt")
-mvn -nsu --no-transfer-progress -B -s "$HERE/native-settings.xml" \
+mvn "${mode[@]}" -nsu --no-transfer-progress -B -s "$HERE/native-settings.xml" \
   -Dmaven.repo.local="$REPO" -f sql/catalyst/pom.xml \
   -Dsuites="$suites" -Dspark.test.home="$PWD" test 2>&1 | tee "$OUT/build.log"
 python3 -B "$HERE/native.py" --log "$OUT/build.log" --repository "$REPO" \

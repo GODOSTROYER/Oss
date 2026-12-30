@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 
-def run(overlay, path, output):
+def run(overlay, path, output, repopulate):
     from airflow import models, settings
     from airflow.api_fastapi.core_api.routes.public import tasks
     from airflow.models import dagbag, serialized_dag
@@ -91,6 +91,7 @@ def run(overlay, path, output):
             raise AssertionError("Pre-warm did not observe the initial write")
         with create_session(scoped=False) as reader:
             row = Model.get(dag_id, session=reader)
+            previous = row._data, row._data_compressed
             first_decodes = read_eight(row)
             reader.commit()
             new_version, new_hash = write(dag_id, final, change)
@@ -98,10 +99,19 @@ def run(overlay, path, output):
                 raise AssertionError("Expected an in-place rewrite with a new hash only for owner changes")
             if reload == "expire":
                 reader.expire(row)
+            elif reload == "repopulate":
+                from sqlalchemy import select
+
+                stmt = select(Model).where(Model.dag_id == dag_id).execution_options(populate_existing=True)
+                result = reader.scalar(stmt)
+                if result is not row:
+                    raise AssertionError("Expected the existing identity")
             else:
                 reader.refresh(row)
             if row.dag_hash != new_hash or bool(row._data_compressed) != bool(final):
                 raise AssertionError("Reload did not fetch the replacement row")
+            if reload == "repopulate" and previous == (row._data, row._data_compressed):
+                raise AssertionError("The repopulation query must replace the mapped payload")
             final_decodes = read_eight(row)
             retained = row.dag.get_task("task").owner if change == "owner" else row.dag.fileloc
             latest = get(reader, empty)
@@ -123,7 +133,8 @@ def run(overlay, path, output):
     try:
         models.import_all_models()
         Base.metadata.create_all(engine)
-        matrix = list(itertools.product(("owner", "move"), ("refresh", "expire"), (0, 1), (0, 1)))
+        modes = ("refresh", "expire", "repopulate") if repopulate else ("refresh", "expire")
+        matrix = list(itertools.product(("owner", "move"), modes, (0, 1), (0, 1)))
         with create_session(scoped=False) as session:
             session.add_all([DagBundleModel(name="first"), DagBundleModel(name="second")])
             session.flush()
@@ -144,6 +155,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("overlay", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--repopulate", action="store_true", help="also reload through populate_existing")
     args = parser.parse_args()
     overlay = args.overlay.resolve(strict=True)
     sys.path.insert(0, str(overlay))
@@ -157,7 +169,7 @@ def main():
             AIRFLOW__CORE__LOAD_EXAMPLES="False",
             AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=f"sqlite:///{path}",
         )
-        run(overlay, path, args.output.resolve())
+        run(overlay, path, args.output.resolve(), args.repopulate)
 
 
 if __name__ == "__main__":

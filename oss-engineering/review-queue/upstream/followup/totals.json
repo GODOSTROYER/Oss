@@ -1,0 +1,35 @@
+{
+  "additional_prs": 510,
+  "closed": 75,
+  "combined": {
+    "closed": 1070,
+    "open": 1095,
+    "paths": 26157,
+    "prs": 2165,
+    "searches": 579,
+    "selected": 349,
+    "selected_closed_unmerged": 79,
+    "selected_merged": 157,
+    "selected_open": 113,
+    "shared": 435,
+    "shared_closed_unmerged": 104,
+    "shared_merged": 183,
+    "shared_open": 148
+  },
+  "open": 746,
+  "paths": 8912,
+  "prs": 821,
+  "results_by_pass": {
+    "airflow": 155,
+    "open": 251,
+    "updates": 460
+  },
+  "searches": 160,
+  "selected": 96,
+  "selected_closed_unmerged": 2,
+  "selected_open": 94,
+  "shared": 122,
+  "shared_closed_unmerged": 2,
+  "shared_merged": 1,
+  "shared_open": 119
+}

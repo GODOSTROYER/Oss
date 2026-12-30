@@ -8,6 +8,9 @@ The [current comparison](review-31832/) uses the exact parent and head of
 [PR 31832](https://github.com/pola-rs/polars/pull/31832). All 63 plan
 reads matched across the parent, the PR and the local comparison. The
 test builds legacy and binary chunks directly and checks both decoder paths.
+On [the selected main revision](review-31832/#check-on-the-selected-main-revision),
+64 library tests passed and one was ignored. Both serialization tests also
+passed with writer limits of 1, 19 and 256 bytes.
 Human review and authorship rules apply to any upstream communication.
 
 The [original implementation](change.diff) and [checks](checks.zip) below

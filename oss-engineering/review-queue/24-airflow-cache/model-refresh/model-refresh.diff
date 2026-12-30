@@ -1,0 +1,93 @@
+diff --git a/airflow-core/src/airflow/models/serialized_dag.py b/airflow-core/src/airflow/models/serialized_dag.py
+index d7ef883b..f7ed7671 100644
+--- a/airflow-core/src/airflow/models/serialized_dag.py
++++ b/airflow-core/src/airflow/models/serialized_dag.py
+@@ -346,6 +346,7 @@ class SerializedDagModel(Base):
+     )
+ 
+     load_op_links = True
++    __data_cache: tuple[bytes, dict[Any, Any]] | None = None
+     __table_args__ = (Index("idx_serialized_dag_dag_id_created_at", dag_id, created_at),)
+ 
+     def __init__(self, dag: LazyDeserializedDAG, *, _dag_hash: str | None = None) -> None:
+@@ -364,14 +365,11 @@ class SerializedDagModel(Base):
+             dag_data_json = json.dumps(dag_data, sort_keys=True).encode("utf-8")
+             self._data = None
+             self._data_compressed = zlib.compress(dag_data_json)
++            self.__data_cache = (self._data_compressed, dag_data)
+         else:
+             self._data = dag_data
+             self._data_compressed = None
+ 
+-        # serve as cache so no need to decompress and load, when accessing data field
+-        # when COMPRESS_SERIALIZED_DAGS is True
+-        self.__data_cache: dict[Any, Any] | None = dag_data
+-
+     def __repr__(self) -> str:
+         return f"<SerializedDag: {self.dag_id}>"
+ 
+@@ -975,14 +973,15 @@ class SerializedDagModel(Base):
+ 
+     @property
+     def data(self) -> dict | None:
+-        # use __data_cache to avoid decompress and loads
+-        if not hasattr(self, "_SerializedDagModel__data_cache") or self.__data_cache is None:
+-            if self._data_compressed:
+-                self.__data_cache = json.loads(zlib.decompress(self._data_compressed))
+-            else:
+-                self.__data_cache = self._data
+-
+-        return self.__data_cache
++        compressed = self._data_compressed
++        if not compressed:
++            self.__data_cache = None
++            return self._data
++
++        # A refresh can replace the payload in place, even with the same version and dag_hash.
++        if self.__data_cache is None or self.__data_cache[0] is not compressed:
++            self.__data_cache = (compressed, json.loads(zlib.decompress(compressed)))
++        return self.__data_cache[1]
+ 
+     @property
+     def dag(self) -> SerializedDAG:
+diff --git a/airflow-core/tests/unit/models/test_serialized_dag.py b/airflow-core/tests/unit/models/test_serialized_dag.py
+index 29a518f4..fa267b8c 100644
+--- a/airflow-core/tests/unit/models/test_serialized_dag.py
++++ b/airflow-core/tests/unit/models/test_serialized_dag.py
+@@ -953,6 +953,36 @@ class TestSerializedDagModel:
+ 
+         assert result is False  # Should return False when SerializedDagModel is missing
+ 
++    @pytest.mark.parametrize("change", ["task-owner", "bundle-move"])
++    def test_data_after_in_place_refresh(self, dag_maker, session, testing_dag_bundle, change):
++        """A refreshed row must expose the new Dag even if its version and hash are unchanged."""
++        with dag_maker("retained_dag", session=session, fileloc="first.py") as dag:
++            task = EmptyOperator(task_id="task", owner="before")
++        row = SDM.get(dag.dag_id, session=session)
++        version, old_hash = row.dag_version_id, row.dag_hash
++        assert row.dag.get_task("task").owner == "before"
++        assert row.dag.fileloc == "first.py"
++
++        if change == "task-owner":
++            task.owner = "after"
++            bundle = "dag_maker"
++        else:
++            dag.fileloc = "moved.py"
++            bundle = self.TEST_BUNDLE_NAME
++        assert SDM.write_dag(LazyDeserializedDAG.from_dag(dag), bundle_name=bundle, session=session)
++        session.refresh(row)
++
++        assert row.dag_version_id == version
++        if change == "task-owner":
++            assert row.dag_hash != old_hash
++        else:
++            assert row.dag_hash == old_hash
++        payload = row.data
++        refreshed = row.dag
++        assert refreshed.get_task("task").owner == task.owner
++        assert refreshed.fileloc == dag.fileloc
++        assert row.data is payload
++
+     def test_dynamic_dag_update_success(self, dag_maker, session):
+         """
+         Test that dynamic DAG update successfully updates the serialized DAG hash

@@ -1,0 +1,17 @@
+change,reload,initial,final,before_decodes,after_decodes,retained,latest,explicit,next_latest,uncached,prewarmed
+owner,refresh,0,0,0,0,before,before,before,before,after,after
+owner,refresh,0,1,0,0,before,before,before,before,after,after
+owner,refresh,1,0,1,0,before,before,before,before,after,after
+owner,refresh,1,1,1,0,before,before,before,before,after,after
+owner,expire,0,0,0,0,before,before,before,before,after,after
+owner,expire,0,1,0,0,before,before,before,before,after,after
+owner,expire,1,0,1,0,before,before,before,before,after,after
+owner,expire,1,1,1,0,before,before,before,before,after,after
+move,refresh,0,0,0,0,first.py,first.py,first.py,first.py,moved.py,first.py
+move,refresh,0,1,0,0,first.py,first.py,first.py,first.py,moved.py,first.py
+move,refresh,1,0,1,0,first.py,first.py,first.py,first.py,moved.py,first.py
+move,refresh,1,1,1,0,first.py,first.py,first.py,first.py,moved.py,first.py
+move,expire,0,0,0,0,first.py,first.py,first.py,first.py,moved.py,first.py
+move,expire,0,1,0,0,first.py,first.py,first.py,first.py,moved.py,first.py
+move,expire,1,0,1,0,first.py,first.py,first.py,first.py,moved.py,first.py
+move,expire,1,1,1,0,first.py,first.py,first.py,first.py,moved.py,first.py

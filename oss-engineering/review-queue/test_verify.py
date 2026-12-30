@@ -174,19 +174,25 @@ class HandoffTests(unittest.TestCase):
             links.append(case["folder"] + "/")
         ranks = table("Rank")
         self.assertEqual([r[0] for r in ranks], [str(i) for i in range(1, 25)])
-        groups = {"Review": [], "Split": [], "Comparison": []}
+        labels = {
+            "Review": "ready for owner review",
+            "Feedback": "ready as feedback on existing PRs",
+            "Split": "partly ready",
+            "Comparison": "for comparison",
+        }
+        groups = {stage: [] for stage in labels}
         for (rank, link, stage, *_), target in zip(ranks, links, strict=True):
             self.assertRegex(link, rf"^\[[^]]+\]\({re.escape(target)}\)$")
             self.assertIn(stage, groups)
             groups[stage].append(rank)
-        self.assertEqual(groups["Split"], ["24"])
+        self.assertTrue(groups["Review"])
         self.assertEqual(
             [row[:3] for row in table("Stage")],
-            [[stage, ", ".join(ids), str(len(ids))] for stage, ids in groups.items()],
+            [[stage, ", ".join(ids), str(len(ids))] for stage, ids in groups.items() if ids],
         )
-        review, split, comparison = map(len, groups.values())
-        totals = (f"**{review}** ready for owner review, **{split}** partly ready, "
-                  f"**{comparison}** for comparison.")
+        totals = ", ".join(
+            f"**{len(ids)}** {labels[stage]}" for stage, ids in groups.items() if ids
+        ) + "."
         self.assertIn(totals, handoff)
         self.assertIn(totals, readme)
         self.assertIn(f"## All {len(ranks)} contributions", handoff)

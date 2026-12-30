@@ -1,0 +1,34 @@
+diff --git a/airflow-core/tests/unit/models/test_dagbag.py b/airflow-core/tests/unit/models/test_dagbag.py
+index 0cb28cce..bd3e2a63 100644
+--- a/airflow-core/tests/unit/models/test_dagbag.py
++++ b/airflow-core/tests/unit/models/test_dagbag.py
+@@ -359,6 +359,29 @@ class TestDBDagBag:
+         db.clear_db_serialized_dags()
+         db.clear_db_dag_bundles()
+ 
++    def test_latest_lookup_follows_same_hash_bundle_move(self, dag_maker, testing_dag_bundle):
++        """A warm latest lookup must see a file move, even under the same Dag version and hash."""
++        with dag_maker("moved_dag", fileloc="first.py") as dag:
++            EmptyOperator(task_id="task")
++        bag = _stub_dag_bag(cache_size=2)
++
++        with create_session(scoped=False) as reader:
++            initial = SerializedDagModel.get(dag.dag_id, session=reader)
++            version, digest = initial.dag_version_id, initial.dag_hash
++            assert bag.get_latest_version_of_dag(dag.dag_id, session=reader).fileloc == "first.py"
++
++        dag.fileloc = "moved.py"
++        with create_session(scoped=False) as writer:
++            assert SerializedDagModel.write_dag(
++                LazyDeserializedDAG.from_dag(dag), bundle_name="testing", session=writer
++            )
++
++        with create_session(scoped=False) as reader:
++            current = SerializedDagModel.get(dag.dag_id, session=reader)
++            assert (current.dag_version_id, current.dag_hash) == (version, digest)
++            assert current.dag.fileloc == "moved.py"
++            assert bag.get_latest_version_of_dag(dag.dag_id, session=reader).fileloc == "moved.py"
++
+ 
+ class TestDBDagBagCache:
+     """Tests for plain and configured DBDagBag caching behavior."""

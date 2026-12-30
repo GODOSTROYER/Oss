@@ -1,14 +1,30 @@
-# Airflow · Repeated task reads and log field checks
+# Airflow · Refresh serialized Dags and reuse log masking decisions
 
-**Log fields ready for owner review · Task reads for comparison** · [All contributions](../HANDOFF.md) · [Task reads](task-reads.diff) · [Field masking](log-fields.diff) · [Checks](checks.zip) · [Paired samples](measurements.json)
+**Ready for owner review** · Rank 24 · [All contributions](../HANDOFF.md)
 
-**Source** · apache/airflow [b7dc9ed9d73d7f36bbb2cd683ccaf8bf602712a1](https://github.com/apache/airflow/tree/b7dc9ed9d73d7f36bbb2cd683ccaf8bf602712a1)
+**Original source** · apache/airflow [b7dc9ed9d73d7f36bbb2cd683ccaf8bf602712a1](https://github.com/apache/airflow/tree/b7dc9ed9d73d7f36bbb2cd683ccaf8bf602712a1)
 
-The ranking grouped two problems. These patches touch different files and can
-be reviewed and applied separately. The paired run included both. Neither
-depends on the [socket reader change](../14-airflow-reader/).
+Review these two independent changes on
+[Airflow 652d726](https://github.com/apache/airflow/tree/652d726721ae359dbdaa91e7cbc368ea23fa229f).
+They touch different files. Neither depends on the
+[socket reader](../14-airflow-reader/).
 
-## Review status
+- [Refresh retained Dags](model-refresh/) fixes stale task owners and
+  file paths after an in-place update. All four regressions failed on
+  the original implementation and passed after the fix. The selected
+  suites passed 181 tests on current main. A separate diagnostic shows
+  that [PR 80068](https://github.com/apache/airflow/pull/80068) can still
+  return an old path through its endpoint cache even with this model fix.
+- [Log fields](log-fields.diff) reuses six masking decisions. The
+  [current rerun](log-refresh/) passed 224 tests with one expected failure
+  and matched 118,000 decisions, redactions and merges.
+
+## Original paired experiment
+
+[Task reads](task-reads.diff) remains a comparison with PR 80068.
+The [checks](checks.zip) and [paired samples](measurements.json) below
+combine that earlier endpoint patch with log masking. They do not measure
+the new model-only fix.
 
 The two patches passed 303 tests with one expected failure. All 52 model
 tests also passed with compression enabled. The paired measurements used
@@ -116,7 +132,7 @@ These results do not demonstrate a fix for that historical report.
 Use the [checkout instructions](../README.md#replay) with both patches applied.
 Use Python 3.12.14 and a prepared Airflow test environment in
 `UV_PROJECT_ENVIRONMENT`. The recorded run used the 3.4.1 core and 1.4.1
-Task SDK dependency sets with standard, Git and Kubernetes providers, pytest
+Task SDK dependency sets with the standard and Git providers, the Kubernetes Python client, pytest
 9.2.0, pytest-asyncio, pytest-timeout and pytest-unordered. Have Ruff and
 OpenSSL on `PATH` and allow local socket pairs.
 

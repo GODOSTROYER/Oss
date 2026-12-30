@@ -1,0 +1,78 @@
+diff --git a/tokenizers/tk-encode/src/utils/word_cache.rs b/tokenizers/tk-encode/src/utils/word_cache.rs
+index 7c085ef0aebb5296a4f29a368cb26c24f3bb8f33..62e89838d2e57f61c7aee37c45136b0c847c33d0 100644
+--- a/tokenizers/tk-encode/src/utils/word_cache.rs
++++ b/tokenizers/tk-encode/src/utils/word_cache.rs
+@@ -72,7 +72,7 @@ pub struct WordCache {
+ 
+     /// Controls eviction mechanism for spilled_buffer
+     spilled_generation: u32,
+-    /// The maximum capacity, in number of elements, allowed for spilled_buffer
++    /// How many ids can share the buffer. A longer word occupies it on its own.
+     spilled_budget: usize,
+     /// An additional buffer to store ids that don't fit in a [`WordCacheSlot`]
+     spilled_buffer: Vec<u32>,
+@@ -216,7 +216,15 @@ impl<'a> WordCache {
+                     self.spilled_budget,
+                     self.spilled_buffer.len()
+                 );
+-                self.spilled_buffer.clear();
++                // Reuse storage across oversized words. Drop it when an ordinary spill
++                // evicts the last oversized word, without disturbing any cache hits.
++                if len <= self.spilled_budget
++                    && self.spilled_buffer.capacity() > self.spilled_budget
++                {
++                    self.spilled_buffer = Vec::new();
++                } else {
++                    self.spilled_buffer.clear();
++                }
+                 // Bump the generation to invalidate previous spilled slots
+                 self.spilled_generation = self.spilled_generation.wrapping_add(1);
+                 if self.spilled_generation == 0 {
+@@ -227,6 +235,12 @@ impl<'a> WordCache {
+                 }
+             }
+             let start = self.spilled_buffer.len();
++            let capacity = self.spilled_buffer.capacity();
++            if start + len > capacity {
++                // Double up to the budget. Only request more space if one word needs it.
++                let target = (capacity * 2).min(self.spilled_budget).max(start + len);
++                self.spilled_buffer.reserve_exact(target - start);
++            }
+             self.spilled_buffer.extend(ids);
+             WordCacheSlot::new_spilled(key, (start, start + len), self.spilled_generation)
+         };
+@@ -949,6 +963,34 @@ mod tests {
+         );
+     }
+ 
++    #[test]
++    fn two_spills_that_fit_do_not_reserve_past_the_budget() {
++        let mut cache = WordCache::new(64);
++        let first = vec![1; 3 * cache.spilled_budget / 4];
++        let second = vec![2; cache.spilled_budget - first.len()];
++        store(&mut cache, b"first", &first);
++        store(&mut cache, b"second", &second);
++
++        assert_eq!(cache.lookup(b"first").hit(), Some(first.as_slice()));
++        assert_eq!(cache.lookup(b"second").hit(), Some(second.as_slice()));
++        assert!(cache.spilled_buffer.capacity() <= cache.spilled_budget);
++    }
++
++    #[test]
++    fn an_oversized_spill_releases_its_storage_on_eviction() {
++        let mut cache = WordCache::new(64);
++        let large = vec![9; cache.spilled_budget + 1];
++        store(&mut cache, b"large", &large);
++        store(&mut cache, b"inline", &[42]);
++        assert_eq!(cache.lookup(b"large").hit(), Some(large.as_slice()));
++
++        store(&mut cache, b"next", &[1, 2, 3, 4]);
++        assert_eq!(cache.lookup(b"large").hit(), None);
++        assert_eq!(cache.lookup(b"next").hit(), Some(&[1, 2, 3, 4][..]));
++        assert_eq!(cache.lookup(b"inline").hit(), Some(&[42][..]));
++        assert!(cache.spilled_buffer.capacity() <= cache.spilled_budget);
++    }
++
+     /// Churn a table far too small for its input, mixing every key and slot shape,
+     /// and check the one hard promise: the cache may forget a word, it must never
+     /// answer with another word's ids.

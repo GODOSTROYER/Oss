@@ -4,6 +4,11 @@
 
 **Base** · [b0190aefc5fe90096a76fa2a5ed05464aab42206](https://github.com/ray-project/ray/tree/b0190aefc5fe90096a76fa2a5ed05464aab42206)
 
+The [local cluster replay](cluster/) adds real pending resource requests
+and placement groups to the synthetic workload below. The schedulers
+made the same decisions in 18 comparisons. On the full queue at cap 64,
+the patch reduced fit checks from 258 to 46.
+
 ## Draft for discussion
 
 Repeated bundles make the v1 scheduler score the same node type and walk the same
@@ -64,7 +69,7 @@ from 0.775 to 1.687. The work reduction applies to repeated shapes.
 Confirm interest in v1 before offering this change. Preserve the credit
 to dentiny and review the full-node argument for the default score. The
 mixed workload and thread warnings deserve a full Ray environment rerun.
-The Python replay does not start a cluster. Ray [requires human ownership](https://github.com/ray-project/ray/blob/master/AGENTS.md),
+The original Python suites run in isolation. Ray [requires human ownership](https://github.com/ray-project/ray/blob/master/AGENTS.md),
 a fresh overlap check, local reruns and explicit disclosure of AI assistance.
 
 ## Replay

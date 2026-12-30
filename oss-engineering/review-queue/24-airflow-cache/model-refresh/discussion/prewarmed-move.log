@@ -1,0 +1,46 @@
+Separate diagnostic for apache/airflow PR 80068 · SQLite · 2026-12-30 UTC
+All six runs use the same test-only addition, fresh sessions and one cache per test.
+Expected failure on the PR head both with and without the model fix.
+a9a5866bd26f4a20974ad82dde99d78c42d329af3f123a2b89944170c6f23caa  discussion/prewarmed-move.diff
+
+main-before 652d726721ae359dbdaa91e7cbc368ea23fa229f
+bd4c54d76008923a82e8db936e1d364ea62a91e83c3049209885482b4dd0cd0d  airflow-core/src/airflow/models/serialized_dag.py
+197a4255cb8dee43f2ae1a02790e0808c6124693776138a5f55047b9b17215b6  airflow-core/tests/unit/models/test_dagbag.py
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_latest_lookup_follows_same_hash_bundle_move PASSED [100%]
+======================== 1 passed, 3 warnings in 4.50s =========================
+
+main-after 652d726721ae359dbdaa91e7cbc368ea23fa229f
+022994f0d240f8d06fc4393e1b61f41387dc20463580b9bc1fba39434311805f  airflow-core/src/airflow/models/serialized_dag.py
+197a4255cb8dee43f2ae1a02790e0808c6124693776138a5f55047b9b17215b6  airflow-core/tests/unit/models/test_dagbag.py
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_latest_lookup_follows_same_hash_bundle_move PASSED [100%]
+======================== 1 passed, 3 warnings in 4.48s =========================
+
+base-before b7dc9ed9d73d7f36bbb2cd683ccaf8bf602712a1
+bd4c54d76008923a82e8db936e1d364ea62a91e83c3049209885482b4dd0cd0d  airflow-core/src/airflow/models/serialized_dag.py
+d5ed8adb4a89e1e1d7f848a408c84bb244e35860066fddab74cffd6c6b26adcd  airflow-core/tests/unit/models/test_dagbag.py
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_latest_lookup_follows_same_hash_bundle_move PASSED [100%]
+======================== 1 passed, 3 warnings in 3.78s =========================
+
+base-after b7dc9ed9d73d7f36bbb2cd683ccaf8bf602712a1
+022994f0d240f8d06fc4393e1b61f41387dc20463580b9bc1fba39434311805f  airflow-core/src/airflow/models/serialized_dag.py
+d5ed8adb4a89e1e1d7f848a408c84bb244e35860066fddab74cffd6c6b26adcd  airflow-core/tests/unit/models/test_dagbag.py
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_latest_lookup_follows_same_hash_bundle_move PASSED [100%]
+======================== 1 passed, 3 warnings in 4.90s =========================
+
+pr-before 03a2ae587f94092ebec7bd076781618143d939d3
+bd4c54d76008923a82e8db936e1d364ea62a91e83c3049209885482b4dd0cd0d  airflow-core/src/airflow/models/serialized_dag.py
+2affd2204c4d9bcf6f83f29f4ad4bedc8eecd720a4f1cdd1a1f50f1a75243dfb  airflow-core/tests/unit/models/test_dagbag.py
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_latest_lookup_follows_same_hash_bundle_move FAILED [100%]
+airflow-core/tests/unit/models/test_dagbag.py:383: in test_latest_lookup_follows_same_hash_bundle_move
+    assert bag.get_latest_version_of_dag(dag.dag_id, session=reader).fileloc == "moved.py"
+E   AssertionError: assert 'first.py' == 'moved.py'
+======================== 1 failed, 3 warnings in 5.63s =========================
+
+pr-after 03a2ae587f94092ebec7bd076781618143d939d3
+022994f0d240f8d06fc4393e1b61f41387dc20463580b9bc1fba39434311805f  airflow-core/src/airflow/models/serialized_dag.py
+2affd2204c4d9bcf6f83f29f4ad4bedc8eecd720a4f1cdd1a1f50f1a75243dfb  airflow-core/tests/unit/models/test_dagbag.py
+airflow-core/tests/unit/models/test_dagbag.py::TestDBDagBag::test_latest_lookup_follows_same_hash_bundle_move FAILED [100%]
+airflow-core/tests/unit/models/test_dagbag.py:383: in test_latest_lookup_follows_same_hash_bundle_move
+    assert bag.get_latest_version_of_dag(dag.dag_id, session=reader).fileloc == "moved.py"
+E   AssertionError: assert 'first.py' == 'moved.py'
+======================== 1 failed, 3 warnings in 8.69s =========================

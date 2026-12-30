@@ -82,6 +82,8 @@ def extra_checks(rank, case, scratch):
         run(case, "check_plans.py", "measurements.json", files / "04-verified-plans.log", "--require-ipc")
     elif rank == 5:
         vortex(case, scratch)
+    elif rank == 8:
+        run(case, "word-cache/check.py")
     elif rank == 9:
         run(case, "-m", "unittest", "test_check_counts")
         run(case, "check_counts.py", "base-counts.json", "after-counts.json")
@@ -138,6 +140,8 @@ def extra_checks(rank, case, scratch):
         run(case, "stability.py", "measurements.json", "baseline-control-measurements.json",
             "--preliminary", "preliminary-measurements.json", matches="stability.csv")
         run(case, "ir/counts.py", ".", "ir/counts.csv", matches="ir/counts.csv")
+    elif rank == 24:
+        run(case, "model-refresh/check.py")
     else:
         return False
     return True

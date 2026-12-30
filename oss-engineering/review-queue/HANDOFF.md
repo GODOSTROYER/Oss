@@ -2,7 +2,7 @@
 
 **30 December 2026 · [codex/finish-arrow-sort](https://github.com/GODOSTROYER/Oss/tree/codex/finish-arrow-sort)**
 
-**18** ready for owner review, **1** ready as feedback on existing PRs, **1** partly ready, **4** for comparison. **Zero upstream submissions or merges** are recorded for this work.
+**20** ready for owner review, **1** ready as feedback on existing PRs, **3** for comparison. **Zero upstream submissions or merges** are recorded for this work.
 
 The [inventory](../research/repository-inventory.md) covers 83 screenings of
 81 repositories. The [ranking](../research/ranked-opportunities.md) records
@@ -12,10 +12,9 @@ for overlapping work and prior proposals.
 
 | Stage | Ranks | Count | Meaning |
 |---|---|---:|---|
-| Review | 1, 2, 5, 6, 7, 9, 10, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23 | 18 | The owner can review the independent patch, tests and measured tradeoffs. |
+| Review | 1, 2, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24 | 20 | The owner can review the independent patch, tests and measured tradeoffs. |
 | Feedback | 3 | 1 | Review the evidence and proposed tests with the author of the linked PR. The original alternative stays archived. |
-| Split | 24 | 1 | Rank 24 has two independent patches. Review log masking. Use task reads for comparison only. |
-| Comparison | 4, 8, 11, 17 | 4 | The measurements are useful, but another contributor has overlapping work. Coordinate first. |
+| Comparison | 4, 11, 17 | 3 | The measurements are useful, but another contributor has overlapping work. Coordinate first. |
 
 ## All 24 contributions
 
@@ -31,7 +30,7 @@ and limitations. Smaller is better for operation counts. Timings are workload-sp
 | 5 | [Vortex · dictionary takes](05-vortex/) | Review | 6,887 library tests passed, one ignored. Both builds passed 14 release tests. In the matched sweep, all five patched ALP expansions ran faster in every pair. | Review patched ALP first. Near-equal plain ALP and ZigZag can cost more memory. The sweep does not establish a universal threshold. |
 | 6 | [Dagster · avoid repeated cron freshness validation](06-dagster/) | Review | 295 tests passed. Both builds agreed at six time-zone boundaries and rejected all six durations one microsecond over the limit. | Review the existing UTC-only validation and avoid duplicating cache work. |
 | 7 | [Pinot · nullable scans](07-pinot/) | Review | 17 modules built and all 99 invocations passed. With a 1% index, reads fell from 235,721 to 2,353 for 1,180 rows. A guard kept mixed scans at ten reads. | Discuss part 2 scope with the Pinot maintainers before submission. |
-| 8 | [Tokenizers · scratch buffers](08-tokenizers/) | Comparison | 234 default, 234 minimal and 297 all-feature tests passed. The 6 MiB repeat slowed in six of six pairs. | [PR 2929](https://github.com/huggingface/tokenizers/pull/2929) covers scratch retention. Separate the word-cache tradeoff. |
+| 8 | [Tokenizers · word cache storage](08-tokenizers/) | Review | 295 library tests passed, or 296 with PR 2929. The cache released 25,165,808 more bytes after a 6 MiB spill was evicted. | Review [the word cache change](08-tokenizers/word-cache/) and extra allocations on alternating spills. The original scratch buffer patch overlaps PR 2929. |
 | 9 | [Zarr · raw format 2 chunks](09-zarr/) | Review | 3,363 tests passed. Raw reads avoided 233 worker submissions. All 361 writes and 128 codec reads kept theirs. | Review the read-only scope. Repeat latency tests on a quiet host because even the identical-code control varied. |
 | 10 | [Spark · nested SQL expressions](10-spark/) | Review | 388 ScalaTest cases passed on an optimizer overlay. All 185 outcomes matched. Of 64 growth measurements, 29 fell and 35 were unchanged. | Review supported scalar expressions. Failing CASE and column DELETE still grow exponentially. The Spark runtime is a separate snapshot. |
 | 11 | [Parquet · wide dictionary pages](11-parquet/) | Comparison | 2,442 tests passed, nine ignored. Six paired runs across 24 workloads found a repeated UTF-8 slowdown. | [PR #12947](https://github.com/apache/arrow-rs/pull/12947) covers binary dictionaries. Coordinate before further work. |
@@ -39,15 +38,15 @@ and limitations. Smaller is better for operation counts. Timings are workload-sp
 | 13 | [Karpenter · reduce termination polling](13-karpenter/) | Review | 123 Kubernetes specs, 13 interval checks and 60 paired simulations. Peak observed added cleanup lag was 29.012 seconds. | Decide how much cleanup delay is acceptable. The polling cap leaves queue delays unbounded. |
 | 14 | [Airflow · scan socket fragments once](14-airflow-reader/) | Review | 12 tests passed, including EOF consumer retries. All 22,500 reader traces matched. | Keep the socket reader independent of trigger finalization. |
 | 15 | [Ballista · pipeline backpressure](15-ballista/) | Review | Both native tests and ten checker tests passed. Nine runs, 128 partition triples and 11 controls checked twice. | Decide whether to propose the skew benchmark and delivery tests independently of changes to the writer. |
-| 16 | [Ray v1 · repeated demands](16-ray-demand/) | Review | 67 passed. Two seeds each matched 10,009 cases. Identical warning counts traced to the mocks and clock. | Confirm continued v1 interest. Distinct shapes kept the same fit count and had mixed timings. |
+| 16 | [Ray v1 · repeated demands](16-ray-demand/) | Review | 67 tests passed and 10,009 cases matched per seed. Across 18 local cluster comparisons, decisions matched. Fit checks fell from 258 to 46 on the full queue at cap 64. | Confirm continued v1 interest. Review [the cluster replay](16-ray-demand/cluster/) alongside mixed timings on distinct requests. |
 | 17 | [Arrow Rust · Base64](17-base64/) | Comparison | 492 native tests passed. The strict decoder accepted both offset widths. Sparse encode, sparse decode and sliced decode ran faster in all 12 pairs. | Coordinate with [PR #12910](https://github.com/apache/arrow-rs/pull/12910). Review strict engine errors and slower dense and alternating decodes. |
 | 18 | [Arrow Rust · ListView concatenation](18-listview/) | Review | 652 tests passed. Nine workloads matched on x86-64 and 32-bit WASI. Joining 32 slices cut child length by 32× and ran faster in all 12 pairs. | Weigh this against the compact and near-full cases, slower in 9 and 10 pairs respectively. |
 | 19 | [Arrow Rust · run-end extension](19-run-ends/) | Review | 115 tests passed. Both builds matched 648,960 requests on x86-64 and WASI. The 32-bit wide-tail failure was fixed. Six workloads were faster in all 12 pairs. | Review the early repeated range, slower in 8 of 12 pairs. The 32-bit test used WASI. |
 | 20 | [Arrow Rust · dense unions](20-union/) | Review | 139 tests passed. Both builds matched 896 dictionary slices and 851,966 other encoded rows. Seven of 13 release inputs requested fewer bytes. Six, including the near-full case, matched. | Review the two-to-one cutoff. Coordinate with [PR #12235](https://github.com/apache/arrow-rs/pull/12235) on child nulls. |
 | 21 | [Arrow Rust · dictionary comparisons and LIKE](21-dictionary/) | Review | 838 tests passed and 551,282 row checks matched per build. In 12 pairs, 42 of 77 main workloads improved every time. All 24 ordered-search records matched the model. | Check the bitmap cost, distinct LIKE regressions and the nine-key cycle beyond the eight-result cache. |
 | 22 | [Arrow Rust · binary casts](22-casts/) | Review | All 856 tests passed on the current port. On the original pin, 13 IPC layouts had no growth. Short inline views ran faster in 32 of 36 pairs. | Use the [port for 709214c](22-casts/current/casts.diff). Review the extra 16 bytes on three-row inline outputs. |
-| 23 | [Ray v2 · placement groups](23-ray-groups/) | Review | 633 tests passed. Both trace sets, two selector retries and five ownership checks passed on the pinned scheduler. | Confirm a cluster workload and recheck [PR 68679](https://github.com/ray-project/ray/pull/68679) before integration. |
-| 24 | [Airflow · reuse masking decisions and task reads](24-airflow-cache/) | Split | 303 passed, one expected failure and 52 compressed repeats. Masker substitutions fell from 384 to 12. Five task reads needed one decode. | Review log masking. Compare the cache with [PR 80068](https://github.com/apache/airflow/pull/80068). |
+| 23 | [Ray v2 · placement groups](23-ray-groups/) | Review | 633 tests passed. The scheduler matched in 18 local cluster comparisons. Deep copies fell from 30 to 22 on the full queue at cap 64. | Review [the cluster replay](16-ray-demand/cluster/) and recheck [PR 68679](https://github.com/ray-project/ray/pull/68679) on selector retries. |
+| 24 | [Airflow · serialized Dags and log field checks](24-airflow-cache/) | Review | On main, 181 tests passed for model refresh. Log masking passed 224 with one expected failure. Six-field substitutions fell from 384 to 12. | Review [model refresh](24-airflow-cache/model-refresh/) and [log fields](24-airflow-cache/log-refresh/) separately. The warm path in PR 80068 still needs its own fix. |
 
 ## Build and test coverage
 
@@ -62,7 +61,8 @@ All 24 ranks have executed tests. The scope differs by project.
   snapshot JARs. Ranks 14 and 24 ran the Airflow changes in installed
   environments.
 - **Two Ray scheduler changes** at ranks 16 and 23 used project tests
-  with a pinned binary distribution.
+  with a pinned binary distribution. Both also replayed demand captured from
+  a local cluster across three worker caps.
 
 Review status includes the measured tradeoffs and any known upstream
 overlap. No rank is marked as having passed a project's full upstream CI.
@@ -103,7 +103,7 @@ python3 -B oss-engineering/review-queue/recheck.py
 
 It verifies the saved rank 1 report and patch hashes, the 24 handoff rows
 and the evidence catalog for ranks 2–24. It also runs the Python checks
-for selected records at ranks 2–5, 9, 10, 12, 13, 15 and 17–22.
+for selected records at ranks 2–5, 8–10, 12, 13, 15, 17–22 and 24.
 Use `--verbose` for the underlying test and comparison output. It reads
 archived results and runs local models and checker tests. Use the
 individual replay instructions to rebuild the upstream code or collect

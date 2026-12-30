@@ -1,0 +1,178 @@
+Airflow · retained model revision and SQLite checks · 2026-12-30 UTC
+Git commit IDs, read directly from the three checkouts
+main 652d726721ae359dbdaa91e7cbc368ea23fa229f
+base b7dc9ed9d73d7f36bbb2cd683ccaf8bf602712a1
+pr 03a2ae587f94092ebec7bd076781618143d939d3
+Files changed by PR 80068 from its parent
+airflow-core/docs/faq.rst
+airflow-core/src/airflow/config_templates/config.yml
+airflow-core/src/airflow/models/dagbag.py
+airflow-core/tests/unit/models/test_dagbag.py
+
+Tool and test environment versions
+git version 2.56.1
+uv 0.13.9 (x86_64-unknown-linux-gnu)
+ruff 0.17.8
+Python 3.12.14
+SQLite 3.53.1
+SQLAlchemy 2.1.10
+apache-airflow 3.4.1
+apache-airflow-core 3.4.1
+apache-airflow-providers-common-compat 1.24.0
+apache-airflow-providers-common-io 1.11.3
+apache-airflow-providers-common-sql 3.2.1
+apache-airflow-providers-git 1.1.1
+apache-airflow-providers-smtp 3.2.3
+apache-airflow-providers-standard 1.23.0
+apache-airflow-task-sdk 1.4.1
+kubernetes 37.0.3
+pytest 9.2.0
+pytest-asyncio 1.5.0
+pytest-mock 3.17.0
+pytest-timeout 2.4.0
+pytest-unordered 0.8.0
+
+Recorded SHA-256 checks
+711a8859fcb885590c65a68803c928ebb8b2ef883179fd63eb291e0406627b61  model-refresh.diff
+5fa3865d39f69081f23bc3744476440495dfb36a883a03f76a7b24d6a49511e6  probe.py
+8cee0ff88b151c294111c4142542d2d2da08a772329bbf15ef6e48c049618741  check.py
+3ebc73bc0fc161fc227842e09910f67d85c345d37cdd5abd731648604ff840a0  replay.sh
+84711f7f95407202a595c934a64e2f0ed435165137b642884fb133df4b5b4dd0  records/base-after.csv
+6eebcd2e92113b800334159feb34d184550a064c6755927acf180003974d90d6  records/base-before.csv
+84711f7f95407202a595c934a64e2f0ed435165137b642884fb133df4b5b4dd0  records/main-after.csv
+6eebcd2e92113b800334159feb34d184550a064c6755927acf180003974d90d6  records/main-before.csv
+628a177588b90744780f3835bb304d3d71c04b4c5c2d7159757ef3454fcb19cb  records/pr-after.csv
+b9c628c139492ff9a4d7a4c7b191f8cb149829e5b03079f6de5a3cb0a05c56fa  records/pr-before.csv
+Original and revised blobs, identical across all three revision pairs
+before bd4c54d76008923a82e8db936e1d364ea62a91e83c3049209885482b4dd0cd0d  airflow-core/src/airflow/models/serialized_dag.py
+after  022994f0d240f8d06fc4393e1b61f41387dc20463580b9bc1fba39434311805f  airflow-core/src/airflow/models/serialized_dag.py
+before a71b047fcffa77a5c1b4f9c69aa428d609256c5d9764e3c9ebc0a858c34fec2d  airflow-core/tests/unit/models/test_serialized_dag.py
+after  a2ddc7123326c596a50fbd753c8acf3614969c8e0be05d97a05145db775c3bd6  airflow-core/tests/unit/models/test_serialized_dag.py
+2 files already formatted
+All checks passed!
+Baseline, PR head and main checkouts verified. No upstream source is included beyond the patch.
+
+Direct checkout runs with the same test patch on the original and revised implementations
+main-before
+[raw-serialized_dags-task-owner] FAILED [ 25%]
+[raw-serialized_dags-bundle-move] FAILED [ 50%]
+[compress-serialized_dags-task-owner] FAILED [ 75%]
+[compress-serialized_dags-bundle-move] FAILED [100%]
+  AssertionError: assert 'before' == 'after'
+  AssertionError: assert 'first.py' == 'moved.py'
+  AssertionError: assert 'before' == 'after'
+  AssertionError: assert 'first.py' == 'moved.py'
+================ 4 failed, 104 deselected, 4 warnings in 15.64s ================
+main-after
+[raw-serialized_dags-task-owner] PASSED [ 25%]
+[raw-serialized_dags-bundle-move] PASSED [ 50%]
+[compress-serialized_dags-task-owner] PASSED [ 75%]
+[compress-serialized_dags-bundle-move] PASSED [100%]
+================ 4 passed, 104 deselected, 4 warnings in 7.50s =================
+base-before
+[raw-serialized_dags-task-owner] FAILED [ 25%]
+[raw-serialized_dags-bundle-move] FAILED [ 50%]
+[compress-serialized_dags-task-owner] FAILED [ 75%]
+[compress-serialized_dags-bundle-move] FAILED [100%]
+  AssertionError: assert 'before' == 'after'
+  AssertionError: assert 'first.py' == 'moved.py'
+  AssertionError: assert 'before' == 'after'
+  AssertionError: assert 'first.py' == 'moved.py'
+================ 4 failed, 104 deselected, 4 warnings in 13.21s ================
+base-after
+[raw-serialized_dags-task-owner] PASSED [ 25%]
+[raw-serialized_dags-bundle-move] PASSED [ 50%]
+[compress-serialized_dags-task-owner] PASSED [ 75%]
+[compress-serialized_dags-bundle-move] PASSED [100%]
+================ 4 passed, 104 deselected, 4 warnings in 54.99s ================
+pr-before
+[raw-serialized_dags-task-owner] FAILED [ 25%]
+[raw-serialized_dags-bundle-move] FAILED [ 50%]
+[compress-serialized_dags-task-owner] FAILED [ 75%]
+[compress-serialized_dags-bundle-move] FAILED [100%]
+  AssertionError: assert 'before' == 'after'
+  AssertionError: assert 'first.py' == 'moved.py'
+  AssertionError: assert 'before' == 'after'
+  AssertionError: assert 'first.py' == 'moved.py'
+================ 4 failed, 104 deselected, 4 warnings in 20.47s ================
+pr-after
+[raw-serialized_dags-task-owner] PASSED [ 25%]
+[raw-serialized_dags-bundle-move] PASSED [ 50%]
+[compress-serialized_dags-task-owner] PASSED [ 75%]
+[compress-serialized_dags-bundle-move] PASSED [100%]
+================ 4 passed, 104 deselected, 4 warnings in 11.69s ================
+
+Independent CSV verifier
+main-before: 16 cases, fresh row 0, fresh next latest 16, fresh prewarmed 16
+main-after: 16 cases, fresh row 16, fresh next latest 16, fresh prewarmed 16
+base-before: 16 cases, fresh row 0, fresh next latest 16, fresh prewarmed 16
+base-after: 16 cases, fresh row 16, fresh next latest 16, fresh prewarmed 16
+pr-before: 16 cases, fresh row 0, fresh next latest 0, fresh prewarmed 8
+pr-after: 16 cases, fresh row 16, fresh next latest 16, fresh prewarmed 8
+
+Applicability only, PR 78854 head 273dc63ec3fe73edc6c4484fd9b9175286ed42dc
+720176518da42f97af93c1cc949b225dc51aa40d57918b34b356add6fc491e9c  airflow-core/src/airflow/models/serialized_dag.py
+a71b047fcffa77a5c1b4f9c69aa428d609256c5d9764e3c9ebc0a858c34fec2d  airflow-core/tests/unit/models/test_serialized_dag.py
+PASS git apply --check on both files
+
+Fresh archive replay · FULL=1 bash replay.sh
+Each run uses a private SQLite database, the exported core and SDK and existing test dependencies.
+Full runs include the workday timetable example plugin and the pytest-mock plugin.
+
+main
+main-before
+================ 4 failed, 104 deselected, 4 warnings in 8.76s =================
+CSV byte-for-byte match with the direct checkout run
+main-after
+================ 4 passed, 104 deselected, 4 warnings in 17.14s ================
+CSV byte-for-byte match with the direct checkout run
+108 passed airflow-core/tests/unit/models/test_serialized_dag.py
+45 passed airflow-core/tests/unit/models/test_dagbag.py
+21 passed airflow-core/tests/unit/api_fastapi/core_api/routes/public/test_tasks.py
+7 passed airflow-core/tests/unit/api_fastapi/common/test_dagbag.py
+================= 181 passed, 29 warnings in 327.98s (0:05:27) =================
+
+base
+base-before
+================ 4 failed, 104 deselected, 4 warnings in 6.20s =================
+CSV byte-for-byte match with the direct checkout run
+base-after
+================ 4 passed, 104 deselected, 4 warnings in 3.07s =================
+CSV byte-for-byte match with the direct checkout run
+108 passed airflow-core/tests/unit/models/test_serialized_dag.py
+41 passed airflow-core/tests/unit/models/test_dagbag.py
+21 passed airflow-core/tests/unit/api_fastapi/core_api/routes/public/test_tasks.py
+7 passed airflow-core/tests/unit/api_fastapi/common/test_dagbag.py
+================= 177 passed, 29 warnings in 345.07s (0:05:45) =================
+
+pr
+pr-before
+================ 4 failed, 104 deselected, 4 warnings in 4.91s =================
+CSV byte-for-byte match with the direct checkout run
+pr-after
+================ 4 passed, 104 deselected, 4 warnings in 3.30s =================
+CSV byte-for-byte match with the direct checkout run
+108 passed airflow-core/tests/unit/models/test_serialized_dag.py
+50 passed airflow-core/tests/unit/models/test_dagbag.py
+21 passed airflow-core/tests/unit/api_fastapi/core_api/routes/public/test_tasks.py
+7 passed airflow-core/tests/unit/api_fastapi/common/test_dagbag.py
+================= 186 passed, 29 warnings in 328.27s (0:05:28) =================
+
+Warning control on the unmodified main implementation
+airflow-core/tests/unit/models/test_serialized_dag.py::TestSerializedDagModel::test_hash_method_consistent_with_dict_ordering_in_template_fields[raw-serialized_dags] PASSED [ 33%]
+airflow-core/tests/unit/models/test_serialized_dag.py::TestSerializedDagModel::test_hash_method_consistent_with_dict_ordering_in_template_fields[compress-serialized_dags] PASSED [ 66%]
+airflow-core/tests/unit/api_fastapi/core_api/routes/public/test_tasks.py::TestGetTask::test_should_respond_200 PASSED [100%]
+======================== 3 passed, 7 warnings in 50.89s ========================
+Same unique warning messages as the patched main suite
+PytestConfigWarning: Unknown config option: forbidden_warnings
+PytestUnknownMarkWarning: Unknown pytest.mark.db_test - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+SAWarning: Object of type <SerializedDagModel> not in session, add operation along 'DagVersion.serialized_dag' will not proceed
+UserWarning: Task 'mapped_task' was never mapped!
+
+main-before: 16 cases, fresh row 0, fresh next latest 16, fresh prewarmed 16
+main-after: 16 cases, fresh row 16, fresh next latest 16, fresh prewarmed 16
+base-before: 16 cases, fresh row 0, fresh next latest 16, fresh prewarmed 16
+base-after: 16 cases, fresh row 16, fresh next latest 16, fresh prewarmed 16
+pr-before: 16 cases, fresh row 0, fresh next latest 0, fresh prewarmed 8
+pr-after: 16 cases, fresh row 16, fresh next latest 16, fresh prewarmed 8
+All six comparisons matched.

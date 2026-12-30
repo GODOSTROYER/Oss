@@ -1,0 +1,148 @@
+Tokenizers spill storage replay | 30 December 2026 UTC
+Debian GNU/Linux 13, x86-64, AMD EPYC 7763, Linux System allocator
+Locked Cargo inputs, one build job and one test thread. Offline dependency cache.
+Allocation probe: optimized serial BPE, opt-level 2, 64 codegen units, profile LTO false.
+The two *-red runs apply only the new tests and must fail both capacity assertions.
+The replay exited 0. Formatting and all-feature Clippy (-D warnings) passed on patched main.
+Every example matched retention.rs. Both lockfiles matched. Cache sources matched the selected patch.
+Each trace stores a hit byte followed by the generation and used ID count as little-endian u32s.
+Each of the three pairs of 258048-byte traces matched byte for byte. Full traces and executables omitted.
+
+The first diagnostic used process-random placement. Re-running with the built-in test seed
+gave comparable layouts. At seed 2927 the patched trace also matched two earlier direct
+runs with the same seed. The release CSV matched across both builds in separate source trees.
+
+SHA-256 inputs
+29145d4ea04c6d2eab21d2e7d18785cd8a5a5ad3359a5e123ed298bc433721e8  cache.diff
+5d4f5e7d18cabff7d38c955d73af38aaae023617cf3f3889158325af2f918f09  replay.sh
+9cb1c81b45ee9c9061b047b260b55338286bb00557a45ddd1917ebabf713e75e  retention.rs
+176d428088b992490c8ca0922b1013cee34d93f9e23d7779afc235bbc9a9af94  trace.rs
+8d312fed92cf68a1c45e7bca4f4c7a4de5129753398a4c84a13e80f6fc37107d  check.py
+8d4df21b3a0a1eeacc6f993517e7fbc5d7f1b724a7a5fe1f10703e81d25d205a  retention.csv
+f91da4264291f2aee031dc359731b6dde583c6523880389146c8a74d2f61672d  tokenizers/Cargo.lock
+d2c669a562c9b62e36bbca0cbfa63b99a4534d60563fb8d2e47c28060e080b57  word_cache.rs before either patch
+6f546092ddaaff9bfc12f441c334b9913b7c61e524d3ebacef932da556a650c3  word_cache.rs with the cache patch
+a14f15b36df8830c3e93e053c631d882b99e907a33d86cb807de0df16d3c0d11  word_cache.rs with new tests alone
+
+Replay output with machine paths and routine dependency checks omitted
+rustc 1.101.0 (4fe83d837 2026-12-22)
+cargo 1.101.0 (6b5fa4792 2026-12-16)
+main-red cf454e3fe7a72d5605b421c119a9ad437417284c
+test utils::word_cache::tests::two_spills_that_fit_do_not_reserve_past_the_budget ... FAILED
+test utils::word_cache::tests::an_oversized_spill_releases_its_storage_on_eviction ... FAILED
+test result: FAILED. 21 passed; 2 failed; 0 ignored; 0 measured; 273 filtered out; finished in 0.23s
+pr-red 227744f4eb2ba1506c60952197488fda4ca38c6f
+test utils::word_cache::tests::two_spills_that_fit_do_not_reserve_past_the_budget ... FAILED
+test utils::word_cache::tests::an_oversized_spill_releases_its_storage_on_eviction ... FAILED
+test result: FAILED. 21 passed; 2 failed; 0 ignored; 0 measured; 274 filtered out; finished in 0.30s
+main cf454e3fe7a72d5605b421c119a9ad437417284c
+test result: ok. 293 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 52.86s
+   Compiling tk-encode v0.1.2-dev.0 (main/tokenizers/tk-encode)
+main TK_HASH_SEED=8
+slots=1 budget=272 hits=1119 excess=4090 max_excess_ids=512
+slots=7 budget=384 hits=1125 excess=4094 max_excess_ids=400
+slots=16 budget=512 hits=1133 excess=4087 max_excess_ids=1056
+slots=33 budget=1280 hits=1304 excess=4087 max_excess_ids=2096
+slots=64 budget=1280 hits=1304 excess=4087 max_excess_ids=2096
+slots=127 budget=2304 hits=1388 excess=4087 max_excess_ids=3120
+slots=256 budget=4352 hits=1512 excess=4087 max_excess_ids=5168
+main TK_HASH_SEED=2927
+slots=1 budget=272 hits=1119 excess=4090 max_excess_ids=512
+slots=7 budget=384 hits=1132 excess=4094 max_excess_ids=400
+slots=16 budget=512 hits=1138 excess=4087 max_excess_ids=1056
+slots=33 budget=1280 hits=1304 excess=4087 max_excess_ids=2096
+slots=64 budget=1280 hits=1304 excess=4087 max_excess_ids=2096
+slots=127 budget=2304 hits=1403 excess=4087 max_excess_ids=3120
+slots=256 budget=4352 hits=1499 excess=4087 max_excess_ids=5168
+main TK_HASH_SEED=2929
+slots=1 budget=272 hits=1119 excess=4090 max_excess_ids=512
+slots=7 budget=384 hits=1138 excess=4094 max_excess_ids=400
+slots=16 budget=512 hits=1139 excess=4087 max_excess_ids=1056
+slots=33 budget=1280 hits=1314 excess=4087 max_excess_ids=2096
+slots=64 budget=1280 hits=1314 excess=4087 max_excess_ids=2096
+slots=127 budget=2304 hits=1443 excess=4087 max_excess_ids=3120
+slots=256 budget=4352 hits=1523 excess=4087 max_excess_ids=5168
+cache cf454e3fe7a72d5605b421c119a9ad437417284c
+test result: ok. 295 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 18.67s
+default.log:test result: ok. 232 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 18.93s
+minimal.log:test result: ok. 232 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 15.09s
+    Finished `dev` profile [unoptimized] target(s) in 15.32s
+   Compiling tk-encode v0.1.2-dev.0 (cache/tokenizers/tk-encode)
+cache TK_HASH_SEED=8
+slots=1 budget=272 hits=1119 excess=0 max_excess_ids=0
+slots=7 budget=384 hits=1125 excess=0 max_excess_ids=0
+slots=16 budget=512 hits=1133 excess=0 max_excess_ids=0
+slots=33 budget=1280 hits=1304 excess=0 max_excess_ids=0
+slots=64 budget=1280 hits=1304 excess=0 max_excess_ids=0
+slots=127 budget=2304 hits=1388 excess=0 max_excess_ids=0
+slots=256 budget=4352 hits=1512 excess=0 max_excess_ids=0
+cache TK_HASH_SEED=2927
+slots=1 budget=272 hits=1119 excess=0 max_excess_ids=0
+slots=7 budget=384 hits=1132 excess=0 max_excess_ids=0
+slots=16 budget=512 hits=1138 excess=0 max_excess_ids=0
+slots=33 budget=1280 hits=1304 excess=0 max_excess_ids=0
+slots=64 budget=1280 hits=1304 excess=0 max_excess_ids=0
+slots=127 budget=2304 hits=1403 excess=0 max_excess_ids=0
+slots=256 budget=4352 hits=1499 excess=0 max_excess_ids=0
+cache TK_HASH_SEED=2929
+slots=1 budget=272 hits=1119 excess=0 max_excess_ids=0
+slots=7 budget=384 hits=1138 excess=0 max_excess_ids=0
+slots=16 budget=512 hits=1139 excess=0 max_excess_ids=0
+slots=33 budget=1280 hits=1314 excess=0 max_excess_ids=0
+slots=64 budget=1280 hits=1314 excess=0 max_excess_ids=0
+slots=127 budget=2304 hits=1443 excess=0 max_excess_ids=0
+slots=256 budget=4352 hits=1523 excess=0 max_excess_ids=0
+pr 227744f4eb2ba1506c60952197488fda4ca38c6f
+test result: ok. 294 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 21.73s
+   Compiling tk-encode v0.1.2-dev.0 (pr/tokenizers/tk-encode)
+both 227744f4eb2ba1506c60952197488fda4ca38c6f
+test result: ok. 296 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 30.75s
+   Compiling tk-encode v0.1.2-dev.0 (both/tokenizers/tk-encode)
+34b9c217d7f749fce72d03daf9d1f9a197cafba6f9affa8c5a9ca7e3ada14e05  cache-2927.trace
+0eeef5623ab4e183b00917ae10fb432e4cd634ba6b694ab4b3c5418f54b44997  cache-2929.trace
+adc94c7fcf5be53be9115757256a1191b6924a18cbcfd1a24f02236e09157384  cache-8.trace
+34b9c217d7f749fce72d03daf9d1f9a197cafba6f9affa8c5a9ca7e3ada14e05  main-2927.trace
+0eeef5623ab4e183b00917ae10fb432e4cd634ba6b694ab4b3c5418f54b44997  main-2929.trace
+adc94c7fcf5be53be9115757256a1191b6924a18cbcfd1a24f02236e09157384  main-8.trace
+5a9acb797fd2412011733fec77e316b9278f5a80c438c847211b6914eae3e148  both-bin
+f6ee30f2d9db4066c064155b22f99893780bb067b9f484cb3a3bf6550bddaa59  cache-bin
+1d3b09ef8448a6b3885758a4f2cb5dc3ebbe1b18a77192fbf457b667f16412ff  main-bin
+b94d3548c832bbadc9ebf6158b6e0a30276129a8610cb7ee18532175f322fda1  pr-bin
+PASS 348 samples, three identical runs, both comparisons fit the spill model
+240480 measured encodes, 454827456 output IDs
+scenario step main cache pr both (live growth in bytes)
+giant 2 260046592 260046592 25165568 25165568
+giant 5 260046592 234880784 25165584 -224
+fill 1 35659008 33561344 6292704 4195040
+mixed extra calls and requested bytes 3 8388640
+edge extra calls and requested bytes 1 4
+shrink extra calls and requested bytes 0 0
+normal extra calls and requested bytes 0 0
+
+Selected test output
+main-red
+test utils::word_cache::tests::an_oversized_spill_releases_its_storage_on_eviction ... FAILED
+test utils::word_cache::tests::two_spills_that_fit_do_not_reserve_past_the_budget ... FAILED
+assertion failed: cache.spilled_buffer.capacity() <= cache.spilled_budget
+assertion failed: cache.spilled_buffer.capacity() <= cache.spilled_budget
+pr-red
+test utils::word_cache::tests::an_oversized_spill_releases_its_storage_on_eviction ... FAILED
+test utils::word_cache::tests::two_spills_that_fit_do_not_reserve_past_the_budget ... FAILED
+assertion failed: cache.spilled_buffer.capacity() <= cache.spilled_budget
+assertion failed: cache.spilled_buffer.capacity() <= cache.spilled_budget
+cache
+test utils::word_cache::tests::an_oversized_spill_releases_its_storage_on_eviction ... ok
+test utils::word_cache::tests::two_spills_that_fit_do_not_reserve_past_the_budget ... ok
+test vocab::buckets::bench::bench_match_bytes_vs_naive ... ignored
+default
+test utils::word_cache::tests::an_oversized_spill_releases_its_storage_on_eviction ... ok
+test utils::word_cache::tests::two_spills_that_fit_do_not_reserve_past_the_budget ... ok
+test vocab::buckets::bench::bench_match_bytes_vs_naive ... ignored
+minimal
+test utils::word_cache::tests::an_oversized_spill_releases_its_storage_on_eviction ... ok
+test utils::word_cache::tests::two_spills_that_fit_do_not_reserve_past_the_budget ... ok
+test vocab::buckets::bench::bench_match_bytes_vs_naive ... ignored
+both
+test utils::word_cache::tests::an_oversized_spill_releases_its_storage_on_eviction ... ok
+test utils::word_cache::tests::two_spills_that_fit_do_not_reserve_past_the_budget ... ok
+test vocab::buckets::bench::bench_match_bytes_vs_naive ... ignored

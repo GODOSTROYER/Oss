@@ -1,6 +1,6 @@
 # Contribution log
 
-**[Engineering record for all 24 ranks](../review-queue/HANDOFF.md)** · **18** ready for owner review, **1** ready as feedback on existing PRs, **1** partly ready, **4** for comparison.
+**[Engineering record for all 24 ranks](../review-queue/HANDOFF.md)** · **20** ready for owner review, **1** ready as feedback on existing PRs, **3** for comparison.
 
 The single record of what has and has not been done. Update a row on the day its status changes. Every CV line, profile text or application answer takes its status word from here.
 
@@ -10,7 +10,7 @@ Links in the tables below that point to an upstream issue point to **other peopl
 
 ## Owner review record
 
-Updated 30 December 2026. **18** ready for owner review, **1** ready as feedback on existing PRs, **1** partly ready, **4** for comparison. These are AI-assisted local proposals.
+Updated 30 December 2026. **20** ready for owner review, **1** ready as feedback on existing PRs, **3** for comparison. These are AI-assisted local proposals.
 The [full queue](../review-queue/HANDOFF.md) identifies which patches
 are ready to review and which overlap other contributors' work. Evidence reflects the linked version.
 
@@ -23,7 +23,7 @@ are ready to review and which overlap other contributors' work. Evidence reflect
 | 5 | [Vortex · dictionary takes](../review-queue/05-vortex/) | Review | 6,887 library tests passed, one ignored. Both builds passed 14 release tests. In the matched sweep, all five patched ALP expansions ran faster in every pair. |
 | 6 | [Dagster · avoid repeated cron freshness validation](../review-queue/06-dagster/) | Review | 295 tests passed. Both builds agreed at six time-zone boundaries and rejected all six durations one microsecond over the limit. |
 | 7 | [Pinot · nullable scans](../review-queue/07-pinot/) | Review | 17 modules built and all 99 invocations passed. With a 1% index, reads fell from 235,721 to 2,353 for 1,180 rows. A guard kept mixed scans at ten reads. |
-| 8 | [Tokenizers · scratch buffers](../review-queue/08-tokenizers/) | Comparison | 234 default, 234 minimal and 297 all-feature tests passed. The 6 MiB repeat slowed in six of six pairs. |
+| 8 | [Tokenizers · word cache storage](../review-queue/08-tokenizers/) | Review | 295 library tests passed, or 296 with PR 2929. The cache released 25,165,808 more bytes after a 6 MiB spill was evicted. |
 | 9 | [Zarr · raw format 2 chunks](../review-queue/09-zarr/) | Review | 3,363 tests passed. Raw reads avoided 233 worker submissions. All 361 writes and 128 codec reads kept theirs. |
 | 10 | [Spark · nested SQL expressions](../review-queue/10-spark/) | Review | 388 ScalaTest cases passed on an optimizer overlay. All 185 outcomes matched. Of 64 growth measurements, 29 fell and 35 were unchanged. |
 | 11 | [Parquet · wide dictionary pages](../review-queue/11-parquet/) | Comparison | 2,442 tests passed, nine ignored. Six paired runs across 24 workloads found a repeated UTF-8 slowdown. |
@@ -31,15 +31,15 @@ are ready to review and which overlap other contributors' work. Evidence reflect
 | 13 | [Karpenter · reduce termination polling](../review-queue/13-karpenter/) | Review | 123 Kubernetes specs, 13 interval checks and 60 paired simulations. Peak observed added cleanup lag was 29.012 seconds. |
 | 14 | [Airflow · scan socket fragments once](../review-queue/14-airflow-reader/) | Review | 12 tests passed, including EOF consumer retries. All 22,500 reader traces matched. |
 | 15 | [Ballista · pipeline backpressure](../review-queue/15-ballista/) | Review | Both native tests and ten checker tests passed. Nine runs, 128 partition triples and 11 controls checked twice. |
-| 16 | [Ray v1 · repeated demands](../review-queue/16-ray-demand/) | Review | 67 passed. Two seeds each matched 10,009 cases. Identical warning counts traced to the mocks and clock. |
+| 16 | [Ray v1 · repeated demands](../review-queue/16-ray-demand/) | Review | 67 tests passed and 10,009 cases matched per seed. Across 18 local cluster comparisons, decisions matched. Fit checks fell from 258 to 46 on the full queue at cap 64. |
 | 17 | [Arrow Rust · Base64](../review-queue/17-base64/) | Comparison | 492 native tests passed. The strict decoder accepted both offset widths. Sparse encode, sparse decode and sliced decode ran faster in all 12 pairs. |
 | 18 | [Arrow Rust · ListView concatenation](../review-queue/18-listview/) | Review | 652 tests passed. Nine workloads matched on x86-64 and 32-bit WASI. Joining 32 slices cut child length by 32× and ran faster in all 12 pairs. |
 | 19 | [Arrow Rust · run-end extension](../review-queue/19-run-ends/) | Review | 115 tests passed. Both builds matched 648,960 requests on x86-64 and WASI. The 32-bit wide-tail failure was fixed. Six workloads were faster in all 12 pairs. |
 | 20 | [Arrow Rust · dense unions](../review-queue/20-union/) | Review | 139 tests passed. Both builds matched 896 dictionary slices and 851,966 other encoded rows. Seven of 13 release inputs requested fewer bytes. Six, including the near-full case, matched. |
 | 21 | [Arrow Rust · dictionary comparisons and LIKE](../review-queue/21-dictionary/) | Review | 838 tests passed and 551,282 row checks matched per build. In 12 pairs, 42 of 77 main workloads improved every time. All 24 ordered-search records matched the model. |
 | 22 | [Arrow Rust · binary casts](../review-queue/22-casts/) | Review | All 856 tests passed on the current port. On the original pin, 13 IPC layouts had no growth. Short inline views ran faster in 32 of 36 pairs. |
-| 23 | [Ray v2 · placement groups](../review-queue/23-ray-groups/) | Review | 633 tests passed. Both trace sets, two selector retries and five ownership checks passed on the pinned scheduler. |
-| 24 | [Airflow · reuse masking decisions and task reads](../review-queue/24-airflow-cache/) | Split | 303 passed, one expected failure and 52 compressed repeats. Masker substitutions fell from 384 to 12. Five task reads needed one decode. |
+| 23 | [Ray v2 · placement groups](../review-queue/23-ray-groups/) | Review | 633 tests passed. The scheduler matched in 18 local cluster comparisons. Deep copies fell from 30 to 22 on the full queue at cap 64. |
+| 24 | [Airflow · serialized Dags and log field checks](../review-queue/24-airflow-cache/) | Review | On main, 181 tests passed for model refresh. Log masking passed 224 with one expected failure. Six-field substitutions fell from 384 to 12. |
 
 ## Earlier selection notes
 

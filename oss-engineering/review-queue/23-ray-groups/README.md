@@ -4,6 +4,11 @@
 
 **Base** · [b0190aefc5fe90096a76fa2a5ed05464aab42206](https://github.com/ray-project/ray/tree/b0190aefc5fe90096a76fa2a5ed05464aab42206)
 
+The [local cluster replay](../16-ray-demand/cluster/) adds a workload with
+24 pending tasks and four placement groups, plus cancellations and capacity
+limits. All 18 comparisons preserved the scheduler's decisions. At cap 64
+on the full queue, deep node copies fell from 30 to 22.
+
 ## Draft for discussion
 
 Placement-group trials repeatedly deep-copy exhausted scheduling nodes.
@@ -67,7 +72,7 @@ ratio was 2.044. These are in-process scheduler costs.
 ## Owner decision
 
 This came from the [v1 investigation](../../research/dossiers/ray-63812.md).
-Find a representative cluster workload and review callers that mutate nodes
+Review production workloads and callers that mutate nodes
 returned from a trial. As of 29 December, [PR 68679](https://github.com/ray-project/ray/pull/68679)
 adds placement-group selector fallback in the same scheduling path. Its
 scope differs from node copying. Recheck isolation across failed selector

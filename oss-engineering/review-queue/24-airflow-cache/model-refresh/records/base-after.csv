@@ -1,0 +1,17 @@
+change,reload,initial,final,before_decodes,after_decodes,retained,latest,explicit,next_latest,uncached,prewarmed
+owner,refresh,0,0,0,0,after,after,after,after,after,after
+owner,refresh,0,1,0,1,after,after,after,after,after,after
+owner,refresh,1,0,1,0,after,after,after,after,after,after
+owner,refresh,1,1,1,1,after,after,after,after,after,after
+owner,expire,0,0,0,0,after,after,after,after,after,after
+owner,expire,0,1,0,1,after,after,after,after,after,after
+owner,expire,1,0,1,0,after,after,after,after,after,after
+owner,expire,1,1,1,1,after,after,after,after,after,after
+move,refresh,0,0,0,0,moved.py,moved.py,moved.py,moved.py,moved.py,moved.py
+move,refresh,0,1,0,1,moved.py,moved.py,moved.py,moved.py,moved.py,moved.py
+move,refresh,1,0,1,0,moved.py,moved.py,moved.py,moved.py,moved.py,moved.py
+move,refresh,1,1,1,1,moved.py,moved.py,moved.py,moved.py,moved.py,moved.py
+move,expire,0,0,0,0,moved.py,moved.py,moved.py,moved.py,moved.py,moved.py
+move,expire,0,1,0,1,moved.py,moved.py,moved.py,moved.py,moved.py,moved.py
+move,expire,1,0,1,0,moved.py,moved.py,moved.py,moved.py,moved.py,moved.py
+move,expire,1,1,1,1,moved.py,moved.py,moved.py,moved.py,moved.py,moved.py

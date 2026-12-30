@@ -1,0 +1,44 @@
+Ray b0190aefc5fe90096a76fa2a5ed05464aab42206 ray.autoscaler._private.resource_demand_scheduler SHA-256 c16f9197f5e54b88778c464203c2b84cf3947d38c85ffcf69b3a4d382f859c90
+Ray b0190aefc5fe90096a76fa2a5ed05464aab42206 ray.autoscaler._private.resource_demand_scheduler SHA-256 b95b5d4a1916fff9b7821c85a7dab0a0dd54400db1bd7342dcd30dd9404eb7e0
+phase    tasks groups cap launches unmet failed  fits_base  fits_patched
+idle         0      0  64        0     0      -          0             0
+idle         0      0   2        0     0      -          0             0
+idle         0      0   1        0     0      -          0             0
+tasks       24      0  64        6     0      -        192            30
+tasks       24      0   2        2    16      -        112            30
+tasks       24      0   1        1    20      -         72            30
+mixed       24      4  64        8     0      -        258            46
+mixed       24      4   2        2    24      -         90            17
+mixed       24      4   1        1    20      -         88            42
+reduced     11      2  64        4     0      -         61            33
+reduced     11      2   2        2     7      -         41            15
+reduced     11      2   1        1     7      -         41            23
+groups       0      2  64        2     0      -         10             8
+groups       0      2   2        2     0      -         10             8
+groups       0      2   1        0     0      -          8             6
+drained      0      0  64        0     0      -          0             0
+drained      0      0   2        0     0      -          0             0
+drained      0      0   1        0     0      -          0             0
+Ray b0190aefc5fe90096a76fa2a5ed05464aab42206 ray.autoscaler.v2.scheduler SHA-256 abdc770201b9ad982695aeff7d6ec3511f42cf2fb641ecc8fa32b7072db2eb13
+Gang search SHA-256 82a333e35449a36855877acef95d4f5d677bc15d284e581f1e051786e22c9caa
+Ray b0190aefc5fe90096a76fa2a5ed05464aab42206 ray.autoscaler.v2.scheduler SHA-256 da9de8aa3ebcb7a41d27da4d4bd7188ee93f6a9a89a9db45020d0b5592f0d509
+Gang search SHA-256 d38cfef3c5bfb86d249abcd24be064468e91d53f64ece046f076a3067602f0af
+phase    tasks groups cap launches unmet failed  deep_base  deep_patched
+idle         0      0  64        0     0      0          0             0
+idle         0      0   2        0     0      0          0             0
+idle         0      0   1        0     0      0          0             0
+tasks       24      0  64        6     0      0         12            12
+tasks       24      0   2        2    16      0          4             4
+tasks       24      0   1        1    20      0          2             2
+mixed       24      4  64        8     0      0         30            22
+mixed       24      4   2        2    24      0         18            10
+mixed       24      4   1        1    20      4          6             6
+reduced     11      2  64        4     0      0         16            12
+reduced     11      2   2        2     7      0         12             8
+reduced     11      2   1        1     7      2          4             4
+groups       0      2  64        2     0      0         10             6
+groups       0      2   2        2     0      0         10             6
+groups       0      2   1        0     0      2          2             2
+drained      0      0  64        0     0      0          0             0
+drained      0      0   2        0     0      0          0             0
+drained      0      0   1        0     0      0          0             0

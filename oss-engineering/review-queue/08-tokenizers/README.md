@@ -1,8 +1,23 @@
-# Tokenizers · release oversized temporary buffers
+# Tokenizers · Bound retained storage in the word cache
 
-**Comparison only** · Rank 8 · [All contributions](../HANDOFF.md) · [Patch](change.diff) · [Checks](checks.zip) · [Paired measurements](measurements.json)
+**Ready for owner review** · Rank 8 · [All contributions](../HANDOFF.md) · [Word cache patch](word-cache/cache.diff)
 
-**Base** · [cf454e3fe7a72d5605b421c119a9ad437417284c](https://github.com/huggingface/tokenizers/tree/cf454e3fe7a72d5605b421c119a9ad437417284c)
+**Original base** · [cf454e3fe7a72d5605b421c119a9ad437417284c](https://github.com/huggingface/tokenizers/tree/cf454e3fe7a72d5605b421c119a9ad437417284c)
+
+Review the [word cache follow-up](word-cache/) on
+[main cf454e3](https://github.com/huggingface/tokenizers/tree/cf454e3fe7a72d5605b421c119a9ad437417284c).
+It keeps oversized words cacheable. An ordinary spill that evicts the last
+oversized entry can release its storage. The all-feature library tests
+passed on main with the patch (295) and on
+[PR 2929](https://github.com/huggingface/tokenizers/pull/2929) with the
+patch (296). The tradeoff is additional allocation when oversized and
+ordinary spills alternate.
+
+## Original buffer experiment
+
+The [earlier patch](change.diff), [checks](checks.zip) and
+[paired measurements](measurements.json) below are for comparison with
+PR 2929. The word cache follow-up can be applied on its own.
 
 ## Draft for discussion
 

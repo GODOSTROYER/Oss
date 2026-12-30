@@ -1,0 +1,54 @@
+Airflow 652d726721ae359dbdaa91e7cbc368ea23fa229f
+f8a453b18b67866f3b8dc30da24f708a9f36adfeddd65ca099d941b9b89b59b9  log-fields.diff
+base
+4f31d3a38bc3419e435e7fe0e086d84021f354488af6c33bf7c0c793701a4fd3  shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py
+41e80c68c33e305f90a5faeaa5b1bb02c3fffde25a2ece6a95ec9beff58cfd59  shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py
+XFAIL shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py::TestSecretsMasker::test_exc_tb - Cannot filter secrets in traceback source
+================= 221 passed, 1 xfailed, 3 warnings in 12.66s ==================
+32 six-field records, substitutions 384
+512 distinct names, substitutions 1024
+PASS current whole-name fields, nested records, merge, registered values, configuration and reset
+tests-only
+4f31d3a38bc3419e435e7fe0e086d84021f354488af6c33bf7c0c793701a4fd3  shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py
+0e0af1e3ef7d5304d8ee8e0a9366c0da892090c22cbc81ec73bb39c8912db892  shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py
+XFAIL shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py::TestSecretsMasker::test_exc_tb - Cannot filter secrets in traceback source
+============ 3 failed, 221 passed, 1 xfailed, 3 warnings in 13.83s =============
+after
+736f8757ed116aa774b0614b205fbbe556b17d85b10d1029132526647733ab8f  shared/secrets_masker/src/airflow_shared/secrets_masker/secrets_masker.py
+0e0af1e3ef7d5304d8ee8e0a9366c0da892090c22cbc81ec73bb39c8912db892  shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py
+XFAIL shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py::TestSecretsMasker::test_exc_tb - Cannot filter secrets in traceback source
+================== 224 passed, 1 xfailed, 3 warnings in 9.51s ==================
+32 six-field records, substitutions 12
+512 distinct names, substitutions 1024
+PASS current whole-name fields, nested records, merge, registered values, configuration and reset
+Equivalent decisions, redactions, merges 118000 across 2000 config changes, seed 532185
+Coverage 7.18.1
+224 passed, 1 xfailed, 3 warnings in 12.19s
+Exercised 22 changed statements [116, 119, 120, 121, 122, 123, 124, 125, 128, 256, 638, 639, 640, 641, 645, 646, 647, 648, 649, 650, 651, 702]
+Missing changed statements [] missing changed branches []
+
+base selected pytest rows
+shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py::TestShouldHideValueForKey::test_hiding_whole_field_names[extra_credential-True] PASSED [ 53%]
+shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py::TestShouldHideValueForKey::test_hiding_whole_field_names[extra__trino__extra_credential-True] PASSED [ 53%]
+
+tests-only selected pytest rows
+shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py::TestShouldHideValueForKey::test_reuses_log_field_decisions_but_still_redacts_values FAILED [ 27%]
+shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py::TestShouldHideValueForKey::test_log_field_cache_tracks_config_changes FAILED [ 28%]
+shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py::TestShouldHideValueForKey::test_log_field_cache_excludes_arbitrary_keys FAILED [ 28%]
+shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py::TestShouldHideValueForKey::test_hiding_whole_field_names[extra_credential-True] PASSED [ 53%]
+shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py::TestShouldHideValueForKey::test_hiding_whole_field_names[extra__trino__extra_credential-True] PASSED [ 54%]
+E   AssertionError: Expected 'sub' to not have been called. Called 12 times.
+E   AssertionError: Expected 'sub' to not have been called. Called 4 times.
+E   AttributeError: 'SecretsMasker' object has no attribute '_log_field_cache'
+
+after selected pytest rows
+shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py::TestShouldHideValueForKey::test_reuses_log_field_decisions_but_still_redacts_values PASSED [ 27%]
+shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py::TestShouldHideValueForKey::test_log_field_cache_tracks_config_changes PASSED [ 28%]
+shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py::TestShouldHideValueForKey::test_log_field_cache_excludes_arbitrary_keys PASSED [ 28%]
+shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py::TestShouldHideValueForKey::test_hiding_whole_field_names[extra_credential-True] PASSED [ 53%]
+shared/secrets_masker/tests/secrets_masker/test_secrets_masker.py::TestShouldHideValueForKey::test_hiding_whole_field_names[extra__trino__extra_credential-True] PASSED [ 54%]
+
+Warnings on coverage run
+PytestConfigWarning: Unknown config option: forbidden_warnings
+PytestUnknownMarkWarning: Unknown pytest.mark.enable_redact - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+PytestRemovedIn10Warning: Class-scoped fixtures defined as instance methods are deprecated.

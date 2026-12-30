@@ -29,8 +29,12 @@ mkdir -p "$HOME"
 of the selected scheduler sources. For v2 it also loads the paired gang
 search implementation. It copies each test file to a scratch directory and
 runs pytest with `--noconftest`. This covers Python scheduling logic using
-the pinned native wheel. Cluster setup, a source build of the native runtime
-and distributed integration tests are outside the recorded checks.
+the pinned native wheel. The isolated suites do not start a cluster.
+
+The [additional cluster replay](16-ray-demand/cluster/) runs both schedulers
+on six states from a local Ray session. It includes a portable fixture,
+a live capture mode and a comparison at three worker caps. No native
+runtime was built from source and no distributed workers were provisioned.
 
 Use the individual handoffs for the workloads and measurements. Keep
 assertions enabled. Run on an idle CPU when comparing process CPU times.
